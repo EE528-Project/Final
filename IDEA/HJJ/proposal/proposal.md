@@ -272,9 +272,56 @@ M_out(τ) ≈ N_ev · P_D + N · P_FA
 
 ---
 
-## 10. 예상 질문
+## 10. 상용화 현황: 왜 SSD 안 계산은 아직 드문가
+
+> **요약:** "storage 쪽에서 걸러 보내기"는 storage server 수준에서는 성공했지만, SSD 안에서는 거의 자리 잡지 못했다. 살아남은 것은 compression 같은 fixed-function이다. 그리고 산업은 오히려 link를 넓히는 방향(HBF)으로 가고 있다. 우리 model은 이 흐름을 그대로 설명한다.
+
+### 10.1 어디까지 상용화됐나
+
+| 위치 | 사례 | 상태 |
+|---|---|---|
+| Storage server | Oracle Exadata Smart Scan: storage server가 query의 filter를 처리하고 필요한 행만 DB server로 보냄 | 2008년부터 사용, Exadata의 핵심 기능 |
+| Storage server | AWS S3 Select: S3 쪽에서 select, projection, 간단한 aggregation 처리 (join, top-K는 불가) | cloud service로 제공됨 |
+| SSD 안 (FPGA) | Samsung SmartSSD (AMD Xilinx FPGA 내장, 2020) | Samsung 제품군에서 사실상 사라짐 |
+| SSD 안 (fixed-function) | ScaleFlux 등: SSD 안 transparent compression | 판매 중. query가 아니라 compression이 주력 |
+| 연구 전체 | Computational Storage Survey (2021) | flash 기반 연구 23건 중 실제 배포 2건 |
+
+### 10.2 SSD 안에서는 왜 잘 안 됐나
+
+| 이유 | 설명 | 우리 model과의 관계 |
+|---|---|---|
+| link가 빨라짐 | PCIe Gen4/5로 internal과 external bandwidth 차이가 줄었다 | speedup 상한 R_D/B_L이 작아진다. Figure 2의 오른쪽 구간 |
+| 데이터가 여러 SSD에 나뉨 | RAID, striping, erasure coding 때문에 SSD 하나가 record 전체를 보지 못한다 | model 밖의 문제. storage server 수준에서 성공한 이유 |
+| 암호화, 압축 | host에서 이미 암호화·압축된 데이터라 SSD가 내용을 읽을 수 없다 | model 밖의 문제 |
+| programming model, 보안 | 여러 사용자가 SSD 안에서 임의의 code를 돌리기 어렵다 | fixed-function이 살아남은 이유 |
+
+**우리 아이디어와의 관계:** 살아남은 조건은 "bandwidth 차이가 크고, 기능이 고정된 것"이다. 우리 detection accelerator는 fixed-function이고 τ와 filter coefficient만 바꾼다. 상용화된 형태와 같은 쪽이다.
+
+### 10.3 HBF (High Bandwidth Flash): link를 넓히는 반대 방향
+
+- **무엇인가:** NAND를 HBM처럼 쌓아 GPU 바로 옆에 붙이는 memory 계층. SanDisk와 SK hynix가 2025년 발표했고, 첫 spec은 최대 512 GB, bandwidth 약 0.4–3.0 TB/s다. 첫 sample은 2026년 하반기, 탑재 장치는 2027년 초가 목표다 (아직 출시 전).
+- **접근 방향:**
+  - ISP: 계산을 데이터 쪽으로 옮긴다 (link가 좁을 때 유리)
+  - HBF: 데이터를 계산 쪽으로 붙인다 (link 자체를 넓힌다)
+- **우리 model로 보면:** B_L이 TB/s가 되면 speedup 상한 R_D/B_L이 1 근처로 떨어진다. device 안 계산이 TB/s를 넘지 않는 한 **시간 이득은 사라진다.** Figure 2를 외삽한 맨 오른쪽 끝이 HBF다.
+- **그래도 남는 것 (추론, 확인 필요):**
+  - **Energy:** link가 넓어도 bit를 옮길 때마다 energy가 든다. HBF stack의 logic die에서 미리 거르면 전력을 아낄 수 있다. HBM에서는 이미 Samsung HBM-PIM, SK hynix AiM이 같은 시도를 하고 있다.
+  - **α가 작은 작업만:** LLM weight는 전부 읽어야 해서 α ≈ 1이라 이득이 없다. vector search(RAG의 top-K)나 KV cache의 중요 token 선택처럼 α가 작은 작업은 이득이 있을 수 있다. 우리 win condition이 그대로 적용된다.
+
+### 10.4 발표에서 쓰는 법
+
+Figure 2의 x축(link bandwidth)을 UART → PCIe → HBF까지 늘려 그린다. 왼쪽(좁은 link)에서는 ISP가 크게 이기고, 오른쪽으로 갈수록 이득이 줄어 HBF 지점에서는 사라진다. "우리 수식 하나가 ISP가 왜 연구되었고, 왜 SSD 안에서는 드물고, 왜 산업이 HBF로 가는지까지 설명한다"로 마무리한다.
+
+출처: [Oracle Smart Scan](https://blogs.oracle.com/infrastructure/post/what-is-smart-scan), [PushdownDB (S3 Select)](https://www.cs.purdue.edu/homes/csjgwang/CloudNativeDB/PushdownDBICDE20.pdf), [TechRadar (SmartSSD)](https://www.techradar.com/pro/samsung-and-amd-made-a-revolutionary-ssd-together-then-it-was-left-to-wither-in-the-shadows-and-nobody-knows-exactly-why), [HotHardware (HBF)](https://hothardware.com/news/sk-hynix-sandisk-high-bandwidth-flash), [tbreak (HBF spec)](https://tbreak.com/sandisk-sk-hynix-high-bandwidth-flash-spec/), [SanDisk HBF blog](https://www.sandisk.com/en-ua/company/newsroom/blogs/2025/scaling-beyond-the-wall-inside-sandisks-high-bandwidth-flash-for-ai)
+
+---
+
+## 11. 예상 질문
 
 - **"결과만 보내면 빠른 건 당연하지 않나?"** 맞다. 그래서 그것을 contribution으로 내세우지 않는다. 우리 contribution은 "얼마나 빨라지는지와 그 대가(accuracy)를 미리 계산할 수 있다"는 것이다.
 - **"실제 SSD link는 훨씬 빠른데 UART 비교는 불공정하지 않나?"** Figure 2가 답이다. link가 빨라지면 SW ISP는 지고 HW ISP만 버틴다. 실제 SSD 비율에서는 HW ISP도 진다는 것까지 model로 보여준다.
 - **"signal processing 주제인가?"** matched filter와 detection theory(P_D, P_FA)가 system performance를 정하는 구조다. signal processing algorithm이 SoC 설계 결정(HW accelerator가 필요한가)을 이끈다.
 - **"BRAM 256 KB는 너무 작지 않나?"** 시간이 모두 S에 비례하므로 speedup은 S와 무관하다. 크기를 키워도 결론은 같다.
+- **"ISP는 상용화에 실패한 것 아닌가?"** storage server 수준(Oracle Exadata Smart Scan)에서는 성공했고, SSD 안에서는 compression 같은 fixed-function만 살아남았다. 실패 이유 중 하나가 link가 빨라진 것인데, 이것은 우리 model의 R_D/B_L로 그대로 설명된다. 우리 accelerator도 fixed-function이라 살아남은 형태와 같은 쪽이다 (10절).
+- **"데이터센터 query나 검색에 쓰면 더 효과적이지 않나?"** query는 ISP가 가장 잘 맞는 분야지만, Smart SSD와 Biscuit이 이미 했다. 그쪽으로 가면 novelty가 없고 signal processing 주제에서도 멀어진다.
+- **"HBF처럼 link가 넓어지면 ISP는 의미가 없지 않나?"** 시간 면에서는 맞다. link가 TB/s가 되면 speedup 상한 R_D/B_L이 1 근처로 떨어진다. Figure 2의 맨 오른쪽 끝이 그 상황이다. 남는 것은 energy 절약과 α가 작은 작업(vector search 등)이다 (10.3절).

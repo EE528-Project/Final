@@ -15,7 +15,7 @@
 | 순서 | 파일 | 내용 | 시간 |
 |---|---|---|---|
 | 1 | 이 README | 아이디어 세 줄, 읽는 순서 | 2분 |
-| 2 | [proposal/proposal.md](proposal/proposal.md) | **아이디어 전체.** 쉬운 비유, problem, punchline까지의 논증, FPGA로 SSD를 만드는 방법, 수식, 수업 개념 적용, prior work와 다른 점 | 20분 |
+| 2 | [proposal/proposal.md](proposal/proposal.md) | **아이디어 전체.** 쉬운 비유, problem, punchline까지의 논증, FPGA로 SSD를 만드는 방법, 수식, 수업 개념 적용, prior work와 다른 점, 상용화 현황과 HBF, 예상 질문 | 20분 |
 | 3 | [plan/plan.md](plan/plan.md) | **선정될 경우의 계획.** 3단계 scope, 만들 block, evaluation, 일정, 역할, risk | 10분 |
 | 4 | [plan/learning.md](plan/learning.md) | **이 프로젝트로 배우는 것.** storage, SoC, accelerator, signal processing, performance modeling | 5분 |
 | 5 | [papers/README.md](papers/README.md) | **논문 10편과 이 아이디어의 관계를 한 장으로.** 어느 논문이 어느 부분과 관련되고 무엇이 다른지 | 5분 |
@@ -33,6 +33,7 @@
 | Novelty | ISP 자체는 오래된 아이디어다. 새로운 것은 "threshold가 accuracy와 speedup을 함께 정한다"는 한 점뿐이다 |
 | 수업 연결 | P3(Sorter + DMA + UART)가 뼈대. AHB slave, register, accelerator, DMA를 모두 쓴다 |
 | 구현 부담 | 새로 만들 것: flash emulator, detection accelerator, firmware command, host script. 최소 목표는 P3 sorter 재사용으로 가능 |
+| 산업 흐름 | SSD 안 계산은 상용화가 드물고(SmartSSD는 사실상 단종), 산업은 link를 넓히는 방향(HBF)으로 간다. 약점이지만, 우리 model이 이 흐름을 설명할 수 있어서 발표에서는 강점으로 쓸 수 있다 (proposal 10절) |
 | 약점 / risk | signal processing 주제로 인정될지 TA 확인이 필요하다. UART가 실제 SSD link보다 훨씬 느려서 speedup이 과장돼 보일 수 있다(model 외삽으로 대응) |
 
 ---
