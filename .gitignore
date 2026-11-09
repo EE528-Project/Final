@@ -1,0 +1,71 @@
+# ===== OS / editor =====
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+.vscode/
+.idea/
+.obsidian/
+tmp/
+
+# ===== Vivado (Xilinx) =====
+# Keep: *.v, *.sv, *.xdc, *.tcl. Ignore generated project files.
+*.jou
+*.log
+*.str
+*.pb
+*.wdb
+*.backup.*
+.Xil/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
+*.srcs/**/ip/*/*
+!*.srcs/**/ip/*/*.xci
+webtalk*
+xsim.dir/
+vivado_pid*.str
+usage_statistics_webtalk.*
+# Bitstream: share via release or message, not git
+*.bit
+*.ltx
+*.dcp
+
+# ===== Simulation (iverilog / ModelSim / Verilator) =====
+*.vcd
+*.fst
+*.ghw
+*.vvp
+a.out
+work/
+transcript
+obj_dir/
+
+# ===== RISC-V firmware build =====
+*.o
+*.elf
+*.dump
+*.map
+*.hex
+*.bin
+build/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ===== Measurement outputs (regenerate with scripts) =====
+results/raw/
+*.npy
+*.npz
+
+# ===== Office temp files =====
+~$*
+.~lock.*

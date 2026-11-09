@@ -4,6 +4,8 @@
 >
 > **목표:** 11/18 proposal에서 "topic + approach + SW baseline"을 5분 안에 보여준다.
 > 제출: `proposal_16.pdf`, **11/18 10:00까지** (11/17에 미리 업로드)
+>
+> **발표와 slide는 모두 영어.** 5분을 넘긴 내용은 채점하지 않는다.
 
 아이디어 자세한 내용: [IDEA/HJJ/README.md](../IDEA/HJJ/README.md) · [proposal](../IDEA/HJJ/proposal/proposal.md) · [plan](../IDEA/HJJ/plan/plan.md)
 
@@ -30,7 +32,7 @@
 | 11/6–11/10 | host Python: 같은 detection + UART 수신 시간 측정 | [ ] |
 | 11/8 | slide 초안, 예측 그래프 2개 | [ ] |
 | 11/11–11/13 | baseline 측정 → slide 6 채우기 | [ ] |
-| 11/14–11/16 | 리허설 2회 (5분 timer) | 발표자 |
+| 11/14–11/16 | 영어 script 다듬기, 영어 리허설 2회 (5분 timer) | 발표자 |
 | 11/17 | PDF export, 업로드 | [ ] |
 
 ---
