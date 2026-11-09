@@ -1,0 +1,24 @@
+# CHANGELOG
+
+interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
+
+## v1 draft — 2026-11-10
+
+- 최초 작성: claim/assumptions, conventions, algorithm (same-page 2-pass adaptive threshold), architecture, I1–I8, P1–P6, experiments E1–E10, milestones MS1–MS6
+- 이전 내부 메모와 달라진 결정:
+  - coefficient: energy 정규화 → **L1 정규화** (Σ\|h\| ≤ 32767, int32 overflow 불가)
+  - 비교: \|y\| > τ → **y > τ** (예측식과 같은 한쪽 방향)
+  - σ̂: 이전 page의 지수 평균 → **같은 page (pass 1)** (시차 문제 해결, `00` 0.3절)
+  - DMEM 제거, flash를 DMAC memory port에 연결. DMAC AWIDTH 8 → 16
+  - accuracy 지표: P_D → **F1** (Pareto front가 의미를 갖도록)
+- 독립 검토 반영 (같은 날, 17건):
+  - 새 AHB slave 공통 규칙 (`01` 5절): 읽기만 HTRANS로 거름, 쓰기는 HTRANS 안 봄, `sw` 직후 `lw`는 쓴 값
+  - Accel FIFO: pass당 닫힌 event 수로 drop 판정, ARM_DETECT / FLUSH는 EVCNT = 0일 때만, POP은 BUSY 중 무시
+  - tR 길이: 첫 요청 clock 포함 정확히 TR_CYCLES (I4, I6)
+  - 열린 page 닫기: DMAC `FLASH_CTRL` (I3 0x10) + flash `close_pages`, 모든 DETECT 시작 때
+  - I1 END에 `t_tx` 추가 (20 byte), 시간 model은 `t_proc = t_dev − t_tx` 사용 (UART 시간 이중 계산 제거)
+  - P_FA 이름 분리: 측정 `P_FA,ev`, 예측 `P_exc = Q(k_eff)`
+  - FIXED τ: `meta.json`의 `tau_fixed` 하나만 사용 (`02` 8.1)
+  - P4 변경 목록 보강 (HREADYOUTM2/M9 배선, PSEL에 따른 EN, sorter 주소), P4 ↔ P5 순환 의존 제거
+  - OWNERS의 `hw/` 겹침 제거, HOST mode 검사 범위 명시
+- 합의: 팀 검토 전

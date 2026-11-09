@@ -1,0 +1,207 @@
+# 02. Algorithm (bit-exact 정의)
+
+> Golden Model (P1), SW ISP (P5), HW Accelerator (P3)는 **이 문서의 식을 그대로** 구현한다. 같은 input, 같은 설정 → **같은 event 목록**. 구현 방법 (pass 구조, buffer 사용)은 달라도 되지만 **결과는 같아야 한다.**
+
+## 1. 기호
+
+| 기호 | 뜻 | 형식 |
+|---|---|---|
+| x[n] | sample. n = 요청 시작 page의 첫 sample을 0으로 센 번호 | int16 (Q1.15) |
+| h[i] | coefficient, i = 0..15 | int16 (Q1.15), Σ\|h[i]\| ≤ 32767 |
+| y[n] | filter 출력 | int32 (bound: \|y\| ≤ 32768. 실제 범위는 coefficient에 따라 그보다 좁다) |
+| j | 요청 안에서의 page 번호 (0부터) | |
+| P(j) | page j의 sample 집합 = { n : 2048·j ≤ n < 2048·(j+1) } | |
+| τ_j | page j의 threshold | int32 |
+| K | ADAPTIVE mode의 dial (k를 변환한 값) | uint16, Q8.8 |
+
+## 2. Filter
+
+```
+  acc[n] = sum_{i=0..15} h[i] * x[n-i]          int32, exact (no overflow: |acc| < 2^30)
+  y[n]   = acc[n] >> 15                          arithmetic shift (floor)
+  x[n]   = 0  for n < 0                          (reset at request start)
+```
+
+- L1 조건 Σ\|h\| ≤ 32767 때문에 \|acc\| ≤ 32767 · 32768 < 2^30
+- C: `int32_t` 곱과 합, `>>`는 GCC에서 arithmetic. Python: `int`의 `>>`는 floor. 둘이 같다
+- filter 상태 (직전 15 sample)는 page 경계를 넘어 이어진다
+
+## 3. Threshold
+
+### 3.1 Mode
+
+| mode | 입력 | τ_j |
+|---|---|---|
+| `FIXED` (0) | τ (int32) | τ_j = τ, 모든 j |
+| `ADAPTIVE` (1) | K (uint16) | τ_j = `tau_from_sum(SUM_j, K)` |
+
+### 3.2 Page 통계
+
+```
+  SUM_j = sum_{n in P(j)} |y[n]|        uint32  (max 2048 * 32768 = 2^27)
+```
+
+- page의 **모든** sample을 쓴다 (threshold를 넘은 sample도 포함)
+
+### 3.3 τ 계산 (`tau_from_sum`)
+
+```
+  m_j   = SUM_j >> 11                    mean |y| over 2048 samples (floor)
+  tau_j = (K * m_j) >> 8                 uint32 multiply (K <= 65535, m_j <= 32768 -> < 2^31)
+```
+
+- Firmware의 C 함수 `uint32_t tau_from_sum(uint32_t sum, uint16_t K)` 하나로 SW ISP와 HW ISP가 공유한다. Golden Model은 같은 식
+- τ_j는 int32로 해석해 비교한다 (값은 항상 0 이상)
+
+### 3.4 k → K 변환 (Host만 한다)
+
+```
+  K = round_half_up( k * sqrt(pi/2) * 256 )       e.g. k = 4.0 -> K = 1283
+```
+
+- √(π/2): Gaussian에서 σ = E\|y\| · √(π/2)
+- 실험의 k: 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0
+
+## 4. Event
+
+### 4.1 정의
+
+| 항목 | 정의 |
+|---|---|
+| 넘음 | sample n이 page j에 속할 때 **y[n] > τ_j** (int32 signed 비교) |
+| 시작 | 열린 event가 없고 y[n] > τ_j |
+| 계속 | 열린 event가 있고 y[n] > τ_j → peak 갱신 |
+| 끝 | 열린 event가 있고 y[n] ≤ τ_j → n에서 닫힘 (n은 포함 안 됨) |
+| pos | 구간 안에서 y가 최대인 n. 최대가 여럿이면 **가장 작은 n** (갱신 조건: `y[n] > peak`) |
+| peak | 그 최대 y |
+| page 경계 | 열린 event는 다음 page로 이어진다. 다음 page의 sample은 다음 page의 τ로 비교 |
+| 요청 끝 | 마지막 sample 처리 후 열린 event가 있으면 닫는다 |
+| 보고 page | event는 **닫힌 page**에 속한다 (요청 끝에서 닫힌 것은 마지막 page) |
+| 순서 | 보고 순서 = 닫힌 순서 = pos 순서 |
+
+### 4.2 Record
+
+```
+  byte  0..3 : pos   uint32 LE   (index of y, NOT corrected for filter delay)
+  byte  4..7 : peak  int32  LE
+```
+
+- filter 지연 보정 (pos − 15)은 **평가 단계 (Host)에서만** 한다
+
+### 4.3 FIFO 넘침 (HW와 SW 공통 의미)
+
+- 한 page의 pass 2 동안 닫힌 event가 `FIFO_DEPTH` (64)를 넘으면, 65번째부터 **버리고** drop 수를 센다. 다음 page에서 0부터 다시
+- 요청 끝의 flush event는 이 제한에 포함되지 않는다 (HW에서는 FIFO를 비운 뒤 들어가므로)
+- SW ISP와 Golden Model도 **같은 규칙**을 흉내 낸다 (page당 최대 64개, 넘으면 drop count) → bit-exact 유지
+- drop > 0인 측정은 **무효**로 표시한다
+
+## 5. 한 요청의 계산 순서 (정의용 pseudo-code)
+
+```
+  state: hist[15] = 0, open = false, pos = 0, peak = 0
+  for j in 0 .. npages-1:
+      if mode == ADAPTIVE:
+          SUM = sum |y[n]| over P(j)        # computed from hist at start of page j
+          tau = tau_from_sum(SUM, K)
+      else:
+          tau = TAU
+      events_j = []
+      for n in P(j):
+          y = filter(n)                     # advances hist
+          if y > tau:
+              if not open: open, pos, peak = true, n, y
+              elif y > peak: pos, peak = n, y
+          elif open:
+              emit (pos, peak) to events_j ; open = false
+      apply FIFO limit (64) to events_j -> drop_j
+      if j == npages-1 and open:              # flush: after the limit, never dropped
+          append (pos, peak) to events_j ; open = false
+      report events_j
+```
+
+- ADAPTIVE의 SUM은 page j 시작 시점의 filter 상태에서 page j를 계산한 값 (= 같은 y[n])
+
+## 6. 평가 (Golden Model의 `evalm.py`)
+
+| 지표 | 정의 |
+|---|---|
+| 정답 위치 | pulse 시작 t → 기대 pos = t + 15 |
+| TP 맞춤 | 정답을 t 순서로 보면서, 아직 안 맞은 event 중 \|pos − (t+15)\| ≤ 8 이고 거리가 가장 작은 것과 맞춘다 (같으면 pos가 작은 것) |
+| P_D (recall) | TP / N_ev |
+| precision | TP / M_out (M_out = 0이면 1) |
+| **F1** | 2·precision·P_D / (precision + P_D) (둘 다 0이면 0) |
+| **P_FA,ev** | false event 비율 = (M_out − TP) / N (N = 전체 sample 수). 측정에서 쓰는 이름 |
+| α | (UART로 보낸 byte 수, frame overhead 포함) / S |
+| α_payload | M_out · 8 / S (frame overhead 제외, `00` 0.3절의 식) |
+| speedup | T_e2e(HOST) / T_e2e(mode) |
+
+## 7. 예측 model (P1 `model.py`)
+
+### 7.1 Detection
+
+```
+  s      = sqrt((pi/2 - 1) / N_eff)          relative std of sigma_hat   (N_eff from E8)
+  k_eff  = k / sqrt(1 + k^2 * s^2)            CFAR loss
+  P_exc  = Q(k_eff)                           per-sample exceedance prob. (ADAPTIVE)
+  N_FA   = N * P_exc / c_cl                   c_cl = mean exceedance run length (E8)
+  P_FA,ev = N_FA / N                          comparable with measured P_FA,ev (6)
+  P_D    = Q( (k*(1+g) - A/sigma) / sqrt(1 + k^2 * s^2) )    g = contamination (E8)
+  F1     from TP = N_ev*P_D, FP = N_FA
+```
+
+- Q(·): 표준 정규분포의 위쪽 꼬리 확률. A/σ = 5 (STAT)
+- N_eff, c_cl, g는 **E8에서 Golden Model로 측정**해 고정한다 (출발값: N_eff ≈ 128, g ≈ 0.03)
+- FIXED mode: P_exc = Q(τ/σ_page), 즉 page의 실제 σ에 따라 달라진다 (MS5b)
+
+### 7.2 Time
+
+```
+  B_L       = baud / 10                                      byte/s (8N1)
+  T_HOST    = T_proc,HOST + bytes_HOST / B_L + T_pc
+  T_ISP     = T_proc,ISP  + bytes_ISP  / B_L
+  T_proc    = (t_dev - t_tx) / CPU_HZ      measured from END (I1); excludes UART send
+  bytes_*   = payload + frame overhead (I1 7)
+  T_proc,HW ~ npages * ( TR + passes * PAGE_WORDS + c_fw ) / CPU_HZ
+              passes = 2 (ADAPTIVE) or 1 (FIXED), c_fw measured (E10)
+  T_proc,SW ~ npages * ( TR + PAGE_SAMPLES * c_sw ) / CPU_HZ
+              c_sw = cycles per sample of SW detection, measured in E1
+              (E1 runs on unmodified P03 with data in main memory: no TR there)
+```
+
+- UART 전송 시간은 bytes / B_L 항으로만 센다 (t_tx를 빼서 이중 계산을 막는다)
+- 순차 실행 (sequential) 기준. 전송과 계산의 overlap은 하지 않는다 (stretch)
+
+## 8. Data set (P1 `gen.py`)
+
+| 항목 | STAT | NONSTAT |
+|---|---|---|
+| 길이 | 131072 sample = 64 page | 같음 |
+| pulse 모양 | s[i] = sin(π(i+0.5)/16), i = 0..15 | 같음 |
+| coefficient | 9절 | 같음 |
+| noise | Gaussian, σ_in = 1000 LSB | page 0–15: ×1, 16–31: ×2, 32–47: ×0.5, 48–63: ×1 |
+| pulse 진폭 | filter 출력에서 A = 5·σ_y (σ_y: σ_in = 1000일 때 y의 noise std) | STAT과 같은 진폭 |
+| event 수 | 50 | 52 (구간당 13) |
+| 위치 | 무작위, 시작 t ∈ [64, N − 80], 서로 64 sample 이상 떨어짐 | 추가로 구간 경계에서 64 sample 이상 |
+| seed | 20261110 | 20261111 |
+| 양자화 | x = clip(rint(noise + a·s), −32768, 32767) | 같음 |
+
+출력 파일 (`vectors/<set>/`): `samples.bin` (int16 LE), `samples.memh` (32-bit word hex, 한 줄에 하나, testbench용), `coef.txt` (16줄 정수), `truth.csv` (t, a), `meta.json`, `expected_*.csv` (형식은 I8).
+
+### 8.1 σ_y와 FIXED τ (한 곳에서만 계산)
+
+```
+  sigma_y   = sigma_in * sqrt( sum_i h[i]^2 ) / 32768      analytic, using quantized h, sigma_in = 1000
+  A         = 5 * sigma_y
+  tau_fixed = round_half_up( 4 * sigma_y )                  integer
+```
+
+- P1이 `meta.json`에 `sigma_y` (float), `A`, `tau_fixed` (int)를 쓴다. **다른 part는 다시 계산하지 않고 이 값을 읽는다**
+- NONSTAT도 σ_in = 1000 기준의 같은 값 (구간별 noise는 `noise_scale_per_page`)
+
+## 9. Coefficient 양자화
+
+```
+  h_real[i] = s[15 - i] / sum_k s[k]                    (time-reversed pulse, L1 = 1)
+  h[i]      = round_half_away( h_real[i] * 32767 )
+  while sum |h| > 32767:  h[argmax |h|] -= sign   (first index on tie)
+```
