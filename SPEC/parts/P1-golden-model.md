@@ -1,6 +1,6 @@
 # P1. Golden Model, Data, Prediction (Python)
 
-**Owner:** TBD (`OWNERS.md`)  **Block:** B6  **Interfaces:** I7, I8 (제공), 공통 상수 (제공)
+**Owner:** HJJ  **Block:** B6  **Interfaces:** I7, I8 (제공), 공통 상수 (제공)
 
 ## 목표
 

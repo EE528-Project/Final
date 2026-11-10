@@ -1,6 +1,6 @@
 # P6. Host (PC Python)
 
-**Owner:** TBD  **Block:** B5  **Interfaces:** I1 (host 쪽), I8 (사용)
+**Owner:** HJJ (T6.0과 `host/baseline/`은 LJH)  **Block:** B5  **Interfaces:** I1 (host 쪽), I8 (사용)
 
 ## 목표
 

@@ -22,3 +22,10 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
   - P4 변경 목록 보강 (HREADYOUTM2/M9 배선, PSEL에 따른 EN, sorter 주소), P4 ↔ P5 순환 의존 제거
   - OWNERS의 `hw/` 겹침 제거, HOST mode 검사 범위 명시
 - 합의: 팀 검토 전
+
+## 2026-11-10 담당 확정
+
+- P1, P2, P3, P6: HJJ. P4, P5: LJH (LJH 선택, proposal 역할과 맞춤)
+- 예외: T6.0 (`host/baseline/`)은 LJH. T5.0 firmware와 출력 형식을 맞추며 board에서 같이 반복한다
+- 실험: E2, E5, E6, E8 HJJ / E1, E4, E7, E9, E10 LJH / E3 둘 다 (sim HJJ, board LJH)
+- `OWNERS.md`, 각 part 문서 Owner 갱신

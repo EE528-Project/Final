@@ -1,6 +1,6 @@
 # P2. Flash Emulator (RTL)
 
-**Owner:** TBD  **Block:** B1  **Interfaces:** I4 (DMA port), I6 (AHB port)
+**Owner:** HJJ  **Block:** B1  **Interfaces:** I4 (DMA port), I6 (AHB port)
 
 ## 목표
 

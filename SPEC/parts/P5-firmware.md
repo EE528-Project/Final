@@ -1,6 +1,6 @@
 # P5. Firmware (RISC-V C)
 
-**Owner:** TBD  **Block:** B4  **Interfaces:** I1 (device 쪽), I2, I3, I6
+**Owner:** LJH  **Block:** B4  **Interfaces:** I1 (device 쪽), I2, I3, I6
 
 ## 목표
 

@@ -1,6 +1,6 @@
 # P3. ISP Accelerator (RTL)
 
-**Owner:** TBD  **Block:** B2  **Interfaces:** I2 (CSR), I5 (stream 입력)
+**Owner:** HJJ  **Block:** B2  **Interfaces:** I2 (CSR), I5 (stream 입력)
 
 ## 목표
 

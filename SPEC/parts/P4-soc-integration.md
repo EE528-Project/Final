@@ -1,6 +1,6 @@
 # P4. DMAC Extension, SoC Integration, Synthesis (RTL)
 
-**Owner:** TBD  **Block:** B3 + 통합  **Interfaces:** I3 (제공), I4, I5 (DMAC 쪽), I2 / I6 (연결)
+**Owner:** LJH  **Block:** B3 + 통합  **Interfaces:** I3 (제공), I4, I5 (DMAC 쪽), I2 / I6 (연결)
 
 ## 목표
 
