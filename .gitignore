@@ -72,3 +72,4 @@ results/raw/
 
 # ===== Generated vectors (python -m isp.gen && python -m isp.golden --all) =====
 vectors/
+results/fake/

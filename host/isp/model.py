@@ -138,7 +138,7 @@ def speedup_curve(ks, npages=64, baud=defs.UART_BAUD_DEFAULT, exec_="HW",
         d = predict_adaptive(k, N=npages * defs.PAGE_SAMPLES,
                              n_ev=NEV_STAT * npages / defs.FLASH_PAGES)
         tp = t_proc_hw(npages, True, c_fw) if exec_ == "HW" else t_proc_sw(npages, c_sw)
-        out.append(dict(k=k, f1=d["f1"], speedup=th / t_isp(npages, baud, tp, d["m_out"]), **d))
+        out.append({**d, "speedup": th / t_isp(npages, baud, tp, d["m_out"])})
     return out
 
 
