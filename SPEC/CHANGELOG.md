@@ -29,3 +29,10 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 예외: T6.0 (`host/baseline/`)은 LJH. T5.0 firmware와 출력 형식을 맞추며 board에서 같이 반복한다
 - 실험: E2, E5, E6, E8 HJJ / E1, E4, E7, E9, E10 LJH / E3 둘 다 (sim HJJ, board LJH)
 - `OWNERS.md`, 각 part 문서 Owner 갱신
+
+## 2026-11-11 P1 구현 (T1.1–T1.7)
+
+- `02` 7.1 예측식: P_exc에 오염 g 반영 (k → k(1+g)), c_cl을 k별 값 c_cl(k)로. E8 측정 결과로 P_D와 N_FA 예측이 seed 10개 평균과 10% 안에서 맞음 (k = 2.0–4.0)
+- `golden.py --all`이 표준 설정 외에 drop 검증용 `expected_FIXED_T0_0_1`, `expected_FIXED_T0_0_4`도 만든다 (page당 event > 64)
+- `gen.py` 위치 뽑기 규칙 확정: 난수 순서 = 위치 → noise. NONSTAT은 구간마다 t ∈ [구간 시작 + 64, 구간 끝 − 80]
+

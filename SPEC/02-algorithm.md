@@ -142,15 +142,17 @@
 ```
   s      = sqrt((pi/2 - 1) / N_eff)          relative std of sigma_hat   (N_eff from E8)
   k_eff  = k / sqrt(1 + k^2 * s^2)            CFAR loss
-  P_exc  = Q(k_eff)                           per-sample exceedance prob. (ADAPTIVE)
-  N_FA   = N * P_exc / c_cl                   c_cl = mean exceedance run length (E8)
+  P_exc  = Q( k*(1+g) / sqrt(1 + k^2 * s^2) ) per-sample exceedance prob. (ADAPTIVE)
+  N_FA   = N * P_exc / c_cl(k)                c_cl(k) = mean exceedance run length (E8)
   P_FA,ev = N_FA / N                          comparable with measured P_FA,ev (6)
   P_D    = Q( (k*(1+g) - A/sigma) / sqrt(1 + k^2 * s^2) )    g = contamination (E8)
   F1     from TP = N_ev*P_D, FP = N_FA
 ```
 
 - Q(·): 표준 정규분포의 위쪽 꼬리 확률. A/σ = 5 (STAT)
-- N_eff, c_cl, g는 **E8에서 Golden Model로 측정**해 고정한다 (출발값: N_eff ≈ 128, g ≈ 0.03)
+- N_eff, c_cl, g는 **E8에서 Golden Model로 측정**해 고정한다 (`model.py`, `results/E8_calibration.csv`). 측정값 (seed 20개): N_eff = 222.1, g = 0.023, c_cl = 5.54 / 4.71 / 4.11 / 3.49 (k = 2.0 / 2.5 / 3.0 / 3.5)
+- g는 P_D와 P_exc **둘 다**에 들어간다: pulse가 mean|y|를 (1+g)배 올려 τ 자체가 올라가기 때문 (g를 빼면 N_FA를 15–35% 과대 예측)
+- c_cl은 k에 따라 변한다 (noise run이 높은 τ에서 짧아짐). 측정 run이 100개 이상인 k만 표로 쓰고, 그 위는 c_cl(k) = c_cl(3.5)·3.5/k (측정에서 k·c_cl ≈ 11–12.5로 거의 일정)
 - FIXED mode: P_exc = Q(τ/σ_page), 즉 page의 실제 σ에 따라 달라진다 (MS5b)
 
 ### 7.2 Time
