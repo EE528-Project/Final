@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# P3 testbench runner (iverilog / vvp).
+#   hw/tb/isp/run_tb_isp_accel.sh            required set (Done when) + misc + gaps
+#   hw/tb/isp/run_tb_isp_accel.sh all        + every standard setting for N=64 and N=8
+#   hw/tb/isp/run_tb_isp_accel.sh one STAT 1 1283 64 [GAP] [MISC]   single run (MODE 1=ADAPTIVE, 0=FIXED)
+# Needs vectors: cd host && python -m isp.gen && python -m isp.golden --all
+set -u
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+RTL="$ROOT/hw/EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src/isp"
+TB="$ROOT/hw/tb/isp"
+OUT="$(mktemp -d)"
+trap 'rm -rf "$OUT"' EXIT
+
+iverilog -g2005 -Wall -Wno-sensitivity-entire-array -I "$RTL" -o "$OUT/tb.vvp" "$TB/tb_isp_accel.v" "$RTL"/isp_accel*.v || exit 1
+
+cd "$ROOT"
+NPASS=0; NFAIL=0
+run() {  # SET MODE P NPAGES GAP MISC SEED
+    local line
+    line="$(vvp -n "$OUT/tb.vvp" +VDIR=vectors +SET="$1" +MODE="$2" +P="$3" +NPAGES="$4" \
+            +GAP="$5" +MISC="$6" +SEED="$7" | grep -E '^(PASS|FAIL|FATAL|  MISMATCH)')"
+    echo "$line"
+    if echo "$line" | grep -q '^PASS'; then NPASS=$((NPASS+1)); else NFAIL=$((NFAIL+1)); fi
+}
+
+TAUF=1109   # meta.json tau_fixed (same for both sets)
+case "${1:-req}" in
+one)
+    run "$2" "$3" "$4" "$5" "${6:-0}" "${7:-0}" 1 ;;
+*)
+    for S in STAT NONSTAT; do
+        TAUF="$(python3 -c "import json,sys;print(json.load(open('vectors/$S/meta.json'))['tau_fixed'])")"
+        for G in 0 1; do
+            run $S 1 1283 64 $G 0 11
+            run $S 1 642  64 $G 0 12
+            run $S 1 1604 64 $G 0 13
+            run $S 0 "$TAUF" 64 $G 0 14
+            run $S 0 0    4  $G 0 15
+            run $S 0 0    1  $G 0 16
+            run $S 1 1283 1  $G 0 17
+        done
+        run $S 1 642 4 0 1 21
+        run $S 1 642 4 1 1 22
+        if [ "${1:-req}" = all ]; then
+            for N in 64 8; do
+                for K in 642 802 963 1123 1283 1444 1604; do run $S 1 $K $N 1 0 3$K; done
+                run $S 0 "$TAUF" $N 1 0 4$N
+            done
+        fi
+    done ;;
+esac
+echo "TOTAL: $NPASS PASS, $NFAIL FAIL"
+[ "$NFAIL" -eq 0 ]
