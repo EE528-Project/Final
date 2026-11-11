@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSD In-Storage Detection 작동 원리</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1d2330;--mute:#5b6577;--tau:#d9480f;}
+html,body{margin:0;height:100%;background:#1b1f27;overflow:hidden;
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+#stage{position:relative;flex:none;width:1600px;height:900px;background:var(--bg);color:var(--ink);
+  transform-origin:center center;border-radius:6px;overflow:hidden;}
+#top{position:absolute;left:0;top:0;width:1600px;height:64px;box-sizing:border-box;padding:0 28px;
+  display:flex;align-items:center;gap:22px;background:#fff;border-bottom:1px solid #e3e6ec;}
+#top .ttl{font-size:20px;font-weight:800;}
+#top .sc{font-size:20px;font-weight:700;color:var(--tau);}
+#dots{display:flex;gap:8px;}
+#dots button{width:34px;height:34px;border-radius:50%;border:2px solid #cbd2dc;background:#fff;
+  font-size:15px;font-weight:700;color:#5b6577;cursor:pointer;font-family:inherit;padding:0;}
+#dots button.on{background:var(--tau);border-color:var(--tau);color:#fff;}
+#dots button.done{border-color:#94a3b8;color:#1d2330;}
+#note{margin-left:auto;font-size:14px;color:#7b8494;text-align:right;}
+#prog{position:absolute;left:0;top:64px;height:4px;background:var(--tau);width:0;}
+#main{position:absolute;left:0;top:68px;width:1600px;height:660px;}
+#sv{position:absolute;left:0;top:0;width:1600px;height:660px;font-family:inherit;}
+#ov{position:absolute;left:0;top:0;width:1600px;height:660px;pointer-events:none;}
+#ov input[type=range]{position:absolute;pointer-events:auto;height:30px;margin:0;accent-color:#d9480f;cursor:pointer;}
+#cap{position:absolute;left:0;top:732px;width:1600px;height:78px;box-sizing:border-box;padding:6px 48px;
+  font-size:22px;line-height:1.5;display:flex;align-items:center;background:#fff;border-top:1px solid #e3e6ec;}
+#cap b{color:var(--tau);}
+#ctl{position:absolute;left:0;top:812px;width:1600px;height:88px;box-sizing:border-box;padding:0 48px;
+  display:flex;align-items:center;gap:14px;background:#eef1f5;}
+#ctl button,#ctl select{font-family:inherit;font-size:18px;padding:10px 20px;border-radius:10px;
+  border:1px solid #c3cad5;background:#fff;color:#1d2330;cursor:pointer;}
+#ctl button.main{background:#1d2330;color:#fff;border-color:#1d2330;min-width:150px;}
+#ctl label{font-size:18px;display:flex;align-items:center;gap:8px;}
+#ctl .hint{margin-left:auto;font-size:15px;color:#6b7280;}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="top">
+    <span class="ttl">SSD In-Storage Detection</span>
+    <span class="sc" id="scno">장면 1 / 7</span>
+    <div id="dots"></div>
+    <div id="note">EE.50078 Team 16 · 예측값은 보드 측정 전 가정 기반</div>
+  </div>
+  <div id="prog"></div>
+  <div id="main">
+    <svg id="sv" viewBox="0 0 1600 660" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="ov"></div>
+  </div>
+  <div id="cap"></div>
+  <div id="ctl">
+    <button id="bPrev">◀ 이전</button>
+    <button id="bReset">↺ 처음부터</button>
+    <button id="bPlay" class="main">❚❚ 일시정지</button>
+    <button id="bNext">다음 ▶</button>
+    <label>속도
+      <select id="sSpeed">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+        <option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+    </label>
+    <span class="hint">키보드: ← → 장면 이동 · Space 재생/일시정지</span>
+  </div>
+</div></div>
+
+<script>
+/* ===================== 공통 도구 ===================== */
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('sv'), ov=document.getElementById('ov');
+const RAW='#9aa1ad',DET='#1f9d55',FA='#d93025',MISS='#2563eb',TAU='#d9480f',NOI='#7c3aed',LINK='#b42318';
+function E(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function A(e,attrs){for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function T(p,x,y,s,o){o=o||{};return E('text',{x,y,'font-size':o.size||16,'font-weight':o.weight||400,fill:o.fill||'#1d2330','text-anchor':o.anchor||'start'},p,s);}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const ease=x=>x*x*(3-2*x);
+const lerp=(a,b,u)=>a+(b-a)*u;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function along(pts,u){let L=[],tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d;}
+  let s=clamp(u,0,1)*tot;for(let i=0;i<L.length;i++){if(s<=L[i]||i===L.length-1){const f=L[i]?Math.min(1,s/L[i]):0;return[lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)];}s-=L[i];}return pts[pts.length-1];}
+function regions(v,tauAt,pageOf){const out=[];let c=null;
+  for(let i=0;i<v.length;i++){const a=v[i]>tauAt(i);
+    if(c&&(!a||(pageOf&&pageOf(i)!==pageOf(i-1)))){out.push(c);c=null;}
+    if(a){if(!c)c={s:i,e:i,pk:i,pv:v[i]};c.e=i;if(v[i]>c.pv){c.pk=i;c.pv=v[i];}}}
+  if(c)out.push(c);return out;}
+function mkDefs(){const d=E('defs',{},svg);
+  [['mA','#7b8494',2.4],['mG',DET,5],['mR',TAU,4]].forEach(([id,c,w])=>{const m=E('marker',{id,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:w,markerHeight:w,orient:'auto-start-reverse'},d);E('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m);});
+  return d;}
+function vis(e,on){e.setAttribute('opacity',typeof on==='number'?on:(on?1:0));}
+function mark(p,x,y,kind,r){r=r||9;const g=E('g',{},p);
+  if(kind==='det'){E('circle',{cx:x,cy:y,r,fill:DET},g);T(g,x,y+r*0.45,'✓',{size:r*1.4,anchor:'middle',fill:'#fff',weight:700});}
+  else if(kind==='fa'){E('circle',{cx:x,cy:y,r,fill:FA},g);T(g,x,y+r*0.45,'✕',{size:r*1.3,anchor:'middle',fill:'#fff',weight:700});}
+  else{E('circle',{cx:x,cy:y,r,fill:'none',stroke:MISS,'stroke-width':2.5},g);}
+  return g;}
+function panel(p,x,y,w,h,fill){return E('rect',{x,y,width:w,height:h,rx:14,fill:fill||'#fff',stroke:'#dde2ea','stroke-width':1.5},p);}
+function drawPunch(p,y){
+  T(p,800,y,'One dial, k, sets both accuracy and data movement —',{size:40,weight:800,anchor:'middle'});
+  T(p,800,y+52,'and we can predict both before we run.',{size:40,weight:800,anchor:'middle'});
+  T(p,800,y+108,'손잡이 k 하나가 정확도와 전송량을 함께 정한다. 그리고 둘 다 실행 전에 예측할 수 있다.',{size:26,weight:700,anchor:'middle',fill:TAU});
+  T(p,800,y+160,"We don't compute faster. We move less.   (더 빨리 계산하는 게 아니라, 덜 옮긴다)",{size:21,anchor:'middle',fill:'#5b6577'});
+}
+
+/* ===================== Block diagram ===================== */
+function block(g,x,y,w,h,ko,en,role){const b=E('g',{},g);
+  const r=E('rect',{x,y,width:w,height:h,rx:12,fill:'#fff',stroke:'#8a93a3','stroke-width':2},b);
+  T(b,x+16,y+30,ko,{size:22,weight:800});T(b,x+16,y+52,en,{size:16,fill:'#5b6577'});
+  if(role)T(b,x+16,y+74,role,{size:14,fill:'#7b8494'});
+  return{g:b,r};}
+function hi(B,on,color){A(B.r,{stroke:on?(color||'#f59e0b'):'#8a93a3','stroke-width':on?4:2,fill:on?'#fffbeb':'#fff'});}
+const PATH_DATA=[[237,567],[330,535],[400,535],[700,535],[760,535],[860,535]];
+const PATH_RES=[[1030,450],[1030,275],[742,275]];
+const PATH_EV=[[1030,450],[1030,275],[742,275],[560,250],[550,100],[550,50]];
+const PATH_FL2CPU=[[190,450],[190,370],[550,370],[550,322]];
+function buildDiagram(g){const D={};
+  E('rect',{x:20,y:160,width:1080,height:494,rx:16,fill:'#eaf0f7',stroke:'#9aa6b8','stroke-width':2,'stroke-dasharray':'10 7'},g);
+  T(g,40,190,'FPGA = 작은 SSD (Arty-A7 100T)',{size:16,weight:700,fill:'#5b6577'});
+  const ctl=E('g',{stroke:'#94a3b8','stroke-width':2,'stroke-dasharray':'5 5',fill:'none'},g);
+  E('line',{x1:550,y1:320,x2:550,y2:370},ctl);
+  [[190,'Flash 읽기 (read)'],[550,'DMA 제어'],[910,'가속기 제어']].forEach(([x,l])=>{E('line',{x1:x,y1:370,x2:x,y2:450},ctl);T(g,x+8,418,l,{size:13,fill:'#64748b'});});
+  E('line',{x1:120,y1:370,x2:960,y2:370,stroke:'#64748b','stroke-width':6,'stroke-linecap':'round'},g);
+  T(g,130,360,'AHB bus (CPU 가 유일한 master)',{size:14,fill:'#64748b'});
+  // data path (thick)
+  E('line',{x1:340,y1:535,x2:394,y2:535,stroke:'#7b8494','stroke-width':10,'marker-end':'url(#mA)'},g);
+  E('line',{x1:700,y1:535,x2:754,y2:535,stroke:'#7b8494','stroke-width':10,'marker-end':'url(#mA)'},g);
+  T(g,370,515,'page',{size:13,anchor:'middle',fill:'#5b6577'});T(g,730,515,'stream',{size:13,anchor:'middle',fill:'#5b6577'});
+  // result path
+  E('polyline',{points:'1030,450 1030,275 746,275',fill:'none',stroke:DET,'stroke-width':3,'stroke-dasharray':'8 5','marker-end':'url(#mG)'},g);
+  T(g,762,266,'event: FIFO → 펌웨어',{size:14,fill:DET,weight:700});
+  // host + link
+  D.host=block(g,380,10,340,90,'호스트 PC','(Host, Python)','실제: Host CPU');
+  D.pipeOuter=E('rect',{x:533,y:100,width:34,height:130,rx:6,fill:'#e5e7eb',stroke:'#475569','stroke-width':2},g);
+  D.pipeFill=E('rect',{x:537,y:102,width:26,height:126,rx:4,fill:'#e5e7eb'},g);
+  T(g,582,124,'UART 링크 (Link)',{size:18,weight:800});
+  T(g,582,146,'11,520 B/s · 실제: PCIe',{size:14,fill:'#5b6577'});
+  D.cpu=block(g,360,230,380,90,'펌웨어 CPU','(RISC-V 50 MHz, Firmware)','실제: SSD controller');
+  D.flash=block(g,40,450,300,184,'플래시 에뮬레이터','(Flash Emulator)','실제: NAND flash + page register');
+  T(g,56,546,'64 page',{size:13,fill:'#5b6577'});
+  D.cells=[];for(let i=0;i<64;i++)D.cells.push(E('rect',{x:56+(i%8)*10,y:552+Math.floor(i/8)*10,width:8,height:8,fill:RAW},g));
+  T(g,150,546,'page register',{size:13,fill:'#5b6577'});
+  E('rect',{x:150,y:552,width:175,height:30,rx:4,fill:'#f1f5f9',stroke:'#64748b'},g);
+  D.preg=E('rect',{x:152,y:554,width:0,height:26,rx:3,fill:RAW},g);
+  D.tR=T(g,150,614,'⏳ tR 50 µs',{size:20,weight:800,fill:'#92400e'});vis(D.tR,0);
+  D.noTR=T(g,150,614,'✓ tR 없음',{size:20,weight:800,fill:DET});vis(D.noTR,0);
+  D.dmac=block(g,400,450,300,170,'DMA 제어기','(DMAC)','실제: 내부 data path');
+  T(g,416,560,'flash → 가속기 stream',{size:15});T(g,416,582,'1 word / cycle',{size:15,fill:'#5b6577'});
+  D.accel=block(g,760,450,300,170,'ISP 가속기','(ISP Accelerator)','실제: ISP engine');
+  T(g,776,550,'16-tap filter → SUM / τ 비교',{size:14});
+  T(g,776,574,'event FIFO (최대 64개/page)',{size:13,fill:'#5b6577'});
+  D.fifo=[];for(let i=0;i<8;i++){const r=E('rect',{x:776+i*34,y:582,width:30,height:26,rx:4,fill:'#fff',stroke:'#94a3b8'},g);const c=T(g,791+i*34,601,'✓',{size:16,anchor:'middle',fill:'#fff',weight:800});vis(c,0);D.fifo.push({r,c});}
+  D.fx=E('g',{},g);
+  return D;}
+function setPipe(D,mode,t){ // mode: 'idle'|'jam'|'ok'
+  if(mode==='jam'){const a=0.55+0.45*Math.sin(t*7);A(D.pipeFill,{fill:LINK,opacity:a});A(D.pipeOuter,{stroke:LINK,'stroke-width':4});}
+  else if(mode==='ok'){A(D.pipeFill,{fill:'#bbf7d0',opacity:1});A(D.pipeOuter,{stroke:DET,'stroke-width':4});}
+  else if(mode==='hi'){A(D.pipeFill,{fill:'#fde68a',opacity:1});A(D.pipeOuter,{stroke:'#f59e0b','stroke-width':4});}
+  else{A(D.pipeFill,{fill:'#e5e7eb',opacity:1});A(D.pipeOuter,{stroke:'#475569','stroke-width':2});}}
+
+/* ===================== 장면 1 ===================== */
+const INFO=[
+ ['① 호스트 PC (Host)','요청(DETECT)을 보내고, 받은 event 목록을','정답과 비교해 평가'],
+ ['② UART 링크 (Link)','좁은 통로: 11,520 B/s','실제 SSD 의 PCIe 역할 → 병목'],
+ ['③ 펌웨어 CPU (RISC-V)','page 마다 순서를 지휘','pass 1 결과(SUM)로 τ 계산'],
+ ['④ 플래시 에뮬레이터','256 KB 저장. 새 page 를 열면 tR 50 µs','열린 page 는 tR 없이 바로 읽힘'],
+ ['⑤ DMA 제어기 (DMAC)','flash → 가속기로 page 를 stream','(1 word/cycle)'],
+ ['⑥ ISP 가속기','16-tap filter → (pass 1) SUM 계산','(pass 2) τ 비교 → event FIFO (최대 64개/page)']];
+const S1={title:'전체 구조',dur:19,
+ cap:'실제 SSD 를 FPGA 로 흉내 냈다. PC 와 SSD 사이 통로(UART)는 <b>일부러 좁다</b>.',
+ build(){this.dg=E('g',{},svg);this.D=buildDiagram(this.dg);
+  this.pn=E('g',{},svg);panel(this.pn,1130,10,455,640);T(this.pn,1150,46,'블록과 역할',{size:22,weight:800});
+  this.items=INFO.map((it,i)=>{const gi=E('g',{},this.pn);const y=94+i*92;T(gi,1150,y,it[0],{size:19,weight:800});T(gi,1150,y+26,it[1],{size:15,fill:'#4b5563'});T(gi,1150,y+48,it[2],{size:15,fill:'#4b5563'});return gi;});
+  this.call=E('g',{},svg);E('rect',{x:585,y:166,width:300,height:46,rx:10,fill:'#fee2e2',stroke:LINK,'stroke-width':2},this.call);
+  T(this.call,600,197,'여기가 좁다: 11.5 KB/s',{size:22,weight:800,fill:LINK});
+  this.punch=E('g',{},svg);drawPunch(this.punch,230);},
+ render(t){const D=this.D,a=ease(seg(t,3,4));vis(this.punch,1-a);vis(this.dg,a);vis(this.pn,a);
+  const k=t<4?-1:Math.floor((t-4)/1.8);
+  const bl=[D.host,null,D.cpu,D.flash,D.dmac,D.accel];
+  bl.forEach((b,i)=>{if(b)hi(b,i===k);});
+  this.items.forEach((gi,i)=>vis(gi,i<=k?ease(seg(t,4+i*1.8,4.5+i*1.8)):0.0));
+  if(t>15){setPipe(D,'jam',t);}else setPipe(D,k===1?'hi':'idle',t);
+  vis(this.call,ease(seg(t,15,15.5)));}};
+
+/* ===================== 장면 2 ===================== */
+function pf2(t){if(t<0.5)return 0;if(t<5.3)return(t-0.5)/1.6;if(t<13.3)return 3+(t-5.3)/8*61;return 64;}
+const S2={title:'기존 방식 (HOST)',dur:17,
+ cap:'기존 방식 (HOST mode): flash 의 page 를 전부 link 로 보낸다. 256 KB 를 다 보내지만, <b>필요한 건 event 50 개 (약 400 B) 뿐</b>이다.',
+ build(){const g=E('g',{},svg);const D=this.D=buildDiagram(g);
+  this.q=[];for(let i=0;i<5;i++)this.q.push(E('rect',{x:510-i*24,y:202,width:20,height:20,rx:3,fill:RAW,stroke:'#475569'},D.fx));
+  this.qL=T(D.fx,402,218,'link 앞 대기',{size:14,anchor:'end',fill:LINK,weight:700});
+  this.pg=E('rect',{width:22,height:22,rx:3,fill:RAW,stroke:'#334155','stroke-width':1.5},D.fx);
+  T(D.fx,590,52,'받은 page',{size:13,fill:'#5b6577'});
+  E('rect',{x:590,y:58,width:115,height:12,fill:'#f1f5f9',stroke:'#94a3b8'},D.fx);
+  this.hb=E('rect',{x:590,y:58,width:0,height:12,fill:RAW},D.fx);
+  this.chk=T(D.fx,590,90,'✓✓✓✓✓✓✓✓ …',{size:15,fill:DET,weight:800});
+  const p=E('g',{},svg);panel(p,1130,10,455,640);
+  T(p,1150,46,'HOST mode: 다 보낸다',{size:22,weight:800});
+  T(p,1150,90,'보낸 양',{size:16,fill:'#5b6577'});this.cB=T(p,1150,136,'0 B',{size:40,weight:800});
+  T(p,1150,182,'실제 경과 (예측)',{size:16,fill:'#5b6577'});this.cT=T(p,1150,228,'0.0 s',{size:40,weight:800});
+  T(p,1150,272,'보낸 page',{size:16,fill:'#5b6577'});this.cP=T(p,1150,310,'0 / 64',{size:28,weight:700});
+  T(p,1150,350,'page 1 개 (4 KB) ≈ link 에서 0.36 s',{size:16});
+  this.ff=T(p,1150,390,'▶▶ 빨리 감기: 나머지 61 page',{size:18,weight:800,fill:TAU});
+  this.res=E('g',{},p);E('rect',{x:1145,y:418,width:425,height:216,rx:12,fill:'#f0fdf4',stroke:'#bbf7d0'},this.res);
+  T(this.res,1165,454,'PC 가 다 받은 뒤에야 detection',{size:18,weight:800});
+  T(this.res,1165,492,'보낸 것: 262,680 B (256 KB 전부)',{size:17});
+  T(this.res,1165,524,'필요한 것: event 50 개 (약 400 B)',{size:17,fill:DET,weight:800});
+  T(this.res,1165,566,'→ 대부분 버려질 data 를',{size:17});
+  T(this.res,1165,594,'   좁은 link 로 옮긴 셈',{size:17});},
+ render(t){const D=this.D,p=pf2(t),n=Math.floor(p),u=p-n,sending=t>=0.5&&p<64;
+  D.cells.forEach((c,i)=>A(c,{fill:i<n?'#f1f5f9':RAW,stroke:i<n?'#cbd5e1':'none'}));
+  hi(D.flash,sending);hi(D.cpu,sending);hi(D.host,t>13.6);
+  setPipe(D,sending?'jam':'idle',t);
+  if(sending){vis(this.pg,1);let xy;
+    if(u<0.15)xy=along(PATH_FL2CPU,u/0.15);else if(u<0.92)xy=along([[550,240],[550,95]],(u-0.15)/0.77);else xy=along([[550,95],[550,60]],(u-0.92)/0.08);
+    A(this.pg,{x:xy[0]-11,y:xy[1]-11});}else vis(this.pg,0);
+  const qn=sending?Math.min(5,63-n):0;this.q.forEach((r,i)=>vis(r,i<qn));vis(this.qL,qn>0);
+  A(this.hb,{width:115*p/64});
+  this.cB.textContent=fmt(262680*p/64)+' B';this.cT.textContent=(22.8*p/64).toFixed(1)+' s';
+  this.cP.textContent=Math.floor(p)+' / 64';
+  vis(this.ff,t>5.3&&t<13.3);vis(this.chk,ease(seg(t,13.8,14.6)));vis(this.res,ease(seg(t,14.4,15.2)));}};
+
+/* ===================== 장면 3 ===================== */
+const ZX0=890,ZX1=1560,ZN=240;
+const Yz=v=>225-(v+1100)/3100*170;
+const Xz=i=>ZX0+i/(ZN-1)*(ZX1-ZX0);
+const STEPS=[['① page 열기','tR 50 µs',0,3],['② pass 1','SUM 계산 · 20 µs',3,8],['③ τ 계산','m, τ (펌웨어)',8,11.5],['④ pass 2','tR 없음 · 20 µs',11.5,16.5],['⑤ 전송','event 만 · 8 B',16.5,19]];
+function cyc3(t){if(t<3)return 2500*seg(t,0,3);if(t<8)return 2500+1024*seg(t,3,8);if(t<11.5)return 3524+500*seg(t,8,11.5);return 4024+1024*seg(t,11.5,16.5);}
+const S3={title:'page 하나의 처리 (HW_ISP)',dur:25,
+ cap:'<b>같은 page 를 두 번 읽는다.</b>  두 번째는 SSD 안에서만 일어나서 거의 공짜다.',
+ build(){const g=E('g',{transform:'translate(8,4) scale(0.75)'},svg);const D=this.D=buildDiagram(g);
+  // 설명용 파형
+  const r=rng(7),v=[];for(let i=0;i<ZN;i++)v.push(clamp(gauss(r)*277,-940,940));
+  [[62,1720],[168,1560]].forEach(([c,Am])=>{[0.25,0.6,1,0.6,0.25].forEach((w,j)=>{v[c+j-2]=v[c+j-2]*0.3+Am*w;});});
+  this.ev=regions(v,()=>1127);
+  // particles & tokens
+  this.parts=[];for(let j=0;j<6;j++)this.parts.push(E('rect',{width:16,height:16,rx:3,fill:RAW,stroke:'#475569'},D.fx));
+  this.sumTok=E('g',{},D.fx);E('circle',{cx:0,cy:0,r:20,fill:NOI},this.sumTok);T(this.sumTok,0,5,'SUM',{size:14,anchor:'middle',fill:'#fff',weight:800});
+  this.evTok=this.ev.map(()=>{const k=E('g',{},D.fx);E('rect',{x:-22,y:-14,width:44,height:28,rx:5,fill:DET},k);T(k,0,6,'8 B',{size:15,anchor:'middle',fill:'#fff',weight:800});return k;});
+  // zoom panel
+  const z=E('g',{},svg);panel(z,860,10,725,322);
+  T(z,880,40,'가속기 안: page 0 의 filter 출력 y[n]',{size:19,weight:800});
+  T(z,1565,40,'설명용 파형',{size:14,anchor:'end',fill:'#9ca3af'});
+  E('line',{x1:ZX0,y1:Yz(0),x2:ZX1,y2:Yz(0),stroke:'#cbd5e1'},z);
+  const cp=E('clipPath',{id:'cz'},svg.querySelector('defs'));this.clip=E('rect',{x:ZX0-4,y:46,width:0,height:262},cp);
+  const wg=E('g',{'clip-path':'url(#cz)'},z);
+  let d='';v.forEach((y,i)=>{d+=(i?'L':'M')+Xz(i).toFixed(1)+' '+Yz(y).toFixed(1);});
+  E('path',{d,fill:'none',stroke:'#334155','stroke-width':1.6},wg);
+  v.forEach((y,i)=>{const h=Math.min(52,Math.abs(y)/1000*48);E('rect',{x:Xz(i)-1,y:300-h,width:2.2,height:h,fill:NOI,opacity:0.7},wg);});
+  T(z,880,322,'|y| 를 더해 SUM',{size:15,fill:NOI,weight:700});
+  this.sumT=T(z,1565,322,'SUM = 0',{size:18,anchor:'end',fill:NOI,weight:800});
+  this.tauL=E('line',{x1:ZX0,x2:ZX1,y1:55,y2:55,stroke:TAU,'stroke-width':3},z);
+  this.tauT=T(z,ZX1,50,'τ = 1127',{size:17,anchor:'end',fill:TAU,weight:800});
+  this.cur=E('line',{x1:ZX0,x2:ZX0,y1:50,y2:305,stroke:DET,'stroke-width':2,'stroke-dasharray':'4 3'},z);
+  this.mk=this.ev.map(e=>mark(z,Xz(e.pk),Yz(e.pv)-16,'det',10));
+  // info box
+  const ib=E('g',{},svg);panel(ib,860,342,725,150);
+  this.el=T(ib,880,374,'',{size:19,weight:800});
+  this.L=[0,1,2].map(i=>T(ib,880,408+i*30,'',{size:18}));
+  // event list / comparison
+  this.lst=E('g',{},svg);panel(this.lst,860,502,725,153);
+  T(this.lst,880,532,'event FIFO → link (event 만 전송)',{size:18,weight:800});
+  this.rows=this.ev.map((e,i)=>T(this.lst,880,564+i*28,'✓ event (pos '+Math.round(e.pk*2048/ZN)+', peak '+fmt(e.pv)+') · 8 B',{size:17,fill:DET,weight:700}));
+  const nb=this.ev.length*8;
+  this.sendT=T(this.lst,880,636,'event '+this.ev.length+' 개 × 8 B = '+nb+' B → link 약 '+(nb/11520*1000).toFixed(1)+' ms (예측)',{size:17,weight:700});
+  this.cmp=E('g',{},svg);panel(this.cmp,860,502,725,153);
+  T(this.cmp,880,532,'같은 page 하나: 두 가지 비용',{size:18,weight:800});
+  T(this.cmp,880,568,'pass 2 추가 비용 (SSD 내부)',{size:16});
+  this.b1=E('rect',{x:1140,y:555,width:3,height:18,fill:DET},this.cmp);T(this.cmp,1152,569,'20 µs',{size:16,weight:800,fill:DET});
+  T(this.cmp,880,602,'page 를 link 로 보내면',{size:16});
+  this.b2=E('rect',{x:1140,y:589,width:0,height:18,fill:LINK},this.cmp);this.b2T=T(this.cmp,1140,603,'0.36 s',{size:16,weight:800,fill:LINK});
+  T(this.cmp,880,640,'약 18000 배 차이 → 싼 내부 bandwidth 로 비싼 link bandwidth 를 아낀다',{size:16,weight:800,fill:TAU});
+  // steps + cycle bar
+  this.chips=STEPS.map((s,i)=>{const cg=E('g',{},svg);const r=E('rect',{x:20+i*166,y:506,width:156,height:60,rx:10,fill:'#fff',stroke:'#cbd2dc','stroke-width':2},cg);
+    T(cg,32+i*166,532,s[0],{size:18,weight:800});T(cg,32+i*166,555,s[1],{size:14,fill:'#5b6577'});return{r};});
+  const bar=[['tR 2500',2500,'#cbd5e1'],['pass 1 · 1024',1024,'#ddd6fe'],['FW 500*',500,'#fef3c7'],['pass 2 · 1024',1024,'#bbf7d0']];
+  let x=20;bar.forEach(([l,c,col])=>{const w=c/5048*816;E('rect',{x,y:582,width:w,height:30,fill:col,stroke:'#fff'},svg);T(svg,x+w/2,602,l,{size:13,anchor:'middle',weight:700});x+=w;});
+  this.cm=E('line',{x1:20,x2:20,y1:576,y2:618,stroke:TAU,'stroke-width':3},svg);
+  T(svg,20,640,'page 하나 ≈ 5048 cycle ≈ 101 µs (예측) · * 펌웨어 500 cycle/page 는 가정',{size:14,fill:'#5b6577'});},
+ render(t){const D=this.D;
+  const st=STEPS.findIndex(s=>t<s[3]);const si=st<0?5:st;
+  this.chips.forEach((c,i)=>A(c.r,{stroke:i===si?'#f59e0b':(i<si?'#86efac':'#cbd2dc'),fill:i===si?'#fffbeb':(i<si?'#f0fdf4':'#fff'),'stroke-width':i===si?4:2}));
+  const cy=cyc3(t);this.el.textContent='실제 경과 (예측): '+(cy/50).toFixed(1)+' µs · '+fmt(cy)+' cycle';
+  A(this.cm,{x1:20+cy/5048*816,x2:20+cy/5048*816});
+  hi(D.flash,t<3);hi(D.dmac,(t>=3&&t<8)||(t>=11.5&&t<16.5));hi(D.accel,(t>=3&&t<8)||(t>=11.5&&t<19));hi(D.cpu,(t>=8&&t<11.5)||(t>=16.5&&t<19));hi(D.host,t>=17.8&&t<19.5);
+  A(D.preg,{width:171*ease(seg(t,0.3,2.8))});vis(D.tR,t<3);vis(D.noTR,t>=11.5&&t<16.5);
+  const flow=(t>=3&&t<8)||(t>=11.5&&t<16.5);
+  this.parts.forEach((r,j)=>{if(!flow){vis(r,0);return;}vis(r,1);const xy=along(PATH_DATA,((t*0.5)+j/6)%1);A(r,{x:xy[0]-8,y:xy[1]-8});});
+  // pass 1 waveform + SUM
+  const w1=seg(t,3.3,7.8);A(this.clip,{width:(ZX1-ZX0+8)*w1});
+  this.sumT.textContent='SUM = '+fmt(461008*w1);
+  if(t>=8&&t<9.4){vis(this.sumTok,1);const xy=along(PATH_RES,seg(t,8,9.2));A(this.sumTok,{transform:'translate('+xy[0]+','+xy[1]+')'});}else vis(this.sumTok,0);
+  // tau line
+  const ty=lerp(55,Yz(1127),ease(seg(t,10,11)));vis(this.tauL,t>=9.8);vis(this.tauT,t>=10.8);A(this.tauL,{y1:ty,y2:ty});A(this.tauT,{y:ty-6});
+  // info lines
+  let L=['','',''];
+  if(t<3)L=['page 0 을 처음 연다 → page register 에 채운다','tR = 2500 cycle = 50 µs (flash 지연)',''];
+  else if(t<8)L=['pass 1: DMAC 가 page 를 가속기로 stream (1024 cycle)','가속기는 y 를 계산하며 SUM = Σ|y| 만 모은다',''];
+  else{L=[t>=9.2?'m = SUM / 2048 = 461,008 / 2048 = 225':'',t>=10?'τ = K × m / 256 = 1283 × 225 / 256 = 1127':'',t>=10.8?'K = k·√(π/2)·256 (k = 4 → 1283)  ⇒  τ ≈ k·σ̂':''];}
+  this.L.forEach((e,i)=>{e.textContent=L[i];A(e,{fill:t>=8?(i===0?NOI:TAU):'#1d2330','font-weight':t>=8?800:400});});
+  // pass 2 cursor + events
+  const cu=seg(t,11.8,16.2);const cx=ZX0+(ZX1-ZX0)*cu;vis(this.cur,t>=11.8&&t<16.5);A(this.cur,{x1:cx,x2:cx});
+  this.ev.forEach((e,i)=>{const got=t>=11.8&&cx>=Xz(e.e);vis(this.mk[i],got);vis(this.rows[i],got);
+    const inFifo=got&&t<16.5;A(D.fifo[i].r,{fill:inFifo?DET:'#fff'});vis(D.fifo[i].c,inFifo);
+    const u=seg(t,16.5+i*0.3,18.2+i*0.3);if(u>0&&u<1){vis(this.evTok[i],1);const xy=along(PATH_EV,u);A(this.evTok[i],{transform:'translate('+xy[0]+','+xy[1]+')'});}else vis(this.evTok[i],0);});
+  setPipe(D,t>=16.5&&t<19?'ok':'idle',t);
+  vis(this.sendT,t>=16.5);
+  const c=ease(seg(t,19,19.6));vis(this.cmp,c);vis(this.lst,1-c);
+  const b=ease(seg(t,19.6,21.5));A(this.b2,{width:330*b});A(this.b2T,{x:1150+330*b});}};
+
+/* ===================== 장면 4 ===================== */
+const S4={title:'64 page 경주',dur:17,
+ cap:'계산을 빨리 하는 게 아니다. <b>덜 옮긴다.</b>  (We don\'t compute faster. We move less.)',
+ build(){const r=rng(42);this.evp=[];for(let i=0;i<42;i++)this.evp.push(Math.floor(r()*64));this.evp.sort((a,b)=>a-b);
+  const lane=(y0,title,proc,sub1,sub2,hostSub)=>{const L={};panel(svg,20,y0,1565,300);
+   T(svg,40,y0+36,title,{size:22,weight:800});
+   L.cells=[];for(let i=0;i<64;i++)L.cells.push(E('rect',{x:50+(i%8)*21,y:y0+62+Math.floor(i/8)*21,width:18,height:18,rx:2,fill:RAW},svg));
+   T(svg,50,y0+250,'flash 64 page',{size:14,fill:'#5b6577'});
+   E('line',{x1:228,y1:y0+145,x2:254,y2:y0+145,stroke:'#7b8494','stroke-width':6,'marker-end':'url(#mA)'},svg);
+   L.box=E('rect',{x:262,y:y0+95,width:180,height:100,rx:12,fill:'#fff',stroke:'#8a93a3','stroke-width':2},svg);
+   T(svg,278,y0+128,proc,{size:20,weight:800});T(svg,278,y0+154,sub1,{size:14,fill:'#5b6577'});T(svg,278,y0+176,sub2,{size:14,fill:'#5b6577'});
+   L.pipe=E('rect',{x:470,y:y0+133,width:620,height:24,rx:8,fill:'#e5e7eb',stroke:'#475569','stroke-width':2},svg);
+   T(svg,780,y0+122,'UART link 11.5 KB/s',{size:15,anchor:'middle',fill:'#5b6577',weight:700});
+   E('rect',{x:1110,y:y0+95,width:180,height:100,rx:12,fill:'#fff',stroke:'#8a93a3','stroke-width':2},svg);
+   T(svg,1126,y0+130,'호스트 PC',{size:20,weight:800});T(svg,1126,y0+156,hostSub,{size:14,fill:'#5b6577'});
+   T(svg,1315,y0+80,'보낸 양',{size:15,fill:'#5b6577'});L.cB=T(svg,1315,y0+118,'0 B',{size:32,weight:800});
+   T(svg,1315,y0+160,'실제 경과 (예측)',{size:15,fill:'#5b6577'});L.cT=T(svg,1315,y0+198,'0 s',{size:32,weight:800});
+   L.st=T(svg,1315,y0+240,'',{size:19,weight:800});L.fx=E('g',{},svg);return L;};
+  this.A=lane(10,'HOST mode — raw page 전부를 link 로 보낸다','펌웨어 CPU','page 를 그대로','link 로 전달','detection 은 여기서');
+  this.B=lane(335,'HW_ISP mode — SSD 안에서 detection, event 만 보낸다','ISP 가속기','2-pass detection','page 당 ≈ 101 µs','event 만 받음');
+  this.tr=[];for(let i=0;i<4;i++)this.tr.push(E('rect',{width:18,height:18,rx:3,fill:RAW,stroke:'#334155',y:146},this.A.fx));
+  this.evd=this.evp.map(()=>mark(this.B.fx,0,480,'det',8));
+  this.ban=E('g',{},svg);E('rect',{x:470,y:186,width:620,height:96,rx:16,fill:'#fff',stroke:TAU,'stroke-width':3},this.ban);
+  T(this.ban,780,234,'speedup ≈ 386 배 (예측)',{size:40,weight:800,anchor:'middle',fill:TAU});
+  T(this.ban,780,266,'22.8 s → 0.059 s · 262,680 B → 약 655 B',{size:18,anchor:'middle'});
+  T(svg,1580,652,'화면 속도는 보기 좋게 조정 · 실제 시간은 숫자로 (예측값)',{size:13,anchor:'end',fill:'#7b8494'});},
+ render(t){const A_=this.A,B=this.B;
+  const p2=68*seg(t,0.3,14.3),p=Math.min(64,p2);
+  A_.cells.forEach((c,i)=>A(c,{fill:i<Math.floor(p)?'#f1f5f9':RAW}));
+  const jam=t>=0.3&&p2<68;A(A_.pipe,{fill:jam?LINK:'#e5e7eb',opacity:jam?0.55+0.35*Math.sin(t*7):1,stroke:jam?LINK:'#475569'});
+  this.tr.forEach((r,j)=>{const i=Math.floor(p2)-j;const f=(p2-i)/4;if(i<0||i>63||f>=1||!jam){vis(r,0);return;}vis(r,1);A(r,{x:470+f*600});});
+  A_.cB.textContent=fmt(262680*p/64)+' B';A_.cT.textContent=(22.8*p/64).toFixed(1)+' s';
+  A_.st.textContent=p2>=68?'완료 ✓':(t>0.3?'link 에서 대기 중…':'');A(A_.st,{fill:p2>=68?DET:LINK});
+  const q=64*seg(t,0.3,2.3);
+  B.cells.forEach((c,i)=>A(c,{fill:i<Math.floor(q)?'#f1f5f9':RAW}));
+  A(B.box,{stroke:t>0.3&&q<64?'#f59e0b':'#8a93a3','stroke-width':t>0.3&&q<64?4:2});
+  this.evp.forEach((pg,i)=>{const td=0.3+pg/64*2+i*0.004;const f=(t-td)/0.6;const g=this.evd[i];
+    if(f<0||f>=1){vis(g,0);return;}vis(g,1);g.setAttribute('transform','translate('+(470+f*620)+',0)');});
+  B.cB.textContent=(q>=64?'약 ':'')+fmt(655*q/64)+' B';B.cT.textContent=(0.059*q/64).toFixed(3)+' s';
+  B.st.textContent=t>=3?'완료 ✓ (HOST 는 아직 '+(22.8*p/64).toFixed(1)+' s)':'';A(B.st,{fill:DET});
+  if(p2>=68)B.st.textContent='완료 ✓';
+  vis(this.ban,ease(seg(t,14.5,15.3)));}};
+
+/* ===================== 장면 5 ===================== */
+const S5={title:'고정 τ vs ADAPTIVE',dur:12.5,
+ cap:'같은 숫자 1109 도 noise 가 2 배면 2σ 밖에 안 된다. <b>ADAPTIVE 는 매 page \'noise 의 k 배\' 를 유지한다.</b> ',
+ build(){const r=rng(55),PER=40,N=64*PER,SIG=[277,554,139,277];const pg=i=>Math.floor(i/PER);
+  const v=[];for(let i=0;i<N;i++)v.push(gauss(r)*SIG[Math.floor(pg(i)/16)]);
+  const P=[];while(P.length<52){const c=10+Math.floor(r()*(N-20));if(P.every(q=>Math.abs(q-c)>14))P.push(c);}
+  const amp=P.map(()=>1400+gauss(r)*150);
+  P.forEach((c,k)=>[0.25,0.6,1,0.6,0.25].forEach((w,j)=>{v[c+j-2]=v[c+j-2]*(j===2?0.3:0.6)+amp[k]*w;}));
+  const tauA=[];for(let j=0;j<64;j++){let s=0;const sg=SIG[Math.floor(j/16)];for(let i=0;i<300;i++)s+=Math.abs(gauss(r)*sg);tauA.push(4*Math.sqrt(Math.PI/2)*s/300);}
+  tauA[0]=1127;tauA[16]=2145;tauA[32]=606;
+  const X0=80,X1=1170,X=i=>X0+i/(N-1)*(X1-X0);this.X0=X0;this.X1=X1;
+  const mkY=(top,bot)=>val=>bot-(val+2300)/5000*(bot-top);
+  const evF=regions(v,()=>1109),evA=regions(v,i=>tauA[pg(i)],pg);
+  const cls=ev=>ev.map(e=>({...e,tr:P.some(q=>q>=e.s-2&&q<=e.e+2)}));
+  this.sets=[];
+  [[10,'FIXED: τ = 1109 고정',70,292,cls(evF),null],[320,'ADAPTIVE (k = 4): page 마다 τ = k·σ̂',372,598,cls(evA),tauA]].forEach(([y0,ttl,top,bot,ev,ta],pi)=>{
+   const Y=mkY(top,bot);panel(svg,20,y0,1160,292);
+   for(let s=0;s<4;s++){E('rect',{x:X(s*16*PER),y:top,width:(X1-X0)/4,height:bot-top,fill:s===1?'#fee2e2':(s===2?'#ede9fe':'#f8fafc'),opacity:0.7},svg);}
+   T(svg,36,y0+(pi?30:28),ttl,{size:19,weight:800,fill:pi?DET:'#1d2330'});
+   if(pi===0)['×1 (σ 277)','×2 (σ 554)','×0.5 (σ 139)','×1 (σ 277)'].forEach((l,s)=>T(svg,X((s+0.5)*16*PER),y0+52,'noise '+l,{size:15,anchor:'middle',fill:s===1?FA:'#5b6577',weight:700}));
+   E('line',{x1:X0,x2:X1,y1:Y(0),y2:Y(0),stroke:'#cbd5e1'},svg);
+   const cid='c5_'+pi,cp=E('clipPath',{id:cid},svg.querySelector('defs'));const cr=E('rect',{x:X0-2,y:top-30,width:0,height:bot-top+40},cp);
+   const wg=E('g',{'clip-path':'url(#'+cid+')'},svg);
+   let d='';v.forEach((y,i)=>{d+=(i?'L':'M')+X(i).toFixed(1)+' '+clamp(Y(y),top,bot).toFixed(1);});
+   E('path',{d,fill:'none',stroke:'#475569','stroke-width':1},wg);
+   if(!ta){E('line',{x1:X0,x2:X1,y1:Y(1109),y2:Y(1109),stroke:TAU,'stroke-width':3},svg);T(svg,X1-4,Y(1109)-8,'τ = 1109 (고정)',{size:16,anchor:'end',fill:TAU,weight:800});}
+   else{let sd='';for(let j=0;j<64;j++){const y=Y(ta[j]).toFixed(1);sd+=(j?'L':'M')+X(j*PER).toFixed(1)+' '+y+' L'+X((j+1)*PER-1).toFixed(1)+' '+y;}
+     E('path',{d:sd,fill:'none',stroke:TAU,'stroke-width':3},wg);
+     [[0,'τ ≈ 1127'],[16,'τ ≈ 2145'],[32,'τ ≈ 606']].forEach(([j,l])=>T(wg,X(j*PER)+6,Y(ta[j])-8,l,{size:16,fill:TAU,weight:800}));}
+   const items=[];
+   ev.forEach(e=>items.push({x:X(e.pk),g:mark(svg,X(e.pk),Math.max(top+8,Y(e.pv)-12),e.tr?'det':'fa',6.5),fa:!e.tr}));
+   P.forEach((c,k)=>{if(!ev.some(e=>e.tr&&c>=e.s-2&&c<=e.e+2))items.push({x:X(c),g:mark(svg,X(c),Math.max(top+8,Y(amp[k])-12),'miss',6.5),miss:true});});
+   this.sets.push({cr,items,nEv:ev.length});});
+  ['page 0–15','page 16–31','page 32–47','page 48–63'].forEach((l,s)=>T(svg,X((s+0.5)*16*PER),632,l,{size:15,anchor:'middle',fill:'#5b6577'}));
+  this.cur=E('line',{x1:X0,x2:X0,y1:20,y2:610,stroke:'#334155','stroke-width':2,'stroke-dasharray':'4 4'},svg);
+  // right panel
+  panel(svg,1195,10,390,120,'#fff7ed');T(svg,1213,40,'FIXED 보고 event',{size:18,weight:800});
+  this.cF=T(svg,1213,104,'0',{size:46,weight:800,fill:FA});T(svg,1345,104,'(진짜 52)',{size:20,fill:'#5b6577'});
+  panel(svg,1195,140,390,120,'#f0fdf4');T(svg,1213,170,'ADAPTIVE (k = 4) 보고 event',{size:18,weight:800});
+  this.cA=T(svg,1213,234,'0',{size:46,weight:800,fill:DET});T(svg,1345,234,'(진짜 52)',{size:20,fill:'#5b6577'});
+  panel(svg,1195,270,390,380);T(svg,1213,300,'구간별 τ / σ',{size:18,weight:800});
+  [['page',1213],['배율',1300],['FIXED',1380],['ADAPTIVE',1470]].forEach(([l,x])=>T(svg,x,330,l,{size:15,fill:'#5b6577',weight:700}));
+  [['0–15','×1','4','4.07'],['16–31','×2','2','3.87'],['32–47','×0.5','8','4.37'],['48–63','×1','4','≈ 4']].forEach((row,i)=>{const y=362+i*32;
+   T(svg,1213,y,row[0],{size:17});T(svg,1300,y,row[1],{size:17});T(svg,1380,y,row[2],{size:17,weight:800,fill:row[2]==='2'?FA:'#1d2330'});T(svg,1470,y,row[3],{size:17,weight:800,fill:DET});});
+  T(svg,1213,510,'×2 구간 FIXED 의 false alarm 확률/sample',{size:15,fill:'#5b6577'});
+  T(svg,1213,538,'3.2×10⁻⁵ → 2.3×10⁻² (약 700배)',{size:18,weight:800,fill:FA});
+  mark(svg,1222,580,'det',9);T(svg,1238,586,'detection',{size:15});mark(svg,1340,580,'fa',9);T(svg,1356,586,'false alarm',{size:15});
+  mark(svg,1222,614,'miss',9);T(svg,1238,620,'miss (놓친 pulse) · 파형은 설명용',{size:15});},
+ render(t){const cx=this.X0+(this.X1-this.X0)*seg(t,0.5,10.5);
+  A(this.cur,{x1:cx,x2:cx});vis(this.cur,t>0.5&&t<10.5);
+  const cnt=[];this.sets.forEach(s=>{A(s.cr,{width:cx-this.X0+4});let n=0;s.items.forEach(it=>{const on=it.x<=cx&&t>0.5;vis(it.g,on);if(on&&!it.miss)n++;});cnt.push(s.nEv?n/s.nEv:0);});
+  this.cF.textContent=Math.round(170*cnt[0]);this.cA.textContent=Math.round(37*cnt[1]);}};
+
+/* ===================== 장면 6 ===================== */
+const KT=[{k:2,pd:.998,nfa:494,ev:544,f1:.17,sp:53},{k:2.5,pd:.992,nfa:155.5,ev:205,f1:.39,sp:118},{k:3,pd:.972,nfa:38.5,ev:87,f1:.71,sp:223},{k:3.5,pd:.919,nfa:7.9,ev:54,f1:.89,sp:320},{k:4,pd:.813,nfa:1.3,ev:42,f1:.88,sp:386},{k:4.5,pd:.65,nfa:0.2,ev:33,f1:.79,sp:465},{k:5,pd:.456,nfa:0.0,ev:23,f1:.63,sp:605}];
+const pdf=(x,m)=>Math.exp(-(x-m)*(x-m)/2)/Math.sqrt(2*Math.PI);
+const S6={title:'손잡이 k',dur:13,
+ cap:'k 를 내리면 진짜를 더 잡지만 가짜도 늘어 더 많이 보낸다. <b>이 관계를 실행 전에 식으로 예측한다.</b> ',
+ build(){this.manual=false;this.idx=0;this.disp={...KT[0]};
+  const X=s=>60+(s+4)/13*680,Y=p=>380-p/0.42*290;this.X=X;this.Y=Y;
+  panel(svg,20,10,750,640);
+  T(svg,40,42,'noise 와 pulse 의 분포 (설명용)',{size:19,weight:800});
+  T(svg,40,68,'noise 평균 0 · pulse 평균 5σ · τ = kσ',{size:15,fill:'#5b6577'});
+  this.red=E('path',{fill:FA,opacity:0.55},svg);this.blue=E('path',{fill:MISS,opacity:0.45},svg);
+  ['0','5'].forEach(m=>{let d='';for(let s=-4;s<=9.001;s+=0.05)d+=(d?'L':'M')+X(s).toFixed(1)+' '+Y(pdf(s,+m)).toFixed(1);E('path',{d,fill:'none',stroke:m==='0'?'#475569':'#1d2330','stroke-width':2.5},svg);});
+  E('line',{x1:X(-4),x2:X(9),y1:Y(0),y2:Y(0),stroke:'#94a3b8','stroke-width':1.5},svg);
+  [0,5].forEach(s=>T(svg,X(s),Y(0)+22,s?'5σ':'0',{size:15,anchor:'middle',fill:'#5b6577'}));
+  T(svg,X(0),Y(0.4)-12,'noise 만',{size:16,anchor:'middle',weight:700});T(svg,X(5),Y(0.4)-12,'pulse 있음',{size:16,anchor:'middle',weight:700});
+  this.tl=E('line',{y1:Y(0.42),y2:Y(0),stroke:TAU,'stroke-width':3.5},svg);this.tlT=T(svg,0,Y(0)+46,'τ = kσ',{size:16,anchor:'middle',fill:TAU,weight:800});
+  mark(svg,60,425,'fa',9);T(svg,76,431,'빨간 넓이 = false alarm',{size:15});mark(svg,320,425,'miss',9);T(svg,336,431,'파란 넓이 = miss',{size:15});
+  this.kT=T(svg,400,480,'k = 2.0',{size:32,anchor:'middle',fill:TAU,weight:800});
+  KT.forEach((r,i)=>T(svg,80+i*640/6,548,r.k.toFixed(1),{size:16,anchor:'middle',fill:'#5b6577'}));
+  T(svg,40,590,'예측 vs 측정 (golden), N_FA (k = 2 / 2.5 / 3 / 3.5 / 4):',{size:15,fill:'#5b6577'});
+  T(svg,40,616,'예측 494 / 155 / 38 / 7.9 / 1.3   vs   측정 488 / 148 / 36 / 7.2 / 1.1',{size:15,weight:700});
+  T(svg,40,640,'speedup 은 예측값 (보드 측정 전) · 표의 단계만 사용 (보간 없음)',{size:13,fill:'#7b8494'});
+  const sl=document.createElement('input');sl.type='range';sl.min=0;sl.max=6;sl.step=1;sl.value=0;
+  Object.assign(sl.style,{left:'68px',top:'496px',width:'664px'});ov.appendChild(sl);this.sl=sl;
+  sl.addEventListener('input',()=>{this.manual=true;this.idx=+sl.value;});
+  // cards
+  const CD=[['pd','P_D','(detection)',DET,1],['nfa','N_FA','(false alarm)',FA,494],['ev','보고 event 수','(= 전송량)','#475569',544],['f1','F1','(정확도)','#1d2330',1],['sp','speedup','(예측)',TAU,605]];
+  this.cards=CD.map(([key,l1,l2,col,mx],i)=>{const x=790+i*159;panel(svg,x,10,150,150);
+   T(svg,x+14,38,l1,{size:17,weight:800});T(svg,x+14,58,l2,{size:14,fill:'#5b6577'});
+   const vt=T(svg,x+14,108,'',{size:32,weight:800,fill:col});E('rect',{x:x+14,y:128,width:122,height:12,rx:3,fill:'#eef1f5'},svg);
+   const b=E('rect',{x:x+14,y:128,width:0,height:12,rx:3,fill:col},svg);return{key,vt,b,mx};});
+  // scatter
+  panel(svg,790,172,795,478);
+  T(svg,810,204,'F1 (정확도) vs speedup (예측) — 점 7 개 = k 7 단계',{size:18,weight:800});
+  const SX=f=>860+f*680,SY=s=>560-s/650*320;this.SX=SX;this.SY=SY;
+  E('line',{x1:860,x2:1540,y1:560,y2:560,stroke:'#94a3b8'},svg);E('line',{x1:860,x2:860,y1:230,y2:560,stroke:'#94a3b8'},svg);
+  [0,0.5,1].forEach(f=>T(svg,SX(f),582,f.toFixed(1),{size:14,anchor:'middle',fill:'#5b6577'}));
+  [0,200,400,600].forEach(s=>T(svg,850,SY(s)+5,String(s),{size:14,anchor:'end',fill:'#5b6577'}));
+  T(svg,1540,604,'F1 →',{size:14,anchor:'end',fill:'#5b6577'});T(svg,870,240,'↑ speedup',{size:14,fill:'#5b6577'});
+  E('polyline',{points:KT.map(r=>SX(r.f1)+','+SY(r.sp)).join(' '),fill:'none',stroke:'#cbd5e1','stroke-width':2,'stroke-dasharray':'5 4'},svg);
+  this.pts=KT.map(r=>{const c=E('circle',{cx:SX(r.f1),cy:SY(r.sp),r:7,fill:'#94a3b8'},svg);T(svg,SX(r.f1)+12,SY(r.sp)-8,'k='+r.k.toFixed(1),{size:14,fill:'#5b6577'});return c;});
+  this.ring=E('circle',{r:16,fill:'none',stroke:TAU,'stroke-width':4},svg);
+  T(svg,1187,630,'k 하나가 정확도와 속도를 함께 정한다',{size:20,anchor:'middle',weight:800,fill:TAU});},
+ tick(dt){const tg=KT[this.idx],f=1-Math.exp(-dt*9);for(const k in tg)this.disp[k]+= (tg[k]-this.disp[k])*f;},
+ render(t){if(!this.manual){const i=t<11.2?Math.min(6,Math.floor(t/1.6)):(t>=12?4:6);this.idx=i;}
+  if(+this.sl.value!==this.idx)this.sl.value=this.idx;
+  const d=this.disp,tg=KT[this.idx],X=this.X,Y=this.Y,k=d.k;
+  let rd='M'+X(k)+' '+Y(0);for(let s=k;s<=9.001;s+=0.05)rd+='L'+X(s).toFixed(1)+' '+Y(pdf(s,0)).toFixed(1);rd+='L'+X(9)+' '+Y(0)+'Z';A(this.red,{d:rd});
+  let bd='M'+X(-4)+' '+Y(0);for(let s=-4;s<=k;s+=0.05)bd+='L'+X(s).toFixed(1)+' '+Y(pdf(s,5)).toFixed(1);bd+='L'+X(k)+' '+Y(0)+'Z';A(this.blue,{d:bd});
+  A(this.tl,{x1:X(k),x2:X(k)});A(this.tlT,{x:X(k)});
+  this.kT.textContent='k = '+tg.k.toFixed(1)+'  →  τ ≈ '+tg.k.toFixed(1)+'σ';
+  this.cards.forEach(c=>{const v=d[c.key],tv=tg[c.key];let s;
+   if(c.key==='pd')s=v.toFixed(3);else if(c.key==='f1')s=v.toFixed(2);else if(c.key==='nfa')s=(tv<10||!Number.isInteger(tv))?v.toFixed(1):fmt(v);else s=fmt(v);
+   c.vt.textContent=s+(c.key==='sp'?'×':'');A(c.b,{width:122*clamp(v/c.mx,0,1)});});
+  this.pts.forEach((p,i)=>A(p,{fill:i===this.idx?TAU:'#94a3b8',r:i===this.idx?9:7}));
+  A(this.ring,{cx:this.SX(d.f1),cy:this.SY(d.sp)});}};
+
+/* ===================== 장면 7 ===================== */
+const LS=[{l:'11.5 KB/s',b:'115200 baud',v:11.5e3,sp:386,s:'386'},{l:'92 KB/s',b:'921600 baud',v:92e3,sp:219,s:'219'},{l:'1 MB/s',b:'',v:1e6,sp:37.6,s:'37.6'},{l:'10 MB/s',b:'',v:1e7,sp:4.5,s:'4.5'},{l:'100 MB/s',b:'',v:1e8,sp:0.9,s:'0.90'},{l:'1 GB/s',b:'',v:1e9,sp:0.54,s:'0.54'}];
+const S7={title:'link 속도와 요약',dur:17,
+ cap:'link 가 device 보다 충분히 좁을 때만 이긴다. <b>이 경계도 예측한다.</b> ',
+ build(){this.manual=false;this.idx=0;this.h=6;
+  panel(svg,20,10,945,300);T(svg,40,42,'link 가 빨라지면? (k = 4)',{size:20,weight:800});
+  E('rect',{x:50,y:90,width:150,height:100,rx:12,fill:'#fff',stroke:'#8a93a3','stroke-width':2},svg);T(svg,66,132,'SSD',{size:20,weight:800});T(svg,66,158,'(ISP)',{size:15,fill:'#5b6577'});
+  E('rect',{x:780,y:90,width:150,height:100,rx:12,fill:'#fff',stroke:'#8a93a3','stroke-width':2},svg);T(svg,796,132,'호스트 PC',{size:20,weight:800});
+  this.pipe=E('rect',{x:200,width:580,rx:6,stroke:'#475569','stroke-width':2},svg);
+  this.pp=[];const r=rng(9);for(let j=0;j<14;j++)this.pp.push({e:E('circle',{r:3.5,fill:'#334155'},svg),o:j/14,yo:r()-0.5});
+  LS.forEach((s,i)=>{const x=200+i*116;T(svg,x,276,s.l,{size:15,anchor:'middle',weight:700});if(s.b)T(svg,x,296,s.b,{size:12,anchor:'middle',fill:'#5b6577'});});
+  const sl=document.createElement('input');sl.type='range';sl.min=0;sl.max=5;sl.step=1;sl.value=0;
+  Object.assign(sl.style,{left:'188px',top:'226px',width:'604px'});ov.appendChild(sl);this.sl=sl;
+  sl.addEventListener('input',()=>{this.manual=true;this.idx=+sl.value;});
+  panel(svg,980,10,605,300);T(svg,1000,42,'speedup (k = 4, 예측)',{size:18,weight:800});
+  this.big=T(svg,1000,112,'386×',{size:62,weight:800,fill:DET});this.verd=T(svg,1250,104,'',{size:24,weight:800});
+  const BY=280,bh=s=>(Math.log10(s)+0.4)/3.2*105;
+  E('line',{x1:1000,x2:1570,y1:BY-bh(1),y2:BY-bh(1),stroke:FA,'stroke-dasharray':'5 4','stroke-width':1.5},svg);T(svg,1000,BY-bh(1)-5,'1× (같음)',{size:12,fill:FA});
+  this.bars=LS.map((s,i)=>{const x=1010+i*95;const b=E('rect',{x,y:BY-bh(s.sp),width:60,height:bh(s.sp),rx:4,fill:s.sp<1?FA:'#86efac'},svg);
+   T(svg,x+30,BY-bh(s.sp)-6,s.s,{size:13,anchor:'middle',weight:700});T(svg,x+30,BY+18,s.l.replace(' ',''),{size:12,anchor:'middle',fill:'#5b6577'});return b;});
+  // summary
+  this.sum=E('g',{},svg);panel(this.sum,20,320,1565,330);
+  const pg=E('g',{transform:'translate(200,372) scale(0.75)'},this.sum);drawPunch(pg,0);
+  const ST=['① 관찰: event 는 드물고, host 와의 link 는 좁다','② 통찰: threshold 가 전송량과 정확도를 함께 정한다','③ 문제: 고정 τ 는 noise ×2 에서 false alarm 약 700배',
+   '④ 해결: page 마다 noise 측정 (CFAR) · 같은 page 를 2-pass','⑤ 보장: τ/σ = k → 결과가 모두 k 만의 함수, 실행 전 예측','⑥ 증거: FPGA SSD emulator 에서 예측과 측정을 비교'];
+  this.st=ST.map((s,i)=>{const g=E('g',{},this.sum);const x=i<3?60:820,y=540+(i%3)*38;T(g,x,y,'✓',{size:22,weight:800,fill:DET});T(g,x+30,y,s,{size:19,weight:i===4?800:500});return g;});},
+ render(t){if(!this.manual)this.idx=Math.min(5,Math.floor(t/1.5));if(+this.sl.value!==this.idx)this.sl.value=this.idx;
+  const s=LS[this.idx];const target=6+(Math.log10(s.v)-Math.log10(11.5e3))/(9-Math.log10(11.5e3))*90;this.h+=(target-this.h)*0.15;
+  const narrow=this.idx<=1;A(this.pipe,{y:140-this.h/2,height:this.h,fill:narrow?'#fecaca':'#dbeafe',stroke:narrow?LINK:'#475569'});
+  const spd=0.08+this.idx*0.22;this.pp.forEach(p=>{A(p.e,{cx:200+((t*spd+p.o)%1)*580,cy:140+p.yo*Math.max(0,this.h-8)});});
+  const lose=s.sp<1;this.big.textContent=s.s+'×';A(this.big,{fill:lose?FA:DET});
+  this.verd.textContent=lose?'✕ ISP 가 진다':'✓ ISP 가 이긴다';A(this.verd,{fill:lose?FA:DET});
+  this.bars.forEach((b,i)=>A(b,{stroke:i===this.idx?TAU:'none','stroke-width':4}));
+  vis(this.sum,ease(seg(t,9.5,10.5)));this.st.forEach((g,i)=>vis(g,ease(seg(t,11+i*0.7,11.5+i*0.7))));}};
+
+/* ===================== 진행 제어 ===================== */
+const scenes=[S1,S2,S3,S4,S5,S6,S7];
+let cur=0,t=0,playing=true,speed=1,S=null,lastTs=null;
+const dots=document.getElementById('dots');
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=s.title;b.onclick=()=>{playing=true;go(i);};dots.appendChild(b);});
+function go(i){cur=clamp(i,0,scenes.length-1);t=0;svg.innerHTML='';ov.innerHTML='';S=scenes[cur];mkDefs();S.build();S.render(0);ui();}
+function ui(){document.getElementById('scno').textContent='장면 '+(cur+1)+' / '+scenes.length+' · '+S.title;
+  document.getElementById('cap').innerHTML='<span>'+S.cap+'</span>';
+  [...dots.children].forEach((b,i)=>{b.className=i===cur?'on':(i<cur?'done':'');});
+  document.getElementById('bPlay').textContent=playing?'❚❚ 일시정지':'▶ 재생';}
+function togglePlay(){if(!playing&&t>=S.dur){t=0;S.manual=false;}playing=!playing;ui();}
+document.getElementById('bPlay').onclick=togglePlay;
+document.getElementById('bPrev').onclick=()=>{playing=true;go(cur-1);};
+document.getElementById('bNext').onclick=()=>{playing=true;go(cur+1);};
+document.getElementById('bReset').onclick=()=>{playing=true;go(cur);};
+document.getElementById('sSpeed').onchange=e=>{speed=+e.target.value;e.target.blur();};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+  if(e.key==='ArrowRight'){playing=true;go(cur+1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'){playing=true;go(cur-1);e.preventDefault();}
+  else if(e.key===' '){togglePlay();e.preventDefault();if(document.activeElement)document.activeElement.blur();}});
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);document.getElementById('stage').style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+function frame(ts){if(lastTs==null)lastTs=ts;const dt=Math.min(0.1,(ts-lastTs)/1000);lastTs=ts;
+  if(playing){t+=dt*speed;if(t>=S.dur){t=S.dur;playing=false;ui();}}
+  if(S.tick)S.tick(dt);S.render(t);
+  document.getElementById('prog').style.width=(1600*t/S.dur)+'px';
+  requestAnimationFrame(frame);}
+go(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
