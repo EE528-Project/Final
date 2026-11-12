@@ -1,0 +1,7 @@
+# create_project.tcl / build.tcl outputs (regenerate them, do not commit)
+EPIC_RV_FPGA_final/
+reports/
+*.bit
+.Xil/
+*.jou
+*.log
