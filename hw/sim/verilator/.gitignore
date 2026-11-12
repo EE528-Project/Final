@@ -1,0 +1,7 @@
+# build.sh가 만드는 파일 (다시 만들 수 있음)
+obj_*/
+core_ce_flat.v
+flat_ce.ys
+flat_ce.log
+*.log
+bios_stream*.memh
