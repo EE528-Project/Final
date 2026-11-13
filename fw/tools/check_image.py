@@ -3,6 +3,9 @@
 
   1. no divide / remainder (the core has no divider) and no FPU instruction
      (this firmware never needs one): div, divu, rem, remu, OP-FP, FLW/FSW, FMA
+     and no mulh / mulhsu / mulhu: the P03 core returns a wrong upper half
+     (measured 2026-11-13: 143, 285, 355 wrong of 381 operand pairs; mul is
+     right).  gcc emits them for 64-bit products and for division by a constant.
   2. no "multiply shadow": a branch / jal / jalr at address A whose word at A+4
      the core decodes as a multiply, with the opcode ignored (see
      fix_mul_shadow.py):  bits[31:25] = 0000001 and bits[14:12] in {000, 001}.
@@ -44,6 +47,8 @@ def bad_insn(w):
     op, f3, f7 = w & 0x7F, (w >> 12) & 7, w >> 25
     if op == 0x33 and f7 == 1 and f3 >= 4:
         return "div/rem"
+    if op == 0x33 and f7 == 1 and f3 in (1, 2, 3):
+        return "mulh/mulhsu/mulhu"
     if op in (0x53, 0x07, 0x27, 0x43, 0x47, 0x4B, 0x4F):
         return "floating point"
     return None
@@ -79,7 +84,7 @@ def main():
                     errors += 1
     if errors:
         sys.exit(1)
-    print(f"check_image OK: {sys.argv[1]} ({ntext} instructions, no div/rem/FP, no multiply shadow)")
+    print(f"check_image OK: {sys.argv[1]} ({ntext} instructions, no div/rem/mulh/FP, no multiply shadow)")
 
 
 if __name__ == "__main__":
