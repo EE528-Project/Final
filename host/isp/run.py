@@ -277,16 +277,16 @@ def e1_files():
 
 
 def exp_E1(a, dev, vec):
-    """MS1 baseline. The official E1 is measured on unmodified P03 by host/baseline
-    (T6.0, LJH) and saved as results/E1_*.csv with the common columns. With --port this
-    runs the same setting (STAT 8 pages, ADAPTIVE k=4, HOST and SW) on the I1 firmware."""
+    """MS1 baseline (T6.0). The T5.0 firmware on unmodified P03 speaks I1, so this
+    command is the baseline script (Q2): `exp E1 --port ... --no-load` runs STAT 8 pages,
+    ADAPTIVE k=4, HOST and SW, and saves results/E1_i1fw.csv."""
     if dev is not None:
         run_plan(dev, vec, "E1", plan_modes("STAT", ["HOST", "SW"], 4.0, False, 8),
                  a.reps or DEFAULT_REPS, a.baud, RESULTS / "E1_i1fw.csv", not a.no_load)
     files = e1_files()
     if not files:
-        print("no results/E1_*.csv yet: run the T6.0 baseline (host/baseline) or "
-              "`exp E1 --port ...` with the I1 firmware")
+        print("no results/E1_*.csv yet: run `exp E1 --port ... --no-load` "
+              "with the T5.0 firmware (fw/baseline_sw)")
         return
     rows = [r for p in files for r in read_rows(p)]
     s = summarize_e1(rows)
