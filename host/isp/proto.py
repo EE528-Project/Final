@@ -133,9 +133,11 @@ def read_frame(ser, sync=None, timeout=DEFAULT_TIMEOUT):
     return typ, _read_exact(ser, n, deadline), skipped
 
 
-def open_serial(port, baud=defs.UART_BAUD_DEFAULT, timeout=0.05):
+def open_serial(port, baud=defs.UART_BAUD_DEFAULT, timeout=0.05, stopbits=1):
+    """8N1 (I1). stopbits=2 only for the unchanged P03 board (MS1), whose receiver
+    mis-frames back-to-back request bytes (SPEC/QUESTIONS.md Q9)."""
     import serial                                  # pyserial, only for a real board
-    return serial.Serial(port, baud, bytesize=8, parity="N", stopbits=1, timeout=timeout)
+    return serial.Serial(port, baud, bytesize=8, parity="N", stopbits=stopbits, timeout=timeout)
 
 
 # ---------------------------------------------------------------- client

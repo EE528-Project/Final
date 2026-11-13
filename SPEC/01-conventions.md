@@ -111,7 +111,9 @@ P03 core의 bus 동작 때문에 아래를 **반드시** 지킨다 (P03 `RVCORE_
 | 쓰기 직후 읽기 | `sw` 바로 다음 `lw`의 읽기 (주소 단계가 쓰기의 데이터 단계와 겹침)도 **쓰기가 반영된 값**을 돌려준다. 필요하면 `HREADYOUT = 0`으로 1 clock wait를 넣어도 된다 | P03 `AHB_slave_wrapper`는 이 읽기를 버리고 옛 값을 준다. 그래서 새 slave는 그 wrapper를 쓰지 않고 직접 구현한다 |
 | 응답 | `HRESP = 0` | |
 
-- P4는 T4.1에서 P03 core가 `HREADYOUT = 0`일 때 멈추는지 (wait state 지원) 확인한다
+- P03 core는 원래 `HREADYOUT = 0`에서 멈추지 않는다 (T4.1, Q6). P4가 core 전체에 clock enable `core_ce = HREADY`를 넣어 wait state를 지원한다. 그래서 새 slave는 `HREADYOUT = 0`으로 core를 멈출 수 있다
+- cycle counter (M4)는 `core_ce`와 무관하게 매 clock 증가한다. core가 wait로 멈춘 시간도 t_dev에 들어간다
+- RISC-V firmware는 jump 직후 곱셈형 word bug (Q7) 때문에 `fw/tools/fix_mul_shadow.py` + `check_image.py` flow로만 build한다
 
 ## 6. 측정 시계 규칙
 
