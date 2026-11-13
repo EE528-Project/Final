@@ -86,13 +86,15 @@
 - 결과 (각 방식의 가장 좋은 k, F1. 지금 계수 기준 V0 → V6):
   - 설계에 쓴 data: 실제 잡음 + 주입 pulse (NSTDB bw / em / ma / MIX) 0.84 / 0.80 / 0.71 / 0.70 → 0.98 / 0.91 / 0.78 / 0.74, em의 창 사이 FP 범위 0–34 → 0–6. 실제 ECG 12 record 0.26 → 0.81. 합성 STAT 0.92 → 0.89
   - **설계에 쓰지 않은 data (held-out, 설정 고정 후 1회):** MIT-BIH 미사용 31 record 0.19 → 0.88 (30개 개선, 악화 0). NSTDB 실제 ECG + 실제 전극 잡음 SNR 24 / 18 / 12 / 6 dB 0.00 → 0.92 / 0.84 / 0.75 / 0.67 (0 dB 이하는 모든 방식 실패). EEG 배경 + 주입 0.50 / 0.65 → 0.49 / 0.63 (nuisance 없음, 작은 손해)
-  - 정리: V6는 느린 nuisance가 있으면 붕괴 (F1 ≈ 0)를 막고, 없으면 손해 ≤ 0.03. 저장장치는 어떤 data가 올지 모르므로 최악의 손해를 묶는 설정 (minimax)이 기본값으로 맞다. ECG처럼 신호가 매우 큰 경우에는 합 0 계수 (`SETCOEF`)가 여전히 가장 좋다 (0.97)
+  - **다른 분야 (Kepler 행성 transit, 15 별, 대상 / 규칙 미리 고정):** 파이프라인 보정 밝기 (PDCSAP)에서 V0 0.46, 정답을 보고 고른 최적 고정 τ (상한) 0.47, 현실적 고정 τ (k·σ) 0.34 → **adaptive가 상한에 0.01 차이, 고정 대비 +0.12**. 절대값이 낮은 것은 red noise로 16 tap SNR이 안 오르는 물리 한계. V6는 여기서 −0.03 (기저선이 이미 지워진 data). 원시 밝기 (SAP)는 상한도 0.04 (계통 흔들림이 block보다 빠름, 모든 threshold 검출기 실패)
+  - **예측:** Kepler 잡음은 꼬리가 두꺼워 (kurtosis ≈ 3) Gaussian 예측은 안 맞지만, **같은 별의 앞 절반으로 한 번 보정하면 뒤 절반의 FP 수를 맞힌다** (V0, k = 3 / 3.5 / 4에서 실제/예측 0.77 / 0.93 / 0.96). 창마다 잡음이 변하는 NSTDB em / ma에서는 이 보정도 안 통한다 (A3)
+  - 정리: V6는 느린 nuisance가 있으면 붕괴 (F1 ≈ 0)를 막고, 없으면 손해 (≤ 0.03, 예측 안정성도 나빠짐). 그래서 **항상 켜는 기본값이 아니라, 센서 / data 종류마다 보정 시 nuisance 진단으로 켜는 mode**로 둔다 (page마다 바꾸지 않음). ECG처럼 신호가 매우 큰 경우에는 합 0 계수 (`SETCOEF`)가 여전히 가장 좋다 (0.97)
 - 하드웨어 경로 smoke test: 음수 계수, 기저선 흔들림, 실제 ECG vector로 P3 RTL 35 run, firmware SW_ISP 204 run, SoC (실제 core + `isp_fw`) 6 set (ECG203 `+FULL` 4,512 check 포함) 모두 golden과 bit-exact
 - 질문: 위 방향 (주장 조건 + V6 새 mode + 실제 data 평가)으로 가도 되나
 - 제안:
   - **바꾸지 않는다:** 지금 ADAPTIVE, 표준 계수, golden vector, MS1–MS6
-  - **주장에 조건 (`00`):** k로 정하는 것은 "잡음이 만드는" false alarm 비율. 예측은 page 안 잡음이 일정하고 (A3) nuisance가 제거될 때 (C1) 정확. 간섭은 범위 밖
-  - **V6를 새 mode로 추가 (proposal 뒤):** P1 golden (HJJ), P3 accelerator + I2 CSR (block Σy 16개, loc 16개, |y − loc|, 비교) (HJJ), P5 firmware (loc 계산, pass 3개) (LJH), `02` 알고리즘 절 추가. 예측 model은 같은 E8 방식으로 재보정 (Gaussian에서 FP가 V0와 같음: STAT k = 3에서 45 vs 45)
-  - **S1을 실제 data 평가로:** (1) 실제 잡음 + 주입 pulse로 adaptive vs fixed, V0 vs V6, (2) 실제 ECG (held-out 포함)와 실제 잡음 SNR sweep. script (`tmp/realdata/*.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
-  - 일정: X1 (11/14)에는 조건이 붙은 주장 + "real data: V6로 실제 ECG F1 0.19 → 0.88 (held-out)" 한 줄. 설계 변경은 proposal (11/18) 뒤
+  - **주장에 조건 (`00`):** k로 정하는 것은 "잡음이 만드는" false alarm 비율. 예측은 잡음이 Gaussian이면 식으로, 아니면 센서별 1회 꼬리 보정으로 한다. 둘 다 잡음 성질이 시간에 따라 일정하고 (A3) nuisance가 제거될 때 (C1) 성립. 간섭은 범위 밖
+  - **V6를 새 mode로 추가 (proposal 뒤, 보정 시 nuisance 진단으로 선택):** P1 golden (HJJ), P3 accelerator + I2 CSR (block Σy 16개, loc 16개, |y − loc|, 비교) (HJJ), P5 firmware (loc 계산, pass 3개) (LJH), `02` 알고리즘 절 추가. 예측 model은 같은 E8 방식으로 재보정 (Gaussian에서 FP가 V0와 같음: STAT k = 3에서 45 vs 45)
+  - **S1을 실제 data 평가로:** (1) 실제 잡음 + 주입 pulse로 adaptive vs fixed, V0 vs V6, (2) 실제 ECG (held-out 포함)와 실제 잡음 SNR sweep, (3) 다른 분야 (Kepler transit)에서 상한 대비 성능과 센서별 보정 예측. Gaussian 흰 잡음 조건을 완전히 만족하는 실제 data (후보: 전파 pulsar single pulse)는 추가 검토. script (`tmp/realdata/*.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
+  - 일정: X1 (11/14)에는 조건이 붙은 주장 + "real data: adaptive threshold reaches the oracle bound on Kepler transits; with baseline removal (V6), real ECG F1 0.19 → 0.88 (held-out)" 한 줄. 설계 변경은 proposal (11/18) 뒤
 - 결정:
