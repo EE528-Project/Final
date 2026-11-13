@@ -38,7 +38,7 @@ I1 protocol을 처리하고 세 mode (HOST, SW_ISP, HW_ISP)를 실행한다. SW_
 
 | ID | 내용 | MS | 의존 |
 |---|---|---|---|
-| T5.0 | **MS1 baseline (P03 그대로의 board):** C header에 넣은 STAT 앞부분 8 page (16 KB)로 SW detection (ADAPTIVE k = 4) → cycle 수 보고. raw 16 KB를 UART로 보내는 모드. 출력 형식은 T6.0과 맞춘다 (간단한 ASCII 가능) | MS1 (11/12) | T1.3 |
+| T5.0 | **MS1 baseline (P03 그대로의 board):** C header에 넣은 STAT 앞부분 8 page (32 KB)로 SW detection (ADAPTIVE k = 4) → cycle 수 보고. raw 32 KB를 UART로 보내는 모드. 출력 형식은 T6.0과 맞춘다 (간단한 ASCII 가능) | MS1 (11/12) | T1.3 |
 | T5.1 | I1 framing + PING / WRITE / READ / SETCOEF. flash 대상 WRITE / READ의 board 확인은 T4.7 이후 | MS3 | T4.1, T1.1 (board: T4.7, T6.2) |
 | T5.2 | `tau_from_sum` + SW_ISP detection (page limit, flush), bit-exact | MS3 | T5.1 (board: T4.7, T6.3) |
 | T5.3 | HOST mode: page를 AHB로 읽어 RAW로 보내기 | MS3 | T5.1 (board: T4.7, T6.3) |

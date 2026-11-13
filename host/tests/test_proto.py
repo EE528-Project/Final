@@ -256,3 +256,23 @@ def test_cli_fake(capsys):
     row = dict(zip(head.split(","), line.split(",")))
     assert head.split(",")[:len(run.COLUMNS)] == run.COLUMNS
     assert row["bitexact"] == "1" and row["exec"] == "HW" and row["K"] == str(golden.k_to_K(3))
+
+
+def test_stopbits_option_reaches_serial(monkeypatch):
+    """--stopbits 2 (P03 board, Q9) is passed to open_serial; the default 1 keeps the
+    two-argument call that host/baseline/run2stop.py patches."""
+    calls = []
+
+    class Dummy:
+        def write(self, b): pass
+        def read(self, n): return b""
+
+    def fake_open(*args, **kw):
+        calls.append((args, kw))
+        return Dummy()
+
+    monkeypatch.setattr(proto, "open_serial", fake_open)
+    run.open_device("COM9", 115200, 0.1)
+    run.open_device("COM9", 115200, 0.1, stopbits=2)
+    assert calls[0] == (("COM9", 115200), {})
+    assert calls[1] == (("COM9", 115200), {"stopbits": 2})

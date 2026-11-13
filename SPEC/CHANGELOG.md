@@ -36,3 +36,17 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - `golden.py --all`이 표준 설정 외에 drop 검증용 `expected_FIXED_T0_0_1`, `expected_FIXED_T0_0_4`도 만든다 (page당 event > 64)
 - `gen.py` 위치 뽑기 규칙 확정: 난수 순서 = 위치 → noise. NONSTAT은 구간마다 t ∈ [구간 시작 + 64, 구간 끝 − 80]
 
+## 2026-11-12 Q1, Q2, Q6–Q8 결정 (HJJ + LJH)
+
+- Q6: P03 core에 wait-state 지원 추가 (`core_ce = HREADY`, P4 파일 안). interface 변경 없음. `01` 5절 갱신
+- Q7: jump 직후 곱셈형 word bug → 모든 firmware를 `fix_mul_shadow.py` + `check_image.py`로 build. `01` 5절에 규칙 추가
+- Q8: MS1 baseline 8 page = 32 KB. `P5` T5.0, `P6` T6.0 수정
+- Q2: T6.0 = `isp.run exp E1` (P6 code). `P6` T6.0 수정
+- Q1: 확인만 (spec 변경 없음)
+
+## 2026-11-13 Q9 결정, Q2 보완 (HJJ + LJH)
+
+- Q9: P03 UART receiver가 붙어 오는 byte를 잘못 받음 → final SoC의 `uart_receiver.v` 수정 (P4). I1은 8N1 그대로. P03 board는 PC 쪽 stop bit 2개: `isp.run --stopbits 2` (P6) 또는 `host/baseline/run2stop.py`
+- Q2: T6.0 명령에 `--stopbits 2` 추가. `P6` T6.0과 CLI 절 수정
+- `isp.plots --no-tr`: P03 board data는 tR 없이 fit (PR #4)
+
