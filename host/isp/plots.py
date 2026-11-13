@@ -11,6 +11,11 @@ no measured points. Device constants (c_sw, c_fw, c_rd) and the PC detection tim
 t_pc are fitted from measured END cycles / t_pc_s when CSVs exist; otherwise
 c_* are the assumed defaults below and t_pc is timed on this PC. The values used
 are printed in each figure's footnote.
+
+Data measured on the unchanged P03 board (MS1, the 8-page MS2 draft) has no flash and so
+no tR: add --no-tr, or the fits subtract a tR that never happened (c_rd came out negative).
+    python -m isp.plots MS1 --no-tr
+    python -m isp.plots MS2 --no-tr
 """
 
 import argparse
@@ -62,6 +67,7 @@ class Params:
     c_rd: float = DEFAULT_C_RD
     t_pc_per_page: float = 0.0
     src: dict = None
+    with_tr: bool = True          # False: data from the P03 board (main memory, no flash, no tR)
 
     def t_pc(self, npages):
         return self.t_pc_per_page * npages
@@ -71,7 +77,8 @@ class Params:
         return (f"model: c_sw = {self.c_sw:.0f} cyc/sample ({s['c_sw']}), "
                 f"c_fw = {self.c_fw:.0f} cyc/page ({s['c_fw']}), "
                 f"c_rd = {self.c_rd:.1f} cyc/word ({s['c_rd']}), "
-                f"t_pc = {1e3 * self.t_pc(64):.1f} ms / 64 pages ({s['t_pc']})")
+                f"t_pc = {1e3 * self.t_pc(64):.1f} ms / 64 pages ({s['t_pc']})"
+                + ("" if self.with_tr else ", no tR (P03 board)"))
 
 
 def time_pc(reps=7):
@@ -88,10 +95,12 @@ def time_pc(reps=7):
     return float(np.median(ts)) / defs.FLASH_PAGES
 
 
-def fit_params(rdir, predict_only):
-    """Per-exec device constants from END cycles (device clock only) and t_pc_s."""
-    p = Params(t_pc_per_page=time_pc(),
+def fit_params(rdir, predict_only, with_tr=True):
+    """Per-exec device constants from END cycles (device clock only) and t_pc_s.
+    with_tr=False: the rows come from the P03 board, whose pages cost no tR."""
+    p = Params(t_pc_per_page=time_pc(), with_tr=with_tr,
                src=dict(c_sw="assumed", c_fw="assumed", c_rd="assumed", t_pc="timed here"))
+    tr = defs.TR_CYCLES if with_tr else 0
     if predict_only:
         return p
     rows = []
@@ -106,7 +115,7 @@ def fit_params(rdir, predict_only):
         return [(r["t_dev_cycles"] - r["t_tx_cycles"]) / r["npages"] for r in rs]
 
     if ("SW",) in g:
-        p.c_sw = (np.mean(per_page(g[("SW",)])) - defs.TR_CYCLES) / defs.PAGE_SAMPLES
+        p.c_sw = (np.mean(per_page(g[("SW",)])) - tr) / defs.PAGE_SAMPLES
         p.src["c_sw"] = "fit"
     else:                                   # E1 on P03: data in main memory, no tR
         e1 = [r for f in e1_files(rdir) for r in read_rows(f) if r.get("exec") == "SW"]
@@ -116,11 +125,14 @@ def fit_params(rdir, predict_only):
     if ("HW",) in g:
         passes = {"ADAPTIVE": 2, "FIXED": 1}
         p.c_fw = float(np.mean([(r["t_dev_cycles"] - r["t_tx_cycles"]) / r["npages"]
-                                - defs.TR_CYCLES - passes[r["mode"]] * defs.PAGE_WORDS
+                                - tr - passes[r["mode"]] * defs.PAGE_WORDS
                                 for r in g[("HW",)]]))
         p.src["c_fw"] = "fit"
     if ("HOST",) in g:
-        p.c_rd = (np.mean(per_page(g[("HOST",)])) - defs.TR_CYCLES) / defs.PAGE_WORDS
+        p.c_rd = (np.mean(per_page(g[("HOST",)])) - tr) / defs.PAGE_WORDS
+        if p.c_rd < 0:
+            print(f"warning: fitted c_rd = {p.c_rd:.1f} cycles/word < 0: the HOST pages took "
+                  f"less than tR. If this data is from the P03 board, add --no-tr.")
         p.t_pc_per_page = float(np.mean([r["t_pc_s"] / r["npages"] for r in g[("HOST",)]]))
         p.src["c_rd"] = p.src["t_pc"] = "fit"
     return p
@@ -140,8 +152,10 @@ def pred_m_out(mode, k_or_u, npages):
     return d["m_out"]
 
 
-def pred_t(exec_, mode, k_or_u, npages, baud, p, with_tr=True):
-    """Predicted T_e2e (s), 02-algorithm 7.2."""
+def pred_t(exec_, mode, k_or_u, npages, baud, p, with_tr=None):
+    """Predicted T_e2e (s), 02-algorithm 7.2. with_tr=None: as the data (p.with_tr)."""
+    if with_tr is None:
+        with_tr = p.with_tr
     if exec_ == "HOST":
         return model.t_host(npages, baud, model.t_proc_host(npages, p.c_rd, with_tr), p.t_pc(npages))
     if exec_ == "SW":
@@ -492,11 +506,13 @@ def main(argv=None):
     ap.add_argument("--c-sw", type=float, help="override c_sw (cycles/sample)")
     ap.add_argument("--c-fw", type=float, help="override c_fw (cycles/page)")
     ap.add_argument("--c-rd", type=float, help="override c_rd (cycles/word)")
+    ap.add_argument("--no-tr", action="store_true",
+                    help="data from the P03 board (no flash, no tR): MS1 and the MS2 draft")
     a = ap.parse_args(argv)
     rdir = Path(a.results)
     rdir.mkdir(parents=True, exist_ok=True)
     style()
-    p = fit_params(rdir, a.predict_only)
+    p = fit_params(rdir, a.predict_only, with_tr=not a.no_tr)
     for name in ("c_sw", "c_fw", "c_rd"):
         v = getattr(a, name)
         if v is not None:
