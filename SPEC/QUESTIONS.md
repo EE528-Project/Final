@@ -72,19 +72,25 @@
 
 ## Q10 (2026-11-13, P1/실험 S1, HJJ) [OPEN — LJH 확인 필요]
 - 문서/절: `00-claim-and-assumptions.md` (주장, A2, A4), `experiments.md` Stretch S1, `02-algorithm` 9절 (계수)
-- 배경: "합성 data에서만 맞는 것 아니냐"는 질문에 대비해 실제 ECG (MIT-BIH 12 record, MLII, 앞 64 page)에 golden model을 돌렸고, 실패 원인을 ECG에 맞추지 않고 일반화하려고 합성 data에서 가정을 하나씩 깨는 실험을 했다. 자료: `tmp/realdata/README.md` (repo 밖)
-- 진단: false alarm과 detection 실패의 원인은 서로 독립인 4가지이고, 각각 책임 부품이 다르다
-  1. nuisance (offset, 기저선 흔들림) → filter. 지금 계수는 DC gain이 1이라 흔들림이 잡음 σ만큼만 있어도 F1 0.88 → 0.01. 계수 합 0이면 영향 없음. 단 pulse의 DC 성분도 지워져 SNR이 ρ = 0.43 (half-sine), 0.47 (ECG QRS)로 줄어든다
-  2. 목표가 σ 추정을 오염 (A2) → 추정기. 평균은 영향 한계가 없어 page당 7 event, A/σ = 20에서 τ/σ가 4 → 8. 오염 정도 g는 event 밀도와 A/σ로 미리 계산할 수 있다 (model의 g, STAT 0.023)
-  3. 잡음 모양 (A4) → k에서 P_exc로 가는 Q 함수. 두꺼운 꼬리 잡음은 σ를 맞게 추정해도 FP 2 → 38
-  4. 간섭 (목표가 아닌 구조 신호, ECG의 T파) → CFAR 범위 밖. ECG에서 중앙값 추정으로 τ ≈ k·σ를 되살리면 FP 33 → 438, F1 0.95 → 0.69
-  - ECG는 1, 2, 4가 동시에 깨진 경우다. 계수 합 0 filter로 F1 ≈ 0.95가 나오지만, 그것은 A/σ가 커서 (13–100) SNR 절반을 잃어도 되고, 평균의 오염이 τ를 심박 크기에 묶어 T파를 우연히 막았기 때문이다. 예측 model은 맞지 않는다 (FP 예측 1.3 vs 실제 34)
-- smoke test (실제 하드웨어 경로): 음수 계수, 기저선 흔들림, 실제 ECG vector에서 P3 RTL 35 run, firmware SW_ISP 204 run, SoC (실제 core + `isp_fw`, `SETCOEF` → `DETECT`) 6 set (ECG203 `+FULL` 4,512 check 포함) 전부 golden과 bit-exact. 다른 data와 filter에 하드웨어 / firmware 변경이 필요 없다
+- 배경: "합성 data에서만 되는 것 아니냐"에 답하려고 실제 data로 확인했다. 자료와 script: `tmp/realdata/README.md` (repo 밖, 1–4차)
+- 진단 (실제 ECG 12 record + 가정을 하나씩 깨는 합성 실험): 실패 원인은 독립인 4가지, 책임 부품이 각각 다르다
+  1. nuisance (기저선) → filter. 지금 계수 (DC gain 1)는 흔들림이 σ만큼만 있어도 무너진다. 계수 합 0은 이를 막지만 pulse 성분도 지워 SNR이 절반 아래로 (ρ = 0.43)
+  2. 목표가 σ 추정을 오염 (A2) → 추정기. event가 촘촘하고 크면 τ/σ가 k를 벗어난다. 오염 g는 밀도와 A/σ로 계산 가능
+  3. 잡음 꼬리 모양 (A4) → k에서 P_exc로 가는 Q 함수. 두꺼운 꼬리면 FP 증가
+  4. 간섭 (목표가 아닌 구조 신호, 예: ECG T파) → CFAR 범위 밖
+  - ECG는 1, 2, 4가 동시에 깨진 경우라 "좋은 ECG 검출기" 비교 (Pan-Tompkins F1 ≈ 0.99)는 우리 기여를 보여주는 질문이 아니다. 심박은 드물지도 않다 (page당 약 7개)
+- 1층 pilot (실제 잡음 NSTDB bw / em / ma + 위치를 아는 pulse 주입, golden model, 지금 filter, k = 4):
+  - **같은 page 2-pass threshold가 실제 잡음에서 성립한다.** τ/σ_잡음 (p10–p90): ADAPTIVE 약 3.9–6.2, FIXED 2.8–16.9. 잡음 크기가 변하는 bw / ma / MIX에서 F1 0.34 → 0.71, 0.29 → 0.66, 0.40 → 0.69 (MIX FP 27 → 7). 크기가 거의 일정한 em은 0.74 → 0.75 (대조군)
+  - **예측은 실제 잡음에서 FP를 1.75–3.5배 적게 본다** (꼬리가 두꺼울수록, kurtosis 0.4 → 5). 합성 data의 10% 일치보다 넓다
+  - **filter는 지금 계수가 실제 잡음에서도 낫다.** 계수 합 0은 em / ma에서 FP 185–328 (고주파 burst 통과). SNR 최대로 filter를 고르는 규칙은 false alarm 쪽을 안 봐서 틀린다 → page마다 filter 바꾸기는 하지 않는다
+- smoke test (실제 하드웨어 경로): 음수 계수, 기저선 흔들림, 실제 ECG vector로 P3 RTL 35 run, firmware SW_ISP 204 run, SoC (실제 core + `isp_fw`) 6 set (ECG203 `+FULL` 4,512 check 포함) 전부 golden과 bit-exact. 다른 data와 계수에 하드웨어 / firmware 변경이 필요 없다
 - 질문: 이 결과로 설계, 계획, 주장 중 무엇을 바꿔야 하나
 - 제안:
-  - **바꾸지 않는다:** 하드웨어, firmware, 합성 data의 표준 계수 (`02` 9절), golden vector, 보정값, MS1–MS6. 합성 data에는 nuisance가 없어 계수 합 0은 SNR만 잃는다 (STAT, k = 4에서 F1 0.92 → 0.15)
-  - **주장에 유효 조건을 붙인다 (`00`):** "k sets the rate of noise-induced false alarms; predictable when (C1) the filter removes nuisance, (C2) contamination g is small, (C3) the noise tail is known." 간섭 (원인 4)은 범위 밖으로 명시. C1–C3은 data에서 잴 수 있으므로, 예측이 적용되는지를 실행 전에 판단할 수 있다
-  - **filter 선택 규칙 (실제 data용, `experiments.md` S1):** nuisance를 지운 유효 SNR (ρ · A/σ_흰잡음)과 지우지 않은 유효 SNR (A/σ_전체)을 비교해 큰 쪽. data에서 추정하는 통계 (σ, 잡음 공분산)는 목표 신호에 오염되므로 그대로 쓰지 않는다 (data 공분산으로 만든 whitened matched filter는 ECG에서 최저 F1 0.01)
-  - **S1 실험을 구체화 (board 불필요, 담당 HJJ):** (a) 가정을 하나씩 깨는 합성 sweep (C1–C3, 원인 4의 경계), (b) 실제 ECG는 그 경계 예측을 확인하는 사례. script (`run_ecg.py`, `stress.py`, `smoke_vectors.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
-  - 일정: X1 (11/14)에는 조건이 붙은 주장 한 줄만. 나머지는 X1 뒤
+  - **바꾸지 않는다:** 하드웨어, firmware, 표준 계수 (`02` 9절), golden vector, 보정값, MS1–MS6
+  - **주장에 유효 조건 (`00`):** "k sets the rate of noise-induced false alarms; predictable when (C1) the filter removes nuisance, (C2) contamination g is small, (C3) the noise tail is known." 간섭 (원인 4)은 범위 밖. C1–C3은 data에서 잴 수 있다
+  - **S1을 실제 data 2층 평가로 바꾼다 (board 불필요, 담당 HJJ):**
+    - 1층 (먼저): 실제 잡음 + 주입 pulse (NSTDB). 기여 1 (같은 page adaptive threshold, FIXED 대비), 기여 3 (예측과 그 범위)을 정답이 정확한 실제 잡음에서 잰다. MS2의 합성 NONSTAT을 보완. 예측은 꼬리 보정 (Q 대신 잡음 구간에서 잰 꼬리)을 시험
+    - 2층 (proposal 뒤): 실제 event (MIT-BIH). 기준은 host가 raw를 받아 Pan-Tompkins로 처리. 장치는 낮은 k로 recall, host는 후보만 검증해 precision (간섭 처리)하는 역할 분담으로 정확도 대 전송량을 비교. 처음엔 host에서 byte 계산으로, 효과가 보이면 I1 event에 폭 정보를 실을지 따로 정한다
+    - script (`run_ecg.py`, `stress.py`, `smoke_vectors.py`, `l1_injection.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
+  - 일정: X1 (11/14)에는 조건이 붙은 주장 + "real-noise injection으로 검증" 한 줄. 1층 정리는 11/15–17, 결과가 서면 proposal (11/18)에 넣는다
 - 결정:
