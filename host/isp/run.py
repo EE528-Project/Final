@@ -38,7 +38,7 @@ RESULTS = defs.RESULTS                    # --results; results/fake for --port f
 
 # ---------------------------------------------------------------- device
 
-def open_device(port, baud, timeout=proto.DEFAULT_TIMEOUT):
+def open_device(port, baud, timeout=proto.DEFAULT_TIMEOUT, stopbits=1):
     if port is None:
         sys.exit("this command needs --port (COMx, /dev/ttyUSBx, or 'fake')")
     if port == "fake":
@@ -47,7 +47,9 @@ def open_device(port, baud, timeout=proto.DEFAULT_TIMEOUT):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return proto.Device(mod.FakeDevice(baud=baud), timeout)
-    return proto.Device(proto.open_serial(port, baud), timeout)
+    if stopbits == 1:                       # keeps host/baseline/run2stop.py's patch working
+        return proto.Device(proto.open_serial(port, baud), timeout)
+    return proto.Device(proto.open_serial(port, baud, stopbits=stopbits), timeout)
 
 
 def is_fake(dev):
@@ -278,14 +280,14 @@ def e1_files():
 
 def exp_E1(a, dev, vec):
     """MS1 baseline (T6.0). The T5.0 firmware on unmodified P03 speaks I1, so this
-    command is the baseline script (Q2): `exp E1 --port ... --no-load` runs STAT 8 pages,
-    ADAPTIVE k=4, HOST and SW, and saves results/E1_i1fw.csv."""
+    command is the baseline script (Q2, Q9): `exp E1 --port ... --no-load --stopbits 2`
+    runs STAT 8 pages, ADAPTIVE k=4, HOST and SW, and saves results/E1_i1fw.csv."""
     if dev is not None:
         run_plan(dev, vec, "E1", plan_modes("STAT", ["HOST", "SW"], 4.0, False, 8),
                  a.reps or DEFAULT_REPS, a.baud, RESULTS / "E1_i1fw.csv", not a.no_load)
     files = e1_files()
     if not files:
-        print("no results/E1_*.csv yet: run `exp E1 --port ... --no-load` "
+        print("no results/E1_*.csv yet: run `exp E1 --port ... --no-load --stopbits 2` "
               "with the T5.0 firmware (fw/baseline_sw)")
         return
     rows = [r for p in files for r in read_rows(p)]
@@ -484,6 +486,8 @@ def main(argv=None):
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--npages", type=int, help="pages (detect default 64; exp: override)")
     ap.add_argument("--baud", type=int, default=defs.UART_BAUD_DEFAULT)
+    ap.add_argument("--stopbits", type=int, default=1, choices=[1, 2],
+                    help="PC -> board stop bits: 2 only for the unchanged P03 board (MS1, Q9)")
     ap.add_argument("--reps", type=int, help="repetitions (detect 1, exp 3, E4/E9 5, E3 1)")
     ap.add_argument("--timeout", type=float, default=proto.DEFAULT_TIMEOUT,
                     help="max seconds to wait for one frame")
@@ -501,13 +505,13 @@ def main(argv=None):
         if a.exp_id not in EXPS:
             ap.error(f"exp needs one of {', '.join(EXPS)}")
         need = a.exp_id not in NO_BOARD and not (a.exp_id in OPTIONAL_BOARD and a.port is None)
-        dev = open_device(a.port, a.baud, a.timeout) if need else None
+        dev = open_device(a.port, a.baud, a.timeout, a.stopbits) if need else None
         if dev is not None and is_fake(dev):
             a.no_load = False                 # fresh fake flash: always load
         EXPS[a.exp_id](a, dev, vec)
         return
 
-    dev = open_device(a.port, a.baud, a.timeout)
+    dev = open_device(a.port, a.baud, a.timeout, a.stopbits)
     if a.cmd == "load":
         do_load(dev, a.set)
         return

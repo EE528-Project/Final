@@ -43,3 +43,10 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - Q8: MS1 baseline 8 page = 32 KB. `P5` T5.0, `P6` T6.0 수정
 - Q2: T6.0 = `isp.run exp E1` (P6 code). `P6` T6.0 수정
 - Q1: 확인만 (spec 변경 없음)
+
+## 2026-11-13 Q9 결정, Q2 보완 (HJJ + LJH)
+
+- Q9: P03 UART receiver가 붙어 오는 byte를 잘못 받음 → final SoC의 `uart_receiver.v` 수정 (P4). I1은 8N1 그대로. P03 board는 PC 쪽 stop bit 2개: `isp.run --stopbits 2` (P6) 또는 `host/baseline/run2stop.py`
+- Q2: T6.0 명령에 `--stopbits 2` 추가. `P6` T6.0과 CLI 절 수정
+- `isp.plots --no-tr`: P03 board data는 tR 없이 fit (PR #4)
+

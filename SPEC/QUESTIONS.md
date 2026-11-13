@@ -23,7 +23,7 @@
 - 문서/절: experiments E1, P6 CSV 형식
 - 질문: E1 (T5.0 / T6.0) CSV 형식이 정해져 있지 않다
 - 제안: T6.0도 P6 공통 열 (`P6-host.md` CSV 형식)로 `results/E1_*.csv`를 쓴다. 그러면 `python -m isp.run exp E1`이 요약 (`E1_summary.csv`)과 MS1 그림을 바로 만든다. B_L = bytes_rx / (T_e2e − t_pc) (host 시계만)
-- 결정: (2026-11-12, HJJ + LJH) T5.0 firmware (`fw/baseline_sw`)가 I1을 그대로 말하므로 T6.0은 P6 code `python -m isp.run exp E1 --no-load`로 한다 → `results/E1_i1fw.csv`, `E1_summary.csv`. 별도 `host/baseline/` script는 만들지 않는다. `P6-host.md` T6.0 수정
+- 결정: (2026-11-12, HJJ + LJH) T5.0 firmware (`fw/baseline_sw`)가 I1을 그대로 말하므로 T6.0은 P6 code `python -m isp.run exp E1 --no-load`로 한다 → `results/E1_i1fw.csv`, `E1_summary.csv`. P03 board는 PC 쪽 stop bit 2개가 필요하다 (Q9): `--stopbits 2`. LJH의 `host/baseline/run2stop.py`도 같은 일을 하며 그대로 둔다. `P6-host.md` T6.0 수정
 
 ## Q3 (2026-11-11, P6, HJJ) [CLOSED]
 - 문서/절: I1, experiments E7, E10
@@ -61,11 +61,11 @@
 - 결정: (2026-11-12, HJJ + LJH) 8 page = 32 KB (16384 sample)가 맞다. `P5-firmware.md` T5.0, `P6-host.md` T6.0의 "16 KB"를 "32 KB"로 수정
 
 
-## Q9 (2026-11-13, P4/P6, LJH) [OPEN — HJJ 확인 필요]
+## Q9 (2026-11-13, P4/P6, LJH) [CLOSED]
 - 문서/절: I1 (UART 8N1, byte 사이 간격 규정 없음), P6 `proto.open_serial`, P03 `uart_receiver.v`
 - 발견 (2026-11-12 board, P03 bitstream + `fw/baseline_sw`): PC가 request를 byte 사이 간격 없이 보내면 깨진다. PING `a5 01 00 00`이 `a5 40 00`으로 들어가 firmware가 `ERR BAD_LEN (op 0x40)`를 보냈고, E1의 DETECT에는 응답이 없었다. 천천히 (byte마다 20 ms) 보내면 정상
 - 원인: P03 receiver는 stop bit가 **끝나야** IDLE로 돌아가고 start edge는 IDLE에서만 본다. board의 USB UART (FTDI 115,385 baud)가 FPGA (115,207)보다 0.15 % 빨라 다음 start bit가 그 전에 시작하므로 놓치고, byte 안의 다른 1 → 0 edge를 start로 잡는다. simulation은 PC 쪽이 FPGA와 같은 bit 시간이라 보이지 않았다
 - 조치 (P4): final SoC의 `uart_receiver.v`는 stop bit 가운데에서 IDLE로 돌아간다. `tb_soc_isp +PCPPM` (PC가 0.2 % / 2 % 빠르거나 2 % 느림, byte가 붙어서 옴)로 확인: 고치기 전에는 board와 같은 `a5 40 00`, 고친 뒤 PASS. final SoC에서는 `python -m isp.run`을 그대로 8N1로 쓴다
 - MS1 (P03 bitstream을 그대로 쓴다): E1 / E2는 PC가 stop bit 2개를 보내서 쟀다 (`host/baseline/run2stop.py`). PC → board 요청에만 영향이 있고, board → PC data와 측정 시간은 같다
 - 제안: I1은 8N1 그대로. P6 `isp.run`에 `--stopbits` option을 두면 `run2stop.py` 없이 P03 board도 쓸 수 있다 (선택)
-- 결정:
+- 결정: (2026-11-13, HJJ + LJH) 제안 채택. I1은 8N1 그대로, final SoC는 고친 receiver로 `isp.run` 기본값 (stop bit 1개). P03 board (MS1, MS2 초안)는 `python -m isp.run ... --stopbits 2` (P6에 option 추가, `run2stop.py`와 같은 동작). PC → board 요청에만 영향이 있으므로 E1 / E2 측정값은 그대로 유효

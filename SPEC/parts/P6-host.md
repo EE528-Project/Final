@@ -24,13 +24,15 @@ I1 client, data 적재, 세 mode 실행과 시간 측정, bit-exact 비교, 실�
  python -m isp.run detect  --port COMx --set STAT --exec HW --mode ADAPTIVE --k 4 [--start 0 --npages 64]
  python -m isp.run exp E5  --port COMx            # writes results/E5_*.csv
  python -m isp.plots MS5                           # writes results/fig_MS5.png
+ python -m isp.run exp E1  --port COMx --no-load --stopbits 2   # unchanged P03 board only (Q9)
+ python -m isp.plots MS1 --no-tr                   # P03-board data: no flash, no tR
 ```
 
 ## Task
 
 | ID | 내용 | MS | 의존 |
 |---|---|---|---|
-| T6.0 | **MS1 baseline script:** `python -m isp.run exp E1 --no-load` (T5.0이 I1을 말하므로 P6 code 그대로, Q2). T5.0 firmware와 통신해 B_L (raw 32 KB 수신 시간), device cycle, PC detection 시간 (R_H) 측정, 3회 평균, CSV | MS1 (11/13) | T5.0 |
+| T6.0 | **MS1 baseline script:** `python -m isp.run exp E1 --no-load --stopbits 2` (T5.0이 I1을 말하므로 P6 code 그대로, Q2. P03 receiver 때문에 stop bit 2개, Q9). T5.0 firmware와 통신해 B_L (raw 32 KB 수신 시간), device cycle, PC detection 시간 (R_H) 측정, 3회 평균, CSV | MS1 (11/13) | T5.0 |
 | T6.1 | `proto.py`: encode / decode, SYNC 찾기, timeout | MS3 | I1 |
 | T6.2 | `load`: WRITE 4 KB씩 + READ로 확인, SETCOEF | MS3 | T6.1, T5.1 |
 | T6.3 | `detect`: 세 mode, T_e2e (I1 6절), HOST mode는 PC에서 golden 계산 시간 포함, expected와 비교 | MS3, MS4 | T6.2, T1.3 |
