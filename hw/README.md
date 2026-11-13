@@ -46,6 +46,7 @@
 | `AHB_master_wrapper.v` | `HWDATA` register enable = `HREADY` (wait 중 write data 유지) | Q6 |
 | `bitonic_sorter_ahb.v` | DMA 주소 = register word index (`[5:0]`, REG2..REG17 = element 0..15). DST `0x8000_0108` → word `0x0042` → index 2 | P4 "sorter DMA 주소" |
 | `uart_AHB.v` | 읽기는 `HTRANS[1]`일 때만 (쓰기는 그대로). core는 모든 명령의 ALU 결과를 HADDR에 내므로, ALU 값이 우연히 0x8000_0004이면 수신 byte 하나가 사라질 수 있었다. 중복 정의된 `module DFF` 삭제 (`DFF.v`에 있음) | 01-conv 5 |
+| `uart_receiver.v` | stop bit **가운데**에서 (sample 직후) IDLE로 돌아간다 (전에는 stop bit 끝에서). board의 USB UART (FTDI 115,385 baud)가 FPGA (115,207)보다 조금 빨라서, byte가 붙어 오면 다음 start bit가 stop bit 끝 전에 시작했고, IDLE에서만 보는 start edge를 놓쳐 byte가 깨졌다 (2026-11-12 board: PING `a5 01 00 00` → `a5 40 00`). test: `tb_soc_isp +PCPPM` | Q9 |
 | `CUSTOM_COUNTER.v` | P03 동작 그대로, FSM의 latch / 다중 구동 (`HREADYOUT`, `HRESP`) 정리 | — |
 | `FPGA_TOP.v` | `BAUD_RATE` 기본값 = `ISP_UART_BAUD_DEFAULT` (variant는 generic으로) | T4.8 |
 
@@ -130,6 +131,7 @@ taken branch / `jal` / `jalr` 바로 다음 word가 core에서 곱셈으로 deco
 | **T4.5** DMAC + flash + accel | `bash hw/tb/isp/run_tb_dmac_isp.sh` | 첫 page TR_CYCLES 늦게 시작, 두 번째 전송 1 word/clock, SUM / event / DROP = expected | 16 / 16 PASS |
 | **T4.6** SoC end-to-end | `bash hw/sim/verilator/build.sh && bash hw/sim/verilator/run.sh` | 실제 core + firmware, UART로 I1: HW_ISP npages 1, 4 (+ SW_ISP, HOST, WRITE/READ, 모든 ERR), T5.0 baseline, `hw/sw` 두 program | ALL PASS |
 | board 전 확인 | `hw/sw/build/soc_selftest.hex` | tR, close_pages, DMA, CSR, HW_ISP == SW_ISP | RESULT: PASS (sim) |
+| PC UART가 조금 빠름 / 느림 | `run.sh`의 `tb_soc_isp_pc` (500 kbaud = 100 clk/bit, `+PCPPM=2000` / `-20000`) | PC 쪽 bit 시간이 0.2 % 짧거나 2 % 길고 byte가 붙어서 온다 (board의 FTDI 상황). 고치기 전 receiver는 PING부터 `a5 40 00`으로 깨져 timeout (board와 같은 증상), 고친 뒤 PASS | ALL PASS (+2 %, +FULL도 PASS) |
 | board 경로 (BIOS) | `run.sh`의 마지막 test (`tb_soc_bios`) | 진짜 BIOS (`TEST_BIOS` = 0)가 921600 baud UART로 `p03_dmasort`를 받아 memory 비교 후 실행 | LOAD OK, RESULT: PASS |
 
 - `tb_soc_isp` plusargs: `+VDIR=vectors +SET=STAT +TAUF=1109 [+FULL=1] [+HEX=...] [+BASELINE=1] [+DBG=1] [+TRACE=<cycle>]`
@@ -155,7 +157,10 @@ BIOS (prompt `epic> `)의 명령은 4개다 (`bios_mem.v`에서 읽음): `file <
 3. `hw/sw/build/p03_dmasort.hex` → P03 화면과 같은 출력 + `RESULT: PASS` (DMA는 flash tR 때문에 cold 0xA29 cycle, warm 0x64 cycle)
 4. `fw/isp_fw/build/isp_fw.hex` → `j 10000000` → terminal을 닫고 host에서
    `python -m isp.run load --port COMx --set STAT` → `python -m isp.run detect --port COMx --set STAT --exec HW --mode ADAPTIVE --k 4` (bitexact = 1). firmware를 다시 시작할 때마다 `load`를 다시 한다 (coefficient가 reset으로 지워짐)
-5. (MS1) P03 bitstream + `fw/baseline_sw/build/baseline_sw.hex` → `python -m isp.run exp E1 --port COMx --no-load`
+5. (MS1) P03 bitstream + `fw/baseline_sw/build/baseline_sw.hex` → `cd host` → `python baseline/run2stop.py exp E1 --port COMx --no-load`. P03 bitstream은 receiver가 고쳐지기 전이라 PC가 stop bit 2개를 보내야 한다 (`host/baseline/README.md`, Q9)
+
+- PC 설정 한 번: 장치 관리자 → USB Serial Port (COMx) → Port Settings → 고급 → Latency Timer = 1 ms (기본 16 ms면 짧은 응답이 약 16–19 ms 늦게 도착해 SW_ISP / HW_ISP의 T_e2e가 커진다)
+- 응답이 없거나 깨질 때: `python fw/tools/probe_uart.py --port COMx` (BIOS echo인지, byte가 깨지는지 바로 보인다)
 
 ## 9. 남은 것
 

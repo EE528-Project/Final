@@ -89,7 +89,7 @@ def send(ser, stream, gap_s, timeout):
     """Send the stream. Returns (BIOS output of the 'file' segment, prompt came back).
     At a GAP marker: wait until the bytes written so far are on the wire, plus gap_s."""
     got, seg, seg_start, chunk = bytearray(), 0, 0, []
-    s_per_byte = 10.0 / ser.baudrate                   # start + 8 data + stop bits
+    s_per_byte = 11.0 / ser.baudrate                   # start + 8 data + 2 stop bits
 
     def flush():
         n = len(chunk)
@@ -179,13 +179,21 @@ def main():
     if not a.port:
         ap.error("--port is required (or --dump)")
     import serial                                       # pyserial
-    with serial.Serial(a.port, a.baud, timeout=0.05) as ser:
+    # 2 stop bits: the board's UART receiver misses a start bit that follows the
+    # previous stop bit immediately (back-to-back bytes from a PC that is a hair
+    # faster); one extra idle bit per byte avoids it.
+    with serial.Serial(a.port, a.baud, stopbits=serial.STOPBITS_TWO, timeout=0.05) as ser:
         t0 = time.time()
         ser.reset_input_buffer()
         stream = make_stream(words, ADDR, False, a.word_gap_ms > 0)   # jump after the check
         file_out, prompt_back = send(ser, stream, a.word_gap_ms / 1000, a.timeout)
         ok, why = check_echo(file_out, words, prompt_back)
         if not ok:
+            with open("load_hex_bios_output.txt", "wb") as f:   # for debugging
+                f.write(file_out)
+            print(f"BIOS output after the file command ({len(file_out)} bytes, saved to "
+                  f"load_hex_bios_output.txt), first 120: {file_out[:120]!r}, "
+                  f"last 60: {file_out[-60:]!r}, prompt came back: {prompt_back}")
             sys.exit(f"LOAD FAILED: {why}. Press BTN0 (reset) and load again "
                      f"with a longer pause, e.g. --word-gap-ms {max(2.0, 4 * a.word_gap_ms):g}")
         print(f"loaded {len(words)} words ({4 * len(words)} bytes) at 0x{ADDR:08x} "

@@ -91,3 +91,18 @@ timing에서 볼 곳:
 - 원인: BIOS는 모든 글자를 echo하고, 수업 UART transmitter는 frame이 끝나야 다음 byte를 받는다. 그래서 echo가 line rate보다 조금씩 늦어지고 (글자마다 BIOS 처리 시간 + word마다 hex 변환), 수신 buffer (1 byte + shift register)를 넘는다
 - 대응: `fw/tools/load_hex.py`가 word마다 0.5 ms (+ 전송 시간) 쉬고, echo를 보낸 data와 비교한다. firmware가 돌기 시작한 뒤의 I1 통신은 echo가 없어서 문제가 없다 (`tb_soc_isp`는 5 Mbaud, 한 글자 100 clock에서 통과)
 - board에서 확인할 것: 각 baud bitstream에서 `load_hex.py --baud N`으로 적재, `exp E7 --baud N` (안의 `load`가 WRITE / READ 64 page 확인)
+
+### 6.1 UART receiver와 PC의 bit rate (2026-11-12 board, Q9)
+
+PC 쪽 USB UART (Arty의 FT2232H, 3 MHz / 1/8 단위 divisor)와 FPGA (50 MHz / 정수 clock 수)의 실제 bit rate는 조금 다르다.
+
+| 설정 baud | FPGA (clock / bit → baud) | FTDI (보통의 divisor → baud, 계산값) | PC가 |
+|---|---|---|---|
+| 115200 | 434 → 115,207 | 26 → 115,385 | 0.15 % 빠름 |
+| 230400 | 217 → 230,415 | 13 → 230,769 | 0.15 % 빠름 |
+| 460800 | 108 → 462,963 | 6.5 → 461,538 | 0.31 % 느림 |
+| 921600 | 54 → 925,926 | 3.25 → 923,077 | 0.31 % 느림 |
+
+- P03 receiver는 stop bit 끝에서 IDLE로 돌아갔으므로, PC가 빠른 115200 / 230400에서 붙어 오는 byte의 start bit를 놓쳤다 (`a5 01 00 00` → `a5 40 00`). 고친 receiver는 stop bit 가운데에서 IDLE로 가므로 어느 쪽이든 반 bit 여유가 있다
+- simulation (`tb_soc_isp_pc`, 100 clk/bit): 고치기 전 `+PCPPM=2000`에서 첫 PING부터 같은 증상, 고친 뒤 +0.2 %, +2 %, -2 % 모두 PASS
+- P03 bitstream (MS1)에서는 PC가 stop bit 2개를 보낸다 (`host/baseline/run2stop.py`, `fw/tools/load_hex.py`). PC → board 요청에만 영향이 있고 측정 시간에는 영향이 없다

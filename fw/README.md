@@ -32,6 +32,8 @@
 
 board 적재: 수업 loader script 또는 `fw/tools/load_hex.py` (BIOS `file` / `j` 명령, word마다 0.5 ms pause, echo 비교로 적재 확인, `--monitor`로 출력 보기). BIOS는 쉬지 않는 입력을 따라가지 못하므로 pause가 필요하다 (`hw/README.md` 8절).
 
+`load_hex.py`는 stop bit 2개로 보낸다 (P03 bitstream의 receiver도 문제없이 받도록, `SPEC/QUESTIONS.md` Q9). firmware가 응답하지 않을 때는 `python fw/tools/probe_uart.py --port COMx`로 PING을 천천히 / 빠르게 보내 raw byte를 본다.
+
 ### Build flow와 이유 (`SPEC/QUESTIONS.md` Q7)
 
 ```

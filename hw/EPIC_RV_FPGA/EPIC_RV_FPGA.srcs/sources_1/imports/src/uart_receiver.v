@@ -40,13 +40,22 @@ module uart_receiver #(
     //          |  2'b10  |  x  |  x  |  1  |  x  | 1  |  x  |  x  ||  STOP   |  1   0   0   0   0   0  (8 bits done)
     //          |  2'b10  |  x  |  x  |  1  |  x  | 0  |  x  |  x  ||  DATA   |  1   0   1   0   0   0
     //          |  2'b10  |  x  |  0  |  0  |  x  | x  |  x  |  x  ||  DATA   |  0   0   0   0   0   0
-    //  STOP    |  2'b11  |  x  |  1  |  x  |  x  | x  |  0  |  x  ||  STOP   |  0   0   0   0   1   1  (accept: out free)
-    //          |  2'b11  |  x  |  1  |  x  |  x  | x  |  1  |  1  ||  STOP   |  0   0   0   0   1   1  (accept: consumed now)
-    //          |  2'b11  |  x  |  1  |  x  |  x  | x  |  1  |  0  ||  STOP   |  0   0   0   0   0   0  (DROP: out busy)
-    //          |  2'b11  |  x  |  x  |  1  |  x  | x  |  x  |  x  ||  IDLE   |  1   0   0   0   0   0
+    //  STOP    |  2'b11  |  x  |  1  |  x  |  x  | x  |  0  |  x  ||  IDLE   |  1   0   0   0   1   1  (accept: out free)
+    //          |  2'b11  |  x  |  1  |  x  |  x  | x  |  1  |  1  ||  IDLE   |  1   0   0   0   1   1  (accept: consumed now)
+    //          |  2'b11  |  x  |  1  |  x  |  x  | x  |  1  |  0  ||  IDLE   |  1   0   0   0   0   0  (DROP: out busy)
+    //          |  2'b11  |  x  |  x  |  1  |  x  | x  |  x  |  x  ||  IDLE   |  1   0   0   0   0   0  (not reached)
     //          |  2'b11  |  x  |  0  |  0  |  x  | x  |  x  |  x  ||  STOP   |  0   0   0   0   0   0
     //  default |         |     |     |     |     |    |     |     ||  IDLE   |  1   0   0   0   0   0
     // ---------------------------------------------------------------------------------
+    //
+    // [Final project, P4, 2026-11-13] STOP now returns to IDLE at the MIDDLE of the
+    //   stop bit (right after it is sampled), no longer at its end. A PC whose UART
+    //   is a hair faster than ours (board FTDI 115,385 baud vs FPGA 115,207) starts
+    //   the next start bit before our stop bit ends; START_EDGE is only looked at in
+    //   IDLE, so that edge was missed and the receiver locked onto a later 1->0 edge
+    //   inside the byte (board, back-to-back PING a5 01 00 00 -> a5 40 00). From the
+    //   middle of the stop bit on, the line is idle-high, so IDLE sees the next edge.
+    //   Test: hw/tb/isp/tb_soc_isp.v +PCPPM=2000 (TB_BAUD 500000).
     //
     // NOTE on VALID_CLR: clearing data_out_valid (handshake completion) can happen in
     //   ANY state, so it is state-independent and is NOT part of this table. Putting it
@@ -138,13 +147,14 @@ module uart_receiver #(
                 FSM_OUT <= {ST_DATA , 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0};
 
             // ---------------- STOP ----------------
+            // stop bit sampled -> IDLE at once, ready for a start bit that comes early
             {ST_STOP , 1'bx, 1'b1, 1'bx, 1'bx, 1'bx, 1'b0, 1'bx}:   // accept (out free)
-                FSM_OUT <= {ST_STOP , 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b1};
+                FSM_OUT <= {ST_IDLE , 1'b1, 1'b0, 1'b0, 1'b0, 1'b1, 1'b1};
             {ST_STOP , 1'bx, 1'b1, 1'bx, 1'bx, 1'bx, 1'b1, 1'b1}:   // accept (consumed now)
-                FSM_OUT <= {ST_STOP , 1'b0, 1'b0, 1'b0, 1'b0, 1'b1, 1'b1};
+                FSM_OUT <= {ST_IDLE , 1'b1, 1'b0, 1'b0, 1'b0, 1'b1, 1'b1};
             {ST_STOP , 1'bx, 1'b1, 1'bx, 1'bx, 1'bx, 1'b1, 1'b0}:   // DROP (out busy)
-                FSM_OUT <= {ST_STOP , 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0};
-            {ST_STOP , 1'bx, 1'bx, 1'b1, 1'bx, 1'bx, 1'bx, 1'bx}:   // frame end
+                FSM_OUT <= {ST_IDLE , 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0};
+            {ST_STOP , 1'bx, 1'bx, 1'b1, 1'bx, 1'bx, 1'bx, 1'bx}:   // frame end (not reached)
                 FSM_OUT <= {ST_IDLE , 1'b1, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0};
             {ST_STOP , 1'bx, 1'b0, 1'b0, 1'bx, 1'bx, 1'bx, 1'bx}:
                 FSM_OUT <= {ST_STOP , 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0};

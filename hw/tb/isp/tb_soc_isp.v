@@ -16,6 +16,10 @@
 //   +HEX=<file>        firmware image (default fw/isp_fw/build/isp_fw.hex)
 //   +BASELINE=1        T5.0 firmware (fw/baseline_sw, built-in STAT pages 0..7):
 //                      SW_ISP npages 8 (MS1 setting), HOST, its error answers
+//   +PCPPM=<ppm>       PC side sends with a bit time <ppm> shorter than the FPGA's
+//                      (negative = longer), bytes strictly back to back, like the
+//                      board's USB UART (FTDI 115,385 vs FPGA 115,207 baud: 0.15 %
+//                      fast). Use with TB_BAUD 500000 (100 clk/bit), e.g. +PCPPM=2000
 // defines
 //   TB_BAUD  UART baud for this simulation (default 5 Mbaud = 10 clk/bit;
 //            the firmware does not depend on the baud)
@@ -68,12 +72,37 @@ module tb_soc_isp;
     wire       h_din_ready;
     wire [7:0] h_dout;
     wire       h_dout_valid;
+    wire       host_tx;
     uart #(.CLOCK_FREQ(CLK_HZ), .BAUD_RATE(`TB_BAUD)) host (
         .clk(clk), .reset(rst),
         .data_in(h_din), .data_in_valid(h_din_valid), .data_in_ready(h_din_ready),
         .data_out(h_dout), .data_out_valid(h_dout_valid), .data_out_ready(1'b1),
-        .serial_in(soc_tx), .serial_out(soc_rx)
+        .serial_in(soc_tx), .serial_out(host_tx)
     );
+
+    // PC transmit line: the course UART above (exactly TB_BAUD, a clock or two of
+    // idle between bytes), or with +PCPPM a bit-banged line that is <ppm> faster
+    // and sends bytes strictly back to back. The second is what the board sees:
+    // the P03 receiver missed a start bit that came right after the stop bit.
+    integer pc_ppm = 0, pc_d;
+    real    pc_bit_ns, pc_t = 0.0;
+    reg     pc_line = 1'b1;
+    assign  soc_rx = (pc_ppm != 0) ? pc_line : host_tx;
+    initial begin
+        if (!$value$plusargs("PCPPM=%d", pc_ppm)) pc_ppm = 0;
+        pc_bit_ns = 1.0e9 / `TB_BAUD * (1.0 - pc_ppm / 1.0e6);
+        if (pc_ppm != 0)
+            $display("PC UART %0d ppm: bit %0.3f ns (FPGA %0.3f ns), bytes back to back",
+                     pc_ppm, pc_bit_ns, 1.0e9 / `TB_BAUD);
+    end
+    task pc_bit(input v);                          // one bit, on an absolute time grid
+        begin
+            pc_line = v;
+            pc_t = pc_t + pc_bit_ns;
+            pc_d = $rtoi(pc_t - $realtime + 0.5);
+            if (pc_d > 0) #(pc_d);
+        end
+    endtask
 
     // +DBG=1: print every byte on the link
     integer dbg = 0;
@@ -123,12 +152,20 @@ module tb_soc_isp;
     endtask
 
     task send_byte(input [7:0] b);
+        integer bi;
         begin
-            @(negedge clk);
-            while (!h_din_ready) @(negedge clk);
-            h_din = b; h_din_valid = 1'b1;
-            @(negedge clk);
-            h_din_valid = 1'b0;
+            if (pc_ppm != 0) begin
+                if (pc_t < $realtime - 1.0) pc_t = $realtime;   // the line was idle
+                pc_bit(1'b0);                                   // start
+                for (bi = 0; bi < 8; bi = bi + 1) pc_bit(b[bi]);
+                pc_bit(1'b1);                                   // stop; next start at once
+            end else begin
+                @(negedge clk);
+                while (!h_din_ready) @(negedge clk);
+                h_din = b; h_din_valid = 1'b1;
+                @(negedge clk);
+                h_din_valid = 1'b0;
+            end
         end
     endtask
 

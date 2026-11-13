@@ -31,13 +31,14 @@ RTL="$R/riscv_core/RVCORE_TOP_AHB.v $HERE/core_ce_flat.v $R/riscv_core/execution
  $R/AHB_master_wrapper.v $R/AHB_slave_wrapper.v $R/memories/memory_models.v $R/memories/bios_mem.v \
  $R/CUSTOM_COUNTER.v $R/uart.v $R/uart_AHB.v $R/uart_receiver.v $R/uart_transmitter.v $R/DFF.v \
  $R/bitonic_sorter.v $R/bitonic_sorter_ahb.v $R/DMAController.v $R/isp/flash_emu.v $R/isp/isp_accel.v"
-build() {  # top tbfile [extra verilator options]
-    echo "verilator: $1"
+build() {  # top tbfile objname [extra verilator options]
+    echo "verilator: $3"
     verilator --binary --timing -j 4 --top-module "$1" -Wno-fatal -Wno-lint -Wno-style \
         -Wno-MULTIDRIVEN -Wno-LATCH -Wno-TIMESCALEMOD --timescale 1ns/1ps -O2 \
-        -Mdir "obj_$1" -o sim -I"$R/isp" "${@:3}" "$2" $RTL > "obj_$1.log" 2>&1 || { tail -30 "obj_$1.log"; exit 1; }
+        -Mdir "obj_$3" -o sim -I"$R/isp" "${@:4}" "$2" $RTL > "obj_$3.log" 2>&1 || { tail -30 "obj_$3.log"; exit 1; }
 }
-build tb_soc_isp     "$ROOT/hw/tb/isp/tb_soc_isp.v"
-build tb_soc_console "$ROOT/hw/tb/mine/tb_soc_console.v"
-build tb_soc_bios    "$ROOT/hw/tb/mine/tb_soc_bios.v" -DTB_BIOS_BAUD=921600
-echo "built: $HERE/obj_tb_soc_isp/sim, $HERE/obj_tb_soc_console/sim, $HERE/obj_tb_soc_bios/sim"
+build tb_soc_isp     "$ROOT/hw/tb/isp/tb_soc_isp.v"     tb_soc_isp
+build tb_soc_isp     "$ROOT/hw/tb/isp/tb_soc_isp.v"     tb_soc_isp_pc  -DTB_BAUD=500000   # 100 clk/bit, for +PCPPM
+build tb_soc_console "$ROOT/hw/tb/mine/tb_soc_console.v" tb_soc_console
+build tb_soc_bios    "$ROOT/hw/tb/mine/tb_soc_bios.v"   tb_soc_bios    -DTB_BIOS_BAUD=921600
+echo "built: $HERE/obj_{tb_soc_isp,tb_soc_isp_pc,tb_soc_console,tb_soc_bios}/sim"
