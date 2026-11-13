@@ -107,3 +107,34 @@
   - **S1을 실제 data 10종 평가로:** script (`tmp/realdata/*.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
   - 일정: X1 (11/14)에는 조건이 붙은 주장 + "one rule, ten real data sets: within 0.04 F1 of the best fixed threshold chosen with ground truth" 한 줄. 설계 변경은 proposal (11/18) 뒤
 - 결정:
+
+## Q11 (2026-11-13, P4/P5, HJJ) [OPEN — LJH 확인 필요]
+- 문서/절: Q6 (`core_ce`, `hw/scripts/add_core_ce.py`), Q7 (`fix_mul_shadow.py`), P4 (`RVCORE_TOP_AHB.v`, `memory_models.v`, `RISCV_TOP_netlist.v`, `hw/sim/verilator/`), P5 (firmware `Makefile`의 `ARCH`)
+- 배경: TA 공지 (2026-11-13). "JAL 같은 branch가 특정 조건에서 틀리고, FP / integer 곱셈이 특정 조건에서 틀린다"는 core bug를 고친 파일로 교체하고, compiler option을 `-march=rv32imf_zicsr -mabi=ilp32`로 바꾸라는 내용. 받은 `fix.zip`에는 `RISCV_TOP_netlist.v`, `memory_models.v`, `Core_FIX.pdf`가 있다. `RVCORE_TOP_AHB.v`는 파일이 없고 PDF에 바꿀 줄만 있다 (`crf`에 `ZERO_REG(1'b0)` 추가, `CRF_RD1/2` assign 두 줄을 `crd*_temp` 그대로로)
+- 질문: TA 파일을 그대로 덮어쓰면 우리 P4 변경 (Q6)과 충돌한다. 어떻게 반영할까? scratch 복사본에서 확인한 내용:
+  1. **PDF의 `crf` 코드를 그대로 붙이면 Q6이 깨진다.** PDF는 `.WE(CRF_WE)`, 우리는 `.WE(CRF_WE & core_ce)`. 실제로 바뀌는 것은 `ZERO_REG(1'b0)`와 assign 두 줄뿐이다. `crf`는 FP register file이고, `f0`는 `x0`와 달리 0으로 고정된 register가 아니다 (이전 코드는 `f0`를 읽으면 항상 0)
+  2. **`memory_models.v`는 전체 교체해도 된다.** 바뀐 것은 TA 쪽뿐이다: `REG_FILE`이 `PipeReg` 기반으로 바뀌고 `ZERO_REG` parameter가 생겼다. `SYNC_RAM_SP_WBE`, `SYNC_RAM_DPDP_WBE`가 추가됐다. P4가 고친 부분은 이 파일에 없다
+  3. **새 netlist에서 `add_core_ce.py`가 두 번 멈춘다**
+     - (a) 새 primitive `MUXF7` (2:1 mux, 조합 회로). 등록만 하면 된다
+     - (b) FDRE 398개의 `CE`가 상수 1이 아니다. FP unit 안에서 자기 enable을 쓴다 (`\fp_unit/EN0` 358, `D0` 32, `EN0` 8). Q6의 규칙 "모든 state element가 `core_ce = 0`이면 멈춘다"를 일반화하면, 상수 1인 `CE`는 `CE`로, 그 외는 `원래 enable & CE`로 바꾸면 된다 (`core_ce = 1`이면 원래 동작, 0이면 멈춤)
+     - 그 밖에 FDRE 1194 → 1362, DSP48E1 4 → 0 (곱셈기가 DSP를 쓰지 않음. `dsp48e1_stub.v`는 무해), IBUF / OBUF / BUFG 없음
+  4. **simulation 흐름:** netlist port 목록의 `.I_MEM_CSN(\<const0> )` (Verilog-2001 port expression)은 Vivado에서는 되지만 yosys가 읽지 못한다. `add_core_ce.py`에서 `output I_MEM_CSN; assign I_MEM_CSN = \<const0> ;`로 바꾸면 같은 회로다. `prims_vl.v`에 `MUXF7` model을 추가한다
+  5. **결과** (위 1–4 + 교체 파일 2개 + firmware 3종을 `-march=rv32imf_zicsr -mabi=ilp32`로 다시 build, 기존 `fix_mul_shadow.py` flow 유지): `hw/sim/verilator/run.sh` 전체에서 `ALL SoC-LEVEL TESTS PASSED`
+     - `tb_soc_isp` STAT / NONSTAT `+FULL`
+     - PC UART +0.2 % / −2 %
+     - T5.0 baseline
+     - `p03_dmasort`, `soc_selftest`
+     - real BIOS 921600 baud load
+     - `check_image.py`도 세 image 모두 통과 (FP 명령 없음)
+  6. **Q7 bug는 TA 수정으로 없어졌다.** `fix_mul_shadow.py` 없이 build한 `isp_fw` (`check_image.py`가 "jump + multiply-class" 쌍을 여러 개 검출)로 `tb_soc_isp` STAT quick을 돌렸다
+     - 새 core: 402 checks 모두 PASS
+     - 이전 core: 63 checks 중 49 errors로 FAIL
+     - `nop` 비용은 HW_ISP t_proc 기준 약 0.4 % (ADAPTIVE 4 pages, 19,368 vs 19,289 cycles)
+- 제안 (P4 / P5 파일이라 LJH가 반영. 위 1–4의 diff는 HJJ가 patch로 전달하고, 현재 main에 `git apply --check` 통과 확인함)
+  1. `memory_models.v`, `RISCV_TOP_netlist.v`는 TA 파일로 교체한다. `RVCORE_TOP_AHB.v`의 `crf`는 `ZERO_REG(1'b0)`와 assign 두 줄만 바꾸고 `& core_ce`는 유지한다
+  2. `add_core_ce.py`: `MUXF7`를 조합 회로로 등록하고, `CE` 규칙을 위 3(b)로 일반화하고, port expression을 변환한다. 다시 생성한 `RISCV_TOP_netlist_ce.v`를 commit한다 (repo에서 추적 중). Q6 결정의 숫자를 FDRE 1362, SRL16E 14, DSP48E1 0으로 갱신한다
+  3. `prims_vl.v`에 `MUXF7`를 추가한다
+  4. Makefile 3개 (`fw/isp_fw`, `fw/baseline_sw`, `hw/sw`)의 `ARCH`를 `-march=rv32imf_zicsr -mabi=ilp32`로 바꾼다 (TA 지시). `check_image.py`의 FPU 명령 금지는 유지한다
+  5. **`fix_mul_shadow.py` flow는 당분간 유지한다.** 새 core에서는 필요 없지만 비용이 작고 (약 0.4 %), 이미 측정한 숫자와 Q7 결정을 바꾸지 않아도 된다. 새 bitstream을 FPGA board에서 확인한 뒤 제거할지 정한다 (제거하면 c_fw, c_sw를 다시 측정)
+  6. 반영 후 FPGA bitstream을 다시 만들고 board에서 MS1 (`--stopbits 2`)을 한 번 확인한다
+- 결정:
