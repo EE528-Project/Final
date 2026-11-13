@@ -108,16 +108,8 @@
   - 일정: X1 (11/14)에는 조건이 붙은 주장 + "one rule, ten real data sets: within 0.04 F1 of the best fixed threshold chosen with ground truth" 한 줄. 설계 변경은 proposal (11/18) 뒤
 - 결정:
 
-## Q10 (2026-11-13, P4/P5/P6, LJH) [OPEN — HJJ와 결정 필요]
-- 문서/절: P03 core, Q7, 조교 공지 2026-11-13 (core 수정본: `RISCV_TOP_netlist.v`, `RVCORE_TOP_AHB.v`의 `crf` (`ZERO_REG(1'b0)`, read의 zero mux 제거), `memory_models.v`, compiler `-march=rv32imf_zicsr -mabi=ilp32`)
-- 확인한 것 (Verilator, 같은 firmware hex로 두 core를 비교):
-  - jump: 조교 core는 Q7 pattern 4종 (`j`+`mul`, `beq`+`addi 40`, `jalr`+`mul`, `bne`+`mulh`)에서 jump를 지킨다. 현재 core는 4종 모두 jump를 잃는다. 즉 조교 수정은 Q7과 같은 bug의 hardware fix이고, 우리 firmware는 `fix_mul_shadow.py` + `check_image.py`로 이미 피하고 있다
-  - 곱셈 (새로 찾음): 현재 core에서 `mul`은 381개 operand 쌍이 모두 맞지만 `mulh` 143개, `mulhsu` 285개, `mulhu` 355개가 틀린다. 조교 core는 모두 맞다. 우리 firmware image 4개 (`isp_fw`, `baseline_sw`, `soc_selftest`, `p03_dmasort`)에는 `mulh*`가 하나도 없어 결과에는 영향이 없다. 앞으로 생기지 않도록 `check_image.py`가 `mulh/mulhsu/mulhu`도 막는다 (gcc는 64-bit 곱과 상수 나눗셈에 이것을 쓴다)
-  - FP (`crf`의 register 0): 우리 firmware는 rv32im이고 FP 명령이 0개라 해당 없다. 조교의 compiler option도 float을 쓰는 code용이다. 우리 rv32im image는 두 core 모두에서 그대로 돈다
-  - 조교 core로 바꿔 SoC 전체 suite를 돌렸다 (`add_core_ce.py`를 자체 enable이 있는 FF 398개에 맞게 확장): 모두 PASS (STAT 4,103, NONSTAT 4,133, baseline 2,125 checks, `p03_dmasort`, `soc_selftest`, BIOS load). HW_ISP와 HOST cycle은 거의 같다 (HW_ISP 1 page 4,853 → 4,858)
-  - 단 조교 core에서 SW_ISP는 1.55배 느리다: 4 pages t_proc 1,195,849 → 1,851,229 cycle, c_sw 약 146 → 226 cycle/sample. FIR의 곱셈이 느려진 것으로 보인다
-- 제안: 이번 project는 현재 core를 유지한다 (정확성은 위 두 check로 보장되고, MS1의 c_sw와도 일관된다). 조교에게 "이미 우회한 팀도 교체가 필수인지" 묻는다. 필수라면 Step 9 실험 전에 바꾸고, SW_ISP 수치 (c_sw, E2 model)를 다시 잰다
-## Q11 (2026-11-13, P4/P5, HJJ) [OPEN — LJH 확인 필요]
+## Q11 (2026-11-13, P4/P5, HJJ) [OPEN — 결론은 Q12를 따름]
+- 관계: Q12와 같은 주제. 이 항목은 core 교체가 필수가 될 때 쓸 적용 방법 (`core_ce`와 부딪히는 곳, patch)으로 남긴다
 - 문서/절: Q6 (`core_ce`, `hw/scripts/add_core_ce.py`), Q7 (`fix_mul_shadow.py`), P4 (`RVCORE_TOP_AHB.v`, `memory_models.v`, `RISCV_TOP_netlist.v`, `hw/sim/verilator/`), P5 (firmware `Makefile`의 `ARCH`)
 - 배경: TA 공지 (2026-11-13). "JAL 같은 branch가 특정 조건에서 틀리고, FP / integer 곱셈이 특정 조건에서 틀린다"는 core bug를 고친 파일로 교체하고, compiler option을 `-march=rv32imf_zicsr -mabi=ilp32`로 바꾸라는 내용. 받은 `fix.zip`에는 `RISCV_TOP_netlist.v`, `memory_models.v`, `Core_FIX.pdf`가 있다. `RVCORE_TOP_AHB.v`는 파일이 없고 PDF에 바꿀 줄만 있다 (`crf`에 `ZERO_REG(1'b0)` 추가, `CRF_RD1/2` assign 두 줄을 `crd*_temp` 그대로로)
 - 질문: TA 파일을 그대로 덮어쓰면 우리 P4 변경 (Q6)과 충돌한다. 어떻게 반영할까? scratch 복사본에서 확인한 내용:
@@ -139,11 +131,28 @@
      - 새 core: 402 checks 모두 PASS
      - 이전 core: 63 checks 중 49 errors로 FAIL
      - `nop` 비용은 HW_ISP t_proc 기준 약 0.4 % (ADAPTIVE 4 pages, 19,368 vs 19,289 cycles)
-- 제안 (P4 / P5 파일이라 LJH가 반영. 위 1–4의 diff는 HJJ가 patch로 전달하고, 현재 main에 `git apply --check` 통과 확인함)
+- 제안: Q12 결론에 동의한다 (이번 project는 현재 core 유지). 아래는 **교체가 필수가 될 때** 쓸 적용 방법이다. P4 / P5 파일이라 반영은 LJH가 하고, 1–3의 diff는 HJJ가 patch로 전달한다 (현재 main에 `git apply --check` 통과)
   1. `memory_models.v`, `RISCV_TOP_netlist.v`는 TA 파일로 교체한다. `RVCORE_TOP_AHB.v`의 `crf`는 `ZERO_REG(1'b0)`와 assign 두 줄만 바꾸고 `& core_ce`는 유지한다
   2. `add_core_ce.py`: `MUXF7`를 조합 회로로 등록하고, `CE` 규칙을 위 3(b)로 일반화하고, port expression을 변환한다. 다시 생성한 `RISCV_TOP_netlist_ce.v`를 commit한다 (repo에서 추적 중). Q6 결정의 숫자를 FDRE 1362, SRL16E 14, DSP48E1 0으로 갱신한다
   3. `prims_vl.v`에 `MUXF7`를 추가한다
-  4. Makefile 3개 (`fw/isp_fw`, `fw/baseline_sw`, `hw/sw`)의 `ARCH`를 `-march=rv32imf_zicsr -mabi=ilp32`로 바꾼다 (TA 지시). `check_image.py`의 FPU 명령 금지는 유지한다
-  5. **`fix_mul_shadow.py` flow는 당분간 유지한다.** 새 core에서는 필요 없지만 비용이 작고 (약 0.4 %), 이미 측정한 숫자와 Q7 결정을 바꾸지 않아도 된다. 새 bitstream을 FPGA board에서 확인한 뒤 제거할지 정한다 (제거하면 c_fw, c_sw를 다시 측정)
-  6. 반영 후 FPGA bitstream을 다시 만들고 board에서 MS1 (`--stopbits 2`)을 한 번 확인한다
+  4. firmware compiler option은 바꾸지 않는다. 우리 image는 float code가 없는 rv32im이라 두 core에서 그대로 돈다 (Q12). 처음에 적은 "Makefile 3개를 `rv32imf_zicsr`로" 제안은 철회한다
+  5. 교체하면 SW_ISP가 1.55배 느려지므로 (Q12) c_sw, E2 model, MS1 비교를 다시 잰다. `fix_mul_shadow.py` flow는 board에서 확인할 때까지 유지한다
+  6. 교체 후 FPGA bitstream을 다시 만들고 board에서 MS1 (`--stopbits 2`)을 확인한다
+- 보충 (HJJ): 질문의 5 (결과)에 SW_ISP가 1.55배 느려진 것 (4 pages t_proc 1,851,229)이 이미 있었는데, HW_ISP만 비교해서 놓쳤다. `mulh*` 오류도 확인하지 않았다. 둘 다 Q12에서 LJH가 찾았다
+- 결정:
+
+## Q12 (2026-11-13, P4/P5/P6, LJH) [OPEN — 조교 답변 대기]
+- 번호: 처음에 Q10으로 추가됐는데 Q10 (V9)과 번호가 겹쳐 Q12로 바꿨다 (내용은 그대로). Q11과 같은 주제
+- 문서/절: P03 core, Q7, 조교 공지 2026-11-13 (core 수정본: `RISCV_TOP_netlist.v`, `RVCORE_TOP_AHB.v`의 `crf` (`ZERO_REG(1'b0)`, read의 zero mux 제거), `memory_models.v`, compiler `-march=rv32imf_zicsr -mabi=ilp32`)
+- 확인한 것 (Verilator, 같은 firmware hex로 두 core를 비교):
+  - jump: 조교 core는 Q7 pattern 4종 (`j`+`mul`, `beq`+`addi 40`, `jalr`+`mul`, `bne`+`mulh`)에서 jump를 지킨다. 현재 core는 4종 모두 jump를 잃는다. 즉 조교 수정은 Q7과 같은 bug의 hardware fix이고, 우리 firmware는 `fix_mul_shadow.py` + `check_image.py`로 이미 피하고 있다
+  - 곱셈 (새로 찾음): 현재 core에서 `mul`은 381개 operand 쌍이 모두 맞지만 `mulh` 143개, `mulhsu` 285개, `mulhu` 355개가 틀린다. 조교 core는 모두 맞다. 우리 firmware image 4개 (`isp_fw`, `baseline_sw`, `soc_selftest`, `p03_dmasort`)에는 `mulh*`가 하나도 없어 결과에는 영향이 없다. 앞으로 생기지 않도록 `check_image.py`가 `mulh/mulhsu/mulhu`도 막는다 (gcc는 64-bit 곱과 상수 나눗셈에 이것을 쓴다)
+  - FP (`crf`의 register 0): 우리 firmware는 rv32im이고 FP 명령이 0개라 해당 없다. 조교의 compiler option도 float을 쓰는 code용이다. 우리 rv32im image는 두 core 모두에서 그대로 돈다
+  - 조교 core로 바꿔 SoC 전체 suite를 돌렸다 (`add_core_ce.py`를 자체 enable이 있는 FF 398개에 맞게 확장): 모두 PASS (STAT 4,103, NONSTAT 4,133, baseline 2,125 checks, `p03_dmasort`, `soc_selftest`, BIOS load). HW_ISP와 HOST cycle은 거의 같다 (HW_ISP 1 page 4,853 → 4,858)
+  - 단 조교 core에서 SW_ISP는 1.55배 느리다: 4 pages t_proc 1,195,849 → 1,851,229 cycle, c_sw 약 146 → 226 cycle/sample. FIR의 곱셈이 느려진 것으로 보인다
+- 제안: 이번 project는 현재 core를 유지한다 (정확성은 위 두 check로 보장되고, MS1의 c_sw와도 일관된다). 조교에게 "이미 우회한 팀도 교체가 필수인지" 묻는다. 필수라면 Step 9 실험 전에 바꾸고, SW_ISP 수치 (c_sw, E2 model)를 다시 잰다
+- HJJ 의견 (2026-11-13): 제안에 동의한다. 다시 확인한 것:
+  - SW_ISP STAT ADAPTIVE 4 pages t_proc: 현재 core 1,195,849, 조교 core 1,851,229 cycle (같은 값)
+  - 강화된 `check_image.py`로 image 4개 모두 통과
+  - 원인은 Q11의 "DSP48E1 4 → 0"과 맞는다 (곱셈기가 DSP 대신 LUT logic이 되어 곱셈 cycle이 늘어난 것으로 보임)
 - 결정:
