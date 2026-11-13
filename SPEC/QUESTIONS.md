@@ -108,6 +108,15 @@
   - 일정: X1 (11/14)에는 조건이 붙은 주장 + "one rule, ten real data sets: within 0.04 F1 of the best fixed threshold chosen with ground truth" 한 줄. 설계 변경은 proposal (11/18) 뒤
 - 결정:
 
+## Q10 (2026-11-13, P4/P5/P6, LJH) [OPEN — HJJ와 결정 필요]
+- 문서/절: P03 core, Q7, 조교 공지 2026-11-13 (core 수정본: `RISCV_TOP_netlist.v`, `RVCORE_TOP_AHB.v`의 `crf` (`ZERO_REG(1'b0)`, read의 zero mux 제거), `memory_models.v`, compiler `-march=rv32imf_zicsr -mabi=ilp32`)
+- 확인한 것 (Verilator, 같은 firmware hex로 두 core를 비교):
+  - jump: 조교 core는 Q7 pattern 4종 (`j`+`mul`, `beq`+`addi 40`, `jalr`+`mul`, `bne`+`mulh`)에서 jump를 지킨다. 현재 core는 4종 모두 jump를 잃는다. 즉 조교 수정은 Q7과 같은 bug의 hardware fix이고, 우리 firmware는 `fix_mul_shadow.py` + `check_image.py`로 이미 피하고 있다
+  - 곱셈 (새로 찾음): 현재 core에서 `mul`은 381개 operand 쌍이 모두 맞지만 `mulh` 143개, `mulhsu` 285개, `mulhu` 355개가 틀린다. 조교 core는 모두 맞다. 우리 firmware image 4개 (`isp_fw`, `baseline_sw`, `soc_selftest`, `p03_dmasort`)에는 `mulh*`가 하나도 없어 결과에는 영향이 없다. 앞으로 생기지 않도록 `check_image.py`가 `mulh/mulhsu/mulhu`도 막는다 (gcc는 64-bit 곱과 상수 나눗셈에 이것을 쓴다)
+  - FP (`crf`의 register 0): 우리 firmware는 rv32im이고 FP 명령이 0개라 해당 없다. 조교의 compiler option도 float을 쓰는 code용이다. 우리 rv32im image는 두 core 모두에서 그대로 돈다
+  - 조교 core로 바꿔 SoC 전체 suite를 돌렸다 (`add_core_ce.py`를 자체 enable이 있는 FF 398개에 맞게 확장): 모두 PASS (STAT 4,103, NONSTAT 4,133, baseline 2,125 checks, `p03_dmasort`, `soc_selftest`, BIOS load). HW_ISP와 HOST cycle은 거의 같다 (HW_ISP 1 page 4,853 → 4,858)
+  - 단 조교 core에서 SW_ISP는 1.55배 느리다: 4 pages t_proc 1,195,849 → 1,851,229 cycle, c_sw 약 146 → 226 cycle/sample. FIR의 곱셈이 느려진 것으로 보인다
+- 제안: 이번 project는 현재 core를 유지한다 (정확성은 위 두 check로 보장되고, MS1의 c_sw와도 일관된다). 조교에게 "이미 우회한 팀도 교체가 필수인지" 묻는다. 필수라면 Step 9 실험 전에 바꾸고, SW_ISP 수치 (c_sw, E2 model)를 다시 잰다
 ## Q11 (2026-11-13, P4/P5, HJJ) [OPEN — LJH 확인 필요]
 - 문서/절: Q6 (`core_ce`, `hw/scripts/add_core_ce.py`), Q7 (`fix_mul_shadow.py`), P4 (`RVCORE_TOP_AHB.v`, `memory_models.v`, `RISCV_TOP_netlist.v`, `hw/sim/verilator/`), P5 (firmware `Makefile`의 `ARCH`)
 - 배경: TA 공지 (2026-11-13). "JAL 같은 branch가 특정 조건에서 틀리고, FP / integer 곱셈이 특정 조건에서 틀린다"는 core bug를 고친 파일로 교체하고, compiler option을 `-march=rv32imf_zicsr -mabi=ilp32`로 바꾸라는 내용. 받은 `fix.zip`에는 `RISCV_TOP_netlist.v`, `memory_models.v`, `Core_FIX.pdf`가 있다. `RVCORE_TOP_AHB.v`는 파일이 없고 PDF에 바꿀 줄만 있다 (`crf`에 `ZERO_REG(1'b0)` 추가, `CRF_RD1/2` assign 두 줄을 `crd*_temp` 그대로로)
