@@ -71,16 +71,20 @@
 - 결정: (2026-11-13, HJJ + LJH) 제안 채택. I1은 8N1 그대로, final SoC는 고친 receiver로 `isp.run` 기본값 (stop bit 1개). P03 board (MS1, MS2 초안)는 `python -m isp.run ... --stopbits 2` (P6에 option 추가, `run2stop.py`와 같은 동작). PC → board 요청에만 영향이 있으므로 E1 / E2 측정값은 그대로 유효
 
 ## Q10 (2026-11-13, P1/실험 S1, HJJ) [OPEN — LJH 확인 필요]
-- 문서/절: `experiments.md` Stretch S1, `00-claim-and-assumptions.md` A2 / A4, `02-algorithm` 9절 (계수)
-- 발견: golden model (ADAPTIVE, bit-exact)을 실제 ECG (MIT-BIH record 12개, MLII, 앞 64 page)에 돌렸다 (`tmp/realdata/`, board 없이 3초). 판정은 ECG 표준 ±150 ms
-  - 지금 계수 (half-sine, DC gain 1): 기저선 흔들림이 y에 그대로 들어가 F1 ≈ 0.07 (k = 4)
-  - 같은 모양에서 평균을 뺀 계수 (DC gain 0, `SETCOEF`로 바꿀 수 있음): F1 ≈ 0.95 (k = 4, 12개 평균, 최저 0.69 = record 108)
-  - CFAR 보장 (τ ≈ k·σ)은 깨진다: k = 4에서 τ/σ_배경 ≈ 15. 심박이 page당 약 7개 (합성 data 0.8개)라 mean|y|가 심박 energy로 정해진다 (A2 위반). 예측 model도 어긋난다 (FP 예측 1.3 vs 실제 34)
-  - data 감소는 남는다: α_payload ≈ 0.015, 예측 speedup ≈ 60 (115200 baud)
-- 질문: 이 결과로 계획이나 주장을 바꿔야 하나
+- 문서/절: `00-claim-and-assumptions.md` (주장, A2, A4), `experiments.md` Stretch S1, `02-algorithm` 9절 (계수)
+- 배경: "합성 data에서만 맞는 것 아니냐"는 질문에 대비해 실제 ECG (MIT-BIH 12 record, MLII, 앞 64 page)에 golden model을 돌렸고, 실패 원인을 ECG에 맞추지 않고 일반화하려고 합성 data에서 가정을 하나씩 깨는 실험을 했다. 자료: `tmp/realdata/README.md` (repo 밖)
+- 진단: false alarm과 detection 실패의 원인은 서로 독립인 4가지이고, 각각 책임 부품이 다르다
+  1. nuisance (offset, 기저선 흔들림) → filter. 지금 계수는 DC gain이 1이라 흔들림이 잡음 σ만큼만 있어도 F1 0.88 → 0.01. 계수 합 0이면 영향 없음. 단 pulse의 DC 성분도 지워져 SNR이 ρ = 0.43 (half-sine), 0.47 (ECG QRS)로 줄어든다
+  2. 목표가 σ 추정을 오염 (A2) → 추정기. 평균은 영향 한계가 없어 page당 7 event, A/σ = 20에서 τ/σ가 4 → 8. 오염 정도 g는 event 밀도와 A/σ로 미리 계산할 수 있다 (model의 g, STAT 0.023)
+  3. 잡음 모양 (A4) → k에서 P_exc로 가는 Q 함수. 두꺼운 꼬리 잡음은 σ를 맞게 추정해도 FP 2 → 38
+  4. 간섭 (목표가 아닌 구조 신호, ECG의 T파) → CFAR 범위 밖. ECG에서 중앙값 추정으로 τ ≈ k·σ를 되살리면 FP 33 → 438, F1 0.95 → 0.69
+  - ECG는 1, 2, 4가 동시에 깨진 경우다. 계수 합 0 filter로 F1 ≈ 0.95가 나오지만, 그것은 A/σ가 커서 (13–100) SNR 절반을 잃어도 되고, 평균의 오염이 τ를 심박 크기에 묶어 T파를 우연히 막았기 때문이다. 예측 model은 맞지 않는다 (FP 예측 1.3 vs 실제 34)
+- smoke test (실제 하드웨어 경로): 음수 계수, 기저선 흔들림, 실제 ECG vector에서 P3 RTL 35 run, firmware SW_ISP 204 run, SoC (실제 core + `isp_fw`, `SETCOEF` → `DETECT`) 6 set (ECG203 `+FULL` 4,512 check 포함) 전부 golden과 bit-exact. 다른 data와 filter에 하드웨어 / firmware 변경이 필요 없다
+- 질문: 이 결과로 설계, 계획, 주장 중 무엇을 바꿔야 하나
 - 제안:
-  - MS1–MS6, 하드웨어, firmware는 그대로 (합성 data는 가정을 통제해 model을 검증하는 용도)
-  - 주장의 예측 부분에 조건을 붙인다: "predictable for sparse events in Gaussian noise (A2, A4)". 실제 ECG 결과는 가정 경계를 보여주는 근거로 쓴다 (MS6과 같은 방식)
-  - S1을 "golden model로 실제 ECG에서 E5 (k sweep), zero-mean 계수"로 구체화. 담당 HJJ (board 불필요). script를 repo (`host/realdata/` 등)에 올릴지는 함께 정한다
-  - 실제 data에는 평균을 뺀 계수를 쓴다고 `experiments.md` S1에 적는다. 합성 data의 계수 (`02` 9절)는 그대로
+  - **바꾸지 않는다:** 하드웨어, firmware, 합성 data의 표준 계수 (`02` 9절), golden vector, 보정값, MS1–MS6. 합성 data에는 nuisance가 없어 계수 합 0은 SNR만 잃는다 (STAT, k = 4에서 F1 0.92 → 0.15)
+  - **주장에 유효 조건을 붙인다 (`00`):** "k sets the rate of noise-induced false alarms; predictable when (C1) the filter removes nuisance, (C2) contamination g is small, (C3) the noise tail is known." 간섭 (원인 4)은 범위 밖으로 명시. C1–C3은 data에서 잴 수 있으므로, 예측이 적용되는지를 실행 전에 판단할 수 있다
+  - **filter 선택 규칙 (실제 data용, `experiments.md` S1):** nuisance를 지운 유효 SNR (ρ · A/σ_흰잡음)과 지우지 않은 유효 SNR (A/σ_전체)을 비교해 큰 쪽. data에서 추정하는 통계 (σ, 잡음 공분산)는 목표 신호에 오염되므로 그대로 쓰지 않는다 (data 공분산으로 만든 whitened matched filter는 ECG에서 최저 F1 0.01)
+  - **S1 실험을 구체화 (board 불필요, 담당 HJJ):** (a) 가정을 하나씩 깨는 합성 sweep (C1–C3, 원인 4의 경계), (b) 실제 ECG는 그 경계 예측을 확인하는 사례. script (`run_ecg.py`, `stress.py`, `smoke_vectors.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
+  - 일정: X1 (11/14)에는 조건이 붙은 주장 한 줄만. 나머지는 X1 뒤
 - 결정:
