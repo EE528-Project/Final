@@ -69,3 +69,18 @@
 - MS1 (P03 bitstream을 그대로 쓴다): E1 / E2는 PC가 stop bit 2개를 보내서 쟀다 (`host/baseline/run2stop.py`). PC → board 요청에만 영향이 있고, board → PC data와 측정 시간은 같다
 - 제안: I1은 8N1 그대로. P6 `isp.run`에 `--stopbits` option을 두면 `run2stop.py` 없이 P03 board도 쓸 수 있다 (선택)
 - 결정: (2026-11-13, HJJ + LJH) 제안 채택. I1은 8N1 그대로, final SoC는 고친 receiver로 `isp.run` 기본값 (stop bit 1개). P03 board (MS1, MS2 초안)는 `python -m isp.run ... --stopbits 2` (P6에 option 추가, `run2stop.py`와 같은 동작). PC → board 요청에만 영향이 있으므로 E1 / E2 측정값은 그대로 유효
+
+## Q10 (2026-11-13, P1/실험 S1, HJJ) [OPEN — LJH 확인 필요]
+- 문서/절: `experiments.md` Stretch S1, `00-claim-and-assumptions.md` A2 / A4, `02-algorithm` 9절 (계수)
+- 발견: golden model (ADAPTIVE, bit-exact)을 실제 ECG (MIT-BIH record 12개, MLII, 앞 64 page)에 돌렸다 (`tmp/realdata/`, board 없이 3초). 판정은 ECG 표준 ±150 ms
+  - 지금 계수 (half-sine, DC gain 1): 기저선 흔들림이 y에 그대로 들어가 F1 ≈ 0.07 (k = 4)
+  - 같은 모양에서 평균을 뺀 계수 (DC gain 0, `SETCOEF`로 바꿀 수 있음): F1 ≈ 0.95 (k = 4, 12개 평균, 최저 0.69 = record 108)
+  - CFAR 보장 (τ ≈ k·σ)은 깨진다: k = 4에서 τ/σ_배경 ≈ 15. 심박이 page당 약 7개 (합성 data 0.8개)라 mean|y|가 심박 energy로 정해진다 (A2 위반). 예측 model도 어긋난다 (FP 예측 1.3 vs 실제 34)
+  - data 감소는 남는다: α_payload ≈ 0.015, 예측 speedup ≈ 60 (115200 baud)
+- 질문: 이 결과로 계획이나 주장을 바꿔야 하나
+- 제안:
+  - MS1–MS6, 하드웨어, firmware는 그대로 (합성 data는 가정을 통제해 model을 검증하는 용도)
+  - 주장의 예측 부분에 조건을 붙인다: "predictable for sparse events in Gaussian noise (A2, A4)". 실제 ECG 결과는 가정 경계를 보여주는 근거로 쓴다 (MS6과 같은 방식)
+  - S1을 "golden model로 실제 ECG에서 E5 (k sweep), zero-mean 계수"로 구체화. 담당 HJJ (board 불필요). script를 repo (`host/realdata/` 등)에 올릴지는 함께 정한다
+  - 실제 data에는 평균을 뺀 계수를 쓴다고 `experiments.md` S1에 적는다. 합성 data의 계수 (`02` 9절)는 그대로
+- 결정:
