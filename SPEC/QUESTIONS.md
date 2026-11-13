@@ -70,27 +70,29 @@
 - 제안: I1은 8N1 그대로. P6 `isp.run`에 `--stopbits` option을 두면 `run2stop.py` 없이 P03 board도 쓸 수 있다 (선택)
 - 결정: (2026-11-13, HJJ + LJH) 제안 채택. I1은 8N1 그대로, final SoC는 고친 receiver로 `isp.run` 기본값 (stop bit 1개). P03 board (MS1, MS2 초안)는 `python -m isp.run ... --stopbits 2` (P6에 option 추가, `run2stop.py`와 같은 동작). PC → board 요청에만 영향이 있으므로 E1 / E2 측정값은 그대로 유효
 
-## Q10 (2026-11-13, P1/실험 S1, HJJ) [OPEN — LJH 확인 필요]
-- 문서/절: `00-claim-and-assumptions.md` (주장, A2, A4), `experiments.md` Stretch S1, `02-algorithm` 9절 (계수)
-- 배경: "합성 data에서만 되는 것 아니냐"에 답하려고 실제 data로 확인했다. 자료와 script: `tmp/realdata/README.md` (repo 밖, 1–4차)
-- 진단 (실제 ECG 12 record + 가정을 하나씩 깨는 합성 실험): 실패 원인은 독립인 4가지, 책임 부품이 각각 다르다
-  1. nuisance (기저선) → filter. 지금 계수 (DC gain 1)는 흔들림이 σ만큼만 있어도 무너진다. 계수 합 0은 이를 막지만 pulse 성분도 지워 SNR이 절반 아래로 (ρ = 0.43)
-  2. 목표가 σ 추정을 오염 (A2) → 추정기. event가 촘촘하고 크면 τ/σ가 k를 벗어난다. 오염 g는 밀도와 A/σ로 계산 가능
-  3. 잡음 꼬리 모양 (A4) → k에서 P_exc로 가는 Q 함수. 두꺼운 꼬리면 FP 증가
-  4. 간섭 (목표가 아닌 구조 신호, 예: ECG T파) → CFAR 범위 밖
-  - ECG는 1, 2, 4가 동시에 깨진 경우라 "좋은 ECG 검출기" 비교 (Pan-Tompkins F1 ≈ 0.99)는 우리 기여를 보여주는 질문이 아니다. 심박은 드물지도 않다 (page당 약 7개)
-- 1층 pilot (실제 잡음 NSTDB bw / em / ma + 위치를 아는 pulse 주입, golden model, 지금 filter, k = 4):
-  - **같은 page 2-pass threshold가 실제 잡음에서 성립한다.** τ/σ_잡음 (p10–p90): ADAPTIVE 약 3.9–6.2, FIXED 2.8–16.9. 잡음 크기가 변하는 bw / ma / MIX에서 F1 0.34 → 0.71, 0.29 → 0.66, 0.40 → 0.69 (MIX FP 27 → 7). 크기가 거의 일정한 em은 0.74 → 0.75 (대조군)
-  - **예측은 실제 잡음에서 FP를 1.75–3.5배 적게 본다** (꼬리가 두꺼울수록, kurtosis 0.4 → 5). 합성 data의 10% 일치보다 넓다
-  - **filter는 지금 계수가 실제 잡음에서도 낫다.** 계수 합 0은 em / ma에서 FP 185–328 (고주파 burst 통과). SNR 최대로 filter를 고르는 규칙은 false alarm 쪽을 안 봐서 틀린다 → page마다 filter 바꾸기는 하지 않는다
-- smoke test (실제 하드웨어 경로): 음수 계수, 기저선 흔들림, 실제 ECG vector로 P3 RTL 35 run, firmware SW_ISP 204 run, SoC (실제 core + `isp_fw`) 6 set (ECG203 `+FULL` 4,512 check 포함) 전부 golden과 bit-exact. 다른 data와 계수에 하드웨어 / firmware 변경이 필요 없다
-- 질문: 이 결과로 설계, 계획, 주장 중 무엇을 바꿔야 하나
+## Q10 (2026-11-13, P1/P3/P5/실험 S1, HJJ) [OPEN — LJH 확인 필요]
+- 문서/절: `00-claim-and-assumptions.md` (주장, A2–A4), `02-algorithm` (threshold), `experiments.md` S1, I2, P3, P5
+- 배경: "합성 data에서만 되는 것 아니냐"에 답하려고 실제 data로 확인했다. 자료, script, 단계별 기록: `tmp/realdata/README.md` (repo 밖, 1–8차)
+- 진단 (실제 ECG + 가정을 하나씩 깨는 합성 실험): threshold τ = k·σ̂가 맞으려면 판정 sample이 실제로 겪는 잡음의 **위치 (기저선)와 크기**를 대표해야 한다. 지금 설계는 page 하나에서 mean|y| 하나만 재므로
+  1. 느린 nuisance (기저선, DC offset)가 σ̂를 부풀려 τ가 엉뚱해진다 (C1). 실제 data에서 가장 큰 원인
+  2. 목표가 σ̂를 오염 (A2), 잡음 꼬리 모양 (A4)은 우리 data에서는 작은 원인
+  3. page 안의 짧은 잡음 burst와 목표는 크기 통계만으로 구분할 수 없다 (원리적 모호성). 간섭 (ECG T파, EEG transient)은 CFAR 범위 밖
+- 선행연구 대응: radar / SAR two-parameter CFAR (guard + 위치, 크기 따로 추정), censored / trimmed CFAR (오염), VI-CFAR (균일성 판정), ECG median baseline, spike 검출의 median σ. 단계별 비교 결과 **위치를 국소적으로 빼는 단계만 효과가 있고**, 오염 제거 (winsor)는 효과 없음, 균일성 판정은 오히려 나빠짐 (VI-CFAR의 알려진 한계)
+- 제안 설계 V6 (새 mode, 지금 ADAPTIVE는 그대로): page를 128 sample block 16개로 나누고
+  - pass 1: block별 Σy → loc_b = 이웃 block (b±1, b±2, page 안, **b 자신 제외 = guard**) 평균의 중앙값
+  - pass 2: Σ|y − loc_b| (page) → τ = tau_from_sum (지금 식 그대로)
+  - pass 3: y − loc_b > τ 로 detect
+  - 상수는 원리에서 정함 (L = pulse 길이의 8배), 실제 data로 조정하지 않음. 나눗셈 없음 (block 평균 = Σ >> 7, 중앙값은 4개 정렬). 비용: 열린 page pass 하나 추가 (+1,024 cycle ≈ 20 µs / page, link 시간에 비해 작음)
+- 결과 (각 방식의 가장 좋은 k, F1. 지금 계수 기준 V0 → V6):
+  - 설계에 쓴 data: 실제 잡음 + 주입 pulse (NSTDB bw / em / ma / MIX) 0.84 / 0.80 / 0.71 / 0.70 → 0.98 / 0.91 / 0.78 / 0.74, em의 창 사이 FP 범위 0–34 → 0–6. 실제 ECG 12 record 0.26 → 0.81. 합성 STAT 0.92 → 0.89
+  - **설계에 쓰지 않은 data (held-out, 설정 고정 후 1회):** MIT-BIH 미사용 31 record 0.19 → 0.88 (30개 개선, 악화 0). NSTDB 실제 ECG + 실제 전극 잡음 SNR 24 / 18 / 12 / 6 dB 0.00 → 0.92 / 0.84 / 0.75 / 0.67 (0 dB 이하는 모든 방식 실패). EEG 배경 + 주입 0.50 / 0.65 → 0.49 / 0.63 (nuisance 없음, 작은 손해)
+  - 정리: V6는 느린 nuisance가 있으면 붕괴 (F1 ≈ 0)를 막고, 없으면 손해 ≤ 0.03. 저장장치는 어떤 data가 올지 모르므로 최악의 손해를 묶는 설정 (minimax)이 기본값으로 맞다. ECG처럼 신호가 매우 큰 경우에는 합 0 계수 (`SETCOEF`)가 여전히 가장 좋다 (0.97)
+- 하드웨어 경로 smoke test: 음수 계수, 기저선 흔들림, 실제 ECG vector로 P3 RTL 35 run, firmware SW_ISP 204 run, SoC (실제 core + `isp_fw`) 6 set (ECG203 `+FULL` 4,512 check 포함) 모두 golden과 bit-exact
+- 질문: 위 방향 (주장 조건 + V6 새 mode + 실제 data 평가)으로 가도 되나
 - 제안:
-  - **바꾸지 않는다:** 하드웨어, firmware, 표준 계수 (`02` 9절), golden vector, 보정값, MS1–MS6
-  - **주장에 유효 조건 (`00`):** "k sets the rate of noise-induced false alarms; predictable when (C1) the filter removes nuisance, (C2) contamination g is small, (C3) the noise tail is known." 간섭 (원인 4)은 범위 밖. C1–C3은 data에서 잴 수 있다
-  - **S1을 실제 data 2층 평가로 바꾼다 (board 불필요, 담당 HJJ):**
-    - 1층 (먼저): 실제 잡음 + 주입 pulse (NSTDB). 기여 1 (같은 page adaptive threshold, FIXED 대비), 기여 3 (예측과 그 범위)을 정답이 정확한 실제 잡음에서 잰다. MS2의 합성 NONSTAT을 보완. 예측은 꼬리 보정 (Q 대신 잡음 구간에서 잰 꼬리)을 시험
-    - 2층 (proposal 뒤): 실제 event (MIT-BIH). 기준은 host가 raw를 받아 Pan-Tompkins로 처리. 장치는 낮은 k로 recall, host는 후보만 검증해 precision (간섭 처리)하는 역할 분담으로 정확도 대 전송량을 비교. 처음엔 host에서 byte 계산으로, 효과가 보이면 I1 event에 폭 정보를 실을지 따로 정한다
-    - script (`run_ecg.py`, `stress.py`, `smoke_vectors.py`, `l1_injection.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
-  - 일정: X1 (11/14)에는 조건이 붙은 주장 + "real-noise injection으로 검증" 한 줄. 1층 정리는 11/15–17, 결과가 서면 proposal (11/18)에 넣는다
+  - **바꾸지 않는다:** 지금 ADAPTIVE, 표준 계수, golden vector, MS1–MS6
+  - **주장에 조건 (`00`):** k로 정하는 것은 "잡음이 만드는" false alarm 비율. 예측은 page 안 잡음이 일정하고 (A3) nuisance가 제거될 때 (C1) 정확. 간섭은 범위 밖
+  - **V6를 새 mode로 추가 (proposal 뒤):** P1 golden (HJJ), P3 accelerator + I2 CSR (block Σy 16개, loc 16개, |y − loc|, 비교) (HJJ), P5 firmware (loc 계산, pass 3개) (LJH), `02` 알고리즘 절 추가. 예측 model은 같은 E8 방식으로 재보정 (Gaussian에서 FP가 V0와 같음: STAT k = 3에서 45 vs 45)
+  - **S1을 실제 data 평가로:** (1) 실제 잡음 + 주입 pulse로 adaptive vs fixed, V0 vs V6, (2) 실제 ECG (held-out 포함)와 실제 잡음 SNR sweep. script (`tmp/realdata/*.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
+  - 일정: X1 (11/14)에는 조건이 붙은 주장 + "real data: V6로 실제 ECG F1 0.19 → 0.88 (held-out)" 한 줄. 설계 변경은 proposal (11/18) 뒤
 - 결정:
