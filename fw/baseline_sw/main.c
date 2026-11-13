@@ -1,7 +1,7 @@
 /* ==========================================================================
  * baseline_sw/main.c  -  T5.0 MS1 SW baseline on the UNMODIFIED P03 board
  *
- * No flash, no accelerator: the first 8 pages of STAT (16 KB) are in a C header
+ * No flash, no accelerator: the first 8 pages of STAT (32 KB) are in a C header
  * (build/stat8.h, gen_stat8.py). The firmware speaks the same I1 protocol as
  * fw/isp_fw for the requests that make sense here, so the host side is the
  * normal P6 code:
