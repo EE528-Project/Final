@@ -3,7 +3,8 @@
 #   hw/sim/verilator/run.sh            P4 Done when (HW_ISP npages 1, 4) + full I1 suite
 #                                      + T5.0 baseline + on-target test programs
 #                                      + board path: real BIOS loads p03_dmasort at 921600 baud
-#   hw/sim/verilator/run.sh quick      only the P4 Done-when set
+#                                      + PC UART 0.2 % fast / 2 % slow, bytes back to back
+#   hw/sim/verilator/run.sh quick      only the P4 Done-when set (+ the PC UART 0.2 % fast run)
 # Needs: vectors (cd host && python -m isp.gen && python -m isp.golden --all),
 #        fw/isp_fw/build/isp_fw.hex, fw/baseline_sw/build/baseline_sw.hex,
 #        hw/sw/build/*.hex  (make in each folder).
@@ -17,6 +18,14 @@ for S in STAT NONSTAT; do
     if [ "${1:-all}" = quick ]; then ARGS=""; else ARGS="+FULL=1"; fi
     echo "== tb_soc_isp $S $ARGS"
     "$HERE/obj_tb_soc_isp/sim" +VDIR=vectors +SET=$S +TAUF=$TAUF $ARGS | grep -E "^(PASS|FAIL|ALL|FATAL|  MISMATCH)" | tee /tmp/tb_soc_isp.$$.log
+    grep -q "^ALL tb_soc_isp CHECKS PASSED" /tmp/tb_soc_isp.$$.log || FAIL=1
+done
+# PC UART a hair off the FPGA's bit rate, bytes back to back (the board case of
+# 11/12: FTDI 0.15 % fast; the old receiver mis-framed a5 01 00 00 as a5 40 00)
+for P in 2000 -20000; do
+    if [ "${1:-all}" = quick ] && [ "$P" != 2000 ]; then continue; fi
+    echo "== tb_soc_isp STAT, 500 kbaud, PC UART $P ppm"
+    "$HERE/obj_tb_soc_isp_pc/sim" +VDIR=vectors +SET=STAT +TAUF=1109 +PCPPM=$P | grep -E "^(PC UART|FAIL|ALL|FATAL|  MISMATCH)" | tee /tmp/tb_soc_isp.$$.log
     grep -q "^ALL tb_soc_isp CHECKS PASSED" /tmp/tb_soc_isp.$$.log || FAIL=1
 done
 if [ "${1:-all}" != quick ]; then
