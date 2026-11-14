@@ -12,7 +12,13 @@
 | j | 요청 안에서의 page 번호 (0부터) | |
 | P(j) | page j의 sample 집합 = { n : 2048·j ≤ n < 2048·(j+1) } | |
 | τ_j | page j의 threshold | int32 |
-| K | ADAPTIVE mode의 dial (k를 변환한 값) | uint16, Q8.8 |
+| K | ADAPTIVE, ROBUST mode의 dial (k를 변환한 값) | uint16, Q8.8 |
+| b(n) | sample n의 block 번호 (ROBUST, 3.5). block = 128 sample, page당 16개 | 0 … 15 |
+| B[b] | page j의 block b에 속한 y의 합 (ROBUST) | int32 |
+| L_c[b] | ROBUST 위치 후보 c (0 … 4)가 block b에 주는 위치 | int32 (\|L\| ≤ 32767) |
+| S_c | 후보 c의 잔차 합 Σ\|y[n] − L_c[b(n)]\| (ROBUST) | uint32 |
+| c* | page j에서 고른 후보 (ROBUST) | 0 … 4 |
+| d[n] | ROBUST에서 τ와 비교하는 값 = y[n] − L_c*[b(n)] | int32 |
 
 ## 2. Filter
 
@@ -34,6 +40,7 @@
 |---|---|---|
 | `FIXED` (0) | τ (int32) | τ_j = τ, 모든 j |
 | `ADAPTIVE` (1) | K (uint16) | τ_j = `tau_from_sum(SUM_j, K)` |
+| `ROBUST` (2) | K (uint16) | τ_j = `tau_from_sum(S_c*, K)`, 비교는 d[n] (3.5). V9 (Q10, Q13) |
 
 ### 3.2 Page 통계
 
@@ -50,6 +57,8 @@
   tau_j = (K * m_j) >> 8                 uint32 multiply (K <= 65535, m_j <= 32768 -> < 2^31)
 ```
 
+- ROBUST는 SUM_j 자리에 S_c* (3.5)를 넣는다. \|d\| ≤ 65534라 m_j ≤ 65534, K·m_j < 2^32: 같은 uint32 곱셈 그대로 (overflow 없음)
+
 - Firmware의 C 함수 `uint32_t tau_from_sum(uint32_t sum, uint16_t K)` 하나로 SW ISP와 HW ISP가 공유한다. Golden Model은 같은 식
 - τ_j는 int32로 해석해 비교한다 (값은 항상 0 이상)
 
@@ -61,6 +70,33 @@
 
 - √(π/2): Gaussian에서 σ = E\|y\| · √(π/2)
 - 실험의 k: 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0
+
+### 3.5 ROBUST (V9): 위치 후보와 선택
+
+page마다 잡음의 위치 (기저선)를 후보 5개 중 잔차가 가장 작은 것으로 고르고, 그 위치를 뺀 d로 τ와 event를 정한다 (Q10 V9, 정의는 Q13). 후보 계산은 Firmware (`isp_v9.c`), 합과 비교는 Accel (I2 `BSUM`, `LSUM`, `LOC_*`).
+
+```
+  b(n)      = (n mod 2048) >> 7                      block of sample n (128 samples, 16 per page)
+  B[b]      = sum_{n in P(j), b(n) = b} y[n]         int32 (|B| <= 128 * 32767 < 2^22)
+  M_r[i]    = (B[r*i] + ... + B[r*i + r - 1]) >> (7 + log2 r)     r = 4, 2, 1 ; i = 0 .. 16/r - 1
+  loc_r[i]  = med( M_r[i + e] for e in (-2, -1, +1, +2) if 0 <= i + e < 16/r )
+  P         = med( M_1[0 .. 15] )
+  L_0[b] = 0   L_1[b] = P   L_2[b] = loc_4[b >> 2]   L_3[b] = loc_2[b >> 1]   L_4[b] = loc_1[b]
+  S_c       = sum_{n in P(j)} | y[n] - L_c[b(n)] |   uint32 (< 2^27) ; S_0 = SUM_j
+  c*        = the smallest c with S_c = min(S_0 .. S_4)
+  tau_j     = tau_from_sum(S_c*, K)                  3.3 (m_j <= 65534, K * m_j < 2^32)
+  d[n]      = y[n] - L_c*[b(n)]                      4.1 with d in place of y
+  med(v)    = sort v ; odd count -> the middle value ;
+              even count -> (the two middle values summed) >> 1
+```
+
+- 기호: r = 묶는 block 수 (4 → 512 sample, 2 → 256, 1 → 128), i = 묶음 번호, M_r[i] = 묶음 i의 y 평균 (floor), e = 이웃 거리, loc_r[i] = 이웃 묶음 평균의 중앙값, P = page 위치 (128 block 평균 16개의 중앙값), L_c[b] = 후보 c의 block b 위치, S_c = 후보 c의 잔차 절대값 합, c* = 고른 후보, d[n] = 비교 값
+- **guard:** loc_r[i]는 자기 자신 (e = 0)을 빼고 이웃만 쓴다. pulse가 자기 block의 위치를 끌어올려 자기를 가리지 않게 한다. page 밖 이웃은 없음 (가장자리는 이웃 2–3개)
+- 큰 block의 평균은 128 block 합을 **먼저 더한 뒤** 한 번 shift (평균의 평균이 아님). 모든 `>>`는 arithmetic (floor), 2절과 같음
+- 선택 순서: S가 같으면 작은 c (0 → page → 512 → 256 → 128)
+- c* = 0이면 L = 0, S_0 = SUM_j이므로 τ_j는 ADAPTIVE와 같다
+- 범위: 2절의 \|acc\| ≤ 32767 · 32768에서 \|y\| ≤ 32767 (1절의 32768은 느슨한 상한) → \|M\|, \|L\| ≤ 32767 → \|d\| ≤ 65534 → S_c ≤ 2048 · 65534 < 2^27
+- 후보 규칙은 Firmware와 Golden에만 있다. Accel은 table을 받아 합과 비교만 하므로 후보를 바꿔도 RTL은 그대로다
 
 ## 4. Event
 
@@ -78,6 +114,7 @@
 | 요청 끝 | 마지막 sample 처리 후 열린 event가 있으면 닫는다 |
 | 보고 page | event는 **닫힌 page**에 속한다 (요청 끝에서 닫힌 것은 마지막 page) |
 | 순서 | 보고 순서 = 닫힌 순서 = pos 순서 |
+| ROBUST | 이 표의 y를 d[n] (3.5)로 읽는다: 넘음 = d[n] > τ_j, pos = d가 최대인 n, peak = 그 d. 다음 page로 이어진 event는 다음 page의 L_c*와 τ로 비교한다 |
 
 ### 4.2 Record
 
@@ -100,14 +137,18 @@
 ```
   state: hist[15] = 0, open = false, pos = 0, peak = 0
   for j in 0 .. npages-1:
+      L[0 .. 15] = 0
       if mode == ADAPTIVE:
           SUM = sum |y[n]| over P(j)        # computed from hist at start of page j
           tau = tau_from_sum(SUM, K)
+      elif mode == ROBUST:
+          B, L_0 .. L_4, S_0 .. S_4 over P(j) (3.5)   # same y, from hist at start of page j
+          c = smallest c with min S ; L = L_c ; tau = tau_from_sum(S_c, K)
       else:
           tau = TAU
       events_j = []
       for n in P(j):
-          y = filter(n)                     # advances hist
+          y = filter(n) - L[b(n)]           # advances hist ; ROBUST: y is d[n]
           if y > tau:
               if not open: open, pos, peak = true, n, y
               elif y > peak: pos, peak = n, y
@@ -119,7 +160,7 @@
       report events_j
 ```
 
-- ADAPTIVE의 SUM은 page j 시작 시점의 filter 상태에서 page j를 계산한 값 (= 같은 y[n])
+- ADAPTIVE의 SUM, ROBUST의 B와 S_c는 page j 시작 시점의 filter 상태에서 page j를 계산한 값 (= 같은 y[n])
 
 ## 6. 평가 (Golden Model의 `evalm.py`)
 
@@ -164,9 +205,10 @@
   T_proc    = (t_dev - t_tx) / CPU_HZ      measured from END (I1); excludes UART send
   bytes_*   = payload + frame overhead (I1 7)
   T_proc,HW ~ npages * ( TR + passes * PAGE_WORDS + c_fw ) / CPU_HZ
-              passes = 2 (ADAPTIVE) or 1 (FIXED), c_fw measured (E10)
+              passes = 1 (FIXED), 2 (ADAPTIVE), 3 (ROBUST: BSUM, LSUM, DETECT)
+              c_fw measured (E10), per mode (ROBUST adds candidates + LOC table writes)
   T_proc,SW ~ npages * ( TR + PAGE_SAMPLES * c_sw ) / CPU_HZ
-              c_sw = cycles per sample of SW detection, measured in E1
+              c_sw = cycles per sample of SW detection, measured in E1 (ROBUST: own c_sw)
               (E1 runs on unmodified P03 with data in main memory: no TR there)
 ```
 

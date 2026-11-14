@@ -68,7 +68,17 @@
   |                  |          |-- DMA page j, PSEL=1 ---------->| flash: tR (new page)
   |                  |          |<-- DMA done, ACCEL DONE --------| SUM_j
   |                  |          |-- tau = tau_from_sum(SUM_j, K)  |
-  |                  |          | [both]                          |
+  |                  |          | [ROBUST] (02-algorithm 3.5)     |
+  |                  |          |-- ACCEL CTRL.ARM_STATS -------->|
+  |                  |          |-- DMA page j, PSEL=1 ---------->| flash: tR (new page)
+  |                  |          |<-- DMA done, ACCEL DONE --------| BSUM[16]
+  |                  |          |-- candidates L_1..L_4 (fw)      |
+  |                  |          |-- ACCEL LOC_IDX, LOC_DATA x64 ->| LOC table
+  |                  |          |-- ACCEL CTRL.ARM_STATS -------->|
+  |                  |          |-- DMA page j, PSEL=1 ---------->| flash: no tR (open)
+  |                  |          |<-- DMA done, ACCEL DONE --------| LSUM[5]
+  |                  |          |-- c*, tau = tau_from_sum(S_c*, K), LOC_SEL = c*
+  |                  |          | [all modes]                     |
   |                  |          |-- ACCEL TAU = tau ------------->|
   |                  |          |-- ACCEL CTRL.ARM_DETECT ------->|
   |                  |          |-- DMA page j, PSEL=1 ---------->| flash: no tR (open)
@@ -91,7 +101,8 @@
  SW_ISP, per page j:
    read 1024 words from FLASH via AHB      (first access to page -> tR wait via HREADY)
    [ADAPTIVE] compute y over page, SUM, tau = tau_from_sum(SUM, K)
-   detect over page (same y), page limit 64, keep state
+   [ROBUST]   compute y over page, block sums, candidates, S_c, c*, tau = tau_from_sum(S_c*, K)
+   detect over page (same y; ROBUST: d = y - L_c*), page limit 64, keep state
    send EVENTS(j) if not empty
  end: flush -> last page EVENTS, END
 

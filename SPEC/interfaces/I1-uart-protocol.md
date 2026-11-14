@@ -37,8 +37,8 @@
 ```
  offset  size  field
  0       u8    exec        0 = HOST, 1 = SW_ISP, 2 = HW_ISP
- 1       u8    mode        0 = FIXED, 1 = ADAPTIVE
- 2       u16   K           Q8.8, used if ADAPTIVE (must be >= 1)
+ 1       u8    mode        0 = FIXED, 1 = ADAPTIVE, 2 = ROBUST (02-algorithm 3.5)
+ 2       u16   K           Q8.8, used if ADAPTIVE or ROBUST (must be >= 1)
  4       i32   tau         used if FIXED (must be >= 0)
  8       u16   start_page  0 .. 63
  10      u16   npages      1 .. 64, start_page + npages <= 64

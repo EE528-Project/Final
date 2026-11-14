@@ -29,6 +29,7 @@
 | T1.5 | `model.py`: detection 예측 + time 예측 | MS2 | T1.4 |
 | T1.6 | E8 calibration: N_eff, c_cl, g를 측정해 `model.py`에 고정 | MS2 | T1.4 |
 | T1.7 | 자체 검증 test (아래 Done when) | MS3 | T1.3 |
+| T1.8 | ROBUST (V9, `02` 3.5): `defs.py` 상수, 느린 / 빠른 구현, expected 파일 (I8: `cand`, `s0..s4`, `_blocks.csv`), test. **Q13: LJH가 구현, HJJ가 review** | MS3 | T1.3 |
 
 ## 구현 메모
 
@@ -39,8 +40,9 @@
 ## Done when
 
 - `pytest host/tests` 통과:
-  - (a)와 (b)가 STAT, NONSTAT, 표준 설정 전체에서 같은 event 목록
-  - \|acc\| < 2^30, SUM < 2^27, K·m < 2^31 assert가 한 번도 실패하지 않음
+  - (a)와 (b)가 STAT, NONSTAT, 표준 설정 전체 (ROBUST 포함)에서 같은 event 목록과 page 기록
+  - \|acc\| < 2^30, SUM < 2^27, K·m < 2^31 (ROBUST: S_c* < 2^27, K·m < 2^32) assert가 한 번도 실패하지 않음
+  - ROBUST 규칙을 손으로 계산한 값과 같다 (`test_robust_rules_by_hand`), c* = 0인 page의 τ는 ADAPTIVE와 같다
   - Σ\|h\| ≤ 32767
   - STAT, ADAPTIVE k = 2.5에서 seed 10개 평균 N_FA (false event 수)가 `model.py` 예측의 0.5 … 2배 안 (k = 4는 false event가 1–3개뿐이라 test로 쓰지 않는다)
   - `meta.json`의 `tau_fixed`가 `02-algorithm` 8.1 식과 같다

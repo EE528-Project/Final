@@ -50,3 +50,12 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - Q2: T6.0 명령에 `--stopbits 2` 추가. `P6` T6.0과 CLI 절 수정
 - `isp.plots --no-tr`: P03 board data는 tR 없이 fit (PR #4)
 
+
+## 2026-11-13 Q10 V9 → ROBUST mode (Q13. LJH 구현, HJJ review 대기)
+
+- `02` 3.5 새 절 ROBUST: page마다 위치 후보 5개 (0, page 중앙값, 512 / 256 / 128 block의 guard 이웃 중앙값), 잔차 합 S_c가 가장 작은 후보 c*, τ = `tau_from_sum(S_c*, K)`, event는 d = y − L_c*로. 3.1 (mode 표), 3.3 (ROBUST는 K·m < 2^32, uint32 그대로), 4.1, 5 (pseudo-code), 7.2 (passes 3, mode별 c_fw / c_sw)
+- I1: DETECT `mode` 2 = ROBUST (K ≥ 1). I2: `BSUM[16]` 0x80, `LSUM[5]` 0xC0, `LOC_IDX` 0xD4, `LOC_DATA` 0xD8, `LOC_SEL` 0xDC (256-byte 창 안, 새 명령 없음). RESET이 `LOC_SEL = 0`이라 FIXED / ADAPTIVE는 그대로. I8: ROBUST 표준 설정, `_pages.csv`에 `cand,s0..s4`, `_blocks.csv`, drop 확인용 ROBUST K = 1
+- `01` 4.1a와 `defs.py`: `MODE_ROBUST`, `V9_BLK_LOG2`, `V9_NBLK`, `V9_NCAND`, `V9_NTAB`, `ACCEL_BSUM0`, `ACCEL_LSUM0`, `ACCEL_LOC_IDX`, `ACCEL_LOC_DATA`, `ACCEL_LOC_SEL`. `03` 4–5절에 ROBUST 순서
+- task: T1.8, T3.6, T5.6, T6.6. P3 / P4 / P5 / P6 Done when에 ROBUST. `experiments.md`: E3 (ROBUST 표준 설정), E4 (ROBUST k = 4), E5 (`--mode ROBUST`), E9, E10, S1 (실제 data, 이번 project에서 함)
+- 이유: 실제 data (Q10)에서 지금 ADAPTIVE는 기저선 / DC offset과 page 안 변화에 깨진다 (ECG MIT-BIH F1 0.21 → V9 0.87). 지금 ADAPTIVE, 표준 계수, 기존 vector와 MS1–MS6 결과는 그대로
+- 합의: 방향 HJJ + LJH (Q10). 정의 세부와 구현은 HJJ review 대기 (Q13)

@@ -6,20 +6,20 @@
 |---|---|---|---|---|
 | **E1** | SW baseline: B_L, R_D,SW, R_H는 얼마인가 | P03 board + T5.0 / T6.0. STAT 8 page, ADAPTIVE k = 4 | 표: B_L, R_D,SW, R_H, T_host, T_SW-ISP | MS1 |
 | **E2** | 시간 model이 SW 측정을 예측하는가 | E1 값으로 `model.py` 예측 vs 측정 (HOST, SW_ISP), k = 2 … 5 | 그림: 예측 곡선 + 측정점 | MS2 |
-| **E3** | 세 구현이 bit-exact인가 | STAT, NONSTAT × 표준 설정 (I8 2절) × {SW_ISP, HW_ISP}, sim (P3, P4 tb) + board | 표: 설정별 pass / fail | MS3 |
-| **E4** | 세 mode 중 무엇이 빠른가 | STAT, 64 page, ADAPTIVE k = 4 와 FIXED τ = `tau_fixed`, HOST / SW_ISP / HW_ISP, 5회 | 막대그래프: T_e2e, speedup | MS4 |
-| **E5** | k가 accuracy와 speedup을 어떻게 함께 정하는가 | STAT, 64 page, ADAPTIVE, k = 2.0 … 5.0 (0.5), SW_ISP / HW_ISP | 그림: x = F1, y = speedup, 예측 곡선 + 측정점, Pareto front. 보조: k별 P_D, P_FA,ev | MS5 |
+| **E3** | 세 구현이 bit-exact인가 | STAT, NONSTAT × 표준 설정 (I8 2절: FIXED, ADAPTIVE, ROBUST) + drop vector × {SW_ISP, HW_ISP}, sim (P3, P4 tb) + board | 표: 설정별 pass / fail | MS3 |
+| **E4** | 세 mode 중 무엇이 빠른가 | STAT, 64 page, ADAPTIVE k = 4, FIXED τ = `tau_fixed`, ROBUST k = 4, HOST / SW_ISP / HW_ISP, 5회 | 막대그래프: T_e2e, speedup | MS4 |
+| **E5** | k가 accuracy와 speedup을 어떻게 함께 정하는가 | STAT, 64 page, ADAPTIVE, k = 2.0 … 5.0 (0.5), SW_ISP / HW_ISP. 같은 sweep을 ROBUST로 (`--mode ROBUST` → `E5_k_sweep_ROBUST.csv`) | 그림: x = F1, y = speedup, 예측 곡선 + 측정점, Pareto front. 보조: k별 P_D, P_FA,ev | MS5 |
 | **E6** | noise가 바뀌면 FIXED와 ADAPTIVE는 어떻게 다른가 | NONSTAT, HW_ISP, FIXED τ = `tau_fixed` (`meta.json`) vs ADAPTIVE k = 4 | 그림: 구간 (×1, ×2, ×0.5, ×1)별 P_FA,ev와 P_D, 예측 기준선 Q(k_eff) / c_cl | MS5b |
 | **E7** | link가 빨라지면 ISP 이득은 어떻게 되나 | baud ∈ {115200, 230400, 460800, 921600} (동작하는 것만, T4.8), STAT, k = 4, 세 mode | 그림: x = B_L, y = speedup, speedup = 1 선, 예측 곡선 (100 MB/s까지 연장) | MS6 |
 | **E8** | 예측 model의 보정값 | Golden Model만 (board 불필요). STAT 여러 seed | N_eff, c_cl, g 값 → `model.py`에 고정 | MS2 |
-| **E9** | adaptivity의 비용 | E4의 FIXED vs ADAPTIVE, HW_ISP | 표: page당 T_dev 차이, T_e2e 대비 비율 | MS4 (보조) |
-| **E10** | device 시간은 어디에 쓰이나 | HW_ISP, SW_ISP. firmware가 단계별 cycle을 기록하는 debug build | 표: tR, DMA, 계산, FW, UART 전송 | MS2, MS4 (보조) |
+| **E9** | adaptivity의 비용 | E4의 FIXED vs ADAPTIVE vs ROBUST, HW_ISP | 표: page당 T_dev 차이 (FIXED 기준), T_e2e 대비 비율 | MS4 (보조) |
+| **E10** | device 시간은 어디에 쓰이나 | HW_ISP, SW_ISP, 세 mode (ROBUST는 pass 3개). firmware가 단계별 cycle을 기록하는 debug build | 표: tR, DMA, 계산, FW, UART 전송 | MS2, MS4 (보조) |
 
 ## Stretch
 
 | ID | 내용 |
 |---|---|
-| S1 | 실제 data (MIT-BIH ECG)에서 E5 |
+| S1 | 실제 data (Q10의 10종: ECG, 지진파, LIGO 등)에서 ADAPTIVE vs ROBUST (V9). **이번 project에서 한다 (Q10, Q13).** data는 `host/realdata/`가 `vectors/<name>/`에 I8 3절 형식으로 쓴다. `python -m isp.run exp S1` (board 없이 Golden, `--port`면 HW_ISP로 bit-exact도 확인) → `S1_realdata.csv`, `S1_summary.csv` (set, mode별 best k의 F1), `python -m isp.plots S1` |
 | S2 | Top-k: P03 bitonic sorter로 page당 상위 k event만 → α 추가 감소 |
 | S3 | Pipelined: 전송과 다음 page 처리 overlap, model `max(...)` 형태 검증 |
 | S4 | Dynamic offload: 요청마다 model로 ISP / raw 선택 |

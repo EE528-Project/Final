@@ -26,6 +26,10 @@ I1 client, data 적재, 세 mode 실행과 시간 측정, bit-exact 비교, 실�
  python -m isp.plots MS5                           # writes results/fig_MS5.png
  python -m isp.run exp E1  --port COMx --no-load --stopbits 2   # unchanged P03 board only (Q9)
  python -m isp.plots MS1 --no-tr                   # P03-board data: no flash, no tR
+ python -m isp.run detect  --port COMx --set STAT --exec HW --mode ROBUST --k 4
+ python -m isp.run exp E5  --port COMx --mode ROBUST              # results/E5_k_sweep_ROBUST.csv
+ python -m isp.run exp S1  [--port COMx] [--sets A,B]             # real data in vectors/<name>/
+ python -m isp.plots S1                                           # results/fig_S1.png
 ```
 
 ## Task
@@ -38,6 +42,7 @@ I1 client, data 적재, 세 mode 실행과 시간 측정, bit-exact 비교, 실�
 | T6.3 | `detect`: 세 mode, T_e2e (I1 6절), HOST mode는 PC에서 golden 계산 시간 포함, expected와 비교 | MS3, MS4 | T6.2, T1.3 |
 | T6.4 | `exp`: E1–E10 실행 (반복, sweep, CSV 형식 고정) | MS4–MS6 | T6.3 |
 | T6.5 | `plots`: MS1, MS2, MS4, MS5, MS5b, MS6 그림 (예측 곡선은 P1 `model.py`) | MS2, MS4–MS6 | T6.4, T1.5 |
+| T6.6 | ROBUST (V9): `--mode ROBUST`, E3 / E4 / E5 / E9 / E10에 ROBUST, S1 (실제 data, board 없이 Golden 또는 board HW_ISP), `fig_S1`. **Q13: LJH가 구현, HJJ가 review** | MS3–MS5 | T6.4, T1.8 |
 
 ## CSV 형식 (모든 실험 공통 열)
 
@@ -49,6 +54,6 @@ I1 client, data 적재, 세 mode 실행과 시간 측정, bit-exact 비교, 실�
 
 ## Done when
 
-- `pytest host/tests/test_proto.py` 통과 (frame round-trip, 잘못된 SYNC 건너뛰기)
+- `pytest host/tests/test_proto.py` 통과 (frame round-trip, 잘못된 SYNC 건너뛰기, fake device에서 ROBUST 세 exec bit-exact, S1 Golden 실행)
 - board에서 `load` 후 `detect`가 세 mode 모두 `bitexact = 1`
 - E1–E10 CSV와 그림이 `results/`에 생성
