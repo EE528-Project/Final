@@ -22,7 +22,7 @@
 | S05 | Problem | HJJ | 0:30 | 초안 |
 | S06 | Approach: Assumptions | HJJ | 0:30 | 초안 |
 | S07 | Approach: How V9 Works | HJJ | 0:30 | 초안 |
-| S08 | Demo: Real Data, No Tuning | HJJ | 0:30 | 초안 |
+| S08 | Demo: One Rule on Real Data | HJJ | 0:30 | 초안 |
 | S09 | Implementation Plan | LJH | 0:30 | 초안 |
 | S10 | Baseline Results: SW ISP | LJH | 1:00 | 초안 |
 | S11 | Summary (말하지 않음) | HJJ | 0 | 초안 |
@@ -94,13 +94,23 @@
 - 재료: `SPEC/02-algorithm.md` 3.5, `SPEC/QUESTIONS.md` Q10
 - Done when: 식의 모든 기호가 slide에 정의돼 있고, 단계 3개가 hardware pass와 대응
 
-### S08 Demo: Real Data, No Tuning — HJJ, 0:30
-- 핵심 메시지 (초안): "With no ground truth and no tuning, V9 is within 0.05 F1 of the best fixed threshold on 10 real-data benchmarks."
-- 보여줄 것: dumbbell chart, data 10개 (세로). 회색 = best fixed τ (**chosen with ground truth**, 실제로는 쓸 수 없는 상한), 남색 = V9. 위 4개 = real events, 아래 6개 = real noise + injected pulses
-- 숫자 (repo ROBUST, best k): 최대 차이 0.042 (GW), NSTDB 잡음과 환경음은 상한을 넘음, Kepler SAP는 둘 다 0.06 (물리 한계)
-- 말할 것: 상한은 정답을 보고 고른 값, V9는 page마다 스스로 정한다. 잡음이 변하는 data에서는 상한을 넘는다
-- 재료: `host/realdata/bench10.py` + repo `golden` ROBUST (그림 새로 그림)
-- Done when: label에 "chosen with ground truth", 숫자가 repo 정수 구현 기준
+### S08 Demo: One Rule on Real Data — HJJ, 0:30
+- 핵심 메시지 (초안): "One rule and one k across 10 real-data benchmarks: within 0.10 F1 of a fixed threshold chosen with ground truth."
+- 보여줄 것: dumbbell chart, data 10개 (세로). 회색 = best fixed τ (**chosen with ground truth**, trial마다 고른 상한, 실제로는 쓸 수 없음), 남색 = V9 (**k = 3.5 하나로 10종 모두**). 위 4개 = real events, 아래 6개 = real noise + injected pulses
+- 숫자 (repo ROBUST 정수 구현, bench10 trial, k = 3.5 고정):
+
+  | data | ① | ② | ③ | ④ | ⑤ | ⑥ | ⑦ | ⑧ | ⑨ | ⑩ | 평균 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | 상한 | 0.90 | 0.57 | 0.47 | 0.06 | 0.81 | 0.62 | 0.94 | 0.86 | 0.93 | 0.94 | 0.71 |
+  | V9, k = 3.5 | 0.81 | 0.48 | 0.42 | 0.04 | 0.79 | 0.54 | 0.90 | 0.87 | 0.91 | 0.85 | 0.66 |
+  | ADAPTIVE, k = 3.5 | 0.12 | 0.00 | 0.41 | 0.00 | 0.75 | 0.54 | 0.52 | 0.83 | 0.90 | 0.58 | 0.47 |
+
+  - 최대 차이 0.095 (①, ②, ⑩) → "within 0.10". k = 3.5는 {3, 3.5, 4, 4.5, 5} 중 10종 평균이 가장 높은 값으로 **한 번** 고른 것 (data마다 고르지 않음)
+  - data마다 best k를 고르면 최대 차이 0.042 ("within 0.05"). 이것은 data마다 k를 정답으로 고른 결과라 "no tuning"이라고 쓰지 않는다 (질문이 오면 말로)
+- 말할 것: 상한은 정답을 보고 고른 값, V9는 정답 없이 page마다 스스로 정하고 k 하나로 10종을 다 한다. 기저선 0을 가정하는 방식은 같은 조건에서 0.47
+- 재료: `host/realdata/bench10.py` + repo `golden` ROBUST (그림 새로 그림), `results/S1_summary.csv` (LJH, Q14)
+- 합의할 것: Q14의 k 범위 (bench10 3–5 vs S1 2–5). 범위가 바뀌면 위 표를 다시 잰다
+- Done when: label에 "chosen with ground truth"와 "one k for all", 숫자가 repo 정수 구현 기준
 
 ### S09 Implementation Plan — LJH, 0:30
 - 핵심 메시지 (초안): "We are on track: proposal 11/18, internal complete 12/5, final 12/16."

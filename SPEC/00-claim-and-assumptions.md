@@ -1,5 +1,22 @@
 # 00. Claim, Assumptions, Argument
 
+## 0.0 무엇을 푸는가: 실제 문제
+
+- **대상은 실제 센서 log다.** 심전도, 지진파, 중력파 strain, 베어링 진동, 환경음, 생체 잡음, 천체 광도곡선처럼 SSD에 쌓인 긴 기록에서 host는 드문 event의 위치만 원한다. 실제 신호의 잡음은 크기와 기저선 (잡음이 머무는 높이)이 시간에 따라 변하고, Gaussian이 아니다
+- **주장의 근거는 실제 data다.** 모든 milestone (MS1–MS7)의 주 증거를 실제 data 10종 (9개 출처, S1)에서 낸다: 정확도는 Golden 259 trial, 시간과 전송량은 board 실행
+- **합성 data (STAT, NONSTAT)는 통제 실험이다.** 잡음 분포와 정답을 정확히 알기 때문에 다음에만 쓴다. 통제 실험만으로 milestone을 완료하지 않는다
+  1. 세 구현 (HOST, SW_ISP, HW_ISP)이 bit-exact인지 확인 (MS3)
+  2. 예측식이 맞는지 확인. 잡음 분포를 알아야 식과 측정을 비교할 수 있다 (MS2, MS5, MS5b)
+  3. 가정을 하나씩 깨 보는 실험 (noise 크기 변화, 기저선 offset, link 속도)
+
+| data | 정답 | 역할 | milestone |
+|---|---|---|---|
+| 실제 data 10종, real events 4종 (ECG, ECG + 전극 잡음, Kepler 보정 / 원시) | 의사 annotation, 확인된 행성 transit | 주 증거 | MS1–MS7 |
+| 실제 data 10종, real noise + injected 6종 (NSTDB, EEG, 지진파, 환경음, 진동, 중력파) | 주입한 pulse 위치 | 주 증거 (실제 잡음에서) | MS1–MS7 |
+| 합성 STAT, NONSTAT | 생성한 pulse 위치 | 통제 실험 (bit-exact, Gaussian에서 예측식 그대로) | MS1–MS6의 통제 열 |
+
+- milestone별 주 증거와 통제 실험은 `milestones.md` 표를 따른다
+
 ## 0.1 Punchline
 
 **One line:**
@@ -9,10 +26,17 @@
 **Abstract (3 sentences):**
 
 > In-storage processing wins only when it moves less data, but how much less depends on a detection threshold that also decides accuracy — and a fixed threshold breaks the moment noise changes.
-> We make the threshold self-calibrating inside the storage device: each flash page is read twice from the on-chip page register, once to measure its own noise and once to detect, spending cheap internal bandwidth to save scarce link bandwidth.
-> As a result, a single dimensionless dial k fixes the false-alarm rate regardless of noise level, so the accuracy–speedup Pareto front can be predicted analytically and is confirmed on an FPGA SSD emulator.
+> We make the threshold self-calibrating inside the storage device: each flash page is re-read from the on-chip page register (one tR, then two passes for ADAPTIVE or three for ROBUST) to measure its own noise level and baseline before detecting, spending cheap internal bandwidth to save scarce link bandwidth.
+> As a result, a single dimensionless dial k sets both accuracy and data movement: under Gaussian noise the accuracy–speedup Pareto front is predicted analytically, and on ten real-data benchmarks one rule with one k stays within 0.10 F1 of a fixed threshold chosen with ground truth — all confirmed bit-exact on an FPGA SSD emulator.
 
 **Tagline:** "We don't compute faster. We move less — and we know exactly how much less."
+
+**적용 범위 (Q10 결정, 실제 data 기준):**
+
+- **전송량과 시간:** α와 speedup은 event 수와 page 수로 정해지고 board에서 측정한다. data 종류와 무관하다
+- **false alarm 비율의 예측:** 잡음이 Gaussian이면 식 (`02` 7절)으로. 실제 data는 대부분 꼬리가 두꺼워 식이 FP 수를 크게 틀리므로, 같은 data의 앞 절반으로 1회 보정한다 (뒤 절반을 대부분 0.9–1.1배, 범위 0.76–1.63배로 맞힘)
+- **정확도:** ROBUST (V9) 하나의 규칙과 k 하나 (3.5)로 실제 data 10종에서 정답을 보고 고른 고정 τ와 0.10 F1 이내 (평균 0.66 vs 0.71). 기저선 0을 가정하는 ADAPTIVE는 같은 조건에서 0.47. data마다 k를 정답으로 고르면 0.05 이내지만, 이것은 "튜닝 없이"가 아니다
+- **범위 밖:** page 안의 짧은 잡음 burst (크기 통계로 목표와 구분 불가, 예: 뇌파), 구조가 있는 간섭 (예: ECG T파), 모양을 모르는 pulse (A5), 아래로 향하는 event (한쪽 비교 d > τ)
 
 ---
 
@@ -28,6 +52,18 @@
 | **A6** | **Data는 이미 저장되어 있다** | SSD의 일반 상황 | 쓰기는 측정에서 제외 (모든 mode 동일) |
 | **A7** | **Host에게 필요한 것은 event 목록뿐** (pos, peak) | 이상 감지, indexing, triage | raw가 필요하면 ISP 무의미 |
 | **A8** | **내부 bandwidth는 싸다:** 열린 page를 다시 옮기는 비용 ≪ link 비용 | NAND는 tR 한 번으로 page register를 채우고 여러 번 전송 가능 | adaptive의 2번째 pass 비용 증가 |
+| **A9** | **잡음의 위치 (기저선)는 128-sample block보다 천천히 변한다** | 실제 신호의 기저선 흔들림은 호흡, drift, 미세 진동처럼 느린 성분이다 | 위치 추정이 어긋나 τ가 틀림. ADAPTIVE는 위치를 0으로 가정하므로 기저선이 0이 아니면 바로 깨진다 → **ROBUST (V9, `02` 3.5)** |
+
+**실제 data에서 가정의 상태 (S1, Q10):**
+
+| 가정 | 실제 data 10종에서 | 대응 |
+|---|---|---|
+| A1 | data와 무관 (system 조건) | MS6에서 경계를 보인다 |
+| A2 | 대부분 성립. ECG는 page당 약 7 event로 경계 (FIFO drop 0) | 평균 \|y − L\|가 event에 끌려 τ가 커진다 (detection에는 불리하지 않음) |
+| A3 (크기) | 대체로 성립. 짧은 burst에서 깨짐 (뇌파 0.58 vs 상한 0.62) | 범위 밖으로 명시 |
+| A4 | 대부분 깨짐 (두꺼운 꼬리) | FP 예측은 1회 보정 (적용 범위) |
+| A5 | 주입 6종은 성립. 실제 event는 근사 (ECG는 half-sine, Kepler는 transit 길이의 box filter) | `SETCOEF`로 계수 교체 (hardware 그대로) |
+| A9 | 지금 ADAPTIVE의 "위치 0"은 ECG, 지진파, 중력파에서 깨짐 (F1 0.21, 0.59, 0.61) | ROBUST가 후보 5개 중 잔차 최소로 위치를 고름 |
 
 ---
 
@@ -51,8 +87,15 @@
         |
  (5) Guarantee     P_FA ~ Q(k_eff) on every page, any noise level (A3, A4)
         |          -> alpha(k), speedup(k), F1(k) predictable from k
+        |          (controlled test: synthetic Gaussian data, MS2 / MS5 / MS5b)
         |
- (6) Evidence      MS1-MS6: predicted curves vs FPGA measurements
+ (6) Real data     baseline is not zero, noise is not Gaussian (A4, A9 break)
+        |          -> ROBUST: also pick the baseline per page (3 passes, 1 tR)
+        |          -> one rule, one k: within 0.10 F1 of the ground-truth-chosen
+        |             fixed tau on 10 real-data benchmarks (MS7)
+        |
+ (7) Evidence      MS1-MS7 on 10 real-data benchmarks (Golden 259 trials + board)
+                   synthetic STAT / NONSTAT as the controlled check of each
 ```
 
 **(2)의 식.** α_payload = M_out · e / S, M_out ≈ N_ev · P_D + N_FA. P_D와 N_FA는 threshold로 정해진다. (측정의 α는 frame overhead를 포함한다: `02-algorithm` 6절)
@@ -79,3 +122,4 @@
 | MS5 | k 하나로 예측 가능한 Pareto front | A2–A5 |
 | MS5b | noise가 바뀌어도 P_FA 유지 | A3 |
 | MS6 | link가 빨라지면 ISP가 지는 구간 | A1을 일부러 깬다 |
+| MS7 | 실제 data에서 하나의 규칙과 k 하나로 작동 | A1, A2, A3 (크기), A5, A9. A4는 필요 없음 (정확도 주장은 예측식에 기대지 않음) |

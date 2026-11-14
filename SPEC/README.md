@@ -17,7 +17,7 @@
 | 5 | `interfaces/I1`–`I8` | block 사이 계약 | 자기 part가 쓰는 것 |
 | 6 | `parts/P1`–`P6` | part별 할 일, 파일, 완료 기준 | 자기 part |
 | 7 | `experiments.md` | 실험 E1–E10, 각 실험의 출력 | 실험 담당 |
-| 8 | `milestones.md` | MS1–MS6 (주장 단위), 날짜 | 모두 |
+| 8 | `milestones.md` | MS1–MS7 (주장 단위, MS7 = 실제 data), 날짜 | 모두 |
 
 ## 우선순위 (모순이 있을 때)
 
