@@ -101,6 +101,18 @@ def test_match_rules():
     assert evalm.metrics([], [(100, 1.0)], 0, 1)["precision"] == 1.0
 
 
+def test_match_tol_and_ignore():
+    """Real data scoring (S1, Q14): own tolerance; events near an ignore peak are not FP."""
+    assert evalm.match([124], [100], tol=9) == [(100, 124)]
+    ev = [(0, 140, 1), (0, 300, 1), (0, 500, 1)]
+    m = evalm.metrics(ev, [(100, 1.0)], 0, 1, tol=30)
+    assert (m["tp"], m["n_fa"], m["m_out"]) == (1, 2, 3)
+    m = evalm.metrics(ev, [(100, 1.0)], 0, 1, tol=30, ignore=[310])
+    assert (m["tp"], m["n_fa"]) == (1, 1) and m["precision"] == 0.5
+    m = evalm.metrics(ev, [(100, 1.0)], 0, 1, ignore=[310])       # default tol 8: 300 is 10 away
+    assert m["n_fa"] == 3 and m["tp"] == 0
+
+
 # ---------------------------------------------------------------- ROBUST (02-algorithm 3.5)
 
 def test_robust_rules_by_hand():

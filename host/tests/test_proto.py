@@ -291,6 +291,18 @@ def test_s1_golden_only(tmp_path):
     assert summ[("STAT", "ROBUST")]["f1"] > 0.7
 
 
+def test_s1_board_fake(tmp_path):
+    """S1 with a port: Golden for every set, board (fake) for the --sets, bit-exact."""
+    run.main(["exp", "S1", "--sets", "STAT", "--npages", "2", "--port", "fake",
+              "--results", str(tmp_path)])
+    gold = run.read_rows(tmp_path / "S1_realdata.csv")
+    hw = run.read_rows(tmp_path / "S1_board.csv")
+    assert len(gold) == len(hw) == 2 * len(run.STD_K)
+    assert {r["exec"] for r in hw} == {"HW"} and all(r["bitexact"] == 1 for r in hw)
+    by = {(r["mode"], r["k"]): r["f1"] for r in gold}
+    assert all(by[(r["mode"], r["k"])] == r["f1"] for r in hw)
+
+
 def test_raw_pages_equal_flash(loaded):
     r = loaded["STAT"].detect(defs.EXEC_HOST, defs.MODE_FIXED, 0, 0, 3, 2)
     x, _, _, _ = load_set("STAT")

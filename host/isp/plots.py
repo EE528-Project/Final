@@ -549,9 +549,17 @@ def fig_S1(rdir, p, po, baud):
     ax.set(xlim=(0, 1.15), xlabel="F1 at the best k for each data set and mode",
            title="S1  Real data: one rule for every set (best k per set and mode)")
     ax.legend(fontsize=8, loc="lower right")
-    runs = rdir / "S1_realdata.csv"
-    on_board = runs.exists() and any(r.get("exec") == "HW" for r in read_rows(runs))
-    src = "board (HW_ISP)" if on_board else "Golden Model"
+    n_tr = {r["set"]: r.get("n_trials", "") for r in rows}
+    src = "Golden Model, mean F1 over each set's trials"
+    board = rdir / "S1_board.csv"
+    if board.exists():
+        hw = [r for r in read_rows(board) if r.get("exec") == "HW"]
+        if hw:
+            ok = sum(1 for r in hw if r.get("bitexact") == 1)
+            src += f"; board HW_ISP: {ok} / {len(hw)} runs bit-exact on {len({r['set'] for r in hw})} trials"
+    if any(n_tr.values()):
+        ax.set_yticks(range(len(sets)), [f"{s}  (n={n_tr.get(s, '')})" if s != "MEAN" else s
+                                         for s in sets])
     finish(fig, rdir / "fig_S1.png", f"source: {src}. ROBUST = V9 (02-algorithm 3.5).", True)
 
 

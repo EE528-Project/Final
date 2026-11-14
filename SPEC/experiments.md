@@ -19,7 +19,7 @@
 
 | ID | 내용 |
 |---|---|
-| S1 | 실제 data (Q10의 10종: ECG, 지진파, LIGO 등)에서 ADAPTIVE vs ROBUST (V9). **이번 project에서 한다 (Q10, Q13).** data는 `host/realdata/`가 `vectors/<name>/`에 I8 3절 형식으로 쓴다. `python -m isp.run exp S1` (board 없이 Golden, `--port`면 HW_ISP로 bit-exact도 확인) → `S1_realdata.csv`, `S1_summary.csv` (set, mode별 best k의 F1), `python -m isp.plots S1` |
+| S1 | 실제 data (Q10의 10종: ECG, 지진파, LIGO 등)에서 ADAPTIVE vs ROBUST (V9). **이번 project에서 한다 (Q10, Q13).** data: `python realdata/write_vectors.py` (bench10 trial 259개 → `vectors/R<nn>_*`, I8 3a절). `python -m isp.run exp S1`: 항상 Golden으로 전부 → `S1_realdata.csv`, `S1_summary.csv` (종, mode별 best k의 trial 평균 F1). `--port`면 종마다 trial 0을 HW_ISP로 → `S1_board.csv` (bit-exact). `python -m isp.plots S1` (Q14) |
 | S2 | Top-k: P03 bitonic sorter로 page당 상위 k event만 → α 추가 감소 |
 | S3 | Pipelined: 전송과 다음 page 처리 overlap, model `max(...)` 형태 검증 |
 | S4 | Dynamic offload: 요청마다 model로 ISP / raw 선택 |
