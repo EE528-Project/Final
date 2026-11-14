@@ -1,0 +1,2 @@
+exp,set,exec,mode,k,K,tau,start,npages,baud,rep,t_e2e_s,t_dev_cycles,t_tx_cycles,t_pc_s,bytes_rx,n_events,drop,tp,p_d,precision,f1,p_fa_ev,alpha,bitexact,valid
+detect,STAT,SW,ROBUST,4,1283,,0,8,115200,1,0.0737827,3500950,590929,0,160,10,0,9,1,0.9,0.947368,6.103516e-05,0.00488281,1,1
