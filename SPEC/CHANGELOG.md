@@ -61,10 +61,10 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 합의: 방향 HJJ + LJH (Q10). 정의 세부와 구현은 HJJ review 대기 (Q13)
 
 
-## 2026-11-14 실제 data를 주장의 근거로 (Q15. HJJ 제안, LJH review 대기)
+## 2026-11-14 실제 data를 기준으로 (HJJ + LJH 합의)
 
-- `00` 0.0 새 절: 대상은 실제 센서 log, 정확도 주장은 실제 data 10종 (S1), 합성 data는 통제 실험 (bit-exact, 예측식, 시간 기준 입력). 0.1 abstract ("read twice" → ADAPTIVE 2 / ROBUST 3 passes, 실제 data 결과), 적용 범위 (Q10의 주장 조건). 0.2 A9 (기저선) + 실제 data에서 가정 상태 표. 0.3에 (6) Real data, 0.4에 MS7
-- `milestones.md`: data 열, MS7 (실제 data에서 하나의 규칙과 k 하나). `experiments.md`: S1을 주 실험으로 (요약은 모든 종에 같은 k와 종마다 best k 둘 다). `README.md` MS1–MS7
-- 이유: SPEC이 합성 data 기준이라 정확도 주장이 toy 문제에 머물렀다. 실제 data에서 k를 data마다 정답으로 고른 "0.05 이내"는 튜닝이 들어간 값이라, 주장은 k 하나 고정 (0.10 이내)으로 한다
-- 합의: HJJ 제안. LJH review 대기 (Q15)
-
+- `00` 0.0 새 절: 대상은 실제 센서 log, 모든 milestone의 주 증거는 실제 data 10종 (S1), 합성 data는 통제 실험 (bit-exact, Gaussian에서 예측식). 0.1 abstract ("read twice" → ADAPTIVE 2 / ROBUST 3 passes, 실제 data 결과), 적용 범위 (Q10의 주장 조건: k 하나로 상한과 0.10 F1 이내, FP 예측은 1회 보정, 범위 밖 사례). 0.2 A9 (기저선) + 실제 data에서 가정 상태 표. 0.3에 (6) Real data, 0.4에 MS7
+- `milestones.md`: MS1–MS6의 주 증거를 실제 data로 바꾸고 합성 data는 "통제 실험" 열로. MS7 (실제 data에서 하나의 규칙과 k 하나) 추가
+- `experiments.md`: S1을 주 실험으로, MS1–MS7에 필요한 출력 (k 하나 요약, k sweep F1 vs α, board 시간과 model 예측, FP 1회 보정, α 범위의 link 곡선, bit-exact). E1–E10은 통제 실험. `README.md` MS1–MS7
+- 이유: SPEC이 합성 data 기준이라 주장이 toy 문제에 머물렀다. 실제 data에서 k를 data마다 정답으로 고른 "0.05 이내"는 튜닝이 들어간 값이라, 주장은 k 하나 고정 (0.10 이내)으로 한다
+- 합의: HJJ + LJH (2026-11-14). QUESTIONS 항목 없이 바로 반영

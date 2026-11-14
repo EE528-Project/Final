@@ -3,19 +3,19 @@
 ## 0.0 무엇을 푸는가: 실제 문제
 
 - **대상은 실제 센서 log다.** 심전도, 지진파, 중력파 strain, 베어링 진동, 환경음, 생체 잡음, 천체 광도곡선처럼 SSD에 쌓인 긴 기록에서 host는 드문 event의 위치만 원한다. 실제 신호의 잡음은 크기와 기저선 (잡음이 머무는 높이)이 시간에 따라 변하고, Gaussian이 아니다
-- **주장의 근거는 실제 data다.** 정확도는 실제 data 10종 (9개 출처, S1)으로, 시간과 전송량은 board 측정으로 주장한다
-- **합성 data (STAT, NONSTAT)는 통제 실험이다.** 잡음 분포와 정답을 정확히 알기 때문에 다음에만 쓴다. 합성 data 결과만으로 정확도를 주장하지 않는다
+- **주장의 근거는 실제 data다.** 모든 milestone (MS1–MS7)의 주 증거를 실제 data 10종 (9개 출처, S1)에서 낸다: 정확도는 Golden 259 trial, 시간과 전송량은 board 실행
+- **합성 data (STAT, NONSTAT)는 통제 실험이다.** 잡음 분포와 정답을 정확히 알기 때문에 다음에만 쓴다. 통제 실험만으로 milestone을 완료하지 않는다
   1. 세 구현 (HOST, SW_ISP, HW_ISP)이 bit-exact인지 확인 (MS3)
   2. 예측식이 맞는지 확인. 잡음 분포를 알아야 식과 측정을 비교할 수 있다 (MS2, MS5, MS5b)
   3. 가정을 하나씩 깨 보는 실험 (noise 크기 변화, 기저선 offset, link 속도)
 
 | data | 정답 | 역할 | milestone |
 |---|---|---|---|
-| 실제 data 10종, real events 4종 (ECG, ECG + 전극 잡음, Kepler 보정 / 원시) | 의사 annotation, 확인된 행성 transit | 주장 (정확도) | MS7 |
-| 실제 data 10종, real noise + injected 6종 (NSTDB, EEG, 지진파, 환경음, 진동, 중력파) | 주입한 pulse 위치 | 주장 (정확도, 실제 잡음에서) | MS7 |
-| 합성 STAT, NONSTAT | 생성한 pulse 위치 | 통제 실험 (bit-exact, 예측식, 시간 측정의 기준 입력) | MS1–MS6 |
+| 실제 data 10종, real events 4종 (ECG, ECG + 전극 잡음, Kepler 보정 / 원시) | 의사 annotation, 확인된 행성 transit | 주 증거 | MS1–MS7 |
+| 실제 data 10종, real noise + injected 6종 (NSTDB, EEG, 지진파, 환경음, 진동, 중력파) | 주입한 pulse 위치 | 주 증거 (실제 잡음에서) | MS1–MS7 |
+| 합성 STAT, NONSTAT | 생성한 pulse 위치 | 통제 실험 (bit-exact, Gaussian에서 예측식 그대로) | MS1–MS6의 통제 열 |
 
-- 시간과 전송량 (MS1, MS4, MS6)은 data 내용보다 event 수와 page 수로 정해지므로 STAT을 기준 입력으로 쓰고, 실제 data의 board 실행 (S1, 종마다 1 trial)에서도 같은 시간 model이 맞는지 함께 보고한다
+- milestone별 주 증거와 통제 실험은 `milestones.md` 표를 따른다
 
 ## 0.1 Punchline
 
@@ -94,8 +94,8 @@
         |          -> one rule, one k: within 0.10 F1 of the ground-truth-chosen
         |             fixed tau on 10 real-data benchmarks (MS7)
         |
- (7) Evidence      MS1-MS6: predicted curves vs FPGA measurements (synthetic)
-                   MS7: real data, Golden on all trials + board bit-exact
+ (7) Evidence      MS1-MS7 on 10 real-data benchmarks (Golden 259 trials + board)
+                   synthetic STAT / NONSTAT as the controlled check of each
 ```
 
 **(2)의 식.** α_payload = M_out · e / S, M_out ≈ N_ev · P_D + N_FA. P_D와 N_FA는 threshold로 정해진다. (측정의 α는 frame overhead를 포함한다: `02-algorithm` 6절)
