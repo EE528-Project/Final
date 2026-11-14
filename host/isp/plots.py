@@ -6,8 +6,10 @@
     python -m isp.plots MS5 --results ../results/fake    # figures from fake-device CSVs
 
 Inputs (common P6 columns): MS1 E1_*.csv, MS2 E2_time.csv, MS4 E4_modes.csv,
-MS5 E5_k_sweep.csv, MS5b E6_segments.csv, MS6 E7_*.csv. A missing CSV just means
-no measured points. Device constants (c_sw, c_fw, c_rd) and the PC detection time
+MS5 E5_k_sweep.csv, MS5b E6_segments.csv, MS6 E7_*.csv, S1 S1_summary.csv (real
+data, ADAPTIVE vs ROBUST; no prediction). A missing CSV just means no measured points.
+ROBUST rows (V9, 02-algorithm 3.5) get their own device constants (c_sw_r, c_fw_r),
+so they do not change the ADAPTIVE / FIXED fits. Device constants (c_sw, c_fw, c_rd) and the PC detection time
 t_pc are fitted from measured END cycles / t_pc_s when CSVs exist; otherwise
 c_* are the assumed defaults below and t_pc is timed on this PC. The values used
 are printed in each figure's footnote.
@@ -33,11 +35,11 @@ import numpy as np  # noqa: E402
 from . import defs, golden, model  # noqa: E402
 from .run import group, mean_of, read_rows  # noqa: E402
 
-FIGS = ["MS1", "MS2", "MS4", "MS5", "MS5b", "MS6"]
+FIGS = ["MS1", "MS2", "MS4", "MS5", "MS5b", "MS6", "S1"]
 
 # Reference categorical palette, first three slots (validated all-pairs, light surface)
 COLOR = {"HOST": "#2a78d6", "SW": "#eb6834", "HW": "#1baf7a",
-         "ADAPTIVE": "#2a78d6", "FIXED": "#eb6834"}
+         "ADAPTIVE": "#2a78d6", "FIXED": "#eb6834", "ROBUST": "#1baf7a"}
 LABEL = {"HOST": "HOST", "SW": "SW_ISP", "HW": "HW_ISP"}
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 
@@ -45,6 +47,10 @@ INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 DEFAULT_C_SW = 100.0      # per sample, SW detection (E1 measures it)
 DEFAULT_C_FW = 500.0      # per page, HW driver overhead (E10 measures it)
 DEFAULT_C_RD = 4.0        # per word, AHB read loop in HOST mode
+# ROBUST (V9) until measured: SW 178 vs 146 cycles/sample on the core (x1.22),
+# HW firmware + ~2,500 cycles/page (candidates, LOC table, LSUM read; Q13)
+DEFAULT_C_SW_R = DEFAULT_C_SW * 1.22
+DEFAULT_C_FW_R = DEFAULT_C_FW + 2500.0
 K_FINE = np.round(np.arange(2.0, 5.0001, 0.05), 3)
 
 
@@ -65,6 +71,8 @@ class Params:
     c_sw: float = DEFAULT_C_SW
     c_fw: float = DEFAULT_C_FW
     c_rd: float = DEFAULT_C_RD
+    c_sw_r: float = DEFAULT_C_SW_R
+    c_fw_r: float = DEFAULT_C_FW_R
     t_pc_per_page: float = 0.0
     src: dict = None
     with_tr: bool = True          # False: data from the P03 board (main memory, no flash, no tR)
@@ -79,6 +87,12 @@ class Params:
                 f"c_rd = {self.c_rd:.1f} cyc/word ({s['c_rd']}), "
                 f"t_pc = {1e3 * self.t_pc(64):.1f} ms / 64 pages ({s['t_pc']})"
                 + ("" if self.with_tr else ", no tR (P03 board)"))
+
+    def note_robust(self):
+        s = self.src
+        return (f"ROBUST: c_sw_r = {self.c_sw_r:.0f} cyc/sample ({s.get('c_sw_r', 'assumed')}), "
+                f"c_fw_r = {self.c_fw_r:.0f} cyc/page ({s.get('c_fw_r', 'assumed')}), 3 passes; "
+                f"detection predicted with the ADAPTIVE model")
 
 
 def time_pc(reps=7):
@@ -109,10 +123,19 @@ def fit_params(rdir, predict_only, with_tr=True):
             rows += read_rows(rdir / name)
     for f in sorted(rdir.glob("E7_*.csv")):
         rows += read_rows(f)
-    g = group(rows, ["exec"])
+    rob = group([r for r in rows if r.get("mode") == "ROBUST"], ["exec"])
+    g = group([r for r in rows if r.get("mode") != "ROBUST"], ["exec"])
 
     def per_page(rs):
         return [(r["t_dev_cycles"] - r["t_tx_cycles"]) / r["npages"] for r in rs]
+
+    if ("SW",) in rob:
+        p.c_sw_r = (np.mean(per_page(rob[("SW",)])) - tr) / defs.PAGE_SAMPLES
+        p.src["c_sw_r"] = "fit"
+    if ("HW",) in rob:
+        p.c_fw_r = float(np.mean(per_page(rob[("HW",)]))) - tr \
+            - model.PASSES_BY_NAME["ROBUST"] * defs.PAGE_WORDS
+        p.src["c_fw_r"] = "fit"
 
     if ("SW",) in g:
         p.c_sw = (np.mean(per_page(g[("SW",)])) - tr) / defs.PAGE_SAMPLES
@@ -123,7 +146,7 @@ def fit_params(rdir, predict_only, with_tr=True):
             p.c_sw = np.mean(per_page(e1)) / defs.PAGE_SAMPLES
             p.src["c_sw"] = "fit E1"
     if ("HW",) in g:
-        passes = {"ADAPTIVE": 2, "FIXED": 1}
+        passes = model.PASSES_BY_NAME
         p.c_fw = float(np.mean([(r["t_dev_cycles"] - r["t_tx_cycles"]) / r["npages"]
                                 - tr - passes[r["mode"]] * defs.PAGE_WORDS
                                 for r in g[("HW",)]]))
@@ -145,9 +168,11 @@ def e1_files(rdir):
 # ---------------------------------------------------------------- model helpers
 
 def pred_m_out(mode, k_or_u, npages):
+    """Predicted events. ROBUST uses the ADAPTIVE model (on STAT both estimate the
+    same noise scale; measured F1 0.905 vs 0.917 at k = 4)."""
     N = npages * defs.PAGE_SAMPLES
     n_ev = model.NEV_STAT * npages / defs.FLASH_PAGES
-    d = model.predict_adaptive(k_or_u, N, n_ev) if mode == "ADAPTIVE" \
+    d = model.predict_adaptive(k_or_u, N, n_ev) if mode in ("ADAPTIVE", "ROBUST") \
         else model.predict_fixed(k_or_u, N, n_ev)
     return d["m_out"]
 
@@ -158,10 +183,12 @@ def pred_t(exec_, mode, k_or_u, npages, baud, p, with_tr=None):
         with_tr = p.with_tr
     if exec_ == "HOST":
         return model.t_host(npages, baud, model.t_proc_host(npages, p.c_rd, with_tr), p.t_pc(npages))
+    robust = mode == "ROBUST"
     if exec_ == "SW":
-        tp = model.t_proc_sw(npages, p.c_sw, with_tr)
+        tp = model.t_proc_sw(npages, p.c_sw_r if robust else p.c_sw, with_tr)
     else:
-        tp = model.t_proc_hw(npages, mode == "ADAPTIVE", p.c_fw)
+        tp = model.t_proc_hw(npages, c_fw=p.c_fw_r if robust else p.c_fw,
+                             passes=model.PASSES_BY_NAME[mode])
     return model.t_isp(npages, baud, tp, pred_m_out(mode, k_or_u, npages))
 
 
@@ -306,14 +333,15 @@ def fig_MS2(rdir, p, po, baud):
 
 
 def fig_MS4(rdir, p, po, baud):
-    """E4: T_e2e and speedup per exec, ADAPTIVE k = 4 and FIXED tau_fixed."""
+    """E4: T_e2e and speedup per exec, ADAPTIVE k = 4, FIXED tau_fixed, ROBUST k = 4."""
     rows = load(rdir, "E4_modes.csv", po)
     npg = rows[0]["npages"] if rows else 64
     u = u_fixed()
-    modes = [("ADAPTIVE", 4.0, "ADAPTIVE k = 4"), ("FIXED", u, "FIXED tau = tau_fixed")]
+    modes = [("ADAPTIVE", 4.0, "ADAPTIVE k = 4"), ("FIXED", u, "FIXED tau = tau_fixed"),
+             ("ROBUST", 4.0, "ROBUST k = 4")]
     execs = ["HOST", "SW", "HW"]
     g = group(rows, ["mode", "exec"])
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(9.6, 3.8))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.0, 3.8))
     w = 0.26
     for i, e in enumerate(execs):
         xs = np.arange(len(modes)) + (i - 1) * w
@@ -348,7 +376,7 @@ def fig_MS4(rdir, p, po, baud):
     kind = "measured" if rows else "predicted"
     fig.suptitle(f"MS4  HW ISP is fastest (STAT {npg} pages, {baud} baud, bars {kind})",
                  fontsize=10.5)
-    finish(fig, rdir / "fig_MS4.png", p.note(), bool(rows))
+    finish(fig, rdir / "fig_MS4.png", p.note() + "  " + p.note_robust(), bool(rows))
 
 
 def fig_MS5(rdir, p, po, baud):
@@ -493,6 +521,38 @@ def fig_MS6(rdir, p, po, baud):
     plain_log(ax.yaxis)
     ax.legend(fontsize=8, loc="lower left")
     finish(fig, rdir / "fig_MS6.png", p.note(), bool(rows))
+
+
+def fig_S1(rdir, p, po, baud):
+    """S1: real data, best F1 per data set for ADAPTIVE and ROBUST (Golden or board)."""
+    f = rdir / "S1_summary.csv"
+    if po or not f.exists():
+        print("S1: no results/S1_summary.csv (run `python -m isp.run exp S1`); skipped")
+        return
+    rows = read_rows(f)
+    sets = [s for s in dict.fromkeys(r["set"] for r in rows) if s != "MEAN"] + ["MEAN"]
+    by = {(r["set"], r["mode"]): r for r in rows}
+    fig, ax = plt.subplots(figsize=(7.4, 0.42 * len(sets) + 1.6))
+    h = 0.38
+    for i, mode in enumerate(("ADAPTIVE", "ROBUST")):
+        ys = np.arange(len(sets)) + (i - 0.5) * h
+        v = [by[(s, mode)]["f1"] if (s, mode) in by else np.nan for s in sets]
+        ax.barh(ys, v, h, color=COLOR[mode], edgecolor="white", label=mode)
+        for y, s, x in zip(ys, sets, v):
+            if np.isfinite(x):
+                k = by[(s, mode)]["best_k"]
+                ax.text(x + 0.01, y, f"{x:.2f}" + (f"  (k={k:g})" if k != "" else ""),
+                        va="center", fontsize=7.5, color=INK2)
+    ax.set_yticks(range(len(sets)), sets)
+    ax.invert_yaxis()
+    ax.grid(axis="y", visible=False)
+    ax.set(xlim=(0, 1.15), xlabel="F1 at the best k for each data set and mode",
+           title="S1  Real data: one rule for every set (best k per set and mode)")
+    ax.legend(fontsize=8, loc="lower right")
+    runs = rdir / "S1_realdata.csv"
+    on_board = runs.exists() and any(r.get("exec") == "HW" for r in read_rows(runs))
+    src = "board (HW_ISP)" if on_board else "Golden Model"
+    finish(fig, rdir / "fig_S1.png", f"source: {src}. ROBUST = V9 (02-algorithm 3.5).", True)
 
 
 def main(argv=None):
