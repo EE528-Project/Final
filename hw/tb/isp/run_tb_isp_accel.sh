@@ -2,7 +2,8 @@
 # P3 testbench runner (iverilog / vvp).
 #   hw/tb/isp/run_tb_isp_accel.sh            required set (Done when) + misc + gaps
 #   hw/tb/isp/run_tb_isp_accel.sh all        + every standard setting for N=64 and N=8
-#   hw/tb/isp/run_tb_isp_accel.sh one STAT 1 1283 64 [GAP] [MISC]   single run (MODE 1=ADAPTIVE, 0=FIXED)
+#   hw/tb/isp/run_tb_isp_accel.sh one STAT 1 1283 64 [GAP] [MISC]   single run
+#                                       (MODE 1=ADAPTIVE, 0=FIXED, 2=ROBUST)
 # Needs vectors: cd host && python -m isp.gen && python -m isp.golden --all
 set -u
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -38,12 +39,20 @@ one)
             run $S 0 0    4  $G 0 15
             run $S 0 0    1  $G 0 16
             run $S 1 1283 1  $G 0 17
+            run $S 2 1283 64 $G 0 51        # ROBUST (V9)
+            run $S 2 642  64 $G 0 52
+            run $S 2 1604 64 $G 0 53
+            run $S 2 1    4  $G 0 54        # ROBUST K = 1: drop path
+            run $S 2 1    1  $G 0 55
         done
         run $S 1 642 4 0 1 21
         run $S 1 642 4 1 1 22
+        run $S 2 642 4 0 1 61
+        run $S 2 642 4 1 1 62
         if [ "${1:-req}" = all ]; then
             for N in 64 8; do
                 for K in 642 802 963 1123 1283 1444 1604; do run $S 1 $K $N 1 0 3$K; done
+                for K in 642 802 963 1123 1283 1444 1604; do run $S 2 $K $N 1 0 7$K; done
                 run $S 0 "$TAUF" $N 1 0 4$N
             done
         fi

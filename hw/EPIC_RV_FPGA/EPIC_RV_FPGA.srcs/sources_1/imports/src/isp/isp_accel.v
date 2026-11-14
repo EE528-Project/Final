@@ -18,6 +18,15 @@
 //   DONE is set at the S4 edge of the 1024th word: 4 clocks after the edge
 //   that takes it (I2 limit: 32).
 //
+// ROBUST mode (V9, 02-algorithm 3.5; I2 BSUM / LSUM / LOC_*), every pass:
+//   S3 also registers the word's block b (= word index >> 6) and the four
+//      table locations L_1..L_4[b] (+ L_LOC_SEL[b], 0 when LOC_SEL = 0)
+//   S4 BSUM[b] = sum of y over the block (written at the block's last word)
+//      LSUM[c] += |y0 - L_c[b]| + |y1 - L_c[b]|, c = 1..4 (LSUM[0] is SUM)
+//      DETECT compares / merges d = y - L_LOC_SEL[b] (= y when LOC_SEL = 0),
+//      so the event peak is d. The table is written by the firmware
+//      (LOC_IDX, LOC_DATA); the candidate rules live only in the firmware.
+//
 // CSR timing: address phase is registered; HRDATA is a combinational mux of
 // the current state in the data phase, so a read right after a write (its
 // address phase overlaps the write's data phase) sees the written value.
@@ -73,11 +82,25 @@ module isp_accel (
     localparam CIW  = clog2(NT);              // COEF index
     localparam YW   = 17;                     // y width (|y| <= 32768)
     localparam SHIFT = 15;                    // y = acc >>> 15 (02-algorithm 2)
+    // ROBUST (V9)
+    localparam NB   = `ISP_V9_NBLK;           // blocks per page (16)
+    localparam NBW  = clog2(NB);              // block index width
+    localparam BWL  = `ISP_V9_BLK_LOG2 - clog2(`ISP_SAMPLES_PER_WORD);  // log2 words/block (6)
+    localparam NC   = `ISP_V9_NCAND;          // candidates c = 0..4
+    localparam NL   = NC - 1;                 // stored candidates c = 1..4
+    localparam NLW  = clog2(NL);              // stored candidate index width
+    localparam NTAB = `ISP_V9_NTAB;           // LOC table entries (NL * NB)
+    localparam TIW  = clog2(NTAB);            // LOC_IDX width
+    localparam CSW  = clog2(NC);              // LOC_SEL width
+    localparam LW   = YW;                     // location width (|L| <= 32768, a block mean)
+    localparam DW   = YW + 1;                 // d = y - L width (|d| <= 65535)
 
     localparam [WCW-1:0] WC_LAST = NW - 1;
     localparam [WCW-1:0] WC_FULL = NW;
     localparam [FCW-1:0] FC_FULL = FD;
     localparam [31:0]    COEF_END = `ISP_ACCEL_COEF0 + 4 * `ISP_NTAPS;
+    localparam [31:0]    BSUM_END = `ISP_ACCEL_BSUM0 + 4 * NB;
+    localparam [31:0]    LSUM_END = `ISP_ACCEL_LSUM0 + 4 * NC;
     localparam [31:0]    N_STEP   = `ISP_SAMPLES_PER_WORD;
 
     //--------------------------------------------------------------------------
@@ -94,18 +117,26 @@ module isp_accel (
     reg signed [15:0] c_hist [0:NH-1];        // c_hist[0] = latest sample
     reg               c_open;
     reg        [31:0] c_pos;
-    reg  signed [YW-1:0] c_peak;
+    reg  signed [DW-1:0] c_peak;
     reg        [31:0] c_nsamp;
     // working state
     reg signed [15:0] w_hist [0:NH-1];
     reg               w_open;
     reg        [31:0] w_pos;
-    reg  signed [YW-1:0] w_peak;
+    reg  signed [DW-1:0] w_peak;
     reg        [31:0] w_nsamp;
 
     // event FIFO
     reg        [31:0] f_pos  [0:FD-1];
-    reg  signed [YW-1:0] f_peak [0:FD-1];
+    reg  signed [DW-1:0] f_peak [0:FD-1];
+
+    // ROBUST (V9): location table, candidate select, block / candidate sums
+    reg  signed [LW-1:0] loc [0:NL-1][0:NB-1]; // loc[c-1][b] = L_c[b], c = 1..4 (LOC_IDX = NB*(c-1) + b)
+    reg     [TIW-1:0] loc_idx;                // LOC_IDX
+    reg     [CSW-1:0] loc_sel;                // LOC_SEL (0..4)
+    reg signed [31:0] bsum [0:NB-1];          // BSUM[b]
+    reg signed [31:0] bacc;                   // running sum of the current block
+    reg        [31:0] lsum [0:NL-1];          // LSUM[c], c = 1..4 (LSUM[0] = sum)
     reg     [FPW-1:0] f_rd, f_wr;
     reg     [FCW-1:0] f_cnt;
 
@@ -142,6 +173,10 @@ module isp_accel (
     wire wr_coef = wr_v && (wr_off >= `ISP_ACCEL_COEF0) && (wr_off < COEF_END) && !busy;
     wire [31:0]    wr_cdif = wr_off - `ISP_ACCEL_COEF0;
     wire [CIW-1:0] wr_cidx = wr_cdif[CIW+1:2];
+    // ROBUST table writes: ignored while BUSY; LOC_SEL only takes 0..4
+    wire wr_lidx = wr_v && (wr_off == `ISP_ACCEL_LOC_IDX)  && !busy;
+    wire wr_ldat = wr_v && (wr_off == `ISP_ACCEL_LOC_DATA) && !busy;
+    wire wr_lsel = wr_v && (wr_off == `ISP_ACCEL_LOC_SEL)  && !busy && (HWDATA < NC);
 
     // CTRL: act only when exactly one defined bit is written (I2 2)
     wire cmd_reset  = wr_ctrl && (HWDATA == `ISP_ACCEL_CTRL_RESET);
@@ -158,6 +193,30 @@ module isp_accel (
         end else begin
             if (wr_tau)  tau <= HWDATA;
             if (wr_coef) coef[wr_cidx] <= HWDATA[15:0];
+        end
+    end
+
+    // LOC table: kept by CTRL RESET like COEF (the firmware rewrites it every page)
+    integer k;
+    always @(posedge clk) begin
+        if (rst) begin
+            for (i = 0; i < NL; i = i + 1)
+                for (k = 0; k < NB; k = k + 1) loc[i][k] <= {LW{1'b0}};
+        end else if (wr_ldat) begin
+            loc[loc_idx[TIW-1:NBW]][loc_idx[NBW-1:0]] <= HWDATA[LW-1:0];
+        end
+    end
+
+    // LOC_IDX (auto-increment after LOC_DATA), LOC_SEL: cleared by RESET, so FIXED /
+    // ADAPTIVE requests always run with L = 0
+    always @(posedge clk) begin
+        if (rst || cmd_reset) begin
+            loc_idx <= {TIW{1'b0}};
+            loc_sel <= {CSW{1'b0}};
+        end else begin
+            if (wr_lidx)      loc_idx <= HWDATA[TIW-1:0];
+            else if (wr_ldat) loc_idx <= loc_idx + 1'b1;
+            if (wr_lsel)      loc_sel <= HWDATA[CSW-1:0];
         end
     end
 
@@ -270,6 +329,25 @@ module isp_accel (
         y1 <= sh1[YW-1:0];
     end
 
+    // ROBUST: block of the word entering S4 and its table locations (registered here,
+    // so S4 only subtracts). s3_wc = words that entered S4 in this pass.
+    reg  [BWL+NBW-1:0]   s3_wc;
+    wire [NBW-1:0]       s3_blk = s3_wc[BWL+NBW-1:BWL];
+    reg  [NBW-1:0]       d_blk;
+    reg                  d_blast;             // last word of its block
+    reg  signed [LW-1:0] d_l [0:NL-1];        // L_c[b], c = 1..4
+    reg  signed [LW-1:0] d_ls;                // L_LOC_SEL[b] (0 for LOC_SEL = 0)
+    wire [CSW-1:0]       sel_m1 = loc_sel - 1'b1;     // LOC_SEL 1..4 -> bank 0..3
+
+    always @(posedge clk) begin
+        if (rst || cmd_reset || cmd_arm) s3_wc <= {(BWL+NBW){1'b0}};
+        else if (c_v)                    s3_wc <= s3_wc + 1'b1;
+        d_blk   <= s3_blk;
+        d_blast <= &s3_wc[BWL-1:0];
+        for (i = 0; i < NL; i = i + 1) d_l[i] <= loc[i][s3_blk];
+        d_ls    <= (loc_sel == 0) ? {LW{1'b0}} : loc[sel_m1[NLW-1:0]][s3_blk];
+    end
+
     //--------------------------------------------------------------------------
     // S4: SUM and event merge, sample y0 (n) then y1 (n+1)
     //--------------------------------------------------------------------------
@@ -281,12 +359,18 @@ module isp_accel (
     wire [31:0]   n0  = w_nsamp;
     wire [31:0]   n1  = w_nsamp + 32'd1;
 
+    // detection input d = y - L_LOC_SEL[b] (02-algorithm 3.5; = y when LOC_SEL = 0)
+    wire signed [DW-1:0] e0  = {y0[YW-1], y0} - {d_ls[LW-1], d_ls};
+    wire signed [DW-1:0] e1  = {y1[YW-1], y1} - {d_ls[LW-1], d_ls};
+    wire signed [31:0]   e0x = {{(32-DW){e0[DW-1]}}, e0};
+    wire signed [31:0]   e1x = {{(32-DW){e1[DW-1]}}, e1};
+
     reg                 m_open;
     reg [31:0]          m_pos;
-    reg signed [YW-1:0] m_peak;
+    reg signed [DW-1:0] m_peak;
     reg                 m_close;
     reg [31:0]          m_cpos;
-    reg signed [YW-1:0] m_cpeak;
+    reg signed [DW-1:0] m_cpeak;
 
     always @* begin
         m_open  = w_open;
@@ -294,27 +378,68 @@ module isp_accel (
         m_peak  = w_peak;
         m_close = 1'b0;
         m_cpos  = 32'd0;
-        m_cpeak = {YW{1'b0}};
+        m_cpeak = {DW{1'b0}};
         // sample n0
-        if (y0x > taus) begin
+        if (e0x > taus) begin
             if (!m_open) begin
-                m_open = 1'b1; m_pos = n0; m_peak = y0;
-            end else if (y0 > m_peak) begin
-                m_pos = n0; m_peak = y0;
+                m_open = 1'b1; m_pos = n0; m_peak = e0;
+            end else if (e0 > m_peak) begin
+                m_pos = n0; m_peak = e0;
             end
         end else if (m_open) begin
             m_close = 1'b1; m_cpos = m_pos; m_cpeak = m_peak; m_open = 1'b0;
         end
-        // sample n1 (at most one close per word: a close needs y0 <= tau,
-        // so the event is not open again before y1)
-        if (y1x > taus) begin
+        // sample n1 (at most one close per word: a close needs d0 <= tau,
+        // so the event is not open again before d1)
+        if (e1x > taus) begin
             if (!m_open) begin
-                m_open = 1'b1; m_pos = n1; m_peak = y1;
-            end else if (y1 > m_peak) begin
-                m_pos = n1; m_peak = y1;
+                m_open = 1'b1; m_pos = n1; m_peak = e1;
+            end else if (e1 > m_peak) begin
+                m_pos = n1; m_peak = e1;
             end
         end else if (m_open) begin
             m_close = 1'b1; m_cpos = m_pos; m_cpeak = m_peak; m_open = 1'b0;
+        end
+    end
+
+    //--------------------------------------------------------------------------
+    // S4 (ROBUST, every pass): BSUM per block, LSUM per stored candidate
+    //--------------------------------------------------------------------------
+    wire signed [31:0] bnext = bacc + y0x + y1x;
+
+    always @(posedge clk) begin
+        if (rst || cmd_reset || cmd_arm) begin
+            bacc <= 32'sd0;
+            for (i = 0; i < NB; i = i + 1) bsum[i] <= 32'sd0;
+        end else if (d_v) begin
+            if (d_blast) begin
+                bsum[d_blk] <= bnext;
+                bacc        <= 32'sd0;
+            end else begin
+                bacc        <= bnext;
+            end
+        end
+    end
+
+    // per stored candidate c: |y0 - L_c[b]| + |y1 - L_c[b]|  (each |d| <= 65535)
+    wire [NL*DW-1:0] lsum_add;
+    genvar gc;
+    generate
+        for (gc = 0; gc < NL; gc = gc + 1) begin : g_lsum
+            wire signed [DW-1:0] r0  = {y0[YW-1], y0} - {d_l[gc][LW-1], d_l[gc]};
+            wire signed [DW-1:0] r1  = {y1[YW-1], y1} - {d_l[gc][LW-1], d_l[gc]};
+            wire        [DW-2:0] ar0 = r0[DW-1] ? -r0[DW-2:0] : r0[DW-2:0];
+            wire        [DW-2:0] ar1 = r1[DW-1] ? -r1[DW-2:0] : r1[DW-2:0];
+            assign lsum_add[gc*DW +: DW] = {1'b0, ar0} + {1'b0, ar1};
+        end
+    endgenerate
+
+    always @(posedge clk) begin
+        if (rst || cmd_reset || cmd_arm) begin
+            for (i = 0; i < NL; i = i + 1) lsum[i] <= 32'd0;
+        end else if (d_v) begin
+            for (i = 0; i < NL; i = i + 1)
+                lsum[i] <= lsum[i] + {{(32-DW){1'b0}}, lsum_add[i*DW +: DW]};
         end
     end
 
@@ -339,11 +464,11 @@ module isp_accel (
             drop      <= 32'd0;
             c_open    <= 1'b0;
             c_pos     <= 32'd0;
-            c_peak    <= {YW{1'b0}};
+            c_peak    <= {DW{1'b0}};
             c_nsamp   <= 32'd0;
             w_open    <= 1'b0;
             w_pos     <= 32'd0;
-            w_peak    <= {YW{1'b0}};
+            w_peak    <= {DW{1'b0}};
             w_nsamp   <= 32'd0;
             for (i = 0; i < NH; i = i + 1) c_hist[i] <= 16'sd0;
         end else if (cmd_arm) begin
@@ -389,7 +514,7 @@ module isp_accel (
     //--------------------------------------------------------------------------
     wire                push   = ev_push || fl_push;
     wire [31:0]         push_p = fl_push ? c_pos  : m_cpos;
-    wire signed [YW-1:0] push_k = fl_push ? c_peak : m_cpeak;
+    wire signed [DW-1:0] push_k = fl_push ? c_peak : m_cpeak;
 
     always @(posedge clk) begin
         if (push) begin                              // RAM, no reset needed
@@ -416,7 +541,7 @@ module isp_accel (
     //--------------------------------------------------------------------------
     wire        f_empty = (f_cnt == 0);
     wire [31:0] head_pos  = f_empty ? 32'd0 : f_pos[f_rd];
-    wire [31:0] head_peak = f_empty ? 32'd0 : {{(32-YW){f_peak[f_rd][YW-1]}}, f_peak[f_rd]};
+    wire [31:0] head_peak = f_empty ? 32'd0 : {{(32-DW){f_peak[f_rd][DW-1]}}, f_peak[f_rd]};
     wire [31:0] status = (busy        ? `ISP_ACCEL_ST_BUSY    : 32'd0)
                        | (done        ? `ISP_ACCEL_ST_DONE    : 32'd0)
                        | ((drop != 0) ? `ISP_ACCEL_ST_DROPPED : 32'd0)
@@ -424,12 +549,23 @@ module isp_accel (
     wire [31:0]    rd_cdif = rd_off - `ISP_ACCEL_COEF0;
     wire [CIW-1:0] rd_cidx = rd_cdif[CIW+1:2];
     wire           rd_coef = (rd_off >= `ISP_ACCEL_COEF0) && (rd_off < COEF_END);
+    wire [31:0]    rd_bdif = rd_off - `ISP_ACCEL_BSUM0;
+    wire [NBW-1:0] rd_bidx = rd_bdif[NBW+1:2];
+    wire           rd_bsum = (rd_off >= `ISP_ACCEL_BSUM0) && (rd_off < BSUM_END);
+    wire [31:0]    rd_ldif = rd_off - `ISP_ACCEL_LSUM0;
+    wire [CSW-1:0] rd_lidx = rd_ldif[CSW+1:2];
+    wire [CSW-1:0] rd_lm1  = rd_lidx - 1'b1;                 // LSUM[1..4] -> lsum[0..3]
+    wire           rd_lsum = (rd_off >= `ISP_ACCEL_LSUM0) && (rd_off < LSUM_END);
 
     reg [31:0] rmux;
     always @* begin
         rmux = 32'd0;
         if (rd_coef) begin
             rmux = {{16{coef[rd_cidx][15]}}, coef[rd_cidx]};
+        end else if (rd_bsum) begin
+            rmux = bsum[rd_bidx];
+        end else if (rd_lsum) begin
+            rmux = (rd_lidx == 0) ? sum : lsum[rd_lm1[NLW-1:0]];  // LSUM[0] = SUM
         end else begin
             case (rd_off)
                 `ISP_ACCEL_STATUS:  rmux = status;
@@ -440,7 +576,9 @@ module isp_accel (
                 `ISP_ACCEL_EV_PEAK: rmux = head_peak;
                 `ISP_ACCEL_DROP:    rmux = drop;
                 `ISP_ACCEL_NSAMP:   rmux = c_nsamp;
-                default:            rmux = 32'd0;   // CTRL reads 0
+                `ISP_ACCEL_LOC_IDX: rmux = {{(32-TIW){1'b0}}, loc_idx};
+                `ISP_ACCEL_LOC_SEL: rmux = {{(32-CSW){1'b0}}, loc_sel};
+                default:            rmux = 32'd0;   // CTRL, LOC_DATA read 0
             endcase
         end
     end
@@ -453,7 +591,7 @@ module isp_accel (
     // ports not used by design (I2: word access only; I5: s_addr ignored)
     /* verilator lint_off UNUSEDSIGNAL */
     wire unused_ok = &{1'b0, HTRANS[0], HSIZE, s_addr, HADDR[31:AW], HADDR[1:0],
-                       wr_cdif, rd_cdif, sh0, sh1};
+                       wr_cdif, rd_cdif, rd_bdif, rd_ldif, sel_m1, rd_lm1, sh0, sh1};
     /* verilator lint_on UNUSEDSIGNAL */
 
 endmodule
