@@ -106,6 +106,12 @@ class Vectors:
         return self._c[name]
 
 
+def scoring(meta):
+    """(tol, ignore) for evalm.metrics: real data sets carry their own match tolerance and
+    ignore zones in meta.json (host/realdata/write_vectors.py); STAT / NONSTAT use MATCH_TOL."""
+    return meta.get("match_tol"), meta.get("ignore_peaks", ())
+
+
 def settings_of(mode, k=None, tau=None, meta=None, K=None):
     """(k, K, tau) of one run: ADAPTIVE / ROBUST use K (from k unless K is given),
     FIXED uses tau (default meta tau_fixed)."""
@@ -136,7 +142,7 @@ def run_once(dev, vec, exp, set_name, exec_name, mode_name, k=None, tau=None,
     else:
         events, drop = r.events, r.end["drop"]
         bitexact = events == ref.events and drop == ref.drop
-    m = evalm.metrics(events, truth, start, npages, r.bytes_rx)
+    m = evalm.metrics(events, truth, start, npages, r.bytes_rx, *scoring(meta))
     row = dict(exp=exp, set=set_name, exec=exec_name, mode=mode_name,
                k="" if k is None else k, K="" if K is None else K,
                tau="" if tau is None else tau, start=start, npages=npages, baud=baud, rep=rep,
@@ -511,8 +517,9 @@ def exp_E10(a, dev, vec):
 # ---------------------------------------------------------------- S1 real data (Q10, Q13)
 
 S1_MODES = ("ADAPTIVE", "ROBUST")
+S1_COLUMNS = COLUMNS + EXTRA + ["group", "n_truth"]
 S1_SUMMARY_COLUMNS = ["set", "mode", "best_k", "K", "f1", "p_d", "precision", "n_events",
-                      "tp", "n_truth", "npages"]
+                      "tp", "n_truth", "npages", "n_trials"]
 
 
 def golden_row(vec, exp, set_name, mode_name, k, start=0, npages=64):
@@ -522,7 +529,7 @@ def golden_row(vec, exp, set_name, mode_name, k, start=0, npages=64):
     k, K, tau = settings_of(mode, k, None, meta)
     r = golden.detect_fast(x, h, mode, K=K, tau=tau, start_page=start, npages=npages)
     nbytes = evalm.bytes_isp(r.events, npages)              # what the board would send (I1 7)
-    m = evalm.metrics(r.events, truth, start, npages, nbytes)
+    m = evalm.metrics(r.events, truth, start, npages, nbytes, *scoring(meta))
     row = dict(exp=exp, set=set_name, exec="GOLDEN", mode=mode_name,
                k="" if k is None else k, K="" if K is None else K,
                tau="" if tau is None else tau, start=start, npages=npages, baud="", rep=1,
@@ -534,64 +541,91 @@ def golden_row(vec, exp, set_name, mode_name, k, start=0, npages=64):
 
 
 def s1_summary(rows):
-    """Best k per (set, mode) by mean F1 (ties: smaller k), plus the mean over sets."""
+    """Per data set group (meta.json "group", else the set itself) and mode: the one k with
+    the best mean F1 over the group's trials (bench10 protocol; ties: smaller k). A k where
+    any trial has drop > 0 is not eligible (experiments.md: drop > 0 rows are invalid).
+    Last rows: mean over groups."""
     out = []
-    for s in dict.fromkeys(r["set"] for r in rows):
+    for gname in dict.fromkeys(r["group"] for r in rows):
+        rg = [r for r in rows if r["group"] == gname]
+        n_trials = len({r["set"] for r in rg})
         for mode in S1_MODES:
-            g = group([r for r in rows if r["set"] == s and r["mode"] == mode], ["k"])
-            if not g:
+            by_k = {}
+            for r in rg:
+                if r["mode"] == mode:
+                    by_k.setdefault(r["k"], []).append(r)
+            ok = {k: rs for k, rs in by_k.items() if all(r["valid"] for r in rs)}
+            if not ok:
                 continue
-            best = max(sorted(g), key=lambda key: mean_of(g[key], "f1"))
-            rs = g[best]
-            out.append(dict(set=s, mode=mode, best_k=best[0], K=rs[0]["K"],
+            best = max(sorted(ok), key=lambda k: mean_of(ok[k], "f1"))
+            rs = ok[best]
+            out.append(dict(set=gname, mode=mode, best_k=best, K=rs[0]["K"],
                             f1=mean_of(rs, "f1"), p_d=mean_of(rs, "p_d"),
                             precision=mean_of(rs, "precision"),
                             n_events=mean_of(rs, "n_events"), tp=mean_of(rs, "tp"),
-                            n_truth=rs[0].get("n_truth", ""), npages=rs[0]["npages"]))
+                            n_truth=mean_of(rs, "n_truth"), npages=rs[0]["npages"],
+                            n_trials=n_trials))
     for mode in S1_MODES:
         rs = [r for r in out if r["mode"] == mode]
         if rs:
             out.append(dict(set="MEAN", mode=mode, best_k="", K="",
                             f1=mean_of(rs, "f1"), p_d=mean_of(rs, "p_d"),
                             precision=mean_of(rs, "precision"), n_events="", tp="",
-                            n_truth="", npages=""))
+                            n_truth="", npages="", n_trials=sum(r["n_trials"] for r in rs)))
     return out
 
 
 def exp_S1(a, dev, vec):
-    """S1: real data sets (vectors/<name>/, I8 3 layout, made by host/realdata).
-    ADAPTIVE vs ROBUST, k = 2.0 .. 5.0. With --port: HW_ISP on the board (bit-exact
-    against Golden, timing as E5). Without: Golden Model only (exec GOLDEN, no timing).
-    Writes results/S1_realdata.csv and S1_summary.csv (best k per set and mode)."""
+    """S1: real data sets (vectors/<name>/, I8 3 layout, host/realdata/write_vectors.py).
+    ADAPTIVE vs ROBUST, k = 2.0 .. 5.0, each set's own length (meta npages), match
+    tolerance and ignore zones (meta match_tol, ignore_peaks).
+    Always: Golden Model on every set -> results/S1_realdata.csv, S1_summary.csv (best k per
+    group and mode, bench10 protocol). With --port also HW_ISP on the board for the sets with
+    meta "board": true (one per group), or the --sets given -> results/S1_board.csv, each
+    row bit-exact against Golden."""
     sets = a.sets.split(",") if a.sets else [s for s in data_sets() if s not in SYNTH_SETS]
     if not sets:
         sys.exit("S1: no real data set in vectors/ (only STAT, NONSTAT). "
                  "Write them with host/realdata (I8 3 layout), or name them with --sets")
-    npg = a.npages or 64
-    if dev is not None:
-        plan = [dict(set=s, exec="HW", mode=m, k=k, npages=npg)
-                for s in sets for m in S1_MODES for k in STD_K]
-        rows = run_plan(dev, vec, "S1", plan, a.reps or 1, a.baud,
-                        RESULTS / "S1_realdata.csv", not a.no_load)
-    else:
-        out, rows = CsvOut(RESULTS / "S1_realdata.csv", COLUMNS + EXTRA + ["n_truth"]), []
-        try:
-            for s in sets:
-                for m in S1_MODES:
-                    for k in STD_K:
-                        row, n_truth = golden_row(vec, "S1", s, m, k, 0, npg)
-                        row["n_truth"] = n_truth
-                        out.add(row)
-                        rows.append(row)
-                print(f"S1 {s}: " + ", ".join(
-                    f"{m} best F1 {max(r['f1'] for r in rows if r['set'] == s and r['mode'] == m):.3f}"
-                    for m in S1_MODES))
-        finally:
-            out.close()
+
+    def npages_of(s):
+        return a.npages or vec(s)[3].get("npages", defs.FLASH_PAGES)
+
+    def group_of(s):
+        return vec(s)[3].get("group", s)
+
+    out, rows = CsvOut(RESULTS / "S1_realdata.csv", S1_COLUMNS), []
+    try:
+        for s in sets:
+            for m in S1_MODES:
+                for k in STD_K:
+                    row, n_truth = golden_row(vec, "S1", s, m, k, 0, npages_of(s))
+                    row.update(group=group_of(s), n_truth=n_truth)
+                    out.add(row)
+                    rows.append(row)
+            print(f"S1 golden {s}: " + ", ".join(
+                f"{m} best F1 {max(r['f1'] for r in rows if r['set'] == s and r['mode'] == m):.3f}"
+                for m in S1_MODES), flush=True)
+    finally:
+        out.close()
     summ = s1_summary(rows)
     write_rows(RESULTS / "S1_summary.csv", summ, S1_SUMMARY_COLUMNS)
+    print("\nS1 summary (Golden, best k per group and mode, mean over the group's trials):")
     for r in summ:
-        print(f"  {r['set']:12s} {r['mode']:8s} best k {r['best_k']!s:4s} F1 {r['f1']:.3f}")
+        print(f"  {r['set']:22s} {r['mode']:8s} best k {r['best_k']!s:4s} F1 {r['f1']:.3f}"
+              f"  ({r['n_trials']} trials)")
+
+    if dev is None:
+        return
+    board = sets if a.sets else [s for s in sets if vec(s)[3].get("board")]
+    plan = [dict(set=s, exec="HW", mode=m, k=k, npages=npages_of(s))
+            for s in board for m in S1_MODES for k in STD_K]
+    hw = run_plan(dev, vec, "S1", plan, a.reps or 1, a.baud, RESULTS / "S1_board.csv",
+                  not a.no_load)
+    gold = {(r["set"], r["mode"], r["k"]): r for r in rows}
+    same = sum(1 for r in hw if r["bitexact"] and r["f1"] == gold[(r["set"], r["mode"], r["k"])]["f1"])
+    print(f"\nS1 board: {len(hw)} HW_ISP runs on {len(board)} sets, "
+          f"{sum(r['bitexact'] for r in hw)} bit-exact, {same} with the same F1 as Golden")
 
 
 EXPS = {f"E{i}": globals()[f"exp_E{i}"] for i in range(1, 11)}
@@ -629,7 +663,7 @@ def main(argv=None):
     ap.add_argument("--out", help="detect: also write the rows to this CSV")
     ap.add_argument("--results", help="output folder (default results/, results/fake with --port fake)")
     a = ap.parse_args(argv)
-    if a.set not in data_sets():
+    if a.cmd != "exp" and a.set not in data_sets():
         ap.error(f"--set {a.set}: no vectors/{a.set}/samples.bin (have: {', '.join(data_sets())})")
     global RESULTS
     RESULTS = Path(a.results) if a.results else \

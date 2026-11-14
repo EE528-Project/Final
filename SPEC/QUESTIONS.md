@@ -204,3 +204,19 @@
   - LJH: Vivado (timing 50 MHz, utilization) + bitstream, board `soc_selftest` T8d, `isp.run detect --mode ROBUST` 세 exec bit-exact, E3 ROBUST (board)
   - 같이: S1 결과 (`exp S1`, `fig_S1`)를 proposal slide에
 - 결정:
+
+## Q14 (2026-11-14, P6/실험 S1, LJH) [OPEN — HJJ review]
+
+- 배경: HJJ가 실험 실행을 LJH에게 맡겼다 (11/14). `host/realdata/bench10.py`의 10종은 memory 안에서만 만들어지고 `vectors/`에 쓰는 script가 없어 `exp S1`이 돌지 않았다. 아래처럼 정해서 구현했다 (branch `ljh-v9`). HJJ가 보고 다르면 고친다
+- 결정 (LJH):
+  1. **data는 bench10이 평가하는 trial 그대로:** `host/realdata/write_vectors.py`가 bench10의 loader (`ds_*`, 같은 seed, 같은 순서)를 그대로 불러 trial마다 `vectors/R<nn>_<CODE>_<ii>/`를 쓴다. 10종 259 trial (ECG 43, NSTDB ECG 36, Kepler PDCSAP 15, SAP 15, NSTDB 잡음 24, EEG 84, 지진 6, 음향 20, 진동 10, 중력파 6). 다시 자르거나 scale하지 않는다
+  2. **64 page보다 짧은 trial** (Kepler 34–35, 지진 2개 35): `samples.bin`은 0으로 채워 64 page (board load가 64 page를 쓴다), `meta.json` `npages` = 실제 길이, S1은 그 page만 요청한다
+  3. **truth와 채점은 bench10과 같게:** `truth.csv` t = bench10 truth peak − `FILTER_DELAY` (Kepler의 x.5는 반올림). `meta.json`에 `match_tol` (주입 8, ECG 54 = 150 ms, Kepler ceil(D/2)+1)과 `ignore_peaks` (Kepler: 다른 행성 transit, TP도 FP도 아님)를 둔다. `evalm.metrics(..., tol, ignore)`가 이것을 쓴다. 기본값은 지금과 같아서 STAT / NONSTAT, E1–E10 결과는 바뀌지 않는다
+  4. **필터:** trial의 `h` 그대로 `coef.txt` (Kepler는 transit 길이의 box filter, 나머지는 지금 half-sine). board에서는 load 때 `SETCOEF`
+  5. **Golden은 전부, board는 종마다 1개:** `exp S1`은 항상 259 trial 전부를 Golden으로 (`S1_realdata.csv`, `S1_summary.csv`), `--port`면 각 종의 trial 0 (`meta.json` `board: true`, 미리 정한 규칙, 결과를 보고 고르지 않음)을 HW_ISP로 (`S1_board.csv`, bit-exact). 259개 모두 board로 하면 load만 약 3.5 시간이라 bit-exact 확인에는 종마다 1개로 한다. `--sets`로 더 고를 수 있다
+  6. **요약:** 종 (`meta.json` `group`)과 mode마다 trial 평균 F1이 가장 높은 k 하나 (bench10 방식). k는 S1 정의대로 2.0 … 5.0 (bench10은 3 … 5). drop > 0인 trial이 있는 k는 고르지 않는다
+- 확인: k를 bench10과 같은 3 … 5로 두면 Golden S1 (정수, bit-exact 경로)이 bench10의 float V0 / V9와 10종 모두 0.004 안에서 같다 (예: ECG 0.209 / 0.870 vs 0.209 / 0.871, 중력파 0.608 / 0.898 vs 0.608 / 0.902). 변환이 data를 바꾸지 않았다는 확인
+- 질문 (HJJ):
+  - 위 1–6이 bench10의 뜻과 같은가? 특히 5 (board는 종마다 trial 0)와 6 (k 범위 2 … 5)
+  - Kepler truth의 x.5 반올림은 bench10과 창이 한 sample 다를 수 있다 (0.003 이내 영향). 괜찮은가?
+- 결정:

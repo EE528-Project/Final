@@ -34,6 +34,13 @@
 | `expected_<MODE>_<P>_<S>_<N>_pages.csv` | header `page,sum,tau,n_events,drop`. page별 SUM (ADAPTIVE의 pass 1 값, FIXED도 계산), 쓴 τ, 보고한 event 수 (**마지막 page는 flush event 포함**), drop. **ROBUST:** header `page,sum,tau,n_events,drop,cand,s0,s1,s2,s3,s4`. sum = τ를 만든 S_c*, cand = c*, s0 … s4 = S_0 … S_4 (s0 = SUM) |
 | `expected_ROBUST_<P>_<S>_<N>_blocks.csv` | header `page,b0,…,b15`. page별 block 합 B[b] (`02` 3.5, I2 `BSUM`) |
 
+### 3a. 실제 data (S1, Q14)
+
+`host/realdata/write_vectors.py`가 `vectors/R<nn>_<CODE>_<ii>/`에 위 형식으로 쓴다. 차이:
+
+- `samples.bin`은 항상 64 page (짧은 trial은 뒤를 0으로 채움). `samples.memh`, `expected_*`는 쓰지 않는다 (`exp S1`이 Golden을 바로 계산)
+- `meta.json` 추가 key: `group` (data 종류), `trial`, `npages` (실제 길이), `n_events`, `match_tol` (event 위치 허용 오차, 없으면 `MATCH_TOL`), `ignore_peaks` (목표가 아닌 알려진 event의 filter peak 위치: 그 `match_tol` 안의 event는 TP도 FP도 아님), `board` (true면 `exp S1 --port`가 board에서 돌림). `tau_fixed` = round(4 · std(y))
+
 ## 4. 비교 기준 (pass 조건)
 
 | 대상 | 비교 | pass |

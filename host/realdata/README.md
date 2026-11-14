@@ -7,6 +7,7 @@
   - `kepler/`: MAST Kepler long-cadence light curve (`targets.json` = NASA Exoplanet Archive에서 고른 target)
   - `gw/`: GWOSC strain (`urls.txt`), `esc50/`: ESC-50 (`list.txt`, `esc50.csv`), `cwru/`: CWRU bearing (normal 97–100), `seis/`: IRIS BHZ miniSEED
 - 실행: `cd host && python realdata/<script>.py`. 아래 기록의 경로도 이 위치로 바꿨다
+- **S1 (repo `exp S1`, board):** `python realdata/write_vectors.py`가 bench10의 trial 259개를 그대로 `vectors/R<nn>_<CODE>_<ii>/` (I8 3a절)에 쓴다. 그 다음 `python -m isp.run exp S1 [--port COMx]` (Q14)
 
 ---
 
