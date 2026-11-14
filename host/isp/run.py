@@ -575,6 +575,15 @@ def s1_summary(rows):
     return out
 
 
+def real_sets(vec):
+    """Default S1 sets: those written by host/realdata/write_vectors.py (meta "group").
+    Other non-STAT/NONSTAT folders (e.g. smoke_vectors.py) only when named with --sets;
+    if no set has a group, all of them (older vectors/)."""
+    other = [s for s in data_sets() if s not in SYNTH_SETS]
+    grouped = [s for s in other if "group" in vec(s)[3]]
+    return grouped or other
+
+
 def exp_S1(a, dev, vec):
     """S1: real data sets (vectors/<name>/, I8 3 layout, host/realdata/write_vectors.py).
     ADAPTIVE vs ROBUST, k = 2.0 .. 5.0, each set's own length (meta npages), match
@@ -583,7 +592,7 @@ def exp_S1(a, dev, vec):
     group and mode, bench10 protocol). With --port also HW_ISP on the board for the sets with
     meta "board": true (one per group), or the --sets given -> results/S1_board.csv, each
     row bit-exact against Golden."""
-    sets = a.sets.split(",") if a.sets else [s for s in data_sets() if s not in SYNTH_SETS]
+    sets = a.sets.split(",") if a.sets else real_sets(vec)
     if not sets:
         sys.exit("S1: no real data set in vectors/ (only STAT, NONSTAT). "
                  "Write them with host/realdata (I8 3 layout), or name them with --sets")
@@ -628,8 +637,80 @@ def exp_S1(a, dev, vec):
           f"{sum(r['bitexact'] for r in hw)} bit-exact, {same} with the same F1 as Golden")
 
 
+S1P_EXECS = (("HOST", "ROBUST"), ("SW", "ADAPTIVE"), ("SW", "ROBUST"),
+             ("HW", "ADAPTIVE"), ("HW", "ROBUST"))
+S1P_SUMMARY_COLUMNS = ["set", "group", "exec", "mode", "k", "npages", "reps", "t_e2e_s",
+                       "t_e2e_sd", "speedup", "t_proc_ms", "t_uart_ms", "bytes_rx", "alpha",
+                       "n_events", "f1", "bitexact"]
+
+
+def s1p_summary(rows, vec):
+    """Per set and (exec, mode): mean T_e2e over reps, speedup = T_e2e(HOST) / T_e2e,
+    device processing (t_dev - t_tx) and UART (t_tx) time, bytes, events, F1."""
+    out = []
+    for s in dict.fromkeys(r["set"] for r in rows):
+        rs = [r for r in rows if r["set"] == s]
+        host = [r for r in rs if r["exec"] == "HOST"]
+        t_host = mean_of(host, "t_e2e_s") if host else math.nan
+        for ex, mode in S1P_EXECS:
+            g = [r for r in rs if r["exec"] == ex and r["mode"] == mode]
+            if not g:
+                continue
+            ts = [r["t_e2e_s"] for r in g]
+            sd = (sum((v - sum(ts) / len(ts)) ** 2 for v in ts) / (len(ts) - 1)) ** 0.5 \
+                if len(ts) > 1 else 0.0
+            t = mean_of(g, "t_e2e_s")
+            out.append(dict(set=s, group=vec(s)[3].get("group", s), exec=ex, mode=mode,
+                            k=g[0]["k"], npages=g[0]["npages"], reps=len(g), t_e2e_s=t,
+                            t_e2e_sd=sd, speedup=t_host / t,
+                            t_proc_ms=1e3 * (mean_of(g, "t_dev_cycles") - mean_of(g, "t_tx_cycles"))
+                            / defs.CPU_HZ,
+                            t_uart_ms=1e3 * mean_of(g, "t_tx_cycles") / defs.CPU_HZ,
+                            bytes_rx=g[0]["bytes_rx"], alpha=g[0]["alpha"],
+                            n_events=g[0]["n_events"], f1=g[0]["f1"],
+                            bitexact=int(all(r["bitexact"] for r in g))))
+    return out
+
+
+def exp_S1P(a, dev, vec):
+    """S1P: performance on real data (Q14 7). For the board trial of each real data set
+    (meta "board": true, or --sets): HOST, SW_ISP (software on the P03 RISC-V core) and
+    HW_ISP (accelerator), ADAPTIVE and ROBUST, each at its own best k from S1_summary.csv
+    (Golden over all trials: run exp S1 first). HOST once per set (its time does not depend
+    on the mode; PC-side detection is ROBUST). --reps (default 3).
+    -> results/S1_perf.csv (every run), S1_perf_summary.csv (means, speedup vs HOST)."""
+    f = RESULTS / "S1_summary.csv"
+    if not f.exists():
+        sys.exit("S1P: needs results/S1_summary.csv (best k per set): run `exp S1` first")
+    best = {(r["set"], r["mode"]): r["best_k"] for r in read_rows(f) if r["set"] != "MEAN"}
+    sets = a.sets.split(",") if a.sets else [s for s in real_sets(vec) if vec(s)[3].get("board")]
+    plan = []
+    for s in sets:
+        meta = vec(s)[3]
+        grp = meta.get("group", s)
+        npg = a.npages or meta.get("npages", defs.FLASH_PAGES)
+        for ex, mode in S1P_EXECS:
+            if (grp, mode) not in best:
+                sys.exit(f"S1P: no best k for {grp} / {mode} in {f.name}: rerun `exp S1`")
+            plan.append(dict(set=s, exec=ex, mode=mode, k=float(best[(grp, mode)]), npages=npg))
+    rows = run_plan(dev, vec, "S1P", plan, a.reps or DEFAULT_REPS, a.baud,
+                    RESULTS / "S1_perf.csv", not a.no_load)
+    summ = s1p_summary(rows, vec)
+    write_rows(RESULTS / "S1_perf_summary.csv", summ, S1P_SUMMARY_COLUMNS)
+    print("\nS1P (board trial of each set, mean of reps): speedup vs HOST")
+    for s in dict.fromkeys(r["set"] for r in summ):
+        rs = {(r["exec"], r["mode"]): r for r in summ if r["set"] == s}
+        cells = [f"{ex}-{m[0]} {rs[(ex, m)]['speedup']:6.1f}x F1 {rs[(ex, m)]['f1']:.2f}"
+                 for ex, m in S1P_EXECS[1:] if (ex, m) in rs]
+        print(f"  {rs[('HOST', 'ROBUST')]['group']:20s} HOST {rs[('HOST', 'ROBUST')]['t_e2e_s']:6.2f} s | "
+              + " | ".join(cells))
+    nb = sum(r["bitexact"] == 0 for r in rows)
+    print(f"{len(rows)} runs, {len(rows) - nb} bit-exact" + ("" if nb == 0 else "  <- CHECK"))
+
+
 EXPS = {f"E{i}": globals()[f"exp_E{i}"] for i in range(1, 11)}
 EXPS["S1"] = exp_S1
+EXPS["S1P"] = exp_S1P
 NO_BOARD = {"E8"}                     # never needs a port
 OPTIONAL_BOARD = {"E1", "E9", "S1"}   # summarise existing CSVs / Golden only without a port
 
@@ -640,7 +721,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["load", "detect", "exp"])
-    ap.add_argument("exp_id", nargs="?", help="E1 .. E10, S1 (for exp)")
+    ap.add_argument("exp_id", nargs="?", help="E1 .. E10, S1, S1P (for exp)")
     ap.add_argument("--port", help="serial port, or 'fake' for the emulated device")
     ap.add_argument("--set", default="STAT",
                     help="data set in vectors/: STAT, NONSTAT or a real data set (S1)")

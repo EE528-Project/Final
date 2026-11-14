@@ -215,6 +215,7 @@
   4. **필터:** trial의 `h` 그대로 `coef.txt` (Kepler는 transit 길이의 box filter, 나머지는 지금 half-sine). board에서는 load 때 `SETCOEF`
   5. **Golden은 전부, board는 종마다 1개:** `exp S1`은 항상 259 trial 전부를 Golden으로 (`S1_realdata.csv`, `S1_summary.csv`), `--port`면 각 종의 trial 0 (`meta.json` `board: true`, 미리 정한 규칙, 결과를 보고 고르지 않음)을 HW_ISP로 (`S1_board.csv`, bit-exact). 259개 모두 board로 하면 load만 약 3.5 시간이라 bit-exact 확인에는 종마다 1개로 한다. `--sets`로 더 고를 수 있다
   6. **요약:** 종 (`meta.json` `group`)과 mode마다 trial 평균 F1이 가장 높은 k 하나 (bench10 방식). k는 S1 정의대로 2.0 … 5.0 (bench10은 3 … 5). drop > 0인 trial이 있는 k는 고르지 않는다
+  7. **실제 data에서의 성능 (S1P, 11/14 추가):** HJJ 의견 "합성 data의 ADAPTIVE와 SW_ISP 비교만으로는 부족하다"에 따라, 종마다 board trial 1개에서 HOST / SW_ISP (P03 core의 software) / HW_ISP를 ADAPTIVE, ROBUST 각각 S1의 best k로 잰다 (3회). SW_ISP는 지금 SoC의 같은 RISC-V core에서 돈다 (P03 그대로의 board는 flash가 없고 8 page만 firmware에 넣을 수 있으며 ROBUST가 빠져 있어 쓰지 않는다. core가 같아 cycle / sample도 거의 같다: E1 148, 지금 SoC 146). `fig_S1`에는 bench10의 ORACLE_G (정답으로 고른 최적 고정 τ)를 표시한다
 - 확인: k를 bench10과 같은 3 … 5로 두면 Golden S1 (정수, bit-exact 경로)이 bench10의 float V0 / V9와 10종 모두 0.004 안에서 같다 (예: ECG 0.209 / 0.870 vs 0.209 / 0.871, 중력파 0.608 / 0.898 vs 0.608 / 0.902). 변환이 data를 바꾸지 않았다는 확인
 - 질문 (HJJ):
   - 위 1–6이 bench10의 뜻과 같은가? 특히 5 (board는 종마다 trial 0)와 6 (k 범위 2 … 5)
