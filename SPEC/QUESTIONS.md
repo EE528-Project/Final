@@ -220,3 +220,17 @@
   - 위 1–6이 bench10의 뜻과 같은가? 특히 5 (board는 종마다 trial 0)와 6 (k 범위 2 … 5)
   - Kepler truth의 x.5 반올림은 bench10과 창이 한 sample 다를 수 있다 (0.003 이내 영향). 괜찮은가?
 - 결정:
+
+## Q15 (2026-11-14, 공통 `00` / milestones / experiments, HJJ) [OPEN — LJH review]
+
+- 문서/절: `00` 0.0 (새 절), 0.1 abstract, 적용 범위 (새), 0.2 A9 (새) + 실제 data에서 가정 상태 (새), 0.3, 0.4 / `milestones.md` (data 열, MS7) / `experiments.md` (S1을 주 실험으로) / `README.md`
+- 발견: SPEC이 합성 data 기준으로 쓰여 있었다. 주장 (`00`)은 Gaussian, page 안 크기 일정, 잡음 평균 0 (암묵)을 전제로 하고, MS1–MS6과 E1–E10은 모두 STAT / NONSTAT, 실제 data는 "Stretch S1"이었다. 우리가 푸는 것은 실제 센서 log의 detection이므로, 합성 data만으로 정확도를 주장하면 toy 문제가 된다. Q10 결정의 "주장에 조건 (`00`)"도 아직 반영되지 않았다
+- 제안 (이 PR에 반영):
+  1. **역할 분리:** 정확도 주장 = 실제 data 10종 (S1, 새 MS7). 합성 data = 잡음과 정답을 아는 통제 실험 (bit-exact, 예측식 검증, 시간 측정의 기준 입력). MS1–MS6과 E1–E10은 그대로, data 열만 추가
+  2. **`00` 적용 범위 (Q10):** 전송량과 시간은 data와 무관 (board 측정). FP 예측은 Gaussian이면 식, 실제 data는 1회 보정 (0.76–1.63배). 정확도는 ROBUST + k 하나 (3.5)로 상한과 0.10 F1 이내 (평균 0.66 vs 0.71, ADAPTIVE 0.47). 범위 밖: page 안 짧은 burst, 구조가 있는 간섭, 모양 모르는 pulse, 아래로 향하는 event
+  3. **A9 (새 가정):** 잡음의 위치 (기저선)는 128-sample block보다 천천히 변한다. ADAPTIVE는 위치 0을 가정하므로 실제 data에서 깨지고 ROBUST가 고친다
+  4. **abstract:** "read twice" → "one tR, then two passes for ADAPTIVE or three for ROBUST". 셋째 문장에 실제 data 결과 추가. punchline 한 줄은 그대로 (slide S05에서 따로 합의)
+  5. **S1 요약:** (a) 모든 종에 같은 k 하나 (주장)와 (b) 종마다 best k (참고)를 둘 다 낸다. 지금 `exp S1`은 (b)만 낸다 → P6 (`run.py` S1 요약, HJJ)에 (a) 추가가 필요
+- 숫자 출처: k = 3.5 고정 결과는 HJJ가 bench10 trial에 repo `golden` ROBUST를 그대로 넣어 잰 값 (k ∈ {3, 3.5, 4, 4.5, 5} 중 10종 평균이 가장 높은 3.5를 한 번 고름). S1 (a)가 구현되면 그 값으로 바꾼다. k 범위는 Q14와 같이 정한다
+- 질문 (LJH): 위 1–5 방향에 동의하나? 특히 MS7 추가와 MS3 / MS4에 S1 board 결과를 함께 넣는 것
+- 결정:

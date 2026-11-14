@@ -1,6 +1,6 @@
 # Experiments
 
-모든 실험은 `python -m isp.run exp <ID>`로 실행하고 `results/<ID>_*.csv` (P6 공통 열)를 만든다. 반복은 따로 적지 않으면 **3회**, 표에는 평균을 쓴다. drop > 0인 행은 무효.
+모든 실험은 `python -m isp.run exp <ID>`로 실행하고 `results/<ID>_*.csv` (P6 공통 열)를 만든다. **data 역할 (`00` 0.0):** E1–E10은 합성 data (STAT, NONSTAT)의 통제 실험, 정확도 주장은 S1 (실제 data). 반복은 따로 적지 않으면 **3회**, 표에는 평균을 쓴다. drop > 0인 행은 무효.
 
 | ID | 질문 | 설정 | 출력 | Milestone |
 |---|---|---|---|---|
@@ -14,12 +14,12 @@
 | **E8** | 예측 model의 보정값 | Golden Model만 (board 불필요). STAT 여러 seed | N_eff, c_cl, g 값 → `model.py`에 고정 | MS2 |
 | **E9** | adaptivity의 비용 | E4의 FIXED vs ADAPTIVE vs ROBUST, HW_ISP | 표: page당 T_dev 차이 (FIXED 기준), T_e2e 대비 비율 | MS4 (보조) |
 | **E10** | device 시간은 어디에 쓰이나 | HW_ISP, SW_ISP, 세 mode (ROBUST는 pass 3개). firmware가 단계별 cycle을 기록하는 debug build | 표: tR, DMA, 계산, FW, UART 전송 | MS2, MS4 (보조) |
+| **S1** | **실제 data에서 하나의 규칙이 작동하는가 (주 실험, ID는 code와 맞춰 S1)** | Q10의 10종 (9개 출처) bench10 trial 259개. data: `python realdata/write_vectors.py` (→ `vectors/R<nn>_*`, I8 3a절). `python -m isp.run exp S1`: Golden으로 전부 → `S1_realdata.csv`, `S1_summary.csv`. `--port`면 종마다 trial 0을 HW_ISP로 → `S1_board.csv` (bit-exact, 시간). FIXED (정답으로 고른 상한), ADAPTIVE, ROBUST | 그림 `python -m isp.plots S1`: 종별 F1 dumbbell. 요약은 **(a) 모든 종에 같은 k 하나 (주장)** 와 (b) 종마다 best k (참고) 둘 다 | MS7, MS3, MS4 |
 
 ## Stretch
 
 | ID | 내용 |
 |---|---|
-| S1 | 실제 data (Q10의 10종: ECG, 지진파, LIGO 등)에서 ADAPTIVE vs ROBUST (V9). **이번 project에서 한다 (Q10, Q13).** data: `python realdata/write_vectors.py` (bench10 trial 259개 → `vectors/R<nn>_*`, I8 3a절). `python -m isp.run exp S1`: 항상 Golden으로 전부 → `S1_realdata.csv`, `S1_summary.csv` (종, mode별 best k의 trial 평균 F1). `--port`면 종마다 trial 0을 HW_ISP로 → `S1_board.csv` (bit-exact). `python -m isp.plots S1` (Q14) |
 | S2 | Top-k: P03 bitonic sorter로 page당 상위 k event만 → α 추가 감소 |
 | S3 | Pipelined: 전송과 다음 page 처리 overlap, model `max(...)` 형태 검증 |
 | S4 | Dynamic offload: 요청마다 model로 ISP / raw 선택 |
