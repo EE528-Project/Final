@@ -761,11 +761,11 @@ const SD={title:'증거: 실제 data 10 종',dur:11,
     const ad=E('path',{d:'M'+X(r[2])+' '+(y+5)+' l8 8 l-8 8 l-8 -8 z',fill:AMB},svg);
     let note=null;
     if(i===4||i===7)note=T(g,X(Math.max(r[1],r[3]))+16,y+5,'▲ 상한보다 높음',{size:13,fill:NAVY,weight:800});
-    if(i===3)note=T(g,X(r[1])+18,y+5,'상한 자체가 0.06',{size:13,fill:'#5b6577',weight:700});
+    if(i===3)note=T(g,X(r[1])+18,y+5,'지금 filter 의 상한 0.06 (zero-mean 계수 0.39)',{size:13,fill:'#5b6577',weight:700});
     return{g,ln,v9,ad,a:X(r[1]),b:X(r[3])};});
   this.big=E('g',{},svg);
   T(this.big,600,610,'정답 없이 page 마다 τ — data 마다 best k: 상한과 0.05 이내 · k 하나 (3.5) 고정: 0.10 이내',{size:22,weight:800,anchor:'middle',fill:NAVY});
-  T(this.big,600,638,'k = 3.5 고정 시 평균 F1 0.66 vs 상한 0.71 (지금 ADAPTIVE 0.47) · 5, 8 번은 상한을 넘음 · 4 번은 상한 자체가 0.06',{size:14,anchor:'middle',fill:'#5b6577'});
+  T(this.big,600,638,'k = 3.5 고정 시 평균 F1 0.66 vs 상한 0.71 (지금 ADAPTIVE 0.47) · 5, 8 번은 상한을 넘음 · 4 번 0.06 은 지금 filter 의 한계',{size:14,anchor:'middle',fill:'#5b6577'});
   panel(svg,1195,10,390,640);
   T(svg,1213,42,'F1 표',{size:18,weight:800});T(svg,1567,42,'출처: 정답 model',{size:13,anchor:'end',fill:'#6b7280'});
   T(svg,1300,82,'상한',{size:14,anchor:'middle',fill:'#5b6577',weight:700});

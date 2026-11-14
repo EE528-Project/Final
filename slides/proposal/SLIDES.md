@@ -27,7 +27,7 @@
 | S10 | Baseline Results: SW ISP | LJH | 1:00 | 초안 |
 | S11 | Summary (말하지 않음) | HJJ | 0 | 초안 |
 | B0 | Backup (구분) | HJJ | | |
-| B1–B6 | Backup | HJJ | | 초안 |
+| B1–B6, B8 | Backup | HJJ | | 초안 |
 | B7 | Backup | LJH | | 초안 |
 | R | References | 공동 (정리: LJH) | | |
 
@@ -82,7 +82,7 @@
 - Done when: 카드 3개, 각 카드 = 가정 하나 + 근거 하나
 
 ### S07 Approach: How V9 Works — HJJ, 0:30
-- 핵심 메시지 (초안): "V9 picks each page's baseline by the smallest residual, then sets τ from that residual."
+- 핵심 메시지 (초안): "The baseline must be removed; V9 removes it in the threshold and keeps the matched filter, picking each page's baseline by the smallest residual."
 - 보여줄 것: 단계 3개 + 화살표
   ```
    [1] pass 1: block sums     [2] 5 baseline candidates,     [3] pass 2-3: tau and detection
@@ -90,7 +90,8 @@
   ```
 - 식 (한 줄, 기호 정의 포함): τ = k · √(π/2) · (1/N) Σ |y − L|
   - τ: threshold, k: 사용자가 정하는 dial, y: filter 출력, L: 고른 기저선 (block별), N: page의 sample 수 (2048)
-- 말할 것: 정답 없이 잔차가 가장 작은 기저선을 고른다 (V0 = 기저선 0, V6 = 128 block은 특수한 경우). 같은 page를 3번 읽지만 tR은 한 번이고 나머지는 내부 bandwidth뿐
+- 말할 것: 기저선은 반드시 지워야 한다. V9는 filter (pulse 모양에 맞춘 matched filter)를 그대로 두고 threshold 쪽에서 지운다. 정답 없이 잔차가 가장 작은 기저선을 고른다 (V0 = 기저선 0, V6 = 128 block은 특수한 경우). 같은 page를 3번 읽지만 tR은 한 번이고 나머지는 내부 bandwidth뿐
+- 표현 주의: "V9가 기저선 문제를 푼다"가 아니라 "기저선을 지우는 한 가지 방법". filter에서 지우는 방법 (zero-mean 계수)과의 비교는 B8
 - 재료: `SPEC/02-algorithm.md` 3.5, `SPEC/QUESTIONS.md` Q10
 - Done when: 식의 모든 기호가 slide에 정의돼 있고, 단계 3개가 hardware pass와 대응
 
@@ -108,6 +109,7 @@
   - 최대 차이 0.095 (①, ②, ⑩) → "within 0.10". k = 3.5는 {3, 3.5, 4, 4.5, 5} 중 10종 평균이 가장 높은 값으로 **한 번** 고른 것 (data마다 고르지 않음)
   - data마다 best k를 고르면 최대 차이 0.042 ("within 0.05"). 이것은 data마다 k를 정답으로 고른 결과라 "no tuning"이라고 쓰지 않는다 (질문이 오면 말로)
 - 말할 것: 상한은 정답을 보고 고른 값, V9는 정답 없이 page마다 스스로 정하고 k 하나로 10종을 다 한다. 기저선 0을 가정하는 방식은 같은 조건에서 0.47
+- 주의: 상한은 **지금 filter로 만든 y에서** 고른 고정 τ다. ④ Kepler 원시의 0.06은 물리 한계가 아니라 지금 filter (box, DC gain 1)의 한계다 (zero-mean 계수로 0.39, B8)
 - 재료: `host/realdata/bench10.py` + repo `golden` ROBUST (그림 새로 그림), `results/S1_summary.csv` (LJH, Q14)
 - 합의할 것: Q14의 k 범위 (bench10 3–5 vs S1 2–5). 범위가 바뀌면 위 표를 다시 잰다
 - Done when: label에 "chosen with ground truth"와 "one k for all", 숫자가 repo 정수 구현 기준
@@ -133,7 +135,7 @@
 
 ## 3. Backup
 
-B0 구분 slide에 아래 7개 제목을 나열한다. B1–B4를 먼저, B5–B7은 시간 되면.
+B0 구분 slide에 아래 8개 제목을 나열한다. B1–B4와 B8을 먼저, B5–B7은 시간 되면.
 
 ### B1 Why a UART Link? — HJJ
 - 핵심 메시지 (초안): "Our link is deliberately narrow; the claim rests on the ratio, not the absolute speed."
@@ -170,6 +172,23 @@ B0 구분 slide에 아래 7개 제목을 나열한다. B1–B4를 먼저, B5–B
 - 핵심 메시지 (초안): "Fixed functions are deployed; general offload is still niche."
 - 보여줄 것: 표 (Product / Vendor / What it offloads). 후보: Samsung SmartSSD (FPGA 내장), ScaleFlux (압축), NGD Systems, Eideticom (**출처 확인 필요**). 표준: SNIA Computational Storage, NVMe Computational Programs
 - 말할 것: 압축, 암호화 같은 고정 기능은 data center에 들어갔지만 범용 offload는 아직 niche (programming model, 비용)
+
+### B8 Why Not a Zero-Mean Filter? — HJJ
+- 핵심 메시지 (초안): "A zero-mean filter removes the baseline for free but loses pulse energy; which one wins depends on the pulse shape."
+- 보여줄 것: 표 (data마다 best k의 F1, bench10 trial, repo 정수 구현)
+
+  | data | ① ECG | ② ECG + 잡음 | ③ Kepler 보정 | ④ Kepler 원시 | ⑤ NSTDB | ⑥ EEG | ⑦ 지진파 | ⑧ 환경음 | ⑨ 진동 | ⑩ 중력파 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | V9 (지금 filter) | 0.87 | 0.56 | 0.43 | 0.06 | **0.89** | 0.58 | 0.90 | **0.87** | **0.91** | 0.90 |
+  | zero-mean filter | **0.96** | **0.63** | **0.56** | **0.39** | 0.63 | **0.64** | **0.98** | 0.75 | 0.47 | **0.99** |
+
+  - 모든 data에 k 하나: V9 평균 0.66, 최대 차이 0.095 / zero-mean 평균 0.65, 최대 차이 0.54 (진동). zero-mean + V9는 zero-mean과 같다
+- 식 (기호 정의 포함):
+  - zero-mean 계수: h_zm[i] ∝ h[i] − (1/16) Σ_k h[k] → Σ h_zm = 0이라 기저선 B가 y에서 사라짐 (지금 계수는 Σ h ≈ 32768이라 B가 그대로 남음)
+  - 대가 (white 잡음에서 matched filter 대비 SNR 효율): η = |s − s̄|² / |s|². s: pulse 모양, s̄: 그 평균. half-sine η = 0.19 (약 7.3 dB 손실), 길이 D의 box는 η = 1 − D/16
+- 말할 것: 기저선이 크고 pulse에 DC가 적으면 (실제 event 4종, 지진파, 중력파, 뇌파) zero-mean이 낫고, 기저선이 없고 pulse에 DC가 많으면 (주입 half-sine + 진동, NSTDB, 환경음) V9가 낫다. 계수는 `SETCOEF`로 바꿀 수 있어 hardware 비용은 0. 정답 없이 둘 중 하나를 고르는 규칙은 final에서 실험한다
+- Kepler: 1 sample = 29.4분, 16 tap ≈ 8시간. zero-mean box는 "transit 구간 − 바로 옆 구간"이라 8시간 scale에서 기저선을 지운다. V9의 가장 가는 scale은 128 sample (2.6일)이라 수 시간 단위 흔들림을 못 따라간다 (가정 A9가 깨짐)
+- 재료: `host/realdata/zm_vs_v9/` (`zm_vs_v9.py`, `run.log`, `results.json`)
 
 ### R References — 공동 (정리: LJH)
 - 각자 자기 slide에서 인용한 것을 추가. 형식 `[n] Authors, "Title," Venue, Year`, 20pt 이상
