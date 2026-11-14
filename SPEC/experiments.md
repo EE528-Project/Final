@@ -1,6 +1,6 @@
 # Experiments
 
-모든 실험은 `python -m isp.run exp <ID>`로 실행하고 `results/<ID>_*.csv` (P6 공통 열)를 만든다. 반복은 따로 적지 않으면 **3회**, 표에는 평균을 쓴다. drop > 0인 행은 무효.
+모든 실험은 `python -m isp.run exp <ID>`로 실행하고 `results/<ID>_*.csv` (P6 공통 열)를 만든다. **기준은 실제 data다 (`00` 0.0, `milestones.md`):** 모든 milestone의 주 증거는 S1 (실제 data 10종). E1–E10은 합성 data (STAT, NONSTAT)의 통제 실험이다. 반복은 따로 적지 않으면 **3회**, 표에는 평균을 쓴다. drop > 0인 행은 무효.
 
 | ID | 질문 | 설정 | 출력 | Milestone |
 |---|---|---|---|---|
@@ -14,6 +14,7 @@
 | **E8** | 예측 model의 보정값 | Golden Model만 (board 불필요). STAT 여러 seed | N_eff, c_cl, g 값 → `model.py`에 고정 | MS2 |
 | **E9** | adaptivity의 비용 | E4의 FIXED vs ADAPTIVE vs ROBUST, HW_ISP | 표: page당 T_dev 차이 (FIXED 기준), T_e2e 대비 비율 | MS4 (보조) |
 | **E10** | device 시간은 어디에 쓰이나 | HW_ISP, SW_ISP, 세 mode (ROBUST는 pass 3개). firmware가 단계별 cycle을 기록하는 debug build | 표: tR, DMA, 계산, FW, UART 전송 | MS2, MS4 (보조) |
+| **S1** | **실제 data 10종 (주 실험, 모든 milestone의 주 증거. ID는 code와 맞춰 S1)** | Q10의 10종 (9개 출처) bench10 trial 259개. data: `python realdata/write_vectors.py` (→ `vectors/R<nn>_*`, I8 3a절). `python -m isp.run exp S1`: Golden으로 전부 (FIXED 상한, ADAPTIVE, ROBUST × k sweep) → `S1_realdata.csv`, `S1_summary.csv`. `--port`면 종마다 trial 0을 HW_ISP로 → `S1_board.csv` | (1) MS7: 종별 F1 dumbbell, 요약은 **모든 종에 같은 k 하나 (주장)** 와 종마다 best k (참고). (2) MS5: 종별 F1 vs α (k sweep). (3) MS1, MS4: 종별 전송량, board T_e2e, HOST 대비 speedup. (4) MS2: board T_e2e vs 시간 model 예측, FP 수의 1회 보정 예측 (앞 절반 → 뒤 절반). (5) MS6: 10종 α 범위의 B_L vs speedup 예측 곡선 + 115200 측정점. (6) MS3: board bit-exact | MS1–MS7 |
 
 ## Stretch
 
