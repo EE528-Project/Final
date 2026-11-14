@@ -7,7 +7,7 @@
 
 Inputs (common P6 columns): MS1 E1_*.csv, MS2 E2_time.csv, MS4 E4_modes.csv,
 MS5 E5_k_sweep.csv, MS5b E6_segments.csv, MS6 E7_*.csv, S1 S1_summary.csv (real
-data, ADAPTIVE vs ROBUST; no prediction). A missing CSV just means no measured points.
+data, ADAPTIVE vs ROBUST; no prediction), S1P S1_perf_summary.csv (real data on the board). A missing CSV just means no measured points.
 ROBUST rows (V9, 02-algorithm 3.5) get their own device constants (c_sw_r, c_fw_r),
 so they do not change the ADAPTIVE / FIXED fits. Device constants (c_sw, c_fw, c_rd) and the PC detection time
 t_pc are fitted from measured END cycles / t_pc_s when CSVs exist; otherwise
@@ -35,7 +35,7 @@ import numpy as np  # noqa: E402
 from . import defs, golden, model  # noqa: E402
 from .run import group, mean_of, read_rows  # noqa: E402
 
-FIGS = ["MS1", "MS2", "MS4", "MS5", "MS5b", "MS6", "S1"]
+FIGS = ["MS1", "MS2", "MS4", "MS5", "MS5b", "MS6", "S1", "S1P"]
 
 # Reference categorical palette, first three slots (validated all-pairs, light surface)
 COLOR = {"HOST": "#2a78d6", "SW": "#eb6834", "HW": "#1baf7a",
@@ -523,6 +523,16 @@ def fig_MS6(rdir, p, po, baud):
     finish(fig, rdir / "fig_MS6.png", p.note(), bool(rows))
 
 
+def oracle_g():
+    """ORACLE_G per real data set (host/realdata/bench10_summary.json): F1 of the best single
+    fixed threshold per trial chosen WITH the truth (bound for fixed thresholds only)."""
+    import json
+    f = defs.ROOT / "host/realdata/bench10_summary.json"
+    if not f.exists():
+        return {}
+    return {d: og for d, og, _ol, _b in json.loads(f.read_text())}
+
+
 def fig_S1(rdir, p, po, baud):
     """S1: real data, best F1 per data set for ADAPTIVE and ROBUST (Golden or board)."""
     f = rdir / "S1_summary.csv"
@@ -532,7 +542,10 @@ def fig_S1(rdir, p, po, baud):
     rows = read_rows(f)
     sets = [s for s in dict.fromkeys(r["set"] for r in rows) if s != "MEAN"] + ["MEAN"]
     by = {(r["set"], r["mode"]): r for r in rows}
-    fig, ax = plt.subplots(figsize=(7.4, 0.42 * len(sets) + 1.6))
+    og = oracle_g()
+    if og and all(s in og for s in sets if s != "MEAN"):
+        og["MEAN"] = float(np.mean([og[s] for s in sets if s != "MEAN"]))
+    fig, ax = plt.subplots(figsize=(7.4, 0.42 * len(sets) + 1.9))
     h = 0.38
     for i, mode in enumerate(("ADAPTIVE", "ROBUST")):
         ys = np.arange(len(sets)) + (i - 0.5) * h
@@ -541,14 +554,19 @@ def fig_S1(rdir, p, po, baud):
         for y, s, x in zip(ys, sets, v):
             if np.isfinite(x):
                 k = by[(s, mode)]["best_k"]
-                ax.text(x + 0.01, y, f"{x:.2f}" + (f"  (k={k:g})" if k != "" else ""),
+                ax.text(max(x, og.get(s, 0.0)) + 0.015, y,
+                        f"{x:.2f}" + (f"  (k={k:g})" if k != "" else ""),
                         va="center", fontsize=7.5, color=INK2)
+    if any(s in og for s in sets):
+        ys = [i for i, s in enumerate(sets) if s in og]
+        ax.scatter([og[sets[i]] for i in ys], ys, marker="|", s=420, color=INK, linewidths=2,
+                   zorder=5, label="best fixed threshold, chosen with the truth (bench10)")
     ax.set_yticks(range(len(sets)), sets)
     ax.invert_yaxis()
     ax.grid(axis="y", visible=False)
     ax.set(xlim=(0, 1.15), xlabel="F1 at the best k for each data set and mode",
            title="S1  Real data: one rule for every set (best k per set and mode)")
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.45, -0.09), ncol=3, frameon=False)
     n_tr = {r["set"]: r.get("n_trials", "") for r in rows}
     src = "Golden Model, mean F1 over each set's trials"
     board = rdir / "S1_board.csv"
@@ -561,6 +579,62 @@ def fig_S1(rdir, p, po, baud):
         ax.set_yticks(range(len(sets)), [f"{s}  (n={n_tr.get(s, '')})" if s != "MEAN" else s
                                          for s in sets])
     finish(fig, rdir / "fig_S1.png", f"source: {src}. ROBUST = V9 (02-algorithm 3.5).", True)
+
+
+def fig_S1P(rdir, p, po, baud):
+    """S1P: real data on the board (trial 0 of each set). (a) speedup vs HOST for SW_ISP
+    (software on the RISC-V core) and HW_ISP, ROBUST; (b) F1 against HW_ISP speedup,
+    ADAPTIVE -> ROBUST, each at its own best k."""
+    f = rdir / "S1_perf_summary.csv"
+    if po or not f.exists():
+        print("S1P: no results/S1_perf_summary.csv (run `python -m isp.run exp S1P --port ...`); skipped")
+        return
+    rows = read_rows(f)
+    by = {(r["group"], r["exec"], r["mode"]): r for r in rows}
+    groups = list(dict.fromkeys(r["group"] for r in rows))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.0, 0.36 * len(groups) + 2.4),
+                                 gridspec_kw=dict(width_ratios=[1.15, 1]))
+    h = 0.38
+    for i, ex in enumerate(("SW", "HW")):
+        ys = np.arange(len(groups)) + (i - 0.5) * h
+        v = [by[(g, ex, "ROBUST")]["speedup"] if (g, ex, "ROBUST") in by else np.nan for g in groups]
+        a1.barh(ys, v, h, color=COLOR[ex], edgecolor="white", label=f"{LABEL[ex]} ROBUST")
+        for y, x in zip(ys, v):
+            if np.isfinite(x):
+                a1.text(x * 1.06, y, f"{x:.0f}x", va="center", fontsize=7.5, color=INK2)
+    a1.set_xscale("log")
+    plain_log(a1.xaxis)
+    a1.set_yticks(range(len(groups)), groups)
+    a1.invert_yaxis()
+    a1.grid(axis="y", visible=False)
+    a1.set(xlabel="speedup vs HOST = T_e2e(HOST) / T_e2e (log)",
+           title="(a) Same request, three places to detect (ROBUST)")
+    a1.set_xlim(1, max(r["speedup"] for r in rows) * 2.2)
+    a1.legend(fontsize=8, loc="lower right")
+    for g in groups:
+        ka, kr = by.get((g, "HW", "ADAPTIVE")), by.get((g, "HW", "ROBUST"))
+        if not (ka and kr):
+            continue
+        a2.annotate("", xy=(kr["f1"], kr["speedup"]), xytext=(ka["f1"], ka["speedup"]),
+                    arrowprops=dict(arrowstyle="->", color=GRID, lw=1.4))
+        a2.scatter(ka["f1"], ka["speedup"], s=36, color=COLOR["ADAPTIVE"], zorder=4)
+        a2.scatter(kr["f1"], kr["speedup"], s=36, color=COLOR["ROBUST"], zorder=4)
+        a2.annotate(g.split(" ", 1)[0], (kr["f1"], kr["speedup"]), fontsize=7.5, color=INK2,
+                    xytext=(4, 3), textcoords="offset points")
+    a2.scatter([], [], s=36, color=COLOR["ADAPTIVE"], label="HW_ISP ADAPTIVE")
+    a2.scatter([], [], s=36, color=COLOR["ROBUST"], label="HW_ISP ROBUST")
+    a2.set_yscale("log")
+    plain_log(a2.yaxis)
+    a2.set(xlim=(-0.02, 1.02), xlabel="F1 (this trial, own best k)", ylabel="speedup vs HOST (log)",
+           title="(b) ADAPTIVE -> ROBUST on the accelerator")
+    a2.legend(fontsize=8, loc="upper right")
+    fig.suptitle("S1P  Real data on the FPGA: HOST vs SW_ISP (RISC-V core) vs HW_ISP", fontsize=10.5)
+    nrep = max(r["reps"] for r in rows)
+    ok = all(r["bitexact"] == 1 for r in rows)
+    finish(fig, rdir / "fig_S1P.png",
+           f"board, trial 0 of each set, {nrep} repeats, 115200 baud; k = each mode's best k from S1 "
+           f"(Golden, all trials). Numbers in (b) = data set. All runs bit-exact: {'yes' if ok else 'NO'}.",
+           True)
 
 
 def main(argv=None):

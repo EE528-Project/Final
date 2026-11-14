@@ -303,6 +303,20 @@ def test_s1_board_fake(tmp_path):
     assert all(by[(r["mode"], r["k"])] == r["f1"] for r in hw)
 
 
+def test_s1p_fake(tmp_path):
+    """S1P: HOST / SW / HW x ADAPTIVE / ROBUST at the best k from S1_summary, bit-exact."""
+    run.main(["exp", "S1", "--sets", "STAT", "--npages", "2", "--results", str(tmp_path)])
+    run.main(["exp", "S1P", "--sets", "STAT", "--npages", "2", "--reps", "2", "--port", "fake",
+              "--results", str(tmp_path)])
+    rows = run.read_rows(tmp_path / "S1_perf.csv")
+    assert len(rows) == 2 * len(run.S1P_EXECS) and all(r["bitexact"] == 1 for r in rows)
+    summ = run.read_rows(tmp_path / "S1_perf_summary.csv")
+    assert {(r["exec"], r["mode"]) for r in summ} == set(run.S1P_EXECS)
+    best = {r["mode"]: r["best_k"] for r in run.read_rows(tmp_path / "S1_summary.csv")
+            if r["set"] == "STAT"}
+    assert all(r["k"] == best[r["mode"]] for r in summ)
+
+
 def test_raw_pages_equal_flash(loaded):
     r = loaded["STAT"].detect(defs.EXEC_HOST, defs.MODE_FIXED, 0, 0, 3, 2)
     x, _, _, _ = load_set("STAT")
