@@ -73,3 +73,17 @@ results/raw/
 # ===== Generated vectors (python -m isp.gen && python -m isp.golden --all) =====
 vectors/
 results/fake/
+
+# ===== Real data for S1 (public data sets, ~390 MB; file list: host/realdata/DATA_FILES.txt) =====
+host/realdata/mitdb/
+host/realdata/nstdb/
+host/realdata/chbmit/
+host/realdata/cwru/
+host/realdata/seis/
+host/realdata/kepler/*
+!host/realdata/kepler/targets.json
+host/realdata/gw/*
+!host/realdata/gw/urls.txt
+host/realdata/esc50/*
+!host/realdata/esc50/list.txt
+!host/realdata/esc50/esc50.csv
