@@ -1,7 +1,7 @@
 # host/realdata: 실제 data 검증 (S1, Q10)
 
-- 11/13에 `tmp/realdata/` (repo 밖)에서 한 실제 data 검증을 Q10 결정대로 옮겼다. script, 결과 (`*.csv`, `*.json`), 그림 (`figs/`)만 git에 있다
-- **원 data는 git에 없다** (공개 data set, 약 390 MB). 필요한 파일 목록과 크기: `DATA_FILES.txt`. 같은 이름으로 이 폴더 아래에 두면 script가 그대로 돈다
+- 11/13에 `tmp/realdata/` (repo 밖)에서 한 실제 data 검증을 Q10 결정대로 옮겼다. script, 결과 (`*.csv`, `*.json`), 그림 (`figs/`), 원 data가 모두 git에 있다
+- 원 data (공개 data set, 약 390 MB, 475 파일)도 이 폴더에 있다. 파일 목록과 크기: `DATA_FILES.txt`. 출처:
   - `mitdb/`, `nstdb/`: PhysioNet MIT-BIH Arrhythmia, Noise Stress Test DB
   - `chbmit/`: PhysioNet CHB-MIT Scalp EEG
   - `kepler/`: MAST Kepler long-cadence light curve (`targets.json` = NASA Exoplanet Archive에서 고른 target)
