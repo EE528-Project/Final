@@ -22,15 +22,17 @@ def test_slow_equals_fast(vdir, name):
 
 def test_nonzero_start_page(vdir):
     x, h, _, _ = gen.load_set("NONSTAT", vdir)
-    for s in (5, 17, 60):
-        a = golden.detect_slow(x, h, defs.MODE_ADAPTIVE, K=1283, start_page=s, npages=4)
-        b = golden.detect_fast(x, h, defs.MODE_ADAPTIVE, K=1283, start_page=s, npages=4)
-        assert a.events == b.events and a.pages == b.pages
+    for mode in (defs.MODE_ADAPTIVE, defs.MODE_ROBUST):
+        for s in (5, 17, 60):
+            a = golden.detect_slow(x, h, mode, K=1283, start_page=s, npages=4)
+            b = golden.detect_fast(x, h, mode, K=1283, start_page=s, npages=4)
+            assert a.events == b.events and a.pages == b.pages and a.blocks == b.blocks
 
 
-def test_fifo_limit_and_flush(vdir):
+@pytest.mark.parametrize("mode,K,tau", [(defs.MODE_FIXED, None, 0), (defs.MODE_ROBUST, 1, None)])
+def test_fifo_limit_and_flush(vdir, mode, K, tau):
     x, h, _, _ = gen.load_set("STAT", vdir)
-    r = golden.detect_slow(x, h, defs.MODE_FIXED, tau=0, npages=4)
+    r = golden.detect_slow(x, h, mode, K=K, tau=tau, npages=4)
     assert r.drop > 0
     for p in r.pages[:-1]:
         assert p["n_events"] <= defs.FIFO_DEPTH
@@ -42,14 +44,21 @@ def test_tau_from_sum_and_K():
     assert golden.tau_from_sum(2048 * 300, 1283) == (1283 * 300) >> 8
     with pytest.raises(AssertionError):
         golden.tau_from_sum(1 << 27, 1283)
+    # ROBUST: S_c* <= 2048 * 65534 -> m <= 65534, K*m < 2^32 (uint32 in the firmware)
+    big = 2048 * 65534
+    assert golden.tau_from_sum(big, 0xFFFF, defs.MODE_ROBUST) == (0xFFFF * 65534) >> 8
+    with pytest.raises(AssertionError):
+        golden.tau_from_sum(big, 0xFFFF)                       # ADAPTIVE range: K*m < 2^31
 
 
 def test_range_asserts_hold(vdir):
     """Full-scale input: |acc| < 2^30, SUM < 2^27, K*m < 2^31 never fail."""
     h = [int(v) for v in (vdir / "STAT/coef.txt").read_text().split()]
     x = np.tile(np.array([32767, -32768] * 8 + [-32768] * 16, dtype=np.int16), 2048 // 32 * 2)
-    golden.detect_slow(x, h, defs.MODE_ADAPTIVE, K=0xFFFF, npages=2)
-    golden.detect_fast(x, h, defs.MODE_ADAPTIVE, K=0xFFFF, npages=2)
+    for mode in (defs.MODE_ADAPTIVE, defs.MODE_ROBUST):
+        a = golden.detect_slow(x, h, mode, K=0xFFFF, npages=2)
+        b = golden.detect_fast(x, h, mode, K=0xFFFF, npages=2)
+        assert a.events == b.events and a.pages == b.pages
 
 
 def test_expected_files_written(vdir):
@@ -59,6 +68,15 @@ def test_expected_files_written(vdir):
     p = vdir / "STAT" / "expected_ADAPTIVE_K1283_0_8_pages.csv"
     assert p.read_text().startswith("page,sum,tau,n_events,drop\n")
     assert (vdir / "STAT" / "expected_FIXED_T1109_0_64.csv").exists()
+    stem = vdir / "STAT" / "expected_ROBUST_K1283_0_8"
+    assert stem.with_name(stem.name + ".csv").read_text().startswith("page,pos,peak\n")
+    pages = golden.read_pages(stem.with_name(stem.name + "_pages.csv"))
+    assert list(pages[0]) == ["page", "sum", "tau", "n_events", "drop",
+                              "cand", "s0", "s1", "s2", "s3", "s4"]
+    assert all(p["sum"] == p[f"s{p['cand']}"] == min(p[f"s{c}"] for c in range(5))
+               for p in pages)
+    blk = stem.with_name(stem.name + "_blocks.csv").read_text().splitlines()
+    assert blk[0] == "page," + ",".join(f"b{b}" for b in range(16)) and len(blk) == 9
 
 
 def test_nfa_prediction_k25():
@@ -81,3 +99,47 @@ def test_match_rules():
     m = evalm.metrics([(0, 115, 1)], [(100, 1.0)], 0, 1)
     assert m["tp"] == 1 and m["f1"] == 1.0
     assert evalm.metrics([], [(100, 1.0)], 0, 1)["precision"] == 1.0
+
+
+# ---------------------------------------------------------------- ROBUST (02-algorithm 3.5)
+
+def test_robust_rules_by_hand():
+    """Block means m[b] = B[b] / 128, worked out by hand from the 3.5 rules."""
+    m = [10, -20, 30, 40, -50, 60, 70, 80, -90, 100, 110, 120, 130, -140, 150, 160]
+    L = golden.robust_locations([v * 128 for v in m])
+    assert golden.med([3, 1, 2]) == 2 and golden.med([4, 1, 2, 3]) == 2 \
+        and golden.med([-3, -2]) == -3                          # even: (sum) >> 1, floor
+    assert L[0] == [0] * 16
+    assert L[1] == [65] * 16                                    # med of 16 means: (60+70)>>1
+    assert L[4][0] == 5 and L[4][1] == 30 and L[4][5] == 55     # guard: b itself excluded
+    assert L[2][0] == 50                                        # 512-blocks: 15, 40, 67, 75
+    assert golden.robust_select([5, 3, 3, 9, 4]) == 1           # tie -> smaller c
+
+
+def test_robust_cand0_equals_adaptive(vdir):
+    """S_0 = SUM, so a page that picks c* = 0 has the ADAPTIVE tau of that page."""
+    x, h, _, _ = gen.load_set("NONSTAT", vdir)
+    a = golden.detect_fast(x, h, defs.MODE_ADAPTIVE, K=1283)
+    r = golden.detect_fast(x, h, defs.MODE_ROBUST, K=1283)
+    for pa, pr in zip(a.pages, r.pages):
+        assert pr["s0"] == pa["sum"]
+        if pr["cand"] == 0:
+            assert pr["tau"] == pa["tau"]
+
+
+def test_robust_survives_baseline_drift(vdir):
+    """Why V9 (Q10): a slow baseline breaks ADAPTIVE; ROBUST keeps F1 (k = 4, STAT)."""
+    x, h, truth, _ = gen.load_set("STAT", vdir)
+    n = np.arange(len(x))
+    K = golden.k_to_K(4.0)
+    drift = {"DC +3000": 3000 + 0 * n,
+             "ramp -4000..4000": -4000 + 8000 * n / len(n),
+             "sine 3000, period 8192": 3000 * np.sin(2 * np.pi * n / 8192)}
+    for name, base in drift.items():
+        xb = np.clip(np.rint(x + base), -32768, 32767).astype(np.int16)
+        fa = evalm.metrics(golden.detect_fast(xb, h, defs.MODE_ADAPTIVE, K=K).events, truth)["f1"]
+        fr = evalm.metrics(golden.detect_fast(xb, h, defs.MODE_ROBUST, K=K).events, truth)["f1"]
+        assert fa < 0.2 and fr > 0.6, (name, fa, fr)
+    fa = evalm.metrics(golden.detect_fast(x, h, defs.MODE_ADAPTIVE, K=K).events, truth)["f1"]
+    fr = evalm.metrics(golden.detect_fast(x, h, defs.MODE_ROBUST, K=K).events, truth)["f1"]
+    assert fr > fa - 0.05                                       # no drift: about the same

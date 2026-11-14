@@ -32,7 +32,8 @@ OP_NAMES = {getattr(defs, n): n[3:] for n in dir(defs) if n.startswith("OP_")}
 TYPE_NAMES = {getattr(defs, n): n[5:] for n in dir(defs) if n.startswith("TYPE_")}
 EXEC_BY_NAME = {"HOST": defs.EXEC_HOST, "SW": defs.EXEC_SW_ISP, "HW": defs.EXEC_HW_ISP}
 EXEC_NAMES = {v: k for k, v in EXEC_BY_NAME.items()}
-MODE_BY_NAME = {"FIXED": defs.MODE_FIXED, "ADAPTIVE": defs.MODE_ADAPTIVE}
+MODE_BY_NAME = {"FIXED": defs.MODE_FIXED, "ADAPTIVE": defs.MODE_ADAPTIVE,
+                "ROBUST": defs.MODE_ROBUST}
 MODE_NAMES = {v: k for k, v in MODE_BY_NAME.items()}
 
 

@@ -103,9 +103,17 @@ def bytes_isp(m_out, npages):
         + defs.HDR_BYTES + defs.END_PAYLOAD_BYTES
 
 
-def t_proc_hw(npages, adaptive=True, c_fw=0.0):
-    """Device processing seconds for HW_ISP (excludes UART send)."""
-    passes = 2 if adaptive else 1
+# accelerator passes per page (02-algorithm 7.2): FIXED detect only, ADAPTIVE stats +
+# detect, ROBUST block sums + candidate sums + detect (3.5)
+PASSES = {defs.MODE_FIXED: 1, defs.MODE_ADAPTIVE: 2, defs.MODE_ROBUST: 3}
+PASSES_BY_NAME = {"FIXED": 1, "ADAPTIVE": 2, "ROBUST": 3}
+
+
+def t_proc_hw(npages, adaptive=True, c_fw=0.0, passes=None):
+    """Device processing seconds for HW_ISP (excludes UART send).
+    passes: 1 / 2 / 3 (PASSES); None -> 2 if adaptive else 1."""
+    if passes is None:
+        passes = 2 if adaptive else 1
     return npages * (defs.TR_CYCLES + passes * defs.PAGE_WORDS + c_fw) / defs.CPU_HZ
 
 

@@ -164,8 +164,9 @@ def test_error_codes(fake):
     fake.setcoef(h)
     assert _err(fake, D, _det()[:-1]) == ("BAD_LEN", D)
     assert _err(fake, D, _det(exec_=3)) == ("BAD_PARAM", D)
-    assert _err(fake, D, _det(mode=2)) == ("BAD_PARAM", D)
+    assert _err(fake, D, _det(mode=3)) == ("BAD_PARAM", D)                  # 2 = ROBUST
     assert _err(fake, D, _det(K=0)) == ("BAD_PARAM", D)
+    assert _err(fake, D, _det(mode=defs.MODE_ROBUST, K=0)) == ("BAD_PARAM", D)
     assert _err(fake, D, _det(mode=defs.MODE_FIXED, tau=-1)) == ("BAD_PARAM", D)
     assert _err(fake, D, _det(s=64)) == ("BAD_RANGE", D)
     assert _err(fake, D, _det(n=0)) == ("BAD_RANGE", D)
@@ -205,7 +206,7 @@ def loaded():
 
 @pytest.mark.parametrize("set_name", ["STAT", "NONSTAT"])
 @pytest.mark.parametrize("exec_name", ["HOST", "SW", "HW"])
-@pytest.mark.parametrize("mode", ["ADAPTIVE", "FIXED"])
+@pytest.mark.parametrize("mode", ["ADAPTIVE", "FIXED", "ROBUST"])
 def test_load_detect_bitexact(loaded, set_name, exec_name, mode):
     vec = run.Vectors()
     row, events = run.run_once(loaded[set_name], vec, "test", set_name, exec_name, mode,
@@ -240,6 +241,54 @@ def test_drop_reported(loaded):
     vec = run.Vectors()
     row, _ = run.run_once(loaded["STAT"], vec, "test", "STAT", "HW", "FIXED", tau=0, npages=1)
     assert row["drop"] > 0 and row["valid"] == 0 and row["bitexact"] == 1
+    # ROBUST K = 1 (I8 extra vector, given as K): drop path too
+    row, _ = run.run_once(loaded["STAT"], vec, "test", "STAT", "SW", "ROBUST", K=1, npages=4)
+    assert row["drop"] > 0 and row["valid"] == 0 and row["bitexact"] == 1
+    assert row["K"] == 1 and row["k"] == ""
+
+
+def test_robust_matches_expected_file(loaded):
+    """SW_ISP ROBUST equals the I8 expected file, cand per page included (pages file)."""
+    stem = golden.expected_name(defs.MODE_ROBUST, K=1283, npages=4)
+    p = defs.VECTORS / "STAT" / (stem + ".csv")
+    if not p.exists():
+        pytest.skip("run python -m isp.golden --all first")
+    r = loaded["STAT"].detect(defs.EXEC_SW_ISP, defs.MODE_ROBUST, 1283, 0, 0, 4)
+    assert r.events == golden.read_expected(p)
+    pages = golden.read_pages(p.with_name(stem + "_pages.csv"))
+    x, h, _, _ = load_set("STAT")
+    ref = golden.detect_fast(x, h, defs.MODE_ROBUST, K=1283, npages=4)
+    assert [q["cand"] for q in pages] == [q["cand"] for q in ref.pages]
+
+
+def test_e3_plan_covers_all_expected_settings():
+    """E3 runs every I8 setting (incl. ROBUST and both drop vectors) on SW and HW."""
+    vec = run.Vectors()
+    plans = []
+    orig = run.run_plan
+    try:
+        run.run_plan = lambda dev, vec, exp, plan, *a, **k: plans.append(plan) or []
+        run.exp_E3(type("A", (), dict(reps=None, baud=115200, no_load=True))(), None, vec)
+    finally:
+        run.run_plan = orig
+    plan = plans[0]
+    meta = vec("STAT")[3]
+    n_settings = len(golden.standard_settings(meta) + golden.EXTRA_SETTINGS)
+    assert len(plan) == 2 * 2 * n_settings                    # 2 sets x 2 execs
+    assert sum(1 for p in plan if p["mode"] == "ROBUST") == 2 * 2 * (7 * 4 + 2)
+    assert {"set": "STAT", "exec": "HW", "mode": "ROBUST", "start": 0, "npages": 1,
+            "K": 1} in plan
+
+
+def test_s1_golden_only(tmp_path):
+    """S1 without a board: Golden rows + best-k summary (STAT stands in for real data)."""
+    run.main(["exp", "S1", "--sets", "STAT", "--npages", "8", "--results", str(tmp_path)])
+    rows = run.read_rows(tmp_path / "S1_realdata.csv")
+    assert len(rows) == 2 * len(run.STD_K) and {r["exec"] for r in rows} == {"GOLDEN"}
+    summ = {(r["set"], r["mode"]): r for r in run.read_rows(tmp_path / "S1_summary.csv")}
+    assert set(summ) == {("STAT", "ADAPTIVE"), ("STAT", "ROBUST"),
+                         ("MEAN", "ADAPTIVE"), ("MEAN", "ROBUST")}
+    assert summ[("STAT", "ROBUST")]["f1"] > 0.7
 
 
 def test_raw_pages_equal_flash(loaded):

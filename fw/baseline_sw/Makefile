@@ -17,7 +17,7 @@ ISPFW   := ../isp_fw
 NAME    := baseline_sw
 ARCH    := -march=rv32im -mabi=ilp32
 CFLAGS  := -O2 $(ARCH) -mcmodel=medany -ffreestanding -fno-builtin -fno-strict-aliasing \
-           -Wall -Wextra -I. -Ibuild -I$(ISPFW) -I$(LIB)
+           -Wall -Wextra -I. -Ibuild -I$(ISPFW) -I$(LIB) -DISP_SW_NO_ROBUST
 LDFLAGS := $(ARCH) -nostdlib -nostartfiles -static -Wl,--no-relax -T $(ISPFW)/isp_fw.ld \
            -Wl,-Map,build/$(NAME).map
 OBJS    := build/start.o build/main.o build/proto.o build/isp_sw.o

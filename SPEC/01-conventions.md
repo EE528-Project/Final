@@ -75,6 +75,17 @@
 | `FILTER_DELAY` | 15 | pulse 시작 → filter peak (= NTAPS − 1) |
 | `MATCH_TOL` | 8 | 평가 시 위치 허용 오차 |
 
+### 4.1a ROBUST mode (V9, `02-algorithm` 3.5)
+
+| 이름 | 값 | 뜻 |
+|---|---|---|
+| `V9_BLK_LOG2` | 7 | block = 128 sample |
+| `V9_NBLK` | 16 | page당 block (= `PAGE_SAMPLES >> V9_BLK_LOG2`) |
+| `V9_NCAND` | 5 | 위치 후보 c = 0..4 |
+| `V9_NTAB` | 64 | Accel LOC table 크기 (c = 1..4 × 16 block. c = 0은 0이라 저장하지 않음) |
+
+`MODE_ROBUST = 2`는 I1, `ACCEL_BSUM0`, `ACCEL_LSUM0`, `ACCEL_LOC_IDX`, `ACCEL_LOC_DATA`, `ACCEL_LOC_SEL`은 I2에 정의 (4.3, 4.4).
+
 ### 4.2 Address map
 
 | Slave (interconnect port) | Base | 크기 | 상태 |

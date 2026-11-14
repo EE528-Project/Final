@@ -31,6 +31,12 @@ GROUPS = [
         ("FILTER_DELAY",       15,         "dec", "pulse start -> filter peak (NTAPS - 1)"),
         ("MATCH_TOL",          8,          "dec", "position tolerance in evaluation"),
     ]),
+    ("ROBUST mode, V9 (02-algorithm 3.5)", [
+        ("V9_BLK_LOG2",        7,          "dec", "128-sample blocks"),
+        ("V9_NBLK",            16,         "dec", "blocks per page"),
+        ("V9_NCAND",           5,          "dec", "location candidates c = 0..4"),
+        ("V9_NTAB",            64,         "dec", "LOC table entries, c = 1..4 (c = 0 is 0)"),
+    ]),
     ("Address map (01-conventions 4.2)", [
         ("ADDR_MEM",           0x1000_0000, "hex", "main memory (M1), 64 KB"),
         ("ADDR_FLASH",         0x2000_0000, "hex", "flash emulator (M9), 256 KB"),
@@ -72,6 +78,7 @@ GROUPS = [
         ("EXEC_HW_ISP",        2, "dec", ""),
         ("MODE_FIXED",         0, "dec", ""),
         ("MODE_ADAPTIVE",      1, "dec", ""),
+        ("MODE_ROBUST",        2, "dec", "V9 (02-algorithm 3.5)"),
         ("DETECT_PAYLOAD_BYTES", 12, "dec", ""),
         ("END_PAYLOAD_BYTES",  20, "dec", ""),
         ("RW_MAX_BYTES",       4096, "dec", "max WRITE data / READ nbytes"),
@@ -90,6 +97,11 @@ GROUPS = [
         ("ACCEL_DROP",         0x1C, "hex", "R: dropped since RESET"),
         ("ACCEL_NSAMP",        0x20, "hex", "R: committed sample count"),
         ("ACCEL_COEF0",        0x40, "hex", "R/W: COEF[i] at 0x40 + 4i"),
+        ("ACCEL_BSUM0",        0x80, "hex", "R: BSUM[b] at 0x80 + 4b, b = 0..15"),
+        ("ACCEL_LSUM0",        0xC0, "hex", "R: LSUM[c] at 0xC0 + 4c, c = 0..4"),
+        ("ACCEL_LOC_IDX",      0xD4, "hex", "R/W: LOC table index 16*(c-1) + b"),
+        ("ACCEL_LOC_DATA",     0xD8, "hex", "W: L_c[b] at LOC_IDX, then LOC_IDX + 1"),
+        ("ACCEL_LOC_SEL",      0xDC, "hex", "R/W: candidate used by DETECT (RESET 0)"),
         ("ACCEL_CTRL_RESET",      0x01, "hex", "CTRL bit0"),
         ("ACCEL_CTRL_ARM_STATS",  0x02, "hex", "CTRL bit1"),
         ("ACCEL_CTRL_ARM_DETECT", 0x04, "hex", "CTRL bit2"),
@@ -120,6 +132,13 @@ ALL = [(n, v, k, c) for _, items in GROUPS for (n, v, k, c) in items]
 _names = [n for n, _, _, _ in ALL]
 assert len(_names) == len(set(_names)), "duplicate constant name"
 globals().update({n: v for n, v, _, _ in ALL})
+
+# derived values written as numbers above: keep them consistent
+assert V9_NBLK == PAGE_SAMPLES >> V9_BLK_LOG2                     # noqa: F821
+assert V9_NTAB == (V9_NCAND - 1) * V9_NBLK                       # noqa: F821
+assert ACCEL_LSUM0 >= ACCEL_BSUM0 + 4 * V9_NBLK                  # noqa: F821
+assert ACCEL_LOC_IDX >= ACCEL_LSUM0 + 4 * V9_NCAND               # noqa: F821
+assert ACCEL_LOC_SEL < (1 << WIDTH_M2)                           # noqa: F821
 
 ROOT = Path(__file__).resolve().parents[2]
 RTL_DIR = ROOT / "hw/EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src"

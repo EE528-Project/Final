@@ -8,18 +8,22 @@
 //   flash <- samples.memh ; DMA FLASH_CTRL.CLOSE_PAGES ; ACCEL RESET, COEF
 //   per page j: [ADAPTIVE] ARM_STATS, DMA page (PSEL=1), wait DMA idle + DONE,
 //               SUM -> tau = tau_from_sum(SUM, K)   (same formula as firmware)
+//               [ROBUST, 02-algorithm 3.5] ARM_STATS, DMA, BSUM[16] -> location
+//               table (testbench copy of the rules) -> LOC_IDX = 0, 64 x LOC_DATA ->
+//               ARM_STATS, DMA again, LSUM[5] -> c*, tau_from_sum(S_c*, K), LOC_SEL
 //               TAU, ARM_DETECT, DMA page again, wait, pop all events
 //   last page:  FLUSH, pop
 // and checks
 //   * the first transfer of every page starts exactly TR_CYCLES late
 //     (first I5 word TR_CYCLES + 1 clocks after the start, I4 2)
-//   * the second transfer of the same page has no wait and moves
-//     1 word / clock (1024 I5 words on 1024 consecutive clocks)
+//   * the second (and ROBUST third) transfer of the same page has no wait and
+//     moves 1 word / clock (1024 I5 words on 1024 consecutive clocks)
 //   * SUM / tau per page = _pages.csv, events (page, pos, peak) = expected csv,
 //     DROP = sum of drop
 //   * DMA BUSY = 0 at the clock of the last I5 word (I3 3)
 //
 // plusargs: +VDIR=vectors +SET=STAT +MODE=1 +P=1283 +NPAGES=64
+//           (MODE 0 FIXED, 1 ADAPTIVE, 2 ROBUST; P = tau or K)
 //==============================================================================
 `timescale 1ns / 1ps
 `include "isp_defs.vh"
@@ -142,6 +146,13 @@ module tb_dmac_isp;
     integer n_exp;
     integer exp_sum [0:MAXPG-1], exp_tau [0:MAXPG-1], exp_nev [0:MAXPG-1], exp_drop [0:MAXPG-1];
     integer errors = 0, ei = 0;
+    // ROBUST: _pages.csv extra columns (cand, s0..s4), _blocks.csv
+    localparam NB = `ISP_V9_NBLK;
+    localparam NC = `ISP_V9_NCAND;
+    integer exp_cand [0:MAXPG-1];
+    integer exp_s [0:MAXPG*NC-1];             // exp_s[NC*j + c]: S_c (FIXED/ADAPTIVE: c = 0 only)
+    integer exp_blk [0:MAXPG*NB-1];           // exp_blk[NB*j + b]
+    integer Bv [0:NB-1], Lt [0:NC*NB-1], Sv [0:NC-1];
 
     task fail(input [8*48:1] what, input [31:0] got, input [31:0] expv);
         begin
@@ -158,7 +169,8 @@ module tb_dmac_isp;
     endtask
 
     task load_vectors;
-        integer fd, r, a, b, c, d, e, k;
+        integer fd, r, a, b, c, d, e, k, cc, s0, s1, s2, s3, s4;
+        integer bb [0:15];
         begin
             $sformat(fname, "%0s/%0s/samples.memh", vdir, set_name);
             $readmemh(fname, u_flash.mem);                      // flash <- samples.memh
@@ -169,6 +181,8 @@ module tb_dmac_isp;
             $fclose(fd);
             if (mode == `ISP_MODE_ADAPTIVE)
                 $sformat(stem, "expected_ADAPTIVE_K%0d_0_%0d", pval, npages);
+            else if (mode == `ISP_MODE_ROBUST)
+                $sformat(stem, "expected_ROBUST_K%0d_0_%0d", pval, npages);
             else
                 $sformat(stem, "expected_FIXED_T%0d_0_%0d", pval, npages);
             $sformat(fname, "%0s/%0s/%0s.csv", vdir, set_name, stem);
@@ -186,12 +200,85 @@ module tb_dmac_isp;
             if (fd == 0) begin $display("FATAL: cannot open %0s", fname); $finish; end
             if ($fgets(line, fd) == 0) begin $display("FATAL: empty file %0s", fname); $finish; end
             k = 0;
-            while ($fscanf(fd, "%d,%d,%d,%d,%d\n", a, b, c, d, e) == 5) begin
-                exp_sum[a] = b; exp_tau[a] = c; exp_nev[a] = d; exp_drop[a] = e;
-                k = k + 1;
+            if (mode == `ISP_MODE_ROBUST) begin   // page,sum,tau,n_events,drop,cand,s0..s4
+                while ($fscanf(fd, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
+                               a, b, c, d, e, cc, s0, s1, s2, s3, s4) == 11) begin
+                    exp_sum[a] = b; exp_tau[a] = c; exp_nev[a] = d; exp_drop[a] = e;
+                    exp_cand[a] = cc;
+                    exp_s[NC*a] = s0; exp_s[NC*a+1] = s1; exp_s[NC*a+2] = s2;
+                    exp_s[NC*a+3] = s3; exp_s[NC*a+4] = s4;
+                    k = k + 1;
+                end
+            end else begin
+                while ($fscanf(fd, "%d,%d,%d,%d,%d\n", a, b, c, d, e) == 5) begin
+                    exp_sum[a] = b; exp_tau[a] = c; exp_nev[a] = d; exp_drop[a] = e;
+                    exp_s[NC*a] = b;
+                    k = k + 1;
+                end
             end
             $fclose(fd);
             if (k != npages) begin $display("FATAL: %0s has %0d pages", fname, k); $finish; end
+            if (mode == `ISP_MODE_ROBUST) begin
+                $sformat(fname, "%0s/%0s/%0s_blocks.csv", vdir, set_name, stem);
+                fd = $fopen(fname, "r");
+                if (fd == 0) begin $display("FATAL: cannot open %0s", fname); $finish; end
+                if ($fgets(line, fd) == 0) begin $display("FATAL: empty file %0s", fname); $finish; end
+                k = 0;
+                while ($fscanf(fd, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", a,
+                               bb[0], bb[1], bb[2], bb[3], bb[4], bb[5], bb[6], bb[7], bb[8],
+                               bb[9], bb[10], bb[11], bb[12], bb[13], bb[14], bb[15]) == 17) begin
+                    for (b = 0; b < NB; b = b + 1) exp_blk[NB*a + b] = bb[b];
+                    k = k + 1;
+                end
+                $fclose(fd);
+                if (k != npages) begin $display("FATAL: %0s has %0d pages", fname, k); $finish; end
+            end
+        end
+    endtask
+
+    //--------------------------------------------------------------------------
+    // ROBUST location candidates (02-algorithm 3.5), testbench copy of the rules
+    //--------------------------------------------------------------------------
+    integer sv [0:15], sn, Mv [0:15], lv [0:15];
+
+    task med_sv(output integer m);              // median of sv[0 .. sn-1]
+        integer a, b, t;
+        begin
+            for (a = 1; a < sn; a = a + 1)
+                for (b = a; b > 0; b = b - 1)
+                    if (sv[b-1] > sv[b]) begin t = sv[b]; sv[b] = sv[b-1]; sv[b-1] = t; end
+            if (sn % 2) m = sv[sn / 2];
+            else        m = (sv[sn / 2 - 1] + sv[sn / 2]) >>> 1;
+        end
+    endtask
+
+    task v9_tables;                             // Bv[0..15] -> Lt[NB*c + b]
+        integer b, i, q, r, n, m, s, d;
+        begin
+            for (b = 0; b < NB; b = b + 1) Lt[b] = 0;            // c = 0
+            for (q = 2; q >= 0; q = q - 1) begin                  // r = 4, 2, 1
+                r = 1 << q;
+                n = NB / r;
+                for (i = 0; i < n; i = i + 1) begin
+                    s = 0;
+                    for (b = r * i; b < r * i + r; b = b + 1) s = s + Bv[b];
+                    Mv[i] = s >>> (`ISP_V9_BLK_LOG2 + q);
+                end
+                for (i = 0; i < n; i = i + 1) begin           // guard: i itself excluded
+                    sn = 0;
+                    for (d = -2; d <= 2; d = d + 1)
+                        if (d != 0 && i + d >= 0 && i + d < n) begin sv[sn] = Mv[i + d]; sn = sn + 1; end
+                    med_sv(m);
+                    lv[i] = m;
+                end
+                for (b = 0; b < NB; b = b + 1) Lt[NB * (4 - q) + b] = lv[b >> q];  // c = 2, 3, 4
+                if (q == 0) begin                                 // c = 1: page median
+                    sn = NB;
+                    for (i = 0; i < NB; i = i + 1) sv[i] = Mv[i];
+                    med_sv(m);
+                    for (b = 0; b < NB; b = b + 1) Lt[NB + b] = m;
+                end
+            end
         end
     endtask
 
@@ -288,7 +375,7 @@ module tb_dmac_isp;
         end
     endtask
 
-    integer j, k, d1, r1, d2, r2, ndrop, max_d1, min_r2;
+    integer j, k, d1, r1, d2, r2, d3, r3, ndrop, max_d1, min_r2, b, c, cs;
     reg [31:0] sum, tau, rdv;
 
     initial begin
@@ -309,6 +396,7 @@ module tb_dmac_isp;
 
         max_d1 = 0; min_r2 = NW;
         for (j = 0; j < npages; j = j + 1) begin
+            d3 = 2; r3 = NW;
             if (mode == `ISP_MODE_ADAPTIVE) begin
                 acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_STATS);
                 dma_page(j, d1, r1);
@@ -316,13 +404,41 @@ module tb_dmac_isp;
                 acc_rd(`ISP_ACCEL_SUM, sum);
                 check(sum, exp_sum[j], "page SUM (pass 1)");
                 tau = tau_from_sum(sum, pval);
+            end else if (mode == `ISP_MODE_ROBUST) begin
+                acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_STATS);     // pass 1: BSUM
+                dma_page(j, d1, r1);
+                wait_done;
+                acc_rd(`ISP_ACCEL_SUM, sum);
+                check(sum, exp_s[NC*j], "page SUM (pass 1)");
+                for (b = 0; b < NB; b = b + 1) begin
+                    acc_rd(`ISP_ACCEL_BSUM0 + 4 * b, rdv);
+                    check(rdv, exp_blk[NB*j + b], "BSUM");
+                    Bv[b] = $signed(rdv);
+                end
+                v9_tables;
+                acc_wr(`ISP_ACCEL_LOC_IDX, 0);
+                for (c = 1; c < NC; c = c + 1)
+                    for (b = 0; b < NB; b = b + 1) acc_wr(`ISP_ACCEL_LOC_DATA, Lt[NB*c + b]);
+                acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_STATS);     // pass 2: LSUM
+                dma_page(j, d3, r3);                                    // same page: open
+                wait_done;
+                cs = 0;
+                for (c = 0; c < NC; c = c + 1) begin
+                    acc_rd(`ISP_ACCEL_LSUM0 + 4 * c, rdv);
+                    check(rdv, exp_s[NC*j + c], "LSUM");
+                    Sv[c] = rdv;
+                    if (Sv[c] < Sv[cs]) cs = c;
+                end
+                check(cs, exp_cand[j], "candidate c*");
+                tau = tau_from_sum(Sv[cs], pval);
+                acc_wr(`ISP_ACCEL_LOC_SEL, cs);
             end else begin
                 tau = pval;
             end
             check(tau, exp_tau[j], "page tau");
             acc_wr(`ISP_ACCEL_TAU, tau);
             acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_DETECT);
-            if (mode == `ISP_MODE_ADAPTIVE) begin
+            if (mode != `ISP_MODE_FIXED) begin
                 dma_page(j, d2, r2);                            // same page: open
             end else begin
                 dma_page(j, d1, r1);                            // FIXED: first and only pass
@@ -331,16 +447,19 @@ module tb_dmac_isp;
             wait_done;
             if (mode != `ISP_MODE_ADAPTIVE) begin
                 acc_rd(`ISP_ACCEL_SUM, sum);
-                check(sum, exp_sum[j], "page SUM (FIXED pass)");
+                check(sum, exp_s[NC*j], "page SUM (FIXED / ROBUST DETECT pass)");
             end
             // tR on the first transfer of the page: first word TR + 1 clocks
             // after the EN write (write edge -> first request clock -> TR clocks)
             check(d1, TR + 2, "first word delay (new page)");
             if (d1 > max_d1) max_d1 = d1;
-            if (mode == `ISP_MODE_ADAPTIVE) begin
+            if (mode != `ISP_MODE_FIXED) begin
                 check(d2, 2, "first word delay (open page)");
                 check(r2, NW, "second pass: 1 word / clock");
+                check(d3, 2, "first word delay (open page, ROBUST pass 2)");
+                check(r3, NW, "ROBUST pass 2: 1 word / clock");
                 if (r2 < min_r2) min_r2 = r2;
+                if (r3 < min_r2) min_r2 = r3;
             end
             pop_all(j);
             if (j == npages - 1) begin
@@ -354,7 +473,7 @@ module tb_dmac_isp;
         for (j = 0; j < npages; j = j + 1) ndrop = ndrop + exp_drop[j];
         check(rdv, ndrop, "DROP");
 
-        if (errors == 0 && mode == `ISP_MODE_ADAPTIVE)
+        if (errors == 0 && mode != `ISP_MODE_FIXED)
             $display("PASS %0s/%0s : %0d pages, %0d events, drop %0d, first word +%0d clk (new page), second pass %0d words in a row",
                      set_name, stem, npages, ei, ndrop, max_d1, min_r2);
         else if (errors == 0)

@@ -4,9 +4,9 @@
 //   RVCORE_TOP (real P03 core netlist + P4 SoC) running the P5 firmware
 //   (fw/isp_fw/build/isp_fw.hex), host side of I1 played over the UART.
 //
-//   Done when items: HW_ISP DETECT, EVENTS / END == Golden expected files,
-//   npages = 1 and 4.   Extra (+FULL=1): SW_ISP, HOST RAW, WRITE / READ,
-//   every ERR code (I1 5, order of Q5).
+//   Done when items: HW_ISP DETECT (FIXED, ADAPTIVE, ROBUST), EVENTS / END ==
+//   Golden expected files, npages = 1 and 4.   Extra (+FULL=1): SW_ISP (all
+//   three modes), HOST RAW, WRITE / READ, every ERR code (I1 5, order of Q5).
 //
 // plusargs
 //   +VDIR=vectors      vector root (run from the repo root)
@@ -16,6 +16,9 @@
 //   +HEX=<file>        firmware image (default fw/isp_fw/build/isp_fw.hex)
 //   +BASELINE=1        T5.0 firmware (fw/baseline_sw, built-in STAT pages 0..7):
 //                      SW_ISP npages 8 (MS1 setting), HOST, its error answers
+//   +V9=1              also SW_ISP ROBUST (V9, 02-algorithm 3.5) and the HW_ISP
+//                      ROBUST drop case in a quick run (+FULL=1 includes them;
+//                      HW_ISP ROBUST k = 2 / 4 is always run)
 //   +PCPPM=<ppm>       PC side sends with a bit time <ppm> shorter than the FPGA's
 //                      (negative = longer), bytes strictly back to back, like the
 //                      board's USB UART (FTDI 115,385 vs FPGA 115,207 baud: 0.15 %
@@ -270,11 +273,13 @@ module tb_soc_isp;
         end
     endtask
 
-    integer lf_fd, lf_a, lf_b, lf_c, lf_d, lf_e;     // module scope: $fscanf outputs
+    integer lf_fd, lf_a, lf_b, lf_c, lf_d, lf_e, lf_f; // module scope: $fscanf outputs
     task load_expected(input integer mode, input integer p, input integer npages);
         begin
             if (mode == `ISP_MODE_ADAPTIVE)
                 $sformat(stem, "expected_ADAPTIVE_K%0d_0_%0d", p, npages);
+            else if (mode == `ISP_MODE_ROBUST)
+                $sformat(stem, "expected_ROBUST_K%0d_0_%0d", p, npages);
             else
                 $sformat(stem, "expected_FIXED_T%0d_0_%0d", p, npages);
             $sformat(fname, "%0s/%0s/%0s.csv", vdir, set_name, stem);
@@ -292,7 +297,11 @@ module tb_soc_isp;
             if (lf_fd == 0) begin $display("FATAL: cannot open %0s", fname); $finish; end
             if ($fgets(line, lf_fd) == 0) begin $display("FATAL: empty file %0s", fname); $finish; end
             exp_drop = 0;
-            while ($fscanf(lf_fd, "%d,%d,%d,%d,%d\n", lf_a, lf_b, lf_c, lf_d, lf_e) == 5) exp_drop = exp_drop + lf_e;
+            if (mode == `ISP_MODE_ROBUST)          // page,sum,tau,n_events,drop,cand,s0..s4
+                while ($fscanf(lf_fd, "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", lf_a, lf_b, lf_c, lf_d,
+                               lf_e, lf_f, lf_f, lf_f, lf_f, lf_f, lf_f) == 11) exp_drop = exp_drop + lf_e;
+            else
+                while ($fscanf(lf_fd, "%d,%d,%d,%d,%d\n", lf_a, lf_b, lf_c, lf_d, lf_e) == 5) exp_drop = exp_drop + lf_e;
             $fclose(lf_fd);
             if (dbg) $display("expected %0s: %0d events, drop %0d", stem, n_exp, exp_drop);
         end
@@ -307,7 +316,7 @@ module tb_soc_isp;
         begin
             load_expected(mode, p, npages);
             txp[0] = ex; txp[1] = mode;
-            put16(2, (mode == `ISP_MODE_ADAPTIVE) ? p : 0);
+            put16(2, (mode != `ISP_MODE_FIXED) ? p : 0);       // K: ADAPTIVE, ROBUST
             put32(4, (mode == `ISP_MODE_FIXED) ? p : 0);
             put16(8, 0); put16(10, npages);
             e_err = errors;
@@ -376,12 +385,13 @@ module tb_soc_isp;
     endtask
 
     //--------------------------------------------------------------------------
-    integer full, baseline, k, i, e0;
+    integer full, baseline, v9, k, i, e0;
     initial begin
         if (!$value$plusargs("VDIR=%s", vdir))     vdir = "vectors";
         if (!$value$plusargs("SET=%s", set_name))  set_name = "STAT";
         if (!$value$plusargs("FULL=%d", full))     full = 0;
         if (!$value$plusargs("BASELINE=%d", baseline)) baseline = 0;
+        if (!$value$plusargs("V9=%d", v9))         v9 = 0;
         timeout_cyc = 4_000_000;
         repeat (2) @(negedge clk);            // after the RTL initial blocks (flash = 0)
         load_set;
@@ -456,6 +466,8 @@ module tb_soc_isp;
         detect(`ISP_EXEC_HW_ISP, `ISP_MODE_ADAPTIVE, 642, 4);
         detect(`ISP_EXEC_HW_ISP, `ISP_MODE_FIXED, tau_fixed, 4);
         detect(`ISP_EXEC_HW_ISP, `ISP_MODE_FIXED, 0, 1);              // page limit -> drop
+        detect(`ISP_EXEC_HW_ISP, `ISP_MODE_ROBUST, 642, 1);           // V9 (02-algorithm 3.5)
+        detect(`ISP_EXEC_HW_ISP, `ISP_MODE_ROBUST, 1283, 4);
 
         if (full) begin
             // ---- DETECT parameter errors after SETCOEF ----
@@ -468,8 +480,11 @@ module tb_soc_isp;
             send_frame(`ISP_OP_DETECT, 12); expect_err(`ISP_ERR_BAD_RANGE, `ISP_OP_DETECT, "start 63 npages 2");
             put16(8, 0); put16(10, 0);
             send_frame(`ISP_OP_DETECT, 12); expect_err(`ISP_ERR_BAD_RANGE, `ISP_OP_DETECT, "npages 0");
-            txp[1] = 2; put16(10, 1);
-            send_frame(`ISP_OP_DETECT, 12); expect_err(`ISP_ERR_BAD_PARAM, `ISP_OP_DETECT, "mode 2");
+            txp[1] = 3; put16(10, 1);                                   // 2 = ROBUST
+            send_frame(`ISP_OP_DETECT, 12); expect_err(`ISP_ERR_BAD_PARAM, `ISP_OP_DETECT, "mode 3");
+            txp[1] = `ISP_MODE_ROBUST; put16(2, 0);
+            send_frame(`ISP_OP_DETECT, 12); expect_err(`ISP_ERR_BAD_PARAM, `ISP_OP_DETECT, "ROBUST K 0");
+            put16(2, 1283);
             txp[1] = 1; put16(2, 0);
             send_frame(`ISP_OP_DETECT, 12); expect_err(`ISP_ERR_BAD_PARAM, `ISP_OP_DETECT, "K 0");
             txp[1] = 0; put32(4, -1);
@@ -503,6 +518,13 @@ module tb_soc_isp;
             // ---- HOST ----
             detect_host(0, 1);
             detect_host(62, 2);
+        end
+
+        // ---- ROBUST (V9): SW_ISP, and the HW_ISP drop path (long UART answer) ----
+        if (full || v9) begin
+            detect(`ISP_EXEC_SW_ISP, `ISP_MODE_ROBUST, 642, 1);
+            detect(`ISP_EXEC_SW_ISP, `ISP_MODE_ROBUST, 1283, 4);
+            detect(`ISP_EXEC_HW_ISP, `ISP_MODE_ROBUST, 1, 4);         // page limit -> drop
         end
 
         if (errors == 0) $display("ALL tb_soc_isp CHECKS PASSED (%0d checks, %0d cycles)", checks, cyc);

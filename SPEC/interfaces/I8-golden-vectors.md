@@ -16,7 +16,10 @@
 |---|---|---|
 | STAT, NONSTAT | ADAPTIVE | k = 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0 (K는 `02-algorithm` 3.4) |
 | STAT, NONSTAT | FIXED | τ = `meta.json`의 `tau_fixed` (`02-algorithm` 8.1) |
+| STAT, NONSTAT | ROBUST | ADAPTIVE와 같은 k (같은 K) (`02-algorithm` 3.5) |
 | 모두 | | start_page = 0 고정, npages ∈ {64 (전체), 8 (MS1 baseline, T5.0), 4, 1 (짧은 testbench)} |
+
+- 표준 설정 밖의 drop 확인용 (page당 event > 64): FIXED τ = 0과 ROBUST K = 1, npages ∈ {1, 4}
 
 ## 3. 파일 (`vectors/<SET>/`)
 
@@ -27,14 +30,15 @@
 | `coef.txt` | 정수 16줄 (h[0] … h[15]) |
 | `truth.csv` | header `t,a`. 진짜 pulse 시작 위치와 진폭 |
 | `meta.json` | `seed`, `sigma_in`, `a`, `sigma_y`, `A`, `tau_fixed`, `noise_scale_per_page` |
-| `expected_<MODE>_<P>_<S>_<N>.csv` | header `page,pos,peak`. 보고 순서대로. MODE = `ADAPTIVE` / `FIXED`, P = `K1283` 또는 `T<tau_fixed>` (예: `T1109`), S = start_page, N = npages |
-| `expected_<MODE>_<P>_<S>_<N>_pages.csv` | header `page,sum,tau,n_events,drop`. page별 SUM (ADAPTIVE의 pass 1 값, FIXED도 계산), 쓴 τ, 보고한 event 수 (**마지막 page는 flush event 포함**), drop |
+| `expected_<MODE>_<P>_<S>_<N>.csv` | header `page,pos,peak`. 보고 순서대로. MODE = `ADAPTIVE` / `FIXED` / `ROBUST`, P = `K1283` (ADAPTIVE, ROBUST) 또는 `T<tau_fixed>` (예: `T1109`), S = start_page, N = npages. ROBUST의 peak는 d (`02` 3.5) |
+| `expected_<MODE>_<P>_<S>_<N>_pages.csv` | header `page,sum,tau,n_events,drop`. page별 SUM (ADAPTIVE의 pass 1 값, FIXED도 계산), 쓴 τ, 보고한 event 수 (**마지막 page는 flush event 포함**), drop. **ROBUST:** header `page,sum,tau,n_events,drop,cand,s0,s1,s2,s3,s4`. sum = τ를 만든 S_c*, cand = c*, s0 … s4 = S_0 … S_4 (s0 = SUM) |
+| `expected_ROBUST_<P>_<S>_<N>_blocks.csv` | header `page,b0,…,b15`. page별 block 합 B[b] (`02` 3.5, I2 `BSUM`) |
 
 ## 4. 비교 기준 (pass 조건)
 
 | 대상 | 비교 | pass |
 |---|---|---|
-| P3 Accel testbench | page별 `SUM`, FIFO에서 꺼낸 (pos, peak) 순서 | `_pages.csv`의 sum과 event 목록이 **완전히 같다** |
+| P3 Accel testbench | page별 `SUM`, FIFO에서 꺼낸 (pos, peak) 순서. ROBUST: `BSUM`, `LSUM`, c* | `_pages.csv`의 sum (ROBUST: s0 … s4, cand), `_blocks.csv`, event 목록이 **완전히 같다** |
 | P5 SW ISP (board 또는 sim) | I1로 받은 EVENTS의 (page, pos, peak), END의 drop | expected csv와 완전히 같다 |
 | P4 SoC testbench | HW_ISP의 EVENTS, END | 같음 |
 | P6 Host mode | PC 계산 결과 | Golden 그 자체 (같은 함수) |

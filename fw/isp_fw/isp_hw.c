@@ -10,9 +10,19 @@
  *             TAU = tau ; CTRL = ARM_DETECT ; DMA page ; wait BUSY = 0 ;
  *             wait DONE ; while EVCNT > 0 { EV_POS, EV_PEAK, CTRL = POP }
  *   last    : CTRL = FLUSH ; while EVCNT > 0 { EV_POS, EV_PEAK, CTRL = POP }
+ *   ROBUST (V9, 02-algorithm 3.5, I2 4), page j:
+ *             CTRL = ARM_STATS ; DMA page ; wait ; read BSUM[0..15]
+ *             v9_locations -> LOC_IDX = 0 ; 64 x LOC_DATA (L_1..L_4, 16 each)
+ *             CTRL = ARM_STATS ; DMA page ; wait ; read LSUM[0..4]
+ *             c* = v9_select ; tau = tau_from_sum(LSUM[c*], K) ; LOC_SEL = c*
+ *             TAU = tau ; CTRL = ARM_DETECT ; ... (as above)
+ *             The page stays open in the flash: only pass 1 pays tR.
+ *             RESET (hw_begin) sets LOC_SEL = 0, so FIXED / ADAPTIVE never touch
+ *             the new registers and behave exactly as before.
  * Every wait gives up after ISP_HW_TIMEOUT_CYCLES (cycle counter).
  * ========================================================================== */
 #include "isp_hw.h"
+#include "isp_v9.h"
 #include "proto.h"             /* REG32, CNT_READ */
 
 #define ACC(off)   REG32(ISP_ADDR_ACCEL + (off))
@@ -37,6 +47,7 @@ void hw_begin(hw_ctx_t *c, int mode, uint16_t K, int32_t tau)
     c->tau = tau;
     c->sum = 0;
     c->tau_used = 0;
+    c->cand = 0;
     c->nev = 0;
     ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_RESET;
 }
@@ -87,13 +98,52 @@ static void pop_all(hw_ctx_t *c)
     }
 }
 
+/* ROBUST (V9) passes 1 and 2: returns 0 and sets c->sum = S_c*, c->cand = c* */
+static int robust_passes(uint32_t flash_page, hw_ctx_t *c)
+{
+    int32_t  B[ISP_V9_NBLK];
+    uint32_t S[ISP_V9_NCAND];
+    v9_loc_t o;
+    uint32_t b, k;
+
+    ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_STATS;         /* pass 1: block sums */
+    if (dma_page(flash_page))
+        return -1;
+    for (b = 0; b < ISP_V9_NBLK; b++)
+        B[b] = (int32_t)ACC(ISP_ACCEL_BSUM0 + 4u * b);
+    v9_locations(B, &o);
+    ACC(ISP_ACCEL_LOC_IDX) = 0;                             /* L_1 .. L_4 (L_0 = 0 in HW) */
+    for (b = 0; b < ISP_V9_NBLK; b++)
+        ACC(ISP_ACCEL_LOC_DATA) = (uint32_t)o.page;
+    for (b = 0; b < ISP_V9_NBLK; b++)
+        ACC(ISP_ACCEL_LOC_DATA) = (uint32_t)o.l4[b >> 2];
+    for (b = 0; b < ISP_V9_NBLK; b++)
+        ACC(ISP_ACCEL_LOC_DATA) = (uint32_t)o.l2[b >> 1];
+    for (b = 0; b < ISP_V9_NBLK; b++)
+        ACC(ISP_ACCEL_LOC_DATA) = (uint32_t)o.l1[b];
+    ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_STATS;         /* pass 2: residual sums */
+    if (dma_page(flash_page))                               /* page register: no tR */
+        return -1;
+    for (k = 0; k < ISP_V9_NCAND; k++)
+        S[k] = ACC(ISP_ACCEL_LSUM0 + 4u * k);
+    c->cand = v9_select(S);
+    c->sum = S[c->cand];
+    ACC(ISP_ACCEL_LOC_SEL) = c->cand;
+    return 0;
+}
+
 int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
 {
     uint32_t tau;
     (void)j;                                   /* pos counts from the request start in HW */
     c->nev = 0;
     c->sum = 0;
-    if (c->mode == ISP_MODE_ADAPTIVE) {
+    c->cand = 0;
+    if (c->mode == ISP_MODE_ROBUST) {
+        if (robust_passes(flash_page, c))
+            return -1;
+        tau = tau_from_sum(c->sum, c->K);
+    } else if (c->mode == ISP_MODE_ADAPTIVE) {
         ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_STATS;     /* pass 1: statistics */
         if (dma_page(flash_page))
             return -1;

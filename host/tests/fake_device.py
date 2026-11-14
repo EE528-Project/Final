@@ -27,6 +27,8 @@ from isp import defs, golden, model, proto  # noqa: E402
 C_SW = 100.0       # per sample, SW detection
 C_FW = 500.0       # per page, HW driver overhead
 C_RD = 4.0         # per word, AHB read loop (HOST mode)
+C_SW_ROBUST = 125.0    # per sample, SW ROBUST (measured on the core: 178 vs ADAPTIVE 146)
+C_FW_ROBUST = 3000.0   # per page, HW ROBUST driver (candidates + LOC table: ~2,500 more)
 
 
 class FakeDevice:
@@ -157,9 +159,9 @@ class FakeDevice:
         if not (s < defs.FLASH_PAGES and 1 <= n <= defs.FLASH_PAGES and s + n <= defs.FLASH_PAGES):
             return defs.ERR_BAD_RANGE
         if ex != defs.EXEC_HOST:                    # HOST ignores mode, K, tau, coef
-            if mode not in (defs.MODE_FIXED, defs.MODE_ADAPTIVE):
+            if mode not in (defs.MODE_FIXED, defs.MODE_ADAPTIVE, defs.MODE_ROBUST):
                 return defs.ERR_BAD_PARAM
-            if mode == defs.MODE_ADAPTIVE and K < 1:
+            if mode != defs.MODE_FIXED and K < 1:
                 return defs.ERR_BAD_PARAM
             if mode == defs.MODE_FIXED and tau < 0:
                 return defs.ERR_BAD_PARAM
@@ -187,8 +189,11 @@ class FakeDevice:
                 body = b"".join(proto.EVENT.pack(pos, peak) for pos, peak in by_page[j])
                 self._send(defs.TYPE_EVENTS, proto.PAGE_HDR.pack(j, len(by_page[j])) + body)
             n_ev, drop = len(res.events), res.drop
-            t_proc = (model.t_proc_sw(n, C_SW) if ex == defs.EXEC_SW_ISP
-                      else model.t_proc_hw(n, mode == defs.MODE_ADAPTIVE, C_FW))
+            robust = mode == defs.MODE_ROBUST
+            t_proc = (model.t_proc_sw(n, C_SW_ROBUST if robust else C_SW)
+                      if ex == defs.EXEC_SW_ISP
+                      else model.t_proc_hw(n, c_fw=C_FW_ROBUST if robust else C_FW,
+                                           passes=model.PASSES[mode]))
         t_tx = round(self._tx_bytes * 10 / self.baud * defs.CPU_HZ)
         t_dev = round(t_proc * defs.CPU_HZ) + t_tx
         self._delay = t_proc

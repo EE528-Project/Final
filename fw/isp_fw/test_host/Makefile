@@ -7,9 +7,9 @@ CFLAGS := -O2 -Wall -Wextra -std=c99 -DISP_HOST_TEST -I.. -I../../lib
 
 all: run
 
-build/test_isp_sw: test_isp_sw.c ../isp_sw.c ../isp_sw.h ../../lib/isp_defs.h
+build/test_isp_sw: test_isp_sw.c ../isp_sw.c ../isp_sw.h ../isp_v9.c ../isp_v9.h ../../lib/isp_defs.h
 	mkdir -p build
-	$(CC) $(CFLAGS) test_isp_sw.c ../isp_sw.c -o $@
+	$(CC) $(CFLAGS) test_isp_sw.c ../isp_sw.c ../isp_v9.c -o $@
 
 run: build/test_isp_sw
 	./build/test_isp_sw $(VDIR)

@@ -27,9 +27,9 @@ CFLAGS  := -O2 $(ARCH) -mcmodel=medany -ffreestanding -fno-builtin -fno-strict-a
            -Wall -Wextra -I. -I$(LIB) $(EXTRA_CFLAGS)
 LDFLAGS := $(ARCH) -nostdlib -nostartfiles -static -Wl,--no-relax -T $(NAME).ld \
            -Wl,-Map,build/$(NAME).map
-CSRCS   := main.c proto.c isp_sw.c isp_hw.c
+CSRCS   := main.c proto.c isp_sw.c isp_hw.c isp_v9.c
 OBJS    := build/start.o $(CSRCS:%.c=build/%.o)
-HDRS    := proto.h isp_sw.h isp_hw.h $(LIB)/isp_defs.h $(LIB)/types.h $(LIB)/memory_map.h
+HDRS    := proto.h isp_sw.h isp_hw.h isp_v9.h $(LIB)/isp_defs.h $(LIB)/types.h $(LIB)/memory_map.h
 
 all: build/$(NAME).hex build/$(NAME).dis check
 

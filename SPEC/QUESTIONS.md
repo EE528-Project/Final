@@ -70,7 +70,7 @@
 - 제안: I1은 8N1 그대로. P6 `isp.run`에 `--stopbits` option을 두면 `run2stop.py` 없이 P03 board도 쓸 수 있다 (선택)
 - 결정: (2026-11-13, HJJ + LJH) 제안 채택. I1은 8N1 그대로, final SoC는 고친 receiver로 `isp.run` 기본값 (stop bit 1개). P03 board (MS1, MS2 초안)는 `python -m isp.run ... --stopbits 2` (P6에 option 추가, `run2stop.py`와 같은 동작). PC → board 요청에만 영향이 있으므로 E1 / E2 측정값은 그대로 유효
 
-## Q10 (2026-11-13, P1/P3/P5/실험 S1, HJJ) [OPEN — LJH 확인 필요]
+## Q10 (2026-11-13, P1/P3/P5/실험 S1, HJJ) [OPEN — LJH 동의, Q13 review 후 CLOSED]
 - 문서/절: `00-claim-and-assumptions.md` (주장, A2–A4), `02-algorithm` (threshold), `experiments.md` S1, I2, P3, P5
 - 배경: "합성 data에서만 되는 것 아니냐"에 답하려고 실제 data로 확인했다. 자료, script, 단계별 기록 (1–10차, 중간의 잘못된 판단과 정정 포함): `tmp/realdata/README.md` (repo 밖)
 - 근본 원인: 지금 threshold (τ = k·√(π/2)·mean_page|y|)는 "잡음만의 y 분포가 평균 0, Gaussian, 흰 잡음이고 page마다 크기 하나만 다르다"를 가정한다. 실제 data의 실패 (기저선 / DC offset, page 안 크기 변화, 두꺼운 꼬리, 상관된 잡음, 목표 오염)는 모두 이 가정의 조각이 깨진 것이다. 처음엔 조각마다 따로 고쳤고 (V6, 진단으로 mode 켜기) 그것은 땜질이었다
@@ -106,7 +106,7 @@
   - **V9를 새 mode로 추가 (proposal 뒤):** P1 golden (HJJ), P3 accelerator + I2 CSR (block Σy, 후보 위치, 병렬 Σ|y − loc|, 비교) (HJJ), P5 firmware (후보 계산, pass 3개) (LJH), `02` 알고리즘 절 추가. 구현 전에 후보 수를 줄여도 (예: {0, 512, 128}) 결과가 같은지 확인해 하드웨어를 줄인다
   - **S1을 실제 data 10종 평가로:** script (`tmp/realdata/*.py`)를 repo (`host/realdata/` 제안)에 올릴지 함께 정한다
   - 일정: X1 (11/14)에는 조건이 붙은 주장 + "one rule, ten real data sets: within 0.04 F1 of the best fixed threshold chosen with ground truth" 한 줄. 설계 변경은 proposal (11/18) 뒤
-- 결정:
+- 결정: 방향에 LJH 동의 (2026-11-13): 주장 조건 (`00`), V9를 새 mode `ROBUST`로 추가 (지금 ADAPTIVE와 표준 설정은 그대로), S1 = 실제 data 10종, script는 `host/realdata/`로. **일정만 바꾼다:** V9 구현을 proposal (11/18) **전**으로 당긴다. HJJ가 구현 (P1 / P3 / P6 파일 포함)을 LJH에게 맡겼다 (2026-11-13). bit-exact 정의, interface, 구현 기록은 Q13. HJJ가 Q13을 review하면 CLOSED
 
 ## Q11 (2026-11-13, P4/P5, HJJ) [OPEN — 결론은 Q12를 따름]
 - 관계: Q12와 같은 주제. 이 항목은 core 교체가 필수가 될 때 쓸 적용 방법 (`core_ce`와 부딪히는 곳, patch)으로 남긴다
@@ -155,4 +155,52 @@
   - SW_ISP STAT ADAPTIVE 4 pages t_proc: 현재 core 1,195,849, 조교 core 1,851,229 cycle (같은 값)
   - 강화된 `check_image.py`로 image 4개 모두 통과
   - 원인은 Q11의 "DSP48E1 4 → 0"과 맞는다 (곱셈기가 DSP 대신 LUT logic이 되어 곱셈 cycle이 늘어난 것으로 보임)
+- 결정:
+
+## Q13 (2026-11-13, P1/P3/P4/P5/P6, LJH) [OPEN — HJJ review (PR `ljh-v9`)]
+- 문서/절: Q10 (V9), `02-algorithm` 3.5 (새 절), 3.1, 3.3, 4.1, 5, 7.2, `01` 4.1a, `03` 4–5절, I1 3절 (DETECT mode), I2 (register 추가), I8 2–4절, `defs.py`, P1 / P3 / P4 / P5 / P6 task, `experiments.md` (E3–E5, E9, E10, S1)
+- 배경: Q10 방향에 LJH가 동의했다 (Q10 결정). golden, firmware, RTL이 같은 결과를 내려면 Q10의 설명 (원리 수준)에서 아래 선택이 문서로 고정돼야 한다. HJJ의 Q10과 V6 정의 (b31a3d7: 이웃 b±1, b±2, page 안, 자기 block 제외, 4개 정렬)를 따라 하나씩 정했다. HJJ가 hw와 host 구현도 LJH에게 맡겨서 (2026-11-13) 전부 구현하고 spec에 반영했다. P1 / P3 / P6 파일과 interface를 바꿨으므로 PR에서 HJJ가 review한다
+- 질문: 아래 정의와 interface가 `tmp/realdata/bench10.py`의 V9와 같은가? 다르면 어디를 고칠까?
+- 정의 (`02` 3.5에 그대로):
+  ```
+  b(n)      = (n mod 2048) >> 7                       128-sample block of sample n, 16 per page
+  B[b]      = sum of y over block b of page j          int32
+  M_r[i]    = (B[r*i] + ... + B[r*i + r - 1]) >> (7 + log2 r)    r = 4, 2, 1 ; i = 0 .. 16/r - 1
+  loc_r[i]  = med( M_r[i + e] for e in (-2, -1, +1, +2) if 0 <= i + e < 16/r )   (i itself: guard)
+  P         = med( M_1[0 .. 15] )
+  L_0[b] = 0   L_1[b] = P   L_2[b] = loc_4[b >> 2]   L_3[b] = loc_2[b >> 1]   L_4[b] = loc_1[b]
+  S_c       = sum_{n in P(j)} | y[n] - L_c[b(n)] |   uint32 (< 2^27) ; S_0 = SUM_j
+  c*        = the smallest c with S_c = min(S_0 .. S_4)
+  tau_j     = tau_from_sum(S_c*, K)                  3.3 as is (m <= 65534, K*m < 2^32 in uint32)
+  d[n]      = y[n] - L_c*[b(n)]                      4.1 with d in place of y (pos = first max of d, peak = d)
+  med(v)    = sort v; odd count: the middle value; even count: (the two middle values summed) >> 1
+  ```
+- interface:
+  - I1 3절: `mode` 2 = `ROBUST`. K는 ADAPTIVE와 같은 검사 (K ≥ 1). 응답 형식은 그대로
+  - I2: **새 명령 없이 register만 추가**, 256-byte 창 안 (`WIDTH_M2` 그대로, P4 배선 변경 없음): `BSUM[b]` 0x80 + 4b (R), `LSUM[c]` 0xC0 + 4c (R, `LSUM[0]` = `SUM`), `LOC_IDX` 0xD4 (R/W, `LOC_DATA`마다 +1), `LOC_DATA` 0xD8 (W, bits[16:0]), `LOC_SEL` 0xDC (R/W, 0..4, RESET → 0). 모든 pass가 BSUM, LSUM을 계산하고, DETECT는 d = y − L_LOC_SEL로 비교한다. RESET이 `LOC_SEL = 0`으로 만들어 FIXED / ADAPTIVE firmware는 바뀌지 않는다
+  - firmware 순서 (page 하나): `ARM_STATS` → `BSUM` 읽기 → 후보 계산 → `LOC_IDX = 0`, `LOC_DATA` 64번 → `ARM_STATS` → `LSUM` 읽기 → c*, τ → `LOC_SEL`, `TAU` → `ARM_DETECT` → POP. 열린 page라 tR은 pass 1에만 든다
+  - 후보 규칙은 firmware와 golden에만 있다. 후보 수를 줄이거나 (Q10 마지막 항목) 규칙을 고쳐도 RTL은 그대로다
+  - I8: `expected_ROBUST_K<K>_<S>_<N>.csv` (형식 같음, peak = d), `_pages.csv`에 `cand,s0,s1,s2,s3,s4` 열 (sum = S_c*), `_blocks.csv` (`page,b0..b15`). 표준 설정은 ADAPTIVE와 같은 k, npages. drop 확인용 ROBUST K = 1 (npages 1, 4)
+  - `defs.py`: `MODE_ROBUST = 2`, `V9_BLK_LOG2 = 7`, `V9_NBLK = 16`, `V9_NCAND = 5`, `V9_NTAB = 64`, `ACCEL_BSUM0 = 0x80`, `ACCEL_LSUM0 = 0xC0`, `ACCEL_LOC_IDX = 0xD4`, `ACCEL_LOC_DATA = 0xD8`, `ACCEL_LOC_SEL = 0xDC`
+- HJJ가 `bench10.py`와 대조할 것 (다르면 정의를 고치고 `python -m isp.golden --all`로 vector를 다시 만든다. RTL은 7번 말고는 영향 없음):
+  1. 짝수 개의 중앙값 = 가운데 두 값의 합 >> 1 (floor). `np.median` (float 평균)과 다를 수 있다
+  2. 이웃 = ±1, ±2, page 안. 512 / 256 / 128 모든 scale에 V6와 같은 규칙
+  3. page 위치 = 128 block 평균 16개의 중앙값 (2048 sample의 중앙값이 아님)
+  4. 큰 block의 평균 = 128 block 합을 먼저 더한 뒤 shift (평균의 평균이 아님)
+  5. S가 같으면 작은 c (0 → page → 512 → 256 → 128 순서)
+  6. peak = d (= y − L). y로 보고하려면 HW가 y도 따로 들고 있어야 한다
+  7. 후보 수 축소 ({0, 512, 128} 등)는 firmware와 golden만 바꾸면 된다 (LOC table 칸을 안 쓰면 됨)
+- 구현과 결과 (LJH, branch `ljh-v9`):
+  - P1 `golden.py`: ROBUST 느린 구현 (02 5절 그대로) + 빠른 구현 (numpy), I8 파일. 먼저 만든 독립 구현 `fw/isp_fw/test_host/v9_ref.py`와 STAT / NONSTAT expected 168개 파일이 byte 단위로 같아서 `v9_ref.py`는 지웠다. test 추가: 표준 설정 전체 slow == fast, 손 계산 규칙, c* = 0 page의 τ = ADAPTIVE τ, 기저선 drift, ROBUST range. `pytest host/tests` 58 PASS
+  - P3 `isp_accel.v`: BSUM (block 누적기 1개 + register 16), LSUM (뺄셈 + 절대값 8개, 누적기 4개), LOC table 4 × 16 × 17 bit, `LOC_IDX` / `LOC_DATA` / `LOC_SEL`. S3에서 그 word의 block과 L 5개를 register에 읽어 두고, S4는 d = y − L 뺄셈 하나만 더한다. 2 sample / clock, DONE latency 4 그대로. `tb_isp_accel` MODE 2 (testbench가 3.5 규칙을 Verilog로 따로 구현해 firmware 역할): `run_tb_isp_accel.sh` 56 / 56 PASS (ROBUST 24 run: k = 2 / 4 / 5 × 64 page, K = 1 drop, gap, misc. 기존 32 run 결과 그대로). RTL 결함 3개를 일부러 넣으면 (LOC_SEL 무시, LSUM 한 lane 누락, block 경계 틀림) 모두 FAIL
+  - 자원 (yosys `synth_xilinx` 추정, `isp_accel`만): LUT 1,163 → 2,861, FF 1,095 → 2,966, DSP 32 그대로, LUTRAM 17 그대로. XC7A100T 대비 +2.7 % LUT, +1.5 % FF. Vivado 숫자는 Step 6 재실행으로 확정
+  - P4: `tb_dmac_isp` ROBUST (page당 전송 3번, 두 번째와 세 번째는 tR 없이 1 word / clock) 22 / 22 PASS. `tb_soc_isp`는 HW_ISP ROBUST (k = 2 1 page, k = 4 4 page, K = 1 drop)를 기본으로 포함
+  - P5: `isp_v9.c` (후보, 선택, SW와 HW 공용), SW_ISP / HW_ISP ROBUST, DETECT mode 2. `test_host` 128 run PASS (ROBUST 58: 표준 56 + K = 1 drop 2, page별 cand 포함). 임시 `v9_draft.h`는 지웠다 (상수는 `isp_defs.h`)
+  - P6: `--mode ROBUST`, E3 (ROBUST 표준 설정 + drop vector), E4 (ROBUST k = 4), E5 `--mode ROBUST` (`E5_k_sweep_ROBUST.csv`), E9 / E10 (ROBUST 행), `exp S1` (board 없이 Golden, `--port`면 HW_ISP), `plots S1`, fake device. ROBUST의 c_sw, c_fw는 ADAPTIVE / FIXED fit과 따로 잡는다
+  - 실제 core SoC (Verilator, real core + `isp_fw` + V9 accelerator): HW_ISP ROBUST bit-exact. t_proc (4 pages, STAT): FIXED 14,994, ADAPTIVE 19,378, ROBUST 34,659 cycle → page당 3,749 / 4,845 / 8,665. ROBUST − ADAPTIVE = pass 1개 1,024 + firmware 약 2,800 (BSUM 16 read, 후보 계산, LOC 64 write, LSUM 5 read). page당 UART 시간 (HOST 4 KB ≈ 355 ms)에 비하면 0.1 % 아래
+  - detection (Golden, k = 4): STAT F1 ADAPTIVE 0.917 / ROBUST 0.905, NONSTAT 0.831 / 0.822. STAT + 기저선 (k = 4): DC +3000 0.00 → 0.89, sine 3000 (주기 8192) 0.00 → 0.74, ramp −4000…+4000 0.08 → 0.91. 고른 후보: DC는 page, 빠른 sine은 128
+- 남은 일:
+  - HJJ: 위 1–7 대조, PR review, `00` 주장 조건 (Q10), `tmp/realdata` script → `host/realdata/` (`vectors/<name>/`에 I8 3절 형식으로 쓰기, S1)
+  - LJH: Vivado (timing 50 MHz, utilization) + bitstream, board `soc_selftest` T8d, `isp.run detect --mode ROBUST` 세 exec bit-exact, E3 ROBUST (board)
+  - 같이: S1 결과 (`exp S1`, `fig_S1`)를 proposal slide에
 - 결정:

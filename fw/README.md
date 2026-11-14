@@ -70,6 +70,21 @@ P03 core (원래 P03 SoC 포함)에는 **taken branch / `jal` / `jalr` 바로 �
 | HOST | flash page를 AHB로 읽어 buffer에 (첫 load에서 tR) → RAW(j) | 읽기는 frame 함수 밖이라 t_tx에 안 들어감 |
 | SW_ISP | page 읽기 → `sw_detect_page` (y 한 번 계산해 SUM과 detect에 재사용) → EVENTS(j) (n ≥ 1) | 마지막 page는 flush 포함해 한 번 |
 | HW_ISP | `hw_detect_page`: [ADAPTIVE] ARM_STATS + DMA + DONE + `tau_from_sum(SUM, K)` → TAU → ARM_DETECT + DMA + DONE → pop all → [마지막] FLUSH + pop → EVENTS(j) | timeout 1,000,000 cycle → ERR HW_TIMEOUT (END 없음) |
+| SW_ISP, ROBUST | y → block 합 16개 → `v9_locations` → S_c 4개 한 번에 (S_0 = SUM) → c* → `tau_from_sum(S_c*, K)` → d = y − L_c*[b]로 event | `SPEC/02-algorithm.md` 3.5 |
+| HW_ISP, ROBUST | ARM_STATS + DMA → `BSUM` 16개 → `v9_locations` → `LOC_DATA` 64번 → ARM_STATS + DMA → `LSUM` 5개 → c*, τ → `LOC_SEL`, TAU → ARM_DETECT + DMA → pop | I2 4절. tR은 첫 DMA에만 |
+
+### ROBUST (V9) — `SPEC/02-algorithm.md` 3.5, `SPEC/QUESTIONS.md` Q13
+
+HJJ의 Q10 V9를 Q13의 bit-exact 규칙으로 구현한 것이다 (branch `ljh-v9`, HJJ review 후 `main`).
+
+| 파일 | 내용 |
+|---|---|
+| `isp_fw/isp_v9.c/.h` | 후보 위치 (`v9_locations`: 512 / 256 / 128 block의 guard 이웃 중앙값, page 중앙값)와 선택 (`v9_select`). SW_ISP와 HW_ISP가 같은 함수를 쓴다 (`tau_from_sum`처럼). 상수는 `isp_defs.h` (`ISP_MODE_ROBUST`, `ISP_V9_*`, `ISP_ACCEL_BSUM0` …) |
+| `isp_fw/test_host/test_isp_sw.c` | ROBUST 표준 설정 56 run + K = 1 drop 2 run, page별 cand까지 Golden expected와 비교. 규칙 손 계산 값 (`test_golden.py`와 같은 숫자) |
+
+- 나눗셈, `mulh` 없음 (`check_image.py` 통과). 중앙값은 2–4개는 합 − 최소 − 최대, 16개는 삽입 정렬
+- 비용 (실제 core, simulation): SW_ISP ROBUST ≈ 178 cycle / sample (ADAPTIVE 146). HW_ISP t_proc (STAT 4 pages): FIXED 3,749 / ADAPTIVE 4,845 / ROBUST 8,665 cycle per page. ROBUST − ADAPTIVE = pass 1개 (1,024) + firmware 약 2,800 (`BSUM` 16 read, `v9_locations`, `LOC_DATA` 64 write, `LSUM` read, 선택)
+- `fw/baseline_sw`는 `-DISP_SW_NO_ROBUST`로 build한다 (MS1 baseline에는 V9 code가 없다)
 
 - `t_dev`: `COUNTER_RST` (검사 통과 직후) → END 직전 read
 - `t_tx`: `frame_begin` (read) → `frame_end` (UART가 마지막 bit까지 다 보낸 뒤 read)의 합. UART status는 register를 한 번 거친 값이라 "두 번 연속 tx ready"를 끝으로 본다

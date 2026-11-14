@@ -47,8 +47,8 @@ P03 SoC를 이 repo로 가져오고, DMAC를 확장하고, Flash와 Accel을 연
 
 ## Done when
 
-- `tb_dmac_isp`: flash에 `samples.memh` 적재 → Accel ARM → DMAC page 전송 (PSEL = 1)에서 첫 page는 `TR_CYCLES` 늦게 시작, 같은 page 두 번째 전송은 지연 없이 1 word / clock, Accel SUM과 event가 expected와 같음
-- `tb_soc_isp`: firmware가 HW_ISP DETECT를 실행하고 testbench가 UART로 받은 EVENTS / END가 expected와 같음 (npages = 1과 4). **HW_ISP end-to-end 검증의 책임은 P4** (P5 T5.4는 이 test의 입력인 firmware를 제공)
+- `tb_dmac_isp`: flash에 `samples.memh` 적재 → Accel ARM → DMAC page 전송 (PSEL = 1)에서 첫 page는 `TR_CYCLES` 늦게 시작, 같은 page 두 번째 전송은 지연 없이 1 word / clock, Accel SUM과 event가 expected와 같음. ROBUST는 page당 전송 3번 (tR은 첫 번째만), `BSUM`, `LSUM`, c*도 expected와 같음
+- `tb_soc_isp`: firmware가 HW_ISP DETECT를 실행하고 testbench가 UART로 받은 EVENTS / END가 expected와 같음 (npages = 1과 4, FIXED / ADAPTIVE / ROBUST). **HW_ISP end-to-end 검증의 책임은 P4** (P5 T5.4는 이 test의 입력인 firmware를 제공)
 - P03 regression (`tb/mine`의 sorter / DMA test) 통과
 - 50 MHz timing met, BRAM / DSP 사용량을 `hw/REPORT.md`에 기록
 - board에서 P03 sorter 예제와 HW_ISP DETECT (STAT, k = 4)가 동작

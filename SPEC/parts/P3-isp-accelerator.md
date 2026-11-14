@@ -61,6 +61,7 @@ DMAC에서 오는 sample stream (2 sample / clock)을 받아 `02-algorithm.md`�
 | T3.3 | 비교, merge, FIFO, DROP, FLUSH, POP | MS3 | T3.2 |
 | T3.4 | CSR AHB slave (I2 register map) | MS3 | T3.2 |
 | T3.5 | `tb_isp_accel` | MS3 | T3.3, T3.4, T1.3 |
+| T3.6 | ROBUST (V9, I2 `BSUM`, `LSUM`, `LOC_*`): block 합, 후보별 잔차 합, LOC table, d = y − L로 비교. `tb_isp_accel` MODE 2. **Q13: LJH가 구현, HJJ가 review** | MS3 | T3.5, T1.8 |
 
 ## Done when (`tb_isp_accel` 통과)
 
@@ -73,3 +74,4 @@ DMAC에서 오는 sample stream (2 sample / clock)을 받아 `02-algorithm.md`�
 - 마지막 word 뒤 32 cycle 안에 DONE
 - BUSY 중 TAU / COEF 쓰기와 POP이 무시됨, EVCNT ≠ 0일 때 ARM_DETECT / FLUSH가 무시됨, CTRL에 bit 2개를 쓰면 아무 일도 없음
 - `CTRL = POP` 직후의 `lw EVCNT`가 줄어든 값을 읽음 (`01-conventions` 5절)
+- ROBUST (T3.6): STAT, NONSTAT × ROBUST k = 2.0 / 4.0 / 5.0 × npages = 64 (gap 있음 / 없음)와 K = 1 (drop)에서 page별 `BSUM` = `_blocks.csv`, `LSUM` = s0 … s4, testbench가 3.5 규칙으로 계산한 c* = cand, event와 `DROP`이 expected와 같다. `LOC_*` 쓰기가 BUSY 중 무시되고, `LOC_SEL`은 0..4만 받고, RESET이 `LOC_IDX`, `LOC_SEL`, `BSUM`, `LSUM`을 0으로 만든다. FIXED / ADAPTIVE 결과와 DONE latency는 그대로

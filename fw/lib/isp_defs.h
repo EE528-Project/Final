@@ -21,6 +21,12 @@
 #define ISP_FILTER_DELAY             15  /* pulse start -> filter peak (NTAPS - 1) */
 #define ISP_MATCH_TOL                8  /* position tolerance in evaluation */
 
+/* ---- ROBUST mode, V9 (02-algorithm 3.5) */
+#define ISP_V9_BLK_LOG2              7  /* 128-sample blocks */
+#define ISP_V9_NBLK                  16  /* blocks per page */
+#define ISP_V9_NCAND                 5  /* location candidates c = 0..4 */
+#define ISP_V9_NTAB                  64  /* LOC table entries, c = 1..4 (c = 0 is 0) */
+
 /* ---- Address map (01-conventions 4.2) */
 #define ISP_ADDR_MEM                 0x10000000u  /* main memory (M1), 64 KB */
 #define ISP_ADDR_FLASH               0x20000000u  /* flash emulator (M9), 256 KB */
@@ -62,6 +68,7 @@
 #define ISP_EXEC_HW_ISP              2
 #define ISP_MODE_FIXED               0
 #define ISP_MODE_ADAPTIVE            1
+#define ISP_MODE_ROBUST              2  /* V9 (02-algorithm 3.5) */
 #define ISP_DETECT_PAYLOAD_BYTES     12
 #define ISP_END_PAYLOAD_BYTES        20
 #define ISP_RW_MAX_BYTES             4096  /* max WRITE data / READ nbytes */
@@ -80,6 +87,11 @@
 #define ISP_ACCEL_DROP               0x0000001Cu  /* R: dropped since RESET */
 #define ISP_ACCEL_NSAMP              0x00000020u  /* R: committed sample count */
 #define ISP_ACCEL_COEF0              0x00000040u  /* R/W: COEF[i] at 0x40 + 4i */
+#define ISP_ACCEL_BSUM0              0x00000080u  /* R: BSUM[b] at 0x80 + 4b, b = 0..15 */
+#define ISP_ACCEL_LSUM0              0x000000C0u  /* R: LSUM[c] at 0xC0 + 4c, c = 0..4 */
+#define ISP_ACCEL_LOC_IDX            0x000000D4u  /* R/W: LOC table index 16*(c-1) + b */
+#define ISP_ACCEL_LOC_DATA           0x000000D8u  /* W: L_c[b] at LOC_IDX, then LOC_IDX + 1 */
+#define ISP_ACCEL_LOC_SEL            0x000000DCu  /* R/W: candidate used by DETECT (RESET 0) */
 #define ISP_ACCEL_CTRL_RESET         0x00000001u  /* CTRL bit0 */
 #define ISP_ACCEL_CTRL_ARM_STATS     0x00000002u  /* CTRL bit1 */
 #define ISP_ACCEL_CTRL_ARM_DETECT    0x00000004u  /* CTRL bit2 */
