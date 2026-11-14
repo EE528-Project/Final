@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # P4 T4.5 runner (iverilog / vvp): DMAC + flash_emu + isp_accel vs Golden vectors.
 #   hw/tb/isp/run_tb_dmac_isp.sh          standard set (both data sets)
-#   hw/tb/isp/run_tb_dmac_isp.sh one STAT 1 1283 4      single run (MODE 1=ADAPTIVE, 0=FIXED)
+#   hw/tb/isp/run_tb_dmac_isp.sh one STAT 1 1283 4      single run (MODE 1=ADAPTIVE, 0=FIXED, 2=ROBUST)
 # Needs vectors: cd host && python -m isp.gen && python -m isp.golden --all
 set -u
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -33,6 +33,9 @@ one) run "$2" "$3" "$4" "$5" ;;
         run $S 0 0    1
         run $S 1 1283 1
         run $S 1 642  4
+        run $S 2 1283 64        # ROBUST (V9): 3 transfers per page, tR only on the first
+        run $S 2 642  4
+        run $S 2 1    4         # ROBUST K = 1: drop path
     done ;;
 esac
 echo "TOTAL: $NPASS PASS, $NFAIL FAIL"

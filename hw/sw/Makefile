@@ -26,7 +26,7 @@ LDFLAGS := $(ARCH) -nostdlib -nostartfiles -static -Wl,--no-relax -T $(ISPFW)/is
 PROGS   ?= p03_dmasort soc_selftest
 COMMON  := start uart ascii
 # extra objects per program
-EXTRA_soc_selftest := isp_sw isp_hw
+EXTRA_soc_selftest := isp_sw isp_hw isp_v9
 
 all: $(PROGS:%=build/%.hex)
 
@@ -42,6 +42,8 @@ build/ascii.s: $(LIB)/ascii.c | build
 build/isp_sw.s: $(ISPFW)/isp_sw.c $(ISPFW)/isp_sw.h | build
 	$(CC) $(CFLAGS) -S $< -o $@
 build/isp_hw.s: $(ISPFW)/isp_hw.c $(ISPFW)/isp_hw.h | build
+	$(CC) $(CFLAGS) -S $< -o $@
+build/isp_v9.s: $(ISPFW)/isp_v9.c $(ISPFW)/isp_v9.h | build
 	$(CC) $(CFLAGS) -S $< -o $@
 build/%.s: %.c | build
 	$(CC) $(CFLAGS) -S $< -o $@

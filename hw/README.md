@@ -126,16 +126,18 @@ taken branch / `jal` / `jalr` 바로 다음 word가 core에서 곱셈으로 deco
 | Test | 명령 (repo root) | 내용 | 결과 (이 환경) |
 |---|---|---|---|
 | P2 flash | `bash hw/tb/isp/run_tb_flash_emu.sh` | P2 Done when | 18 / 18 PASS |
-| P3 accel | `bash hw/tb/isp/run_tb_isp_accel.sh` | P3 Done when | 32 / 32 PASS |
+| P3 accel | `bash hw/tb/isp/run_tb_isp_accel.sh` | P3 Done when (+ ROBUST, T3.6: BSUM, LSUM, cand, events, LOC_* rules) | 56 / 56 PASS (ROBUST 24) |
 | **T4.4** P03 regression | `bash hw/tb/mine/run_p03.sh` | DMAC unit (tR, rdy, PSEL, FLASH_CTRL, random rdy), AHB sorter + DMA on flash | PASS |
-| **T4.5** DMAC + flash + accel | `bash hw/tb/isp/run_tb_dmac_isp.sh` | 첫 page TR_CYCLES 늦게 시작, 두 번째 전송 1 word/clock, SUM / event / DROP = expected | 16 / 16 PASS |
-| **T4.6** SoC end-to-end | `bash hw/sim/verilator/build.sh && bash hw/sim/verilator/run.sh` | 실제 core + firmware, UART로 I1: HW_ISP npages 1, 4 (+ SW_ISP, HOST, WRITE/READ, 모든 ERR), T5.0 baseline, `hw/sw` 두 program | ALL PASS |
-| board 전 확인 | `hw/sw/build/soc_selftest.hex` | tR, close_pages, DMA, CSR, HW_ISP == SW_ISP | RESULT: PASS (sim) |
+| **T4.5** DMAC + flash + accel | `bash hw/tb/isp/run_tb_dmac_isp.sh` | 첫 page TR_CYCLES 늦게 시작, 두 번째 (ROBUST는 세 번째도) 전송 1 word/clock, SUM / event / DROP = expected. ROBUST: BSUM, LSUM, cand | 22 / 22 PASS (ROBUST 6) |
+| **T4.6** SoC end-to-end | `bash hw/sim/verilator/build.sh && bash hw/sim/verilator/run.sh` | 실제 core + firmware, UART로 I1: HW_ISP npages 1, 4 (FIXED, ADAPTIVE, ROBUST) (+ SW_ISP 세 mode, HOST, WRITE/READ, 모든 ERR), T5.0 baseline, `hw/sw` 두 program | ALL PASS |
+| board 전 확인 | `hw/sw/build/soc_selftest.hex` | tR, close_pages, DMA, CSR, HW_ISP == SW_ISP (FIXED, ADAPTIVE, ROBUST = T8d. V9 register가 없는 옛 bitstream이면 T8d만 SKIP) | RESULT: PASS (sim) |
+| ROBUST (V9, `SPEC/02-algorithm.md` 3.5, Q13) | `tb_soc_isp` 기본 set에 HW_ISP ROBUST (k = 2 1 page, k = 4 4 pages). `+V9=1`: quick run에도 SW_ISP ROBUST와 HW_ISP ROBUST K = 1 drop (`+FULL`에는 포함) | expected (Golden)와 bit-exact. DETECT mode 오류 검사는 mode 3과 "ROBUST K 0" | PASS (STAT, NONSTAT) |
 | PC UART가 조금 빠름 / 느림 | `run.sh`의 `tb_soc_isp_pc` (500 kbaud = 100 clk/bit, `+PCPPM=2000` / `-20000`) | PC 쪽 bit 시간이 0.2 % 짧거나 2 % 길고 byte가 붙어서 온다 (board의 FTDI 상황). 고치기 전 receiver는 PING부터 `a5 40 00`으로 깨져 timeout (board와 같은 증상), 고친 뒤 PASS | ALL PASS (+2 %, +FULL도 PASS) |
 | board 경로 (BIOS) | `run.sh`의 마지막 test (`tb_soc_bios`) | 진짜 BIOS (`TEST_BIOS` = 0)가 921600 baud UART로 `p03_dmasort`를 받아 memory 비교 후 실행 | LOAD OK, RESULT: PASS |
 
-- `tb_soc_isp` plusargs: `+VDIR=vectors +SET=STAT +TAUF=1109 [+FULL=1] [+HEX=...] [+BASELINE=1] [+DBG=1] [+TRACE=<cycle>]`
-- xsim: `create_project.tcl`이 sim top = `tb_soc_isp`, plusarg (absolute path)를 넣어 둔다 (`+HEX` = `fw/isp_fw/build/isp_fw.hex`이므로 firmware를 먼저 build). 실제 core netlist (unisim primitive)를 simulation하므로 Verilator보다 느리다 (Done when set = 234,515 cycle, Verilator 4초). 다른 testbench는 Simulation Sources에서 top을 바꿔서 돌린다
+- `tb_soc_isp` plusargs: `+VDIR=vectors +SET=STAT +TAUF=1109 [+FULL=1] [+V9=1] [+HEX=...] [+BASELINE=1] [+DBG=1] [+TRACE=<cycle>]`
+- P3 / P4 bench의 ROBUST 한 run: `bash hw/tb/isp/run_tb_isp_accel.sh one STAT 2 1283 64`, `bash hw/tb/isp/run_tb_dmac_isp.sh one STAT 2 1283 4` (MODE 2 = ROBUST). xsim에서는 `+MODE=2 +P=1283 +NPAGES=4`
+- xsim: `create_project.tcl`이 sim top = `tb_soc_isp`, plusarg (absolute path)를 넣어 둔다 (`+HEX` = `fw/isp_fw/build/isp_fw.hex`이므로 firmware를 먼저 build). 실제 core netlist (unisim primitive)를 simulation하므로 Verilator보다 느리다 (Done when set = 292,707 cycle (HW_ISP ROBUST 포함), Verilator 약 8초). 다른 testbench는 Simulation Sources에서 top을 바꿔서 돌린다
 - testbench reset은 200 ns 이상 유지한다 (xsim `glbl` GSR 100 ns 동안 core FDRE가 멈춰 있으므로)
 - Verilator flow는 core netlist를 yosys로 한 번 flatten해서 쓴다 (`prims_vl.v` = Xilinx primitive의 간단한 model)
 - 확인에 쓴 tool: Icarus Verilog 12.0, Verilator 5.020, Yosys 0.33, xPack `riscv-none-embed-gcc` 8.3.0-2.3, Python 3.13. 전체 SoC flow (`build.sh` + `run.sh`) 약 6분

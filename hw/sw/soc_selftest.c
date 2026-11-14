@@ -5,7 +5,9 @@
  *   T2 flash AHB word / half / byte writes T7 accelerator CSR (I2) basics
  *   T3 flash tR on a new page (AHB, I6)    T8 HW_ISP == SW_ISP on synthetic data
  *   T4 FLASH_CTRL.CLOSE_PAGES (I3)            (ADAPTIVE and FIXED, 4 pages,
- *   T5 AHB / DMA open pages independent       events, SUM, drop compared)
+ *   T5 AHB / DMA open pages independent       events, SUM, drop compared;
+ *                                             T8d ROBUST (V9, 02-algorithm 3.5): runs only
+ *                                             when the accelerator has LOC_SEL, else SKIP)
  *                                          T9 cycles per page HW vs SW
  *
  * Prints PASS / FAIL per test and "RESULT: PASS" at the end (115200 8N1).
@@ -94,7 +96,7 @@ static int32_t  ybuf[ISP_PAGE_SAMPLES];
 static sw_ctx_t sw;
 static hw_ctx_t hw;
 static isp_event_t hw_ev[NPG][ISP_MAX_EV_PAGE];
-static uint32_t hw_nev[NPG], hw_sum[NPG], hw_tau[NPG];
+static uint32_t hw_nev[NPG], hw_sum[NPG], hw_tau[NPG], hw_cand[NPG];
 
 /* compare HW and SW on pages PG_DATA.., returns 1 if identical */
 static int hw_vs_sw(int mode, uint16_t K, int32_t tau, uint32_t *t_hw, uint32_t *t_sw, uint32_t *nevt)
@@ -112,6 +114,7 @@ static int hw_vs_sw(int mode, uint16_t K, int32_t tau, uint32_t *t_hw, uint32_t 
         hw_nev[j] = hw.nev;
         hw_sum[j] = hw.sum;
         hw_tau[j] = hw.tau_used;
+        hw_cand[j] = hw.cand;
         for (e = 0; e < hw.nev; e++) hw_ev[j][e] = hw.ev[e];
     }
     *t_hw = CNT - t0;
@@ -125,8 +128,8 @@ static int hw_vs_sw(int mode, uint16_t K, int32_t tau, uint32_t *t_hw, uint32_t 
         for (i = 0; i < ISP_PAGE_WORDS; i++) xbuf[SW_XPAD / 2 + i] = src[i];
         sw_detect_page(x, j, &sw, j == NPG - 1);
         sw_carry(x);
-        if (sw.nev != hw_nev[j] || sw.tau_used != hw_tau[j] ||
-            (mode == ISP_MODE_ADAPTIVE && sw.sum != hw_sum[j]))
+        if (sw.nev != hw_nev[j] || sw.tau_used != hw_tau[j] || sw.cand != hw_cand[j] ||
+            (mode != ISP_MODE_FIXED && sw.sum != hw_sum[j]))
             ok = 0;
         for (e = 0; e < sw.nev && e < hw_nev[j]; e++)
             if (sw.ev[e].pos != hw_ev[j][e].pos || sw.ev[e].peak != hw_ev[j][e].peak)
@@ -226,6 +229,22 @@ int main(void)
         kv("FIXED tau=0: events (page limit 64)", ne);
         kv("  dropped", hw_drop());
         result("T8c HW_ISP == SW_ISP, FIXED tau=0 (FIFO limit / drop)", ok && hw_drop() > 0);
+
+        /* T8d ROBUST (V9): only if LOC_SEL exists (reads back what was written) */
+        ACC(ISP_ACCEL_LOC_SEL) = 3;
+        v = ACC(ISP_ACCEL_LOC_SEL);
+        ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_RESET;            /* LOC_SEL back to 0 */
+        if (v != 3) {
+            puts_("SKIP T8d HW_ISP == SW_ISP, ROBUST (accelerator without V9 registers)\r\n");
+        } else {
+            ok = hw_vs_sw(ISP_MODE_ROBUST, 1283, 0, &th, &ts, &ne);
+            kv("ROBUST K=1283: events", ne);
+            kv("  candidates, page 0 in bits 3:0", hw_cand[0] | hw_cand[1] << 4 |
+               hw_cand[2] << 8 | hw_cand[3] << 12);
+            kv("  HW cycles (4 pages)", th);
+            kv("  SW cycles (4 pages)", ts);
+            result("T8d HW_ISP == SW_ISP, ROBUST (events, S_c*, cand, tau, drop)", ok && ne > 0);
+        }
     }
 
     (void)v;
