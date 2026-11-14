@@ -4,7 +4,9 @@
  *   and compare with the Golden expected files (I8 3):
  *     expected_<MODE>_<P>_0_<N>.csv        page,pos,peak  (report order)
  *     expected_<MODE>_<P>_0_<N>_pages.csv  page,sum,tau,n_events,drop
- *   for every setting in I8 2 (+ the FIXED tau = 0 drop vectors).
+ *   for every setting in I8 2 (+ the FIXED tau = 0 and ROBUST K = 1 drop vectors).
+ *   ROBUST (V9, 02-algorithm 3.5): the pages file also has the chosen candidate
+ *   (cand), which is compared too.
  *
  *   make -C fw/isp_fw/test_host            (needs: cd host && python -m isp.gen
  *                                                      && python -m isp.golden --all)
@@ -15,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "isp_sw.h"
+#include "isp_v9.h"
 
 #define NSAMP (ISP_FLASH_PAGES * ISP_PAGE_SAMPLES)
 
@@ -66,8 +69,8 @@ static int run(const char *dir, const char *set, int mode, int P, int npages, in
 {
     char stem[128], fn[512], line[256];
     snprintf(stem, sizeof stem, "expected_%s_%c%d_0_%d",
-             mode == ISP_MODE_ADAPTIVE ? "ADAPTIVE" : "FIXED",
-             mode == ISP_MODE_ADAPTIVE ? 'K' : 'T', P, npages);
+             mode == ISP_MODE_ADAPTIVE ? "ADAPTIVE" : mode == ISP_MODE_ROBUST ? "ROBUST" : "FIXED",
+             mode == ISP_MODE_FIXED ? 'T' : 'K', P, npages);
 
     /* expected events */
     static row_t exp[16384];
@@ -85,14 +88,16 @@ static int run(const char *dir, const char *set, int mode, int P, int npages, in
     }
     fclose(f);
     /* expected per page */
-    long esum[64], etau[64], enev[64], edrop[64];
+    long esum[64], etau[64], enev[64], edrop[64], ecand[64];
     int np = 0;
     snprintf(fn, sizeof fn, "%s/%s/%s_pages.csv", dir, set, stem);
     f = fopen(fn, "r");
     if (!f || !fgets(line, sizeof line, f)) { printf("FAIL %s: no pages file\n", stem); return 1; }
     while (fgets(line, sizeof line, f) && np < 64) {
         long pg;
-        if (sscanf(line, "%ld,%ld,%ld,%ld,%ld", &pg, &esum[np], &etau[np], &enev[np], &edrop[np]) == 5)
+        ecand[np] = 0;                            /* ROBUST files: 6th column = cand */
+        if (sscanf(line, "%ld,%ld,%ld,%ld,%ld,%ld", &pg, &esum[np], &etau[np], &enev[np],
+                   &edrop[np], &ecand[np]) >= 5)
             np++;
     }
     fclose(f);
@@ -102,17 +107,19 @@ static int run(const char *dir, const char *set, int mode, int P, int npages, in
     int16_t *x = xbuf + SW_XPAD;
     int errors = 0, ei = 0;
     uint32_t drop_total = 0;
-    sw_begin(&c, coef, mode, (uint16_t)(mode == ISP_MODE_ADAPTIVE ? P : 0),
+    sw_begin(&c, coef, mode, (uint16_t)(mode == ISP_MODE_FIXED ? 0 : P),
              mode == ISP_MODE_FIXED ? P : 0, ybuf, xbuf);
     for (int j = 0; j < npages; j++) {
         memcpy(x, samples + (size_t)j * ISP_PAGE_SAMPLES, ISP_PAGE_BYTES);   /* "flash read" */
         sw_detect_page(x, (uint32_t)j, &c, j == npages - 1);
         sw_carry(x);
         if (c.sum != (uint32_t)esum[j] || c.tau_used != (uint32_t)etau[j] ||
-            c.nev != (uint32_t)enev[j] || c.drop != (uint32_t)edrop[j]) {
+            c.nev != (uint32_t)enev[j] || c.drop != (uint32_t)edrop[j] ||
+            c.cand != (uint32_t)ecand[j]) {
             if (errors++ < 5)
-                printf("  page %d: sum %u/%ld tau %u/%ld nev %u/%ld drop %u/%ld\n", j,
-                       c.sum, esum[j], c.tau_used, etau[j], c.nev, enev[j], c.drop, edrop[j]);
+                printf("  page %d: sum %u/%ld tau %u/%ld nev %u/%ld drop %u/%ld cand %u/%ld\n", j,
+                       c.sum, esum[j], c.tau_used, etau[j], c.nev, enev[j], c.drop, edrop[j],
+                       c.cand, ecand[j]);
         }
         for (uint32_t e = 0; e < c.nev; e++, ei++) {
             if (ei >= nexp || exp[ei].page != j || exp[ei].pos != c.ev[e].pos ||
@@ -147,10 +154,37 @@ int main(int argc, char **argv)
         }
         fails += run(dir, sets[s], ISP_MODE_FIXED, 0, 1, 0); runs++;
         fails += run(dir, sets[s], ISP_MODE_FIXED, 0, 4, 0); runs++;
+        for (int n = 0; n < 4; n++)                 /* ROBUST (V9, 02-algorithm 3.5) */
+            for (int k = 0; k < 7; k++, runs++)
+                fails += run(dir, sets[s], ISP_MODE_ROBUST, Ks[k], Ns[n], 0);
+        fails += run(dir, sets[s], ISP_MODE_ROBUST, 1, 1, 0); runs++;   /* drop path */
+        fails += run(dir, sets[s], ISP_MODE_ROBUST, 1, 4, 0); runs++;
+    }
+    /* v9_tables / v9_select spot checks (02-algorithm 3.5 rules, by hand; the same
+     * numbers as host/tests/test_golden.py test_robust_rules_by_hand):
+     * B = 128 * {16 means}; page median, guard medians at the edges and inside */
+    {
+        static const int32_t m[ISP_V9_NBLK] = {10, -20, 30, 40, -50, 60, 70, 80,
+                                               -90, 100, 110, 120, 130, -140, 150, 160};
+        int32_t B[ISP_V9_NBLK], L[ISP_V9_NCAND][ISP_V9_NBLK];
+        for (int b = 0; b < ISP_V9_NBLK; b++) B[b] = m[b] * 128;
+        v9_tables(B, L);
+        /* page: sorted 8th, 9th = 60, 70 -> 65. c4 b=0: neighbours {-20, 30} -> 5;
+         * b=1: {10, 30, 40} -> 30; b=5: {40, -50, 70, 80} -> (40 + 70) >> 1 = 55.
+         * c2 (512): means {(10-20+30+40)/4=15, (−50+60+70+80)/4=40, (−90+100+110+120)/4=60,
+         *                  (130-140+150+160)/4=75}; block 0: {40, 60} -> 50 */
+        static const uint32_t S1[ISP_V9_NCAND] = {5, 3, 3, 9, 4};
+        if (L[1][0] != 65 || L[4][0] != 5 || L[4][1] != 30 || L[4][5] != 55 ||
+            L[2][0] != 50 || L[0][7] != 0 || v9_select(S1) != 1) {
+            printf("FAIL v9 spot checks: page %d c4 %d %d %d c2 %d\n",
+                   L[1][0], L[4][0], L[4][1], L[4][5], L[2][0]);
+            fails++;
+        }
     }
     /* tau_from_sum spot checks against 02-algorithm 3.3 */
     if (tau_from_sum(417476, 1283) != 1017 || tau_from_sum(0, 1283) != 0 ||
-        tau_from_sum((1u << 27) - 1, 0xFFFF) != ((0xFFFFu * (((1u << 27) - 1) >> 11)) >> 8)) {
+        tau_from_sum((1u << 27) - 1, 0xFFFF) != ((0xFFFFu * (((1u << 27) - 1) >> 11)) >> 8) ||
+        tau_from_sum(2048u * 65534u, 0xFFFF) != (uint32_t)((0xFFFFull * 65534u) >> 8)) {
         printf("FAIL tau_from_sum spot checks\n");
         fails++;
     }

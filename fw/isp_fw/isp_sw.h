@@ -33,7 +33,7 @@ typedef struct {
 typedef struct {
     /* request settings */
     const int16_t *h;          /* h[0..NTAPS-1] (Q1.15) */
-    int       mode;            /* ISP_MODE_FIXED or ISP_MODE_ADAPTIVE */
+    int       mode;            /* ISP_MODE_FIXED, ISP_MODE_ADAPTIVE or ISP_MODE_ROBUST */
     uint16_t  K;               /* ADAPTIVE dial, Q8.8 */
     int32_t   tau;             /* FIXED threshold */
     int32_t  *y;               /* work buffer, PAGE_SAMPLES entries */
@@ -42,7 +42,8 @@ typedef struct {
     uint32_t  pos;
     int32_t   peak;
     /* results of the last page */
-    uint32_t  sum;             /* SUM_j = sum |y| over the page */
+    uint32_t  sum;             /* SUM_j = sum |y| over the page (ROBUST: S_c*) */
+    uint32_t  cand;            /* ROBUST: chosen location candidate c* (0..4), else 0 */
     uint32_t  tau_used;        /* tau_j */
     uint32_t  nev;             /* events reported for the page (incl. flush) */
     uint32_t  drop;            /* events dropped by the page limit (02-alg 4.3) */
@@ -57,7 +58,8 @@ void sw_begin(sw_ctx_t *c, const int16_t *h, int mode, uint16_t K, int32_t tau,
               int32_t *ybuf, int16_t *xbuf);
 
 /* one page (02-algorithm 5): y over the page, SUM, tau, events with the
- * page limit, and the flush when last != 0. Results in c->ev / nev / drop. */
+ * page limit, and the flush when last != 0. Results in c->ev / nev / drop.
+ * ROBUST (V9, 02-algorithm 3.5): location candidates, S_c, c*, tau from S_c*, events on y - L_c*. */
 void sw_detect_page(const int16_t *x, uint32_t j, sw_ctx_t *c, int last);
 
 /* after a page: keep its last 15 samples as the history of the next page */

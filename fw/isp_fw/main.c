@@ -208,8 +208,9 @@ static void cmd_detect(const uint8_t *p, uint16_t len)
         send_err(ISP_ERR_BAD_RANGE, ISP_OP_DETECT); return;
     }
     if (ex != ISP_EXEC_HOST) {                              /* HOST ignores them (I1 3) */
-        if ((mode != ISP_MODE_FIXED && mode != ISP_MODE_ADAPTIVE) ||
-            (mode == ISP_MODE_ADAPTIVE && K < 1) ||
+        if ((mode != ISP_MODE_FIXED && mode != ISP_MODE_ADAPTIVE &&
+             mode != ISP_MODE_ROBUST) ||                    /* ROBUST: V9 (02-alg 3.5) */
+            (mode != ISP_MODE_FIXED && K < 1) ||
             (mode == ISP_MODE_FIXED && tau < 0) ||
             !coef_valid) {
             send_err(ISP_ERR_BAD_PARAM, ISP_OP_DETECT); return;
