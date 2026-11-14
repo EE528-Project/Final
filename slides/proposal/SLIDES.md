@@ -34,6 +34,8 @@
 - 말하는 slide는 S02–S10, 합계 5:00. 장면 전환 여유가 없으므로 각자 리허설에서 몇 초씩 줄인다
 - 순서 근거: 배경 (LJH) → 문제와 해법 (HJJ) → 계획과 baseline (LJH). 원래 계획 `tmp/me/ppt_plan.txt`
 - 메시지 일관성: S05의 punchline과 S11의 요약은 같은 문장을 쓴다. S06–S08은 S05의 punchline을 순서대로 논증한다 (가정 → 원리 → 증거)
+- 용어: 본 발표에서 "adaptive threshold" = V9 하나로 통일한다. V9도 adaptive이며 (page마다 잡음 크기와 기저선을 맞춤), 지금 ADAPTIVE mode (V0, 기저선 0 가정)는 V9의 특수한 경우다. mode 이름 "ADAPTIVE"와 V0 vs V9 구분은 B3에서만 쓴다
+- pass 수: V9는 같은 page를 3번 읽는다 (tR은 한 번). "read twice"라고 쓰지 않는다 (`SPEC/00` abstract의 "read twice"는 ADAPTIVE 기준, 고칠지는 HJJ + LJH 합의)
 
 ## 2. 본 발표 slide
 
@@ -88,7 +90,7 @@
   ```
 - 식 (한 줄, 기호 정의 포함): τ = k · √(π/2) · (1/N) Σ |y − L|
   - τ: threshold, k: 사용자가 정하는 dial, y: filter 출력, L: 고른 기저선 (block별), N: page의 sample 수 (2048)
-- 말할 것: 정답 없이 잔차가 가장 작은 기저선을 고른다 (V0 = 기저선 0, V6 = 128 block은 특수한 경우), 같은 page를 다시 읽는 비용은 내부 bandwidth뿐
+- 말할 것: 정답 없이 잔차가 가장 작은 기저선을 고른다 (V0 = 기저선 0, V6 = 128 block은 특수한 경우). 같은 page를 3번 읽지만 tR은 한 번이고 나머지는 내부 bandwidth뿐
 - 재료: `SPEC/02-algorithm.md` 3.5, `SPEC/QUESTIONS.md` Q10
 - Done when: 식의 모든 기호가 slide에 정의돼 있고, 단계 3개가 hardware pass와 대응
 
@@ -140,9 +142,11 @@ B0 구분 slide에 아래 7개 제목을 나열한다. B1–B4를 먼저, B5–B
 - 보여줄 것: `host/realdata/figs/fig1_f1_10sets.png` (repo ROBUST로 다시 그림) + 구성 (real events 4: ECG, ECG + noise, Kepler × 2 / real noise + injected 6: NSTDB, EEG, seismic, audio, vibration, GW)
 - 말할 것: 지금 ADAPTIVE는 기저선 (잡음 평균 0 가정)에서 깨짐 (ECG 0.21, 지진파 0.59, GW 0.61) → V9가 고침
 
-### B4 Why Read the Same Page Twice? — HJJ
+### B4 Why Re-read the Same Page? — HJJ
 - 핵심 메시지 (초안): "Estimating τ from the previous page fails when noise changes."
-- 보여줄 것: 왼쪽 = 이전 page τ (noise가 바뀐 page에서 false alarm 약 700배), 오른쪽 = 같은 page 2-pass (page당 +1,024 cycle, 약 20 µs, tR 없음)
+- 보여줄 것: 왼쪽 = 이전 page τ (1 pass, noise가 바뀐 page에서 false alarm 약 700배), 오른쪽 = 같은 page를 다시 읽음 (tR은 처음 한 번, 2–3번째 읽기는 열린 page register에서)
+- 숫자 (page당, Verilator STAT 4 pages 평균): FIXED 1 pass 3,749 / ADAPTIVE 2 pass 4,845 / V9 3 pass 8,665 cycle. V9 추가분 = pass 1개 1,024 + firmware 약 2,800. page 하나 UART 시간 (약 355 ms) 대비 0.1 % 미만
+- 재료: `SPEC/QUESTIONS.md` Q13 (구현과 결과), `SPEC/02-algorithm.md` 3.5
 
 ### B5 Is the Prediction Right? — HJJ (시간 되면)
 - 핵심 메시지 (초안): "k sets accuracy and data movement; both are predicted."
