@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAVY = "1F3081"
 EQS = {
     # tau: threshold, k: dial, N: samples per page, y: filter output, L: chosen baseline
-    "tau": r"\tau \;=\; k\,\sqrt{\pi/2}\;\cdot\;\frac{1}{N}\sum_{n=1}^{N}\bigl|\,y[n]-L_{c^*}[n]\,\bigr|"
+    "tau": r"\tau \;=\; k\,\hat{\sigma},\qquad \hat{\sigma} \;=\; \sqrt{\pi/2}\;\cdot\;\frac{1}{N}\sum_{n=1}^{N}\bigl|\,y[n]-L_{c^*}[n]\,\bigr|"
            r"\qquad c^* \;=\; \arg\min_{c}\;\sum_{n=1}^{N}\bigl|\,y[n]-L_c[n]\,\bigr|",
     # h: matched-filter taps (16), h_zm: zero-mean taps
     "hzm": r"h_{\mathrm{zm}}[i] \;=\; h[i]-\frac{1}{16}\sum_{j=0}^{15}h[j]",
