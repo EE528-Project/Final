@@ -1,7 +1,7 @@
 """S08 dumbbell: best fixed tau (ground truth) vs PACT (= V9, ROBUST mode) with one k, 10 real data sets.
 
 Input : zm_vs_v9/oracle_fixed_k.json  (og = best fixed tau F1 chosen with truth, V9I = integer PACT,
-        FIXED = tau = k * std(y) over the whole trial, one global calibration, no truth)
+        V0 = zero-baseline rule = ADAPTIVE mode)
 Output: figs/fig_s08_dumbbell.png
 Usage : python realdata/plot_s08_dumbbell.py   (from host/)
 """
@@ -26,7 +26,7 @@ LABELS = {
 def main():
     d = json.load(open(os.path.join(HERE, "zm_vs_v9", "oracle_fixed_k.json")))
     keys = sorted(d, key=lambda s: int(s.split()[0]))
-    rows = [(LABELS[k.split()[0]], d[k]["og"], d[k]["V9I"][K], d[k]["FIXED"][K]) for k in keys]
+    rows = [(LABELS[k.split()[0]], d[k]["og"], d[k]["V9I"][K], d[k]["V0"][K]) for k in keys]
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 18})
     fig, ax = plt.subplots(figsize=(12.2, 4.6), dpi=200)
@@ -56,7 +56,7 @@ def main():
          plt.Line2D([], [], marker="o", ls="", ms=11, color=NAVY,
                     label=f"PACT, k = {K} for all"),
          plt.Line2D([], [], marker="o", ls="", ms=8, mfc="white", mec=ORANGE, mew=2,
-                    label="Fixed τ = k·σ of whole recording")]
+                    label="Zero-baseline rule, same k")]
     ax.legend(handles=h, loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=3, frameon=False,
               fontsize=17, handletextpad=0.3, columnspacing=1.0)
     fig.tight_layout()
@@ -64,7 +64,7 @@ def main():
     fig.savefig(out, bbox_inches="tight")
     n = len(rows)
     print(out)
-    print("mean bound %.3f  PACT %.3f  fixed %.3f  max gap %.3f" % (
+    print("mean bound %.3f  PACT %.3f  zero-baseline %.3f  max gap %.3f" % (
         sum(r[1] for r in rows) / n, sum(r[2] for r in rows) / n, sum(r[3] for r in rows) / n,
         max(r[1] - r[2] for r in rows)))
 
