@@ -221,3 +221,17 @@
   - 위 1–6이 bench10의 뜻과 같은가? 특히 5 (board는 종마다 trial 0)와 6 (k 범위 2 … 5)
   - Kepler truth의 x.5 반올림은 bench10과 창이 한 sample 다를 수 있다 (0.003 이내 영향). 괜찮은가?
 - 결정:
+
+## Q15 (2026-11-19, 주장/MS4, HJJ) [OPEN — LJH 합의]
+- 문서/절: `milestones.md` MS4, `00-claim-and-assumptions.md` 주장, slide S10 "Next bottleneck: the core (75 %) → accelerator"
+- 배경: proposal 뒤 연구실 선배 피드백 (`tmp/me/feedback/res-mylab.txt`). "firmware가 이미 byte를 205배 줄이고 65 ms에 끝나는데, HW ISP가 더 빠르다는 것만으로는 accelerator의 이유가 안 된다. firmware가 하면 원래 일 (SSD라면 FTL / host 요청)에 성능 저하나 경합이 생겨서 분리해야 한다는 논리가 필요하다"
+- 질문: MS4 "HW ISP가 Host, SW ISP보다 빠르다"를 주장으로 둘 것인가?
+- 제안: MS4 주장을 "HW ISP는 detection 동안 core 시간을 줄여 energy를 아끼고 core를 sampling / radio에 비워 둔다"로 바꾼다. 측정은 그대로 두고 (T_e2e, speedup = 결과), 주 지표로 core busy cycle (E10 `compute_fw_cycles`)을 추가한다. 지금 값: ROBUST 64 page firmware 23,117,020 vs HW ISP 194,587 cycle (약 119배). energy는 B12 datasheet 추정과 연결 (core cycle 3.6 mJ). 경합은 저속 sensor (ECG page 5.7 s 중 core 0.13 %)에서는 약하므로 "고속 sensor, bulk query에서"라는 조건을 붙인다
+- 결정:
+
+## Q16 (2026-11-19, 주장/motivation, HJJ) [OPEN — LJH 합의]
+- 문서/절: `00-claim-and-assumptions.md`, slide S02–S03, S10
+- 배경: 같은 피드백. "signal detection을 모르면 따라가기 어렵고, radio가 병목이라는 것은 알겠는데 실제로 무엇이 문제인지 (왜 적게 / 빨리 보내야 하는지)가 없다. S10 breakdown이 앞에 있어야 한다"
+- 질문: motivation 장면 (sensor 종류, sample rate, flash 크기, query 방식)과 손해 지표가 SPEC에 없다. 무엇으로 정하나?
+- 제안: 장면 하나로 정한다 = 착용형 ECG patch (raw를 flash에 하루 기록, 나중에 page 범위 + k로 query, BLE로 event만). 손해 지표는 energy (battery 수명)로 하고 B12 숫자를 "datasheet 추정" 조건과 함께 쓴다. 문제 증거는 S10 (a) 측정 (raw 전송 2.86 s 중 99.8 % radio)을 motivation 위치로 옮긴다. core 경합 예시는 고속 data (진동, 음향)로 따로 든다
+- 결정:
