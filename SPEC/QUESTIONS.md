@@ -222,16 +222,16 @@
   - Kepler truth의 x.5 반올림은 bench10과 창이 한 sample 다를 수 있다 (0.003 이내 영향). 괜찮은가?
 - 결정:
 
-## Q15 (2026-11-19, 주장/MS4, HJJ) [OPEN — LJH 합의]
+## Q15 (2026-11-19, 주장/MS4, HJJ) [OPEN — 합의됨, SPEC/00·milestones 반영 대기]
 - 문서/절: `milestones.md` MS4, `00-claim-and-assumptions.md` 주장, slide S10 "Next bottleneck: the core (75 %) → accelerator"
 - 배경: proposal 뒤 연구실 선배 피드백 (`tmp/me/feedback/res-mylab.txt`). "firmware가 이미 byte를 205배 줄이고 65 ms에 끝나는데, HW ISP가 더 빠르다는 것만으로는 accelerator의 이유가 안 된다. firmware가 하면 원래 일 (SSD라면 FTL / host 요청)에 성능 저하나 경합이 생겨서 분리해야 한다는 논리가 필요하다"
 - 질문: MS4 "HW ISP가 Host, SW ISP보다 빠르다"를 주장으로 둘 것인가?
 - 제안: MS4 주장을 "HW ISP는 detection 동안 core 시간을 줄여 energy를 아끼고 core를 sampling / radio에 비워 둔다"로 바꾼다. 측정은 그대로 두고 (T_e2e, speedup = 결과), 주 지표로 core busy cycle (E10 `compute_fw_cycles`)을 추가한다. 지금 값: ROBUST 64 page firmware 23,117,020 vs HW ISP 194,587 cycle (약 119배). energy는 B12 datasheet 추정과 연결 (core cycle 3.6 mJ). 경합은 저속 sensor (ECG page 5.7 s 중 core 0.13 %)에서는 약하므로 "고속 sensor, bulk query에서"라는 조건을 붙인다
-- 결정:
+- 결정: (2026-11-19, HJJ + LJH) 제안대로 하되 두 숫자를 구분한다. (1) **core가 하는 일** (E10 `compute_fw_cycles`, HW_ISP는 t_dev − tR − DMA − UART): firmware 361,203 vs HW_ISP 3,040 cycle/page, 약 119배. (2) **core가 깨어 있는 시간**: 지금 firmware는 DMA와 accelerator를 busy polling하므로 (`fw/isp_fw/isp_hw.c` `wait_dma_idle`, `wait_accel_done`) HW_ISP도 page당 8,612 cycle 깨어 있다 (약 42배). tR / DMA 동안 sleep하면 119배에 가까워진다고 조건을 붙인다. energy는 LJH 11/16 갱신값 (NAND 200 MB/s datasheet, 64 page: raw >= 30.7 mJ, firmware 4.4–4.7 mJ, in storage 0.86–1.18 mJ, raw 대비 >= 26배, datasheet 추정). 경합 조건: firmware page당 7.2 ms → ECG 360 Hz 0.13 %, 진동 12 kHz 약 4 %, 음향 44–48 kHz 16–17 %
 
-## Q16 (2026-11-19, 주장/motivation, HJJ) [OPEN — LJH 합의]
+## Q16 (2026-11-19, 주장/motivation, HJJ) [OPEN — 합의됨, SPEC/00 반영 대기]
 - 문서/절: `00-claim-and-assumptions.md`, slide S02–S03, S10
 - 배경: 같은 피드백. "signal detection을 모르면 따라가기 어렵고, radio가 병목이라는 것은 알겠는데 실제로 무엇이 문제인지 (왜 적게 / 빨리 보내야 하는지)가 없다. S10 breakdown이 앞에 있어야 한다"
 - 질문: motivation 장면 (sensor 종류, sample rate, flash 크기, query 방식)과 손해 지표가 SPEC에 없다. 무엇으로 정하나?
 - 제안: 장면 하나로 정한다 = 착용형 ECG patch (raw를 flash에 하루 기록, 나중에 page 범위 + k로 query, BLE로 event만). 손해 지표는 energy (battery 수명)로 하고 B12 숫자를 "datasheet 추정" 조건과 함께 쓴다. 문제 증거는 S10 (a) 측정 (raw 전송 2.86 s 중 99.8 % radio)을 motivation 위치로 옮긴다. core 경합 예시는 고속 data (진동, 음향)로 따로 든다
-- 결정:
+- 결정: (2026-11-19, HJJ + LJH) 제안대로. 장면 = 착용형 ECG patch 하루치 log (약 15,000 page, 62 MB). 손해는 "battery 수명 %" 대신 **query 한 번의 energy**와 **radio가 켜져 있는 시간**으로 말한다: raw 전송은 radio만 >= 7 J, BLE 700 kbit/s로 약 12분 (92 kbit/s면 약 90분), in storage 약 0.2–0.3 J, core 시간 firmware 약 110 s vs HW_ISP 약 2.6 s (64 page 값을 page 수로 늘린 추정). final deck에서 S10 (a) breakdown을 motivation 위치로 옮긴다
