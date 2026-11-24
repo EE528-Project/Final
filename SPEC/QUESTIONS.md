@@ -235,3 +235,44 @@
 - 질문: motivation 장면 (sensor 종류, sample rate, flash 크기, query 방식)과 손해 지표가 SPEC에 없다. 무엇으로 정하나?
 - 제안: 장면 하나로 정한다 = 착용형 ECG patch (raw를 flash에 하루 기록, 나중에 page 범위 + k로 query, BLE로 event만). 손해 지표는 energy (battery 수명)로 하고 B12 숫자를 "datasheet 추정" 조건과 함께 쓴다. 문제 증거는 S10 (a) 측정 (raw 전송 2.86 s 중 99.8 % radio)을 motivation 위치로 옮긴다. core 경합 예시는 고속 data (진동, 음향)로 따로 든다
 - 결정: (2026-11-19, HJJ + LJH) 제안대로. 장면 = 착용형 ECG patch 하루치 log (약 15,000 page, 62 MB). 손해는 "battery 수명 %" 대신 **query 한 번의 energy**와 **radio가 켜져 있는 시간**으로 말한다: raw 전송은 radio만 >= 7 J, BLE 700 kbit/s로 약 12분 (92 kbit/s면 약 90분), in storage 약 0.2–0.3 J, core 시간 firmware 약 110 s vs HW_ISP 약 2.6 s (64 page 값을 page 수로 늘린 추정). final deck에서 S10 (a) breakdown을 motivation 위치로 옮긴다
+
+## Q17 (2026-11-24, 논문, HJJ) [OPEN — LJH 상의]
+- 문서/절: `paper/esl_paper_overleaf/paper.tex` 전체 (구성, 그림, 표, 지표)
+- 배경: 11/24 이영주 교수님 면담 (HJJ, LJH 함께 들음) 피드백 "IEEE 스타일이 아니다". 아래는 HJJ가 정리한 것. 지금 초안은 문단 안에 숫자를 많이 넣은 서술형이고, 기여 번호 목록, 기존 연구 비교표, HW 지표 표가 약하다 (HJJ 추정, 확인 필요)
+- 질문: 원고를 어떤 기준으로 IEEE ESL 형식에 맞출 것인가?
+- 제안: 감이 아니라 근거로 정한다. (1) 최근 ESL letter 8–10편 (2023–2026, 저전력 sensor node / accelerator / near-memory / event detection)을 같은 표로 분석한다: 절 구성과 쪽수 배분, 기여 쓰는 방식, 그림 종류 (system, block, timing, 결과), 표 종류 (특히 기존 연구 비교표의 열), 지표와 단위, 평가 구성, 한계 위치 (2) 공통 pattern으로 새 outline을 만들어 합의한 뒤 (3) Q18, Q19 실험 결과가 나오면 다시 쓴다. 분석 결과는 `tmp/me/paper/esl-style-analysis.md`. 분석은 HJJ + LJH 나눠서 (11/27까지), 원고는 LJH, 그림 / 표는 HJJ
+- 결정:
+
+## Q18 (2026-11-24, 실험 S1/P6/논문, HJJ) [OPEN — LJH 상의]
+- 문서/절: `00-claim-and-assumptions.md` 증거, 실험 S1 (`host/realdata/bench10.py`, `write_vectors.py`), 논문 Setup / Accuracy, Table II
+- 배경: 11/24 면담 (HJJ, LJH 함께 들음) 피드백 "각 signal에 대해 SOTA와 비교하지 않아도 되는가?". 지금은 모든 detector가 같은 filter 출력을 쓰는 threshold 비교 (고정 τ, running, PACT)만 있고, signal 전용 검출기와의 비교가 없다. 10종 중 Kepler 2종, 중력파는 sensor node 신호가 아니다
+- 질문: (1) 평가 data를 어디까지로 할 것인가 (2) signal마다 무엇을 SOTA baseline으로, 어떤 지표로 비교할 것인가
+- 제안:
+  1. data를 sensor node 신호 7종으로 줄인다: ECG (MIT-BIH), ECG + 전극 잡음 (NSTDB), 전극 잡음 주입, scalp EEG, 지진, 환경 음향, 베어링 진동. Kepler PDCSAP / SAP, 중력파는 뺀다 (7종 결과는 이미 있음: PACT 0.76 vs 정답 고정 τ 0.81)
+  2. signal마다 sensor node에서 쓰는 기존 검출기를 문헌의 식과 문헌의 시간 상수 그대로 구현해 같은 data, 같은 채점으로 잰다: ECG = Pan-Tompkins 계열 (Se, +P, F1), EEG = line-length / 진폭 threshold, 지진 = STA/LTA, 음향 = 짧은 시간 energy, 진동 = RMS / kurtosis threshold. byte 쪽은 압축 (lossless, compressed sensing)과 비교
+  3. **주 비교 축은 정확도가 아니라 전력 / energy와 범용성이다** (11/24 HJJ 추가). 정확도만으로 비교하면 signal 전용 검출기가 이기는 칸이 생긴다 (예: ECG QRS). 그래서 비교표의 앞 열을 sensor node가 실제로 신경 쓰는 비용으로 둔다: query당 energy (mJ), sample당 energy, HW 비용 (LUT, FF, DSP, BRAM), 보내는 byte. 정확도 (F1)는 그 뒤에 두고, 이기지 못하는 칸도 숨기지 않는다
+     - **공정한 비교 조건:** 같은 platform에서 잰다. 전용 검출기를 같은 RISC-V core의 firmware로 돌려 core cycle → energy (지금 energy model과 같은 datasheet 값)로 바꾸고, 필요하면 같은 FPGA에 HW로도 올린다. 문헌의 전용 ASIC 전력 (맞춤 silicon, nW–µW 수준으로 보고됨)은 공정이 달라 직접 비교하지 않고 참고로만 적는다. 이 조건을 빼면 전력에서도 질 수 있다
+     - 열: query energy, sample당 energy, HW 비용, byte, F1, 필요한 상태 / 시간 상수, 저장된 log를 다시 물을 수 있나, 보낼 양을 예측하나, 다른 signal에 쓰려면 무엇을 바꾸나
+  4. **왜 범용 알고리즘인가, 특화 알고리즘으로는 왜 안 되나** (논문 Introduction / Related Work에 넣을 논증, 11/24 HJJ 추가):
+     - (a) **node 하나에 sensor가 여럿이다.** ECG patch에도 가속도 sensor가 있고, 산업용 node는 진동, 온도, 음향을 같이 잰다. 특화 검출기는 signal마다 따로 만들어야 해서 HW / firmware가 signal 수만큼 늘어난다. PACT는 같은 HW에서 filter 계수 16개 (SETCOEF)와 k만 바꿔 모든 signal을 처리한다
+     - (b) **질문이 나중에 정해진다.** 기록하고 나서 의사가 다른 기준으로, 엔지니어가 새 결함 모양으로 다시 묻는다. 특화 검출기는 질문 (무엇을 event로 볼지)을 설계할 때 silicon이나 firmware에 고정한다. 읽을 때 쓰는 범용 threshold만 같은 log에 다른 질문을 할 수 있다 (k = 2–5 일곱 번에 raw의 중앙값 4.1 %)
+     - (c) **storage 쪽에 넣으려면 작고 고정된 HW여야 한다.** flash 읽기 경로에 들어가는 HW는 signal마다 바꿀 수 없다. PACT는 accelerator 2,432 LUT, BRAM 0으로 작고, 바뀌는 부분은 계수와 k뿐이다. 특화 검출기 (미분, 제곱, 이동 적분, 적응형 이중 threshold, 또는 neural network)를 signal마다 넣으면 면적과 검증 부담이 커진다
+     - (d) **둘은 경쟁이 아니라 단계가 다르다.** PACT가 저장 장치에서 event page를 골라 radio byte를 줄이고, 정확한 판정이 필요하면 전용 검출기를 host (또는 그 page에만)에서 돌린다 (5번 2단 구조). 그래서 "PACT가 정확도에서 지는 signal"은 약점이 아니라 역할 분담으로 설명한다
+     - 한계도 같이 적는다: signal이 하나뿐이고 질문이 영원히 고정된 장비라면 특화 검출기가 맞다
+  5. 후보: PACT가 고른 page에만 전용 검출기를 host에서 돌리는 2단 구조. 결과를 보고 넣을지 정한다
+  6. 분담: baseline 검출기 구현은 LJH (firmware 검출기 경험), 채점, energy 환산, 표는 HJJ. 12/3까지
+- 결정:
+
+## Q19 (2026-11-24, 실험/P2/P6/논문, HJJ) [OPEN — LJH 상의]
+- 문서/절: `00-claim-and-assumptions.md` (page 안 잡음 steady 가정), `01-conventions.md` `PAGE_SAMPLES`, 논문 PACT 절, Energy 절, Table II
+- 배경: 11/24 면담 (HJJ, LJH 함께 들음) 피드백 "메모리에 align한 것과 안 한 것의 비교 (정량적 이득 분석). 1K, 2K, 4K, 8K 등 어디서 이득이 있는지 system 관점에서". 지금 논문은 창 = page (4 KB = 2,048 sample)의 이득을 주장만 하고 창 크기, align 여부를 독립 변수로 잰 적이 없다. running 128 / 2,048 (Table II)은 align 안 한 sliding 창의 한 예일 뿐이다
+- 질문: (1) 창 크기와 align 여부를 어떻게 정의하고 무엇으로 비교할 것인가 (2) 공통 상수 `PAGE_SAMPLES`와 RTL은 어떻게 할 것인가 (3) 실제 NAND가 여러 page를 동시에 읽을 수 있다면 창 > page인 경우를 어떻게 셀 것인가
+- 제안:
+  1. 용어: 창 = threshold를 정하려고 잡음과 기저선을 추정하는 구간. align = 창 경계가 flash page 경계와 같음
+  2. 축 A (align 상태에서 창 크기 = page 크기): W = 1, 2, 4, 8, 16 KB (512 … 8,192 sample). 기저선 block은 128 sample 고정, page당 block 수 = W / 128. 지표: F1 (Q18의 7종), 잡음 2배 직후 page의 false event, 보내는 byte, query energy, 한 page만 물었을 때 같은 답 비율
+  3. 축 B (같은 W에서 align vs 안 함): align (PACT, 창마다 tR 1번, RAM buffer 없음, 상태 없음) / 어긋난 고정 창 (offset W/2, 창마다 tR 2번 또는 W 크기 RAM buffer) / sliding running (상태와 시간 상수 필요). 같은 지표
+  4. 가설: 같은 W면 정확도는 비슷하고, align의 이득은 system 쪽 (tR 횟수, RAM buffer, 상태 없음 → energy와 면적)에 있다. 이것을 숫자로 보이는 것이 목표
+  5. 방법: algorithm은 Python (bench10 V9 float를 page 크기 인자로. golden과 0.004 이내 일치 확인됨), energy는 지금 논문의 datasheet model을 tR 횟수, page register 읽기, SRAM buffer, core cycle로 넓힌다. **`PAGE_SAMPLES`, `defs.py`, RTL은 바꾸지 않는다.** FPGA 재측정은 결과가 의미 있을 때만 따로 정한다
+  6. NAND 동작 확인 (datasheet, HJJ): tR 한 번 = plane 하나의 page 하나, multi-plane read (plane 2–4개 칩), cache read (다음 tR 겹치기), SPI NAND의 page 크기 (2 / 4 KB)와 plane 수, page register 반복 출력 (read from cache 반복) 가능 여부. 창 > page는 tR 2번 또는 multi-plane read로, 창 < page는 page register 일부 출력으로 센다
+  7. 분담: HJJ (P6). 11/30까지
+- 결정:
