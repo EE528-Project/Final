@@ -276,3 +276,10 @@
   6. NAND 동작 확인 (datasheet, HJJ): tR 한 번 = plane 하나의 page 하나, multi-plane read (plane 2–4개 칩), cache read (다음 tR 겹치기), SPI NAND의 page 크기 (2 / 4 KB)와 plane 수, page register 반복 출력 (read from cache 반복) 가능 여부. 창 > page는 tR 2번 또는 multi-plane read로, 창 < page는 page register 일부 출력으로 센다
   7. 분담: HJJ (P6). 11/30까지
 - 결정:
+
+## Q20 (2026-11-24, SPEC 연구 층, HJJ) [OPEN — LJH 합의]
+- 문서/절: `README.md`, `00-claim-and-assumptions.md`, `experiments.md`, `milestones.md` (v2), `archive/v1-1110/` (v1), `CHANGELOG.md`
+- 배경: Q17–Q19와 논문 방향 (범용 1단 검출을 read path로, `tmp/me/paper/paper-direction.md` v1, `paper.tex` v2 placeholder)에 맞춰 무엇을 주장하고 어떤 실험으로 보일지 SPEC에 고정할 필요가 있다. v1 연구 층은 F1, data 10종, speedup 중심이라 새 논문과 맞지 않는다
+- 질문: 연구 층을 v2로 바꾸고 v1을 archive하는 것에 동의하는가? 특히 (1) 주 지표 recall vs bytes와 운영점 규칙 bytes@R95 (2) 검출기 D1–D6의 parameter (3) X5의 2단 pipeline 정의 (A1 event만 / A2 event + raw 창) (4) 분담 (X4, X7은 LJH, 나머지 HJJ)과 날짜
+- 제안: 구현 층은 그대로 두고 연구 층만 v2로 바꾼다 (hjj branch에 제안으로 올림). 결과를 보기 전에 규칙을 고정하는 것이 목적이므로 합의 뒤 바꾸려면 `CHANGELOG.md`에 남긴다. 외부 관점 검토 (실험 설계 review)를 한 번 받은 뒤 반영한다
+- 결정:

@@ -1,28 +1,35 @@
-# Milestones (주장 단위)
+# Milestones (v2, 2026-11-24)
 
-> milestone = **"무엇을 보여줬나"** 하나 + 그 증거 하나. 내부 완료 목표 **12/5** (공식 final 12/16). Proposal PPT 마무리 11/14 (토), 발표 11/18.
->
-> **기준은 실제 data다 (`00` 0.0).** 모든 milestone의 주 증거는 실제 data 10종 (9개 출처, S1)에서 낸다. 합성 data (STAT, NONSTAT)는 잡음과 정답을 정확히 아는 **통제 실험**으로, 식이 맞는지와 구현이 같은지를 따로 확인하는 데만 쓴다. 통제 실험만으로 milestone을 완료하지 않는다.
+> **v2 제안 (HJJ, LJH 합의 전, Q20).** v1 (MS1–MS7, 2026-11-10)은 `archive/v1-1110/milestones.md`.
+> 두 줄로 나눈다: **수업 milestone** (날짜는 v1 그대로, 내용은 Q15 합의 반영)과 **논문 milestone** (ESL 투고용, 실험은 `experiments.md` v2).
 
-| ID | 주장 | 주 증거 (실제 data) | 통제 실험 (합성) | 실험 | 목표 |
-|---|---|---|---|---|---|
-| **MS1** | data movement가 bottleneck이다 | 10종의 전송량: HOST는 raw 전부, ISP는 event만 (종별 α). HOST 시간은 data와 무관 (raw 크기로 정해짐) | E1: STAT로 B_L, R_D,SW, R_H, T_host, T_SW-ISP 측정 (P03 board) | S1, E1 | **11/13** (PPT 11/14, proposal 11/18) |
-| **MS2** | 수식이 측정을 예측한다 | 시간 model이 10종 board 실행의 T_e2e를 event 수만으로 예측. false alarm 수는 같은 trial 앞 절반으로 1회 보정한 뒤 뒤 절반을 예측 | E2, E8, E10: Gaussian 잡음에서 식 그대로 (보정 없이) | S1, E2, E8, E10 | 11/13 초안, 12/5 확정 |
-| **MS3** | in-storage detection이 bit-exact로 동작한다 | 10종 board 실행 (종마다 trial 0, HW_ISP)이 Golden과 같다 | E3: STAT, NONSTAT × 표준 설정 × {SW_ISP, HW_ISP}, sim + board | S1, E3 | 11/28 |
-| **MS4** | HW ISP가 Host, SW ISP보다 빠르다 | 10종 board 실행의 T_e2e: HW_ISP vs HOST (raw), 종별 speedup | E4, E9: STAT 64 page, 세 실행 위치 × 세 방식 | S1, E4, E9 | 12/1 |
-| **MS5** | k 하나가 정확도와 전송량을 함께 정한다 | 10종에서 k sweep: 종별 F1 vs α (전송량) 곡선. 어느 종에서나 k가 같은 방향으로 둘을 바꾼다 | E5: STAT k sweep, 예측 곡선과 측정점 (Pareto front) | S1, E5 | 12/5 |
-| **MS5b** | 잡음이 바뀌어도 threshold가 따라간다 | 잡음이 시간에 따라 변하는 종 (NSTDB 잡음, 환경음)에서 ROBUST가 정답으로 고른 고정 τ보다 높다 | E6: NONSTAT 구간 (×1, ×2, ×0.5, ×1)별 P_FA,ev, FIXED vs ADAPTIVE | S1, E6 | 12/5 |
-| **MS6** | link가 빨라지면 ISP가 지는 구간이 있다 | 10종의 α 범위로 그린 예측 곡선 (B_L vs speedup). 측정점은 115200 baud의 10종 board 실행 | E7: STAT baud sweep (동작하는 baud만) | S1, E7 | 12/5 |
-| **MS7** | 실제 data에서 하나의 규칙 (ROBUST)과 k 하나로 작동한다 | dumbbell: 10종 F1, 정답을 보고 고른 고정 τ (상한) vs ROBUST (모든 종에 같은 k) vs ADAPTIVE. 기준선: 상한과 0.10 이내 | (없음: 정확도는 실제 data로만 주장) | S1 | 11/18 초안 (proposal), 12/5 확정 |
+## 1. 수업 milestone
 
-- 실제 data 10종: real events 4종 (ECG, ECG + 전극 잡음, Kepler 보정 / 원시)과 real noise + injected pulses 6종 (NSTDB 잡음, EEG, 지진파, 환경음, 진동, 중력파). 발표에서는 항상 이 구분을 함께 적는다
-- board 실행은 종마다 trial 0 (미리 정한 규칙, Q14). Golden은 259 trial 전부
-- MS1: SW ISP가 E1에서 지면 MS1 문장은 "SW is too slow to compute in-storage → HW is required"로 바뀐다
-- MS6: 높은 baud가 동작하지 않으면 측정점은 115200 하나 + 예측 곡선으로 보이고 그 사실을 slide에 적는다
-- MS7: k를 종마다 정답으로 고른 결과 (0.05 이내)는 참고로만 쓰고 "튜닝 없이"라고 하지 않는다 (`00` 적용 범위)
+| ID | 주장 | 증거 | 상태 | 날짜 |
+|---|---|---|---|---|
+| MS1 | radio (link)가 병목이다 | v1 E1, S1 (raw 전송 시간의 99.8 %가 radio) | 끝남 | 11/13 |
+| MS2 | 시간 model이 측정을 예측한다 | v1 E2, E8, E10, S1 | 끝남 (12/5 final 자료에서 재확인) | 12/5 |
+| MS3 | in-storage detection이 bit-exact로 동작한다 | v1 E3 (합성 256 / 256), S1 board (140 / 140) | 결과 있음, 자료 정리만 | 11/28 |
+| MS4 | **HW ISP는 core의 일을 줄여 energy를 아낀다** (Q15: "빠르다"가 아님) | v1 E10 (core 일 약 119배 감소, 깨어 있는 시간 약 42배), energy 추정 (≥ 26배), 속도는 결과로만 | Q15 합의, 자료 반영 필요 | 12/1 |
+| MS5 | k 하나가 recall과 보낸 byte를 함께 정한다 | v1 S1 k sweep + v2 X2 곡선 | X2로 갱신 | 12/5 |
+| MS5b | 잡음이 바뀌어도 threshold가 따라간다 | v1 E6 + v2 X2 step FA | X2로 갱신 | 12/5 |
+| MS6 | link가 빨라지면 이득이 사라지는 구간이 있다 | v1 E7 | 끝남 | 12/5 |
+| MS7 | sensor node 신호에서 1단으로 작동한다 | v2 X2 (7종), X5 (ECG 2단) | **새 지표로 다시** | 12/5 초안, 12/16 final |
+
+## 2. 논문 milestone (ESL)
+
+| ID | 내용 | 실험 | 날짜 |
+|---|---|---|---|
+| PM1 | 방향과 실험 규칙 고정 (이 SPEC v2 합의, Q20) | – | 11/25 |
+| PM2 | 근거 자료: NAND 동작, 2단 구조 문헌, data 목록과 split | X0a, X0b, X1 | 11/26 |
+| PM3 | 창 크기와 align 결과 (Fig. 4) | X3 | 11/30 |
+| PM4 | 1단 비교와 energy (Fig. 3, Table I) | X2, X4, X6, X7 | 12/3 |
+| PM5 | ECG 2단 (Table I 아래 두 행) | X5 | 12/6 |
+| PM6 | 원고 v2 완성 (placeholder 제거, 4쪽) | – | 12/10 |
+| PM7 | 교수님께 수정본 | – | 12월 중순 |
 
 ```
- 11/10 -- 11/13 -- 11/14 -- 11/18 ------- 11/28 ---- 12/1 ---- 12/5 ------- 12/16
-          MS1      PPT      proposal      MS3        MS4       MS5, MS5b    final
-          MS2 draft         MS7 draft                          MS6, MS2, MS7
+ 11/25 PM1 - 11/26 PM2 - 11/28 MS3 - 11/30 PM3 - 12/1 MS4 - 12/3 PM4 - 12/5 MS5-7 - 12/6 PM5 - 12/10 PM6 - 12/16 final
 ```
+
+- 수업 final 발표 (12/16)는 논문 v2와 같은 framing (범용 1단, read path)을 쓴다. slide는 영어

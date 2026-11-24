@@ -1,23 +1,32 @@
-# SPEC: Team 16 In-Storage Detection SoC
+# SPEC: Team 16 In-Storage Detection SoC (v2)
 
-> **이 폴더가 구현의 유일한 기준이다.** 사람도 Claude도 여기 적힌 대로 만든다. 코드와 이 문서가 다르면 **문서가 맞고 코드가 틀렸다** (문서가 틀렸으면 문서를 먼저 고친다 → `CHANGELOG.md`).
+> **이 폴더가 구현과 실험의 유일한 기준이다.** 코드와 이 문서가 다르면 문서가 맞고 코드가 틀렸다 (문서가 틀렸으면 문서를 먼저 고친다 → `CHANGELOG.md`).
+> **v2 (2026-11-24, 제안, Q20):** 11/24 교수님 피드백 뒤 연구 층 (주장, 실험, milestone)을 논문 v2에 맞춰 다시 썼다. 구현 층은 그대로다. v1 연구 층은 `archive/v1-1110/`.
 
-**Punchline:** *"One dial, k, sets both accuracy and data movement — and we can predict both before we run."*
+**Punchline:** *"Move the first-stage detector to the flash read path: each page calibrates itself, so any page range can be asked again with one knob."*
 
 ---
+
+## 두 층
+
+| 층 | 파일 | v2에서 |
+|---|---|---|
+| **연구 층** (무엇을 주장하고 어떻게 보이나) | `00-claim-and-assumptions.md`, `experiments.md`, `milestones.md` | **다시 씀** (v1은 `archive/v1-1110/`) |
+| **구현 층** (이미 만든 HW / firmware / golden의 정의) | `01-conventions.md`, `02-algorithm.md`, `03-architecture.md`, `interfaces/I1`–`I8`, `parts/P1`–`P6` | **그대로** |
+
+- `02-algorithm.md` 6절 (평가)과 8절 (합성 data)은 v1 실험과 golden `evalm.py`의 정의로 남는다. v2 실험의 지표와 data는 `experiments.md` 1절이 정한다 (같은 맞춤 규칙을 쓴다)
 
 ## 읽는 순서
 
 | 순서 | 파일 | 내용 | 누가 꼭 읽나 |
 |---|---|---|---|
-| 1 | `00-claim-and-assumptions.md` | 주장, 가정 A1–A8, 논증 | 모두 |
-| 2 | `01-conventions.md` | 이름, 숫자 형식, address map, 폴더 구조, 공통 상수 | 모두 |
-| 3 | `02-algorithm.md` | **detection의 정의 (bit-exact)**, 평가 지표, data set | 모두 |
-| 4 | `03-architecture.md` | block, 실행 mode, 요청 하나의 동작 순서 | 모두 |
-| 5 | `interfaces/I1`–`I8` | block 사이 계약 | 자기 part가 쓰는 것 |
-| 6 | `parts/P1`–`P6` | part별 할 일, 파일, 완료 기준 | 자기 part |
-| 7 | `experiments.md` | 실험 E1–E10, 각 실험의 출력 | 실험 담당 |
-| 8 | `milestones.md` | MS1–MS7 (주장 단위, MS7 = 실제 data), 날짜 | 모두 |
+| 1 | `00-claim-and-assumptions.md` | 문제, 주장 C1–C9, 가정, 논증, 범위 | 모두 |
+| 2 | `experiments.md` | v2 실험 X0a–X7 (규칙 고정), energy model, 재사용하는 v1 결과 | 실험 담당 |
+| 3 | `milestones.md` | 수업 MS와 논문 PM | 모두 |
+| 4 | `01-conventions.md` | 이름, 숫자 형식, address map, 공통 상수 | 구현 |
+| 5 | `02-algorithm.md` | detection의 정의 (bit-exact) | 구현, 실험 |
+| 6 | `03-architecture.md` | block, 실행 mode, 요청 하나의 동작 | 구현 |
+| 7 | `interfaces/`, `parts/` | block 사이 계약, part별 할 일 | 자기 part |
 
 ## 우선순위 (모순이 있을 때)
 
@@ -29,24 +38,15 @@
 ## 규칙 요약 (자세히는 `../CLAUDE.md`)
 
 1. 자기 part의 파일만 고친다 (`OWNERS.md`)
-2. interface (`interfaces/`)와 공통 상수 (`01-conventions.md` 4절)는 **혼자 바꾸지 않는다.** 바꿔야 하면 `QUESTIONS.md`에 적고 멈춘다
-3. "완료" = part 문서의 **Done when** test가 통과
-4. P03의 기존 기능 (UART, counter, sorter, DMA)은 깨지면 안 된다
-
-## Part 한눈에
-
-| Part | 내용 | 주요 interface |
-|---|---|---|
-| P1 Golden | data 생성, bit-exact 정답 model, 평가, 예측 model | I7, I8 |
-| P2 Flash | Flash Emulator RTL (256 KB, page latency) | I4, I6 |
-| P3 Accel | ISP Accelerator RTL (FIR, threshold, event FIFO) | I2, I5 |
-| P4 SoC | DMAC 확장, SoC 통합, 합성 | I3, I4, I5, I6 |
-| P5 Firmware | RISC-V C: UART protocol, 세 mode 실행 | I1, I2, I3, I6 |
-| P6 Host | PC Python: protocol client, 실험 실행, 그래프 | I1, I8 |
+2. interface와 공통 상수는 혼자 바꾸지 않는다. 바꿔야 하면 `QUESTIONS.md`에 적고 멈춘다
+3. "완료" = part 문서의 Done when test, 실험은 `experiments.md`의 완료 조건
+4. 실험 규칙 (parameter, split, 운영점)은 결과를 보기 전에 고정하고, 바꾸면 `CHANGELOG.md`에 남긴다
+5. P03의 기존 기능은 깨지면 안 된다
 
 ## 상태
 
 | 항목 | 상태 |
 |---|---|
-| Spec | v1 draft (2026-11-10) — 팀 검토 전 |
-| Owner | 미정 → `PLAN/1110-task-assignment.xlsx`로 결정 후 `OWNERS.md`에 기록 |
+| 구현 층 | v1 (2026-11-10 이후 Q1–Q14 반영), 구현과 board 검증 끝남 |
+| 연구 층 | **v2 제안 (2026-11-24, HJJ), LJH 합의 대기 (Q20)** |
+| 논문 | `paper/esl_paper_overleaf/paper.tex` (v2 placeholder), 이전 원고 `paper_v1_1120.tex` |

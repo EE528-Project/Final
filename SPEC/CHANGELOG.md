@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v2 연구 층 제안 — 2026-11-24 (HJJ, LJH 합의 대기: Q20)
+
+- 11/24 교수님 피드백 (Q17–Q19)에 맞춰 연구 층을 다시 씀. v1 연구 층 4개 파일 (`00`, `experiments.md`, `milestones.md`, `README.md`)은 `archive/v1-1110/`로 옮김 (git mv)
+- `00`: 문제를 "범용 1단이 쓸 때 고정된다"로, 주장 C1–C9, 가정에 A7 (2단 구조), A10 (recall이 1단의 주 지표) 추가, A3을 창 크기 변수로, A4는 정확도 주장에서 뺌
+- `experiments.md`: v2 실험 X0a–X7 (NAND datasheet, 2단 문헌, data 7종과 split, 1단 비교, 창 크기 / align, 같은 platform energy, ECG 2단, 일관성, HW 분리). 검출기 D0–D6 parameter, knob grid, 운영점 규칙 (bytes@R95, split A로 고르고 B로 보고), energy model 식을 결과 전에 고정
+- `milestones.md`: 수업 MS1–MS7 (날짜 그대로, MS4는 Q15대로 energy) + 논문 PM1–PM7
+- 구현 층 (`01`, `02`, `03`, `interfaces/`, `parts/`)은 바꾸지 않음
+
 ## v1 draft — 2026-11-10
 
 - 최초 작성: claim/assumptions, conventions, algorithm (same-page 2-pass adaptive threshold), architecture, I1–I8, P1–P6, experiments E1–E10, milestones MS1–MS6
