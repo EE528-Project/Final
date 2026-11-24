@@ -283,3 +283,15 @@
 - 질문: 연구 층을 v2로 바꾸고 v1을 archive하는 것에 동의하는가? 특히 (1) 주 지표 recall vs bytes와 운영점 규칙 bytes@R95 (2) 검출기 D1–D6의 parameter (3) X5의 2단 pipeline 정의 (A1 event만 / A2 event + raw 창) (4) 분담 (X4, X7은 LJH, 나머지 HJJ)과 날짜
 - 제안: 구현 층은 그대로 두고 연구 층만 v2로 바꾼다 (hjj branch에 제안으로 올림). 결과를 보기 전에 규칙을 고정하는 것이 목적이므로 합의 뒤 바꾸려면 `CHANGELOG.md`에 남긴다. 외부 관점 검토 (실험 설계 review)를 한 번 받은 뒤 반영한다
 - 결정:
+
+## Q21 (2026-11-24, 주장/실험/논문, HJJ) [OPEN — LJH 상의]
+- 문서/절: `00` 0.0절과 A7, `experiments.md` 1.3절 (bytes), X5, `paper.tex` (Intro 2문단, Architecture, One Knob, Metrics)
+- 배경: 범용 1단 + 특화 2단 구조에서 2단은 1단이 radio로 보낸 것만 보고 판정한다 (radio 대역폭을 아끼려면 이 방식뿐). 그런데 v2 SPEC의 주 지표 bytes는 event 목록 (8 · M)만 세고, X5 A2는 raw 창 (256 B / event)을 받는다고 해서 서로 맞지 않았다. event 목록 (시각, 크기)만으로는 2단이 파형을 볼 수 없어 판정할 거리가 없다 (실제 예: 신경 implant는 spike 파형 조각을 보내 host에서 sorting, 지진망은 trigger 앞뒤 파형을 보내 위상 판독)
+- 질문: (1) node가 event마다 주변 raw 창 W2를 기본으로 보내고, 주 지표 bytes에 창을 포함하는 것에 동의하는가? (2) 2단은 host (폰, gateway, 서버)에서 돌아 node energy 예산 밖이고, low power가 필요한 것은 1단뿐이라는 논리를 논문과 SPEC에 명시하는 것에 동의하는가?
+- 제안:
+  1. bytes = 8 · M + 2 · (W2 = 128 sample 창의 합집합 sample 수). 창이 겹치면 합친 구간만. event 목록만 (8 · M)은 보조 열. 검출기마다 같은 규칙이라 같은 recall에서 후보를 적게 고르는 쪽이 이기는 비교 구도는 그대로다
+  2. 결과: event가 촘촘한 신호 (ECG, page당 약 7.3박동 → raw의 약 46 %)는 radio 이득이 작다. 이득은 드문 event (지진, 진동 고장, spike)에서 크다. ECG는 "byte vs 정확도 선택지"로 정직하게 보인다. raw가 flash에 남아 다른 k나 구간으로 다시 물을 수 있다는 점은 모든 신호에서 남는다
+  3. SOTA 비교 (Q18): 특화 SOTA 검출기는 경쟁 상대가 아니라 우리 뒤에 붙는 2단이 될 수 있다. 전력 비교는 1단끼리 (같은 platform), 최종 정확도는 "PACT + host SOTA" (X5)로 보인다. node energy = 1단 계산 + flash 읽기 + radio 송신, host 계산은 빠진다
+  4. 2단 지연 시간: 조기 경보처럼 즉시 판정이 필요한 경우 radio 왕복이 문제지만, 우리 대상 (저장 뒤 나중에 묻는 log)은 해당하지 않는다 (범위에 적음)
+  5. 반영 (hjj, 제안): `00` A7 / 0.0절, `experiments.md` 1.3절과 X5 주의, `CHANGELOG.md`, `paper.tex` 4곳. W2 값을 신호마다 정하는 것은 X1에서 고정
+- 결정:
