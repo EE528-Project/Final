@@ -1,0 +1,4 @@
+# LaTeX Workshop output: keep only the PDFs in git
+*
+!.gitignore
+!*.pdf
