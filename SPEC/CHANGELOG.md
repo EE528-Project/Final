@@ -2,6 +2,12 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v2 보완 — 2026-11-24 (HJJ, LJH 합의 대기: Q21)
+
+- `00` A7과 0.0절: node가 보내는 것은 event 목록 + event마다 주변 raw 창 W2 (2단이 파형을 봐야 판정), 2단은 host에서 돌아 node energy 예산 밖 (low power가 필요한 것은 1단뿐)
+- `experiments.md` 1.3절 bytes: 8 · M → 8 · M + raw 창 (W2 = 128 sample, 겹치면 합집합). event 목록만은 보조 열. X5 주의의 ECG byte 예상 30 % → 46 %로 계산 수정
+- 결과를 보기 전의 지표 변경이므로 규칙 고정 원칙에 맞음
+
 ## v2 연구 층 제안 — 2026-11-24 (HJJ, LJH 합의 대기: Q20)
 
 - 11/24 교수님 피드백 (Q17–Q19)에 맞춰 연구 층을 다시 씀. v1 연구 층 4개 파일 (`00`, `experiments.md`, `milestones.md`, `README.md`)은 `archive/v1-1110/`로 옮김 (git mv)

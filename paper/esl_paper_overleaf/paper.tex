@@ -69,7 +69,10 @@ ratio in seismic networks~\cite{allen1978}, an amplitude threshold at a multiple
 level in neural recording~\cite{quiroga2004}, a constant false-alarm rate (CFAR) detector in
 radar~\cite{rohling1983}, a wake-up threshold in a MEMS accelerometer~\TBD{cite}. A costly,
 signal-specific second stage then decides on what the first stage passed, such as a QRS
-detector~\cite{pan1985}. The first stage therefore sets how many bytes leave the node.
+detector~\cite{pan1985}. To decide, the second stage needs the waveform, so the node sends each
+candidate with the raw samples around it. The first stage therefore sets how many bytes leave
+the node. The second stage runs on the host, outside the node's energy budget, so it can be as
+heavy and signal-specific as the application needs; only the first stage must be low-power.
 
 % ---------------------------------------------------------------- Fig. 1
 \begin{figure}[!t]
@@ -123,7 +126,7 @@ beside the flash controller, two samples per clock (200\,MB/s~\cite{micron_nand}
 passing through the core. The accelerator applies a 16-tap matched filter,
 $y[n]=\bigl(\sum_{i=0}^{15}h[i]\,x[n-i]\bigr)\gg 15$, where $h$ is the template supplied by the
 host. The host also supplies the page range and $k$, and receives a list of events (position,
-peak).
+peak), each with a raw window of $W_2$ samples around it for the second stage.
 
 \begin{figure}[!t]
 \centering
@@ -157,7 +160,9 @@ arithmetic is integer, so the accelerator, the firmware and a host model agree b
 
 \subsection{One Knob}
 Because $\tau$ is a multiple of the page's own scale, $k$ fixes the per-sample exceedance
-probability on every page. With $M$ events the node sends $8M$ bytes plus a small header, and
+probability on every page. With $M$ events the node sends $M(8+2W_2)$ bytes plus a small header
+(an 8-byte record and a raw window of $W_2$ 16-bit samples per event; overlapping windows are
+merged), and
 $M$ follows a closed form in $k$ \TBD{keep Eq. (2) of paper.tex or move to text; space}. Lowering
 $k$ raises recall and bytes together; a host picks $k$ for a recall target or a byte budget.
 
@@ -190,7 +195,10 @@ its source \TBD{list}. For ECG we also compare complete pipelines with a QRS
 detector~\cite{pan1985} as the second stage.
 
 \emph{Metrics.} A first stage must not miss events, since the second stage removes false alarms
-but cannot recover a miss. We report recall against bytes sent, and precision, recall and F1 at
+but cannot recover a miss. Bytes sent include the raw window of each event ($W_2=128$ samples)
+\TBD{confirm $W_2$ per signal}, since the second stage needs it. Second-stage cost falls on the
+host and is not counted in node energy. We report recall against bytes sent, and precision,
+recall and F1 at
 \TBD{operating point}. An event is found if its peak lies within $\pm8$ samples of the truth
 ($\pm54$ for beats).
 

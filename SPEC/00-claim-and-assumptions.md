@@ -9,6 +9,7 @@
 - **대상:** flash에 raw를 기록하고 느린 radio (BLE, LoRa)로 일부만 보내는 저전력 sensor node. 착용형 ECG patch, 무선 진동 sensor, 지진 / 음향 관측 node
 - **실제 system의 구조:** 싼 **범용 1단 검출** (trigger)이 후보 event를 고르고, 비싼 **특화 2단 판정**이 그 후보만 본다 (지진 STA/LTA → 위상 판독, neural threshold → spike sorting, radar CFAR → 분류, MEMS wake-up → MCU 알고리즘). node 밖으로 나가는 byte는 1단이 정한다
 - **문제:** 지금의 1단은 data가 **들어올 때** 돌고, 기준이 그때 고정된다. 잡음이 바뀌면 깨지고 (잡음 2배 → false alarm 약 700배), 버린 data는 다른 기준으로 다시 볼 수 없다
+- **node 밖으로 나가는 것:** 후보 event와 그 주변 raw 창 (2단이 파형을 봐야 하므로). radio byte ≈ 후보 수 × (8 B + 2 B × W2). 2단은 host에서 돌아 node energy에 들어가지 않는다 (A7)
 - **우리의 답:** 1단을 **저장 장치에서 읽을 때** 돌린다. NAND page를 기준 창으로 써서 page마다 기저선과 잡음을 다시 정하고 (PACT = ROBUST mode), raw는 남긴 채 아무 page 범위나 다른 k로 다시 묻는다. 2단은 host에 둔다
 
 ## 0.1 Punchline
@@ -46,7 +47,7 @@
 | A3 | **창 안 잡음 steady:** 잡음 크기가 창 (기본 page) 안에서 일정, 창 사이에서는 변해도 됨 | 그 창의 τ가 어긋난다. **X3이 창 크기로 이 가정을 직접 시험한다** | 창 크기를 변수로 |
 | A5 | **template을 안다:** matched filter 계수를 signal마다 정할 수 있다 | SNR 손실 | 같음 |
 | A6 | **data는 이미 저장되어 있다:** 대상 node는 원래 raw를 다 기록한다 | 쓰기 비용은 모든 방식에 같아서 비교에서 뺀다 | 같음 |
-| A7 | **2단 구조:** node가 내보내는 것은 1단 결과 (event 목록, 필요하면 event 주변 raw)이고, 정확한 판정은 host의 2단이 한다 | 1단이 최종 판정까지 해야 한다면 특화 검출기가 맞다 (범위 밖) | **새로** (v1의 "event 목록만 필요" 대체) |
+| A7 | **2단 구조:** node가 내보내는 것은 1단 결과 = event 목록 **+ event마다 주변 raw 창 W2** (2단이 파형을 봐야 판정하므로 기본으로 보낸다, Q21)이고, 정확한 판정은 host의 2단이 한다. **2단은 host (폰, gateway, 서버)에서 돌아 node의 energy 예산 밖이다:** 무겁고 특화된 알고리즘 (Pan-Tompkins 전체, 딥러닝, spike sorting)이어도 된다. low power가 필요한 것은 1단뿐이다 | 1단이 최종 판정까지 해야 한다면 특화 검출기가 맞다 (범위 밖) | **새로** (v1의 "event 목록만 필요" 대체), 11/24 Q21로 raw 창과 energy 예산 명시 |
 | A8 | **page register 재출력:** tR 1번 뒤 page register를 여러 번 출력할 수 있다 | 3 pass마다 tR이 든다 → energy 증가. **X0a가 실제 SPI NAND로 확인한다** | 확인 실험 추가 |
 | A9 | **기저선은 128 sample block보다 천천히 변한다** | 기저선 추정이 어긋난다 | 같음 |
 | A10 | **1단에서 놓친 event는 2단이 되살릴 수 없다:** 그래서 1단 평가의 주 지표는 recall이다 | (정의) | **새로** |
@@ -79,5 +80,5 @@
 ## 0.5 적용 범위와 범위 밖
 
 - **적용:** 잡음이 창 (page) 안에서는 steady하고 창 사이에서 변하는 신호, event가 드문 log, radio가 병목인 node, host에 2단이 있는 system
-- **범위 밖:** page 안의 짧은 잡음 burst (크기 통계로 목표와 구분 불가), 구조가 있는 간섭 (예: ECG T파), 아래로 향하는 event (한쪽 비교), event 분류 (2단의 일), signal 하나에 질문이 영원히 고정된 장비 (특화 검출기가 맞음)
+- **범위 밖:** page 안의 짧은 잡음 burst (크기 통계로 목표와 구분 불가), 구조가 있는 간섭 (예: ECG T파), 아래로 향하는 event (한쪽 비교), event 분류 (2단의 일), signal 하나에 질문이 영원히 고정된 장비 (특화 검출기가 맞음), 즉시 판정이 필요한 경우 (조기 경보 등, host 2단까지 radio 왕복 지연)
 - **말할 때 조건 (과장 금지):** energy는 datasheet 추정, flash는 FPGA emulator, radio는 유선 UART, k는 같은 data에서 고름, 정확도는 golden model (board는 bit-exact 확인용)

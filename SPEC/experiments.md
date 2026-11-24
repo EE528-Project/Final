@@ -48,7 +48,7 @@
 |---|---|
 | recall | TP / 진짜 event 수. 맞춤 규칙은 `02` 6절 (허용 ±8 sample, ECG 박동 ±54) |
 | precision, F1 | `02` 6절 |
-| bytes | 보낸 payload = 8 · M (M = event 수). 백분율은 raw byte (2 B × sample 수) 대비. protocol overhead (I1)는 따로 적는다 |
+| bytes | 보낸 payload = 8 · M + 2 · (event 주변 raw 창 W2 = 128 sample의 합집합 sample 수) (M = event 수, 창이 겹치면 합친 구간만 센다, Q21). 2단이 파형을 봐야 하므로 창을 기본으로 센다. event 목록만 (8 · M)은 보조 열로 함께 적는다. 백분율은 raw byte (2 B × sample 수) 대비. protocol overhead (I1)는 따로 적는다. host의 2단 계산은 node energy에 넣지 않는다 |
 | **bytes@R95** | **운영점:** 검출기마다 7종 평균 recall ≥ 0.95를 만족하는 knob 중 평균 bytes가 가장 작은 하나 (모든 종에 같은 knob, split A에서 고름). split B에서 bytes, recall (종별 최소 포함), precision, F1을 보고 |
 | bytes@R99 | 같은 규칙, 0.99 |
 | step FA | NONSTAT에서 잡음이 2배가 된 직후 page의 거짓 event 수 (100 log 평균) |
@@ -147,7 +147,7 @@
   - A1 (우리, event만): PACT (k는 split A에서 1단 recall ≥ 0.99를 만족하는 가장 큰 k) → event 목록 전송 → host에서 Pan-Tompkins의 판정 규칙 (peak 적응 threshold, 200 ms refractory, searchback)을 event 목록에 적용. 기울기 검사 (T파 구분)는 raw가 없어 뺀다
   - A2 (우리, event + raw 창): A1과 같고, event마다 주변 raw 창 W2 = 128 sample (256 B)을 함께 받아 host에서 Pan-Tompkins 전체를 그 창에 적용
 - **지표:** 최종 Se (recall), +P (precision), F1, 보낸 byte, query energy (X4), 다른 k로 다시 묻기 가능
-- **주의 (미리 적음):** ECG는 page당 박동이 약 7개라 A2의 byte가 크다 (raw의 약 30 % 예상). 결과가 그렇게 나오면 그대로 쓰고, A1과 A2를 "byte vs 정확도" 선택지로 보인다
+- **주의 (미리 적음):** ECG는 page당 박동이 약 7.3개라 A2의 byte가 크다 (7.3 × 128 sample / 2,048 ≈ raw의 약 46 % 예상, Q21). 결과가 그렇게 나오면 그대로 쓰고, A1과 A2를 "byte vs 정확도" 선택지로 보인다
 - **완료:** B, A1, A2의 split B 결과
 - 담당 HJJ (pipeline, 채점) + LJH (Pan-Tompkins C, X4와 같이), 12/6
 
