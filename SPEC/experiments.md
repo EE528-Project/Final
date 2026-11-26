@@ -260,6 +260,30 @@
 - **출력:** `results/X11_rows.csv.gz`, `results/X11_report.md`
 - 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
 
+### X12. ECG patch: 저장 log에서 정상과 다른 박동을 과거까지 다시 골라 host가 판정 (2026-11-27, 결과 전에 고정)
+
+> 배경: X11 (node가 code로 판정)은 node 분류기가 병목이라 실패했다. X12는 node를 범용 1단으로 되돌린다: node는 "환자의 정상 박동과 다른 것"을 놓치지 않고 골라 창을 보내고, V 판정은 host 2단이 한다. 새로움 = 새 template / 기준으로 **저장된 과거 log까지** 다시 고르기 (Toumaz 형은 앞으로만). 실행 2 process
+
+- **data와 시간 흐름:** X11과 같다 (MIT-BIH 43, SVDB 78, 보정 strip = 첫 90 s, probe = 두 번째 strip 이후 처음 V ≥ 3인 90 s strip, t_p = 그 끝, V 분석은 V ≥ 10이고 probe가 있는 record). 검출과 R 정렬도 X11과 같다
+- **N bank (host):** 정상 (비-V) 박동 창 (길이 L, R 중심, 평균 빼고 단위 크기)을 k-means로 최대 4개 (k = min(4, 박동 수 // 5), 초기값 = 시간 순 균등 간격 박동, 20회 반복). L ∈ {32 (주), 16, 64}
+- **후보 규칙 (node):** 박동이 후보 = (N bank 최대 상관 < θ) 또는 (RR_앞 / 직전 8박동 평균 RR < 0.85, 조기성). θ는 host가 정한다:
+  - 학습 전 (보정 strip만 앎): θ0 = 0.80 (고정)
+  - 학습 뒤: θ = min(0.98, 보정 + probe strip의 V 박동들의 N bank 최대 상관의 최댓값 + 0.02), N bank는 보정 + probe strip의 비-V로 다시 만든다
+- **2단 (host):** 후보 창을 받아 V를 맞게 판정한다고 둔다 (정답 label, 1단 평가 관례: 놓친 것은 2단이 되살릴 수 없다). 후보가 아닌 박동은 비-V로 둔다
+- **방식:**
+  - O (open loop 앞으로만): 기록 전체에 보정 strip의 N bank와 θ0
+  - F (앞으로만 갱신, Toumaz 형): t_p 전 O, t_p 뒤 학습된 bank와 θ
+  - R (우리, 과거까지): F와 같이 착용 중에 보내고, t_p 뒤 학습된 bank와 θ로 **저장 log 전체 [0, t_p)를 다시 훑어** 새 후보 창을 추가로 보냄
+  - U (raw upload), Lz (무손실)
+- **byte:** 모든 박동 시각 3 B (착용 중 한 번), 후보 창 = 8 + 2 · round(0.36 · fs) B (360 Hz 128 sample, 128 Hz 46 sample), R의 재검색은 새 후보 창만, strip raw (보정 + probe), bank 다운로드 (K · L · 2 + 2 B). **strip 제외 %와 포함 %를 둘 다** 보고 (30분 기록에서는 strip이 크고, 며칠 착용에서는 무시할 만하다)
+- **지표:** V recall (전체, t_p 이전), 후보 precision (후보 중 V 비율), byte % raw, node energy % of U (재검색 읽기 포함)
+- **판정 (미리 적음, L = 32):**
+  - R 전체 V recall ≥ 0.95
+  - R의 t_p 이전 V recall ≥ 0.90이고 F보다 0.10 이상 높음
+  - R의 byte (strip 제외) ≤ raw의 5 % (raw upload 대비 20배 이상 감소)
+  - 세 가지 모두 MIT-BIH와 SVDB 각각에서 만족하면 "과거 재선별 성립"
+- **출력:** `results/X12_rows.csv.gz`, `results/X12_report.md`. 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
+
 ## 3. 일정 요약
 
 ```
