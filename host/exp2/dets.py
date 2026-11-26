@@ -1,0 +1,255 @@
+"""First-stage detectors of SPEC/experiments.md v2.1, 1.3 (float, read-time, one query = one trial).
+
+Every detector returns (z, s, kind):
+  z     statistic compared with the knob (z > knob opens an event)
+  s     y - b (location of the event = argmax s inside the run)
+  kind  "k" (z = (y - b) / sigma, knob = k) or "ratio" (STA/LTA with hysteresis)
+Common rules (events, merging, bytes, scoring) are in core.py.
+"""
+
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view as swv
+from scipy.signal import lfilter
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "host" / "realdata"))
+import local_cfar as LC  # noqa: E402
+
+P = 2048
+BLK = 128
+C = math.sqrt(math.pi / 2)
+EPS = 1e-9
+
+
+# ---------------------------------------------------------------- helpers
+
+def ema(v, T, init):
+    a = 1.0 / T
+    out, _ = lfilter([a], [1, -(1 - a)], v, zi=[(1 - a) * init])
+    return out
+
+
+def centered_blocks(y, W, step, stat):
+    """stat over a W-sample window centred on each step-block, folded inward at the query edges.
+    Returns one value per sample (repeated over the block)."""
+    n = len(y)
+    nb = n // step
+    W = min(W, n)
+    starts = np.clip(np.arange(nb) * step + step // 2 - W // 2, 0, n - W)
+    win = swv(y, W)[starts]                          # nb x W (view)
+    v = stat(win)
+    return np.repeat(v, step)[:n] if v.ndim == 1 else v
+
+
+def guarded_ref(y, R, G, step=16):
+    """Reference cells on both sides (R each), guard G, every `step` samples, folded at edges.
+    Returns the (nb x 2R) reference matrix and the block index per sample."""
+    n = len(y)
+    span = 2 * (R + G) + 1
+    if span > n:
+        R = (n - 1) // 2 - G
+        span = 2 * (R + G) + 1
+    nb = math.ceil(n / step)
+    c = np.arange(nb) * step + step // 2
+    st = np.clip(c - (R + G), 0, n - span)
+    win = swv(y, span)[st]
+    ref = np.concatenate([win[:, :R], win[:, R + 2 * G + 1:]], axis=1)
+    return ref
+
+
+# ---------------------------------------------------------------- detectors
+
+def d1_fixed(y, **_):
+    b = y[:P].mean()
+    sd = y[:P].std() + EPS
+    return (y - b) / sd, y - b, "k"
+
+
+def d2_running(y, Tb, Ts, w=0, **_):
+    """Causal EMA location and mean-absolute scale. State initialised from the first block
+    (w = 0) or from w warm-up pages (the caller prepends them and cuts afterwards)."""
+    b = ema(y, Tb, y[:BLK].mean())
+    dev = np.abs(y - b)
+    s = ema(dev, Ts, dev[:BLK].mean()) * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def d3_stalta(y, sta, lta, **_):
+    b = ema(y, 128, y[:BLK].mean())
+    c = (y - b) ** 2
+    cs = np.concatenate(([0.0], np.cumsum(c)))
+    n = len(y)
+    i = np.arange(n)
+    s_lo = np.maximum(i - sta + 1, 0)
+    STA = (cs[i + 1] - cs[s_lo]) / (i + 1 - s_lo)
+    l_hi = s_lo                                  # LTA ends where STA begins (lagged)
+    l_lo = np.maximum(l_hi - lta, 0)
+    cnt = l_hi - l_lo
+    LTA = np.where(cnt > 0, (cs[l_hi] - cs[l_lo]) / np.maximum(cnt, 1), np.inf)
+    r = STA / (LTA + EPS)
+    r[:sta + min(lta, 64)] = 0.0                 # no decision before any LTA exists
+    return r, y - b, "ratio"
+
+
+def d4_mad(y, Wm, **_):
+    nb = len(y) // BLK
+    W = min(Wm, len(y))
+    starts = np.clip(np.arange(nb) * BLK + BLK // 2 - W // 2, 0, len(y) - W)
+    win = swv(y, W)[starts]
+    bb = np.median(win, axis=1)
+    mad = np.median(np.abs(win - bb[:, None]), axis=1) / 0.6745 + EPS
+    s = np.repeat(mad, BLK)[:len(y)]
+    b = np.repeat(bb, BLK)[:len(y)]
+    return (y - b) / s, y - b, "k"
+
+
+def d5_cacfar(y, R, G, **_):
+    ref = guarded_ref(y, R, G)
+    b = ref.mean(1)
+    sd = ref.std(1) + EPS
+    rep = lambda v: np.repeat(v, 16)[:len(y)]
+    b, sd = rep(b), rep(sd)
+    return (y - b) / sd, y - b, "k"
+
+
+def d6_oscfar(y, R, G, **_):
+    ref = guarded_ref(y, R, G)
+    b = np.median(ref, axis=1)
+    sd = np.quantile(np.abs(ref - b[:, None]), 0.75, axis=1) / 1.1503 + EPS
+    rep = lambda v: np.repeat(v, 16)[:len(y)]
+    b, sd = rep(b), rep(sd)
+    return (y - b) / sd, y - b, "k"
+
+
+def _v9_rows(rows):
+    """PACT location / scale (02 3.5, float) on a matrix of 2,048-sample windows: returns (loc rows, scale per row)."""
+    def loc_blocks(L):
+        Bn = P // L
+        mu = LC.nbr_median(rows.reshape(rows.shape[0], Bn, L).mean(2))
+        return np.repeat(mu, L, axis=1)
+    bm = rows.reshape(rows.shape[0], P // BLK, BLK).mean(2)        # 16 block means (02 3.5: P = med(M))
+    cands = [np.zeros_like(rows), np.repeat(np.median(bm, axis=1, keepdims=True), P, axis=1),
+             loc_blocks(512), loc_blocks(256), loc_blocks(128)]
+    res = np.stack([np.abs(rows - c).mean(1) for c in cands])     # 5 x rows
+    pick = res.argmin(0)
+    loc = np.stack([cands[pick[j]][j] for j in range(rows.shape[0])])
+    return loc, C * res.min(0) + EPS
+
+
+def pact(y, **_):
+    """PACT = ROBUST (02 3.5) in float, window = page. Candidate 1 is the median of the 16 block means."""
+    n = (len(y) // P) * P
+    rows = y[:n].reshape(-1, P)
+    loc, sc = _v9_rows(rows)
+    b = loc.reshape(-1)
+    s = np.repeat(sc, P)
+    return (y[:n] - b) / s, y[:n] - b, "k"
+
+
+def a1_page_mad(y, **_):
+    n = (len(y) // P) * P
+    rows = y[:n].reshape(-1, P)
+    b = np.median(rows, axis=1, keepdims=True)
+    mad = np.median(np.abs(rows - b), axis=1) / 0.6745 + EPS
+    bb = np.repeat(b[:, 0], P)
+    return (y[:n] - bb) / np.repeat(mad, P), y[:n] - bb, "k"
+
+
+def a2_sliding_pact(y, **_):
+    """PACT estimator on a centred 2,048 window, applied to the central 128-block (folded at edges)."""
+    n = (len(y) // BLK) * BLK
+    nb = n // BLK
+    starts = np.clip(np.arange(nb) * BLK + BLK // 2 - P // 2, 0, n - P)
+    rows = swv(y[:n], P)[starts]
+    loc, sc = _v9_rows(np.ascontiguousarray(rows))
+    off = np.arange(nb) * BLK - starts                       # where the block sits in its window
+    idx = off[:, None] + np.arange(BLK)[None, :]
+    b = np.take_along_axis(loc, idx, axis=1).reshape(-1)
+    s = np.repeat(sc, BLK)
+    return (y[:n] - b) / s, y[:n] - b, "k"
+
+
+# ---------------------------------------------------------------- registry (structure grids, 1.3)
+
+def grid():
+    g = [("D1", d1_fixed, {})]
+    g += [("D2", d2_running, dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g += [("D3", d3_stalta, dict(sta=a, lta=b)) for a in (8, 16, 32) for b in (256, 1024, 4096)]
+    g += [("D4", d4_mad, dict(Wm=a)) for a in (512, 2048, 8192)]
+    g += [("D5", d5_cacfar, dict(R=a, G=b)) for a in (64, 256, 1024) for b in (16, 32)]
+    g += [("D6", d6_oscfar, dict(R=a, G=b)) for a in (64, 256, 1024) for b in (16, 32)]
+    g += [("P", pact, {}), ("A1", a1_page_mad, {}), ("A2", a2_sliding_pact, {})]
+    return g
+
+
+KGRID = np.round(np.arange(1.0, 6.0001, 0.25), 2)
+RGRID = np.round(np.concatenate(([1.1], np.arange(1.25, 8.0001, 0.25))), 2)
+
+
+def sname(det, kw):
+    return det + ("(" + ",".join(f"{k}={v}" for k, v in kw.items()) + ")" if kw else "")
+
+
+# ---------------------------------------------------------------- design pilots (11/26, post-hoc, not pre-registered)
+
+def _block_moments_select(rows, scale="median"):
+    """Per page: block moments (sum y, sum y^2) -> PACT baseline candidates, choose c* by the exact
+    squared residual (computable from moments in one pass), robust scale = median of block stds."""
+    npg = rows.shape[0]
+    nb = P // BLK
+    yb = rows.reshape(npg, nb, BLK)
+    s1 = yb.sum(2)
+    s2 = (yb * yb).sum(2)
+    bm = s1 / BLK
+    cands = [np.zeros_like(bm), np.repeat(np.median(bm, axis=1, keepdims=True), nb, axis=1)]
+    for L in (4, 2, 1):                                     # groups of 512, 256, 128 samples
+        g = bm.reshape(npg, nb // L, L).mean(2)
+        mu = LC.nbr_median(g)
+        cands.append(np.repeat(mu, L, axis=1))
+    res = np.stack([(s2 - 2 * c * s1 + BLK * c * c) for c in cands])     # 5 x pages x blocks
+    pick = res.sum(2).argmin(0)
+    Lb = np.stack([cands[pick[j]][j] for j in range(npg)])               # pages x blocks
+    rb = np.stack([res[pick[j], j] for j in range(npg)]) / BLK
+    agg = np.median(rb, axis=1) if scale == "median" else rb.mean(1)
+    sig = np.sqrt(np.maximum(agg, 0)) + EPS
+    return Lb, sig
+
+
+def pact_robust(y, **_):
+    """PR: PACT 3-pass structure, scale = median of 16 block stds (robust to events)."""
+    n = (len(y) // P) * P
+    Lb, sig = _block_moments_select(y[:n].reshape(-1, P))
+    b = np.repeat(Lb.reshape(-1), BLK)
+    s = np.repeat(sig, P)
+    return (y[:n] - b) / s, y[:n] - b, "k"
+
+
+def pact_1pass(y, K=4, scale="median", **_):
+    """P1: one pass over the page register. Kept during the pass: block moments and the K largest
+    local maxima of y per block (16 x K candidates = FIFO of 64). After the page: PR baseline/scale,
+    candidates with (y - L) / sigma above the knob become events. No page buffer, no state."""
+    n = (len(y) // P) * P
+    yy = y[:n]
+    Lb, sig = _block_moments_select(yy.reshape(-1, P), scale)
+    b = np.repeat(Lb.reshape(-1), BLK)
+    s = np.repeat(sig, P)
+    lm = np.zeros(n, bool)
+    lm[1:-1] = (yy[1:-1] >= yy[:-2]) & (yy[1:-1] > yy[2:])
+    v = np.where(lm, yy, -np.inf).reshape(-1, BLK)
+    keep = np.zeros_like(v, bool)
+    top = np.argsort(-v, axis=1)[:, :K]
+    np.put_along_axis(keep, top, True, axis=1)
+    keep &= np.isfinite(v)
+    z = np.full(n, -np.inf)
+    kk = keep.reshape(-1)
+    z[kk] = ((yy - b) / s)[kk]
+    return z, yy - b, "k"
+
+
+def grid_pilot():
+    return [("PR", pact_robust, {}), ("P1", pact_1pass, dict(K=4)), ("P1k8", pact_1pass, dict(K=8)),
+            ("P1m", pact_1pass, dict(K=4, scale="mean"))]

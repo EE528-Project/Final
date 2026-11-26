@@ -311,3 +311,10 @@
   8. **X4 (LJH):** PACT firmware 행 (E10 361,203 cycle/page)을 같은 표에
   9. 분담은 v2와 같다 (X4, X7 LJH, 나머지 HJJ)
 - 결정:
+
+## Q23 (2026-11-26, P3/P4 HW·실험, HJJ) [OPEN — LJH 상의]
+- 문서/절: `02-algorithm.md` (filter reset at request start), `I*` (요청 시작), X6
+- 배경: X6에서 one-page query가 filter를 0에서 시작하면 DC offset이 있는 신호 (ECG)에서 page 첫 15 sample에 거짓 event가 생긴다. whole-log query와 page 일관성이 NSTDB-ECG 1.6 %, ECG 77 %로 떨어진다 (모든 검출기 공통 front-end 문제). 앞 page의 마지막 15 sample (30 B)만 읽으면 해결된다
+- 질문: (1) HW / firmware의 요청 시작을 "start_page 앞 15 sample로 filter를 채운 뒤 시작"으로 바꿀지 (interface와 golden이 바뀜) (2) 아니면 논문에 한계로 적고 host가 zero-sum 계수를 쓸 때만 문제라고 할지
+- 제안: 이번 학기는 (2)로 논문 한계에 적고, (1)은 다음 단계. 바꾸면 `02`, golden, RTL, firmware를 함께 고쳐야 하므로 혼자 바꾸지 않는다
+- 결정:

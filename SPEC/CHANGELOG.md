@@ -2,6 +2,21 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v2.1 결과 뒤 기록 — 2026-11-26 (HJJ, 결과를 본 뒤 바꾼 것)
+
+결과를 본 뒤 바꾼 것이라 따로 적는다.
+- **step FA 운영점 실패:** NONSTAT-R에서 recall ≥ 0.95, bytes 최소 규칙은 k를 1.75로 밀어 bytes 약 60 %가 되어 비교 의미가 없다 (×2 구간에서 pulse가 2.5σ). 논문에는 쓰지 않는다. 대안 (고정 k 비교)은 결과를 보고 고르는 것이 되므로 보조로만
+- **X6 filter history:** one-page query가 16-tap filter를 0에서 시작해 DC offset이 있는 ECG에서 page 첫머리 거짓 event가 생겼다 (모든 검출기 공통, NSTDB-ECG 일관성 1.6 %). 15 sample filter history를 읽는 경우를 추가해 두 경우를 모두 보고. HW의 one-page query도 같은 문제가 있다 (Q23)
+- **PT 재현:** filter 시작 transient가 학습 구간 threshold를 키워 record 111, 222, 232에서 수 분간 검출이 멈추는 버그를 수정 (첫 0.5 s 제외). 수정 전 Se 97.12 %, 후 99.37 %
+- **X5 A2':** host는 받은 sample의 median을 빼고 0으로 채운다 (raw의 DC offset이 창 경계에서 filter transient를 만들지 않게). 규칙의 "나머지는 0"은 유지
+- **C4, C5, C6 상태:** `00` 0.2절에 결과 기록. C4는 지지되지 않아 C4' (공통 knob 일반성)로 낮춤
+
+## v2.1 구현 세부 — 2026-11-26 (HJJ, X2 결과를 보기 전)
+
+- code: `host/exp2/` (trials, dets, core, run_x2). 구현하며 정한 세부를 `experiments.md` 1.3절에 적음: D2 초기화 (첫 128 sample), D3 위치 창 (trigger 시작 − STA부터), D5 σ = reference 표준편차 (mean\|y − b\|는 sample마다 계산량이 커서), D5 / D6 16 sample마다 갱신, PACT float 후보 1 = block 평균의 median (golden과 같게, bench10 V9는 sample median이었음)
+- PACT float 검증 (부분 13 trial): golden과 종별 F1 차이 ≤ 0.003
+- 음향 group은 src_file 16개 (20 clip 중 같은 원 녹음이 있음)
+
 ## v2.1 — 2026-11-26 (HJJ, 방향은 LJH 동의 11/24 카톡, 세부 Q22)
 
 결과를 보기 전에 review 2건 (`tmp/me/paper/review-methodology.md`, `review-systems.md`)을 반영했다.

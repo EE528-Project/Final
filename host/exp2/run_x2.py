@@ -1,0 +1,129 @@
+"""X2: recall vs bytes for all first-stage detectors over structure x knob grids (SPEC v2.1).
+
+    cd host && python exp2/run_x2.py [--variant main|snr3|snr4|snr6|snr8|L32] [--jobs 12]
+
+Output: results/X2_curves[_<variant>].csv.gz (one row per trial x detector structure x knob)
+        results/X2_d0[_<variant>].csv (D0: per-trial fixed tau with the truth)
+Also checks PACT float against the bit-exact golden (X3 rule: F1 within 0.005 at k = 3.5).
+"""
+
+import argparse
+import csv
+import gzip
+import sys
+import time
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "host"))
+sys.path.insert(0, str(HERE))
+from isp import defs, golden  # noqa: E402
+import core  # noqa: E402
+import dets as D  # noqa: E402
+import trials as T  # noqa: E402
+
+P = defs.PAGE_SAMPLES
+import os
+PILOT = os.environ.get("X2_PILOT") == "1"
+COLS = ["signal", "trial", "group", "curve_only", "det", "struct", "knob", "n_truth", "M", "tp", "tp64",
+        "bytes", "bytes_list", "M_nomerge", "bytes_nomerge", "ideal", "n"]
+VARIANTS = {"main": (5.0, 16, 0, True), "snr3": (3.0, 16, 0, False), "snr4": (4.0, 16, 0, False),
+            "snr6": (6.0, 16, 0, False), "snr8": (8.0, 16, 0, False), "L32": (5.0, 32, 0, False),
+            "rep1": (5.0, 16, 1, False), "rep2": (5.0, 16, 2, False)}
+
+
+def run_trial(tr):
+    y = golden.filter_y(tr["x"], tr["h"], 0, len(tr["x"]) // P).astype(float)
+    n = len(y)
+    truth = tr["truth"]
+    ideal = core.ideal_bytes(truth, n)
+    base = [tr["sig"], tr["tid"], tr["group"], int(tr["curve_only"])]
+    rows = []
+    for det, fn, kw in (D.grid_pilot() if PILOT else D.grid()):
+        z, s, kind = fn(y, **kw)
+        knobs = D.KGRID if kind == "k" else D.RGRID
+        ext = kw.get("sta", 0)
+        for kb in knobs:
+            off = kb if kind == "k" else 1 + (kb - 1) / 2
+            pos = core.events(z, s, kb, off, ext, tr["dmerge"])
+            pos0 = core.events(z, s, kb, off, ext, 0)
+            rows.append(base + [det, D.sname(det, kw), float(kb), len(truth), len(pos),
+                                core.match(pos, truth, tr["tol"]), core.match(pos, truth, 64),
+                                core.nbytes(pos, n), core.REC * len(pos), len(pos0), core.nbytes(pos0, n), ideal, n])
+    # D0: fixed tau on y - mean(y), chosen per trial with the truth (fixed-threshold bound only)
+    s = y - y.mean()
+    d0 = {}
+    for q in np.unique(np.quantile(s, np.r_[np.linspace(0.5, 0.999, 400), np.linspace(0.999, 0.99999, 200)])):
+        pos = core.events(s, s, q, q, 0, tr["dmerge"])
+        tp = core.match(pos, truth, tr["tol"])
+        rec = tp / max(1, len(truth))
+        b = core.nbytes(pos, n)
+        for R in (0.95, 0.99):
+            if rec >= R and b < d0.get(R, (np.inf,))[0]:
+                d0[R] = (b, rec, tp, len(pos))
+    d0row = base + [len(truth), ideal, n] + [v for R in (0.95, 0.99) for v in d0.get(R, (np.nan,) * 4)]
+    # golden check (PACT only, no merge, k = 3.5, FIFO cap as in golden)
+    K = golden.k_to_K(3.5)
+    g = golden.detect(tr["x"], tr["h"], defs.MODE_ROBUST, K=K, npages=n // P)
+    gpos = np.array(sorted(p for _, p, _ in g.events), np.int64)
+    z, s, _ = D.pact(y)
+    fpos = core.events(z, s, 3.5, 3.5, 0, 0)
+    chk = base + [len(truth), len(gpos), core.match(gpos, truth, tr["tol"]),
+                  len(fpos), core.match(fpos, truth, tr["tol"]), g.drop]
+    return rows, d0row, chk
+
+
+def f1(tp, m, nt):
+    pd = tp / nt if nt else 0.0
+    pr = tp / m if m else 1.0
+    return 2 * pd * pr / (pd + pr) if pd + pr else 0.0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variant", default="main", choices=list(VARIANTS))
+    ap.add_argument("--jobs", type=int, default=12)
+    ap.add_argument("--limit", type=int, default=0)
+    a = ap.parse_args()
+    snr, plen, rep, ecg = VARIANTS[a.variant]
+    trs = T.all_trials(snr, plen, rep, ecg)
+    if a.limit:
+        trs = trs[::max(1, len(trs) // a.limit)]
+    t0 = time.time()
+    with Pool(a.jobs) as pool:
+        out = pool.map(run_trial, trs, chunksize=1)
+    sfx = ("" if a.variant == "main" else f"_{a.variant}") + ("_pilot" if PILOT else "")
+    res = ROOT / "results"
+    with gzip.open(res / f"X2_curves{sfx}.csv.gz", "wt", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(COLS)
+        for rows, _, _ in out:
+            w.writerows(rows)
+    with open(res / f"X2_d0{sfx}.csv", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["signal", "trial", "group", "curve_only", "n_truth", "ideal", "n"] +
+                   [f"{c}_R{r}" for r in (95, 99) for c in ("bytes", "recall", "tp", "M")])
+        w.writerows(d for _, d, _ in out)
+    if a.variant == "main" and not PILOT:
+        with open(res / "X3_pact_float_vs_golden.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["signal", "trial", "group", "curve_only", "n_truth", "M_golden", "tp_golden",
+                        "M_float", "tp_float", "golden_fifo_drop"])
+            w.writerows(c for _, _, c in out)
+        by = {}
+        for *_, c in out:
+            d = by.setdefault(c[0], [])
+            d.append((f1(c[6], c[5], c[4]), f1(c[8], c[7], c[4]), c[9]))
+        print("PACT float vs golden, k = 3.5, mean F1 (golden / float / |diff|, FIFO drops):")
+        for sig, v in by.items():
+            v = np.array(v)
+            print(f"  {sig:12s} {v[:, 0].mean():.4f} {v[:, 1].mean():.4f} {abs(v[:, 0].mean() - v[:, 1].mean()):.4f} drops {int(v[:, 2].sum())}")
+    print(f"{len(trs)} trials, {time.time() - t0:.0f} s")
+
+
+if __name__ == "__main__":
+    main()

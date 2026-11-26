@@ -29,7 +29,7 @@
 | 잡음+주입 | NSTDB 잡음 bw / em / ma, 2 channel | 24 | 잡음 종류 (3) | half-sine (현재 계수) |
 | EEG+주입 | CHB-MIT chb01_01, chb02_01, 6 channel | 84 | 환자 (2) | half-sine |
 | 지진+주입 | IRIS BHZ 6 station | 6 | station (6) | half-sine |
-| 음향+주입 | ESC-50 20 clip | 20 | src_file (20) | half-sine |
+| 음향+주입 | ESC-50 20 clip | 20 | src_file (16) | half-sine |
 | 진동+주입 | CWRU 정상 97–100 | 10 | file (4) | half-sine |
 
 - 주입 규칙은 bench10 그대로 (half-sine 16 sample, page당 0.78개, 간격 ≥ 64, peak = 5 × filter 잡음의 page std 중앙값, 정답 = t + 15). **"per-signal SOTA"라는 말은 7종 비교에 쓰지 않는다:** 이것은 "공통 front-end 위의 threshold 규칙 비교, 실제 배경 잡음 + 합성 target"이다
@@ -62,12 +62,12 @@
 |---|---|---|---|---|
 | D0 | 고정 τ, trial마다 정답으로 고름 | trial마다 recall ≥ R인 τ 중 bytes 최소 (**고정 τ의 상한일 뿐**, upper bound라고 부르지 않음) | – | – |
 | D1 | 고정 τ, query 시작 때 보정 | b, σ = query 첫 page의 mean, std. τ = k · σ | – | k |
-| D2 | running mean / deviation | 지수 평균 기저선 (시간 상수 T_b), 잡음 = 지수 평균 \|y − b\| · √(π/2) (T_s), τ = k · 잡음 | T_b ∈ {32, 128, 512} × T_s ∈ {512, 2,048, 8,192} | k |
-| D3 | STA/LTA | 특성 함수 c = (y − b)², b = EMA(128). STA = 평균 c (STA 창), LTA = STA 창 **앞**의 평균 c (lagged). trigger: ratio > knob, detrigger: ratio < 1 + (knob − 1) / 2 | STA ∈ {8, 16, 32} × LTA ∈ {256, 1,024, 4,096} | ratio |
+| D2 | running mean / deviation | 지수 평균 기저선 (시간 상수 T_b), 잡음 = 지수 평균 \|y − b\| · √(π/2) (T_s), τ = k · 잡음. w = 0이면 상태를 query 첫 128 sample로 초기화 | T_b ∈ {32, 128, 512} × T_s ∈ {512, 2,048, 8,192} | k |
+| D3 | STA/LTA | 특성 함수 c = (y − b)², b = EMA(128). STA = 평균 c (STA 창), LTA = STA 창 **앞**의 평균 c (lagged). trigger: ratio > knob, detrigger: ratio < 1 + (knob − 1) / 2. 위치는 [trigger 시작 − STA, 끝) 안 argmax (trigger 지연 보정) | STA ∈ {8, 16, 32} × LTA ∈ {256, 1,024, 4,096} | ratio |
 | D4 | MAD threshold (Quiroga 형) | centered 창 W_m, 128 sample마다 갱신, b = median(y), σ = median\|y − b\| / 0.6745, τ = k · σ | W_m ∈ {512, 2,048, 8,192} | k |
-| D5 | CA-CFAR | 양쪽 reference R_c, guard G_c. b = reference 평균, σ = √(π/2) · mean\|y − b\| (reference) | R_c ∈ {64, 256, 1,024} × G_c ∈ {16, 32} | k |
-| D6 | OS-CFAR | D5와 같은 cell. b = reference median, σ = \|y − b\|의 75 % 순위값 / 1.1503 | D5와 같음 | k |
-| P | **PACT** | V9 float (bench10 `detect("V9")`), page = 창. X3 검증 조건을 만족해야 함 | – (구조는 설계 때 고정) | k |
+| D5 | CA-CFAR | 양쪽 reference R_c, guard G_c, 16 sample마다 갱신. b = reference 평균, σ = reference 표준편차 | R_c ∈ {64, 256, 1,024} × G_c ∈ {16, 32} | k |
+| D6 | OS-CFAR | D5와 같은 cell, 16 sample마다 갱신. b = reference median, σ = \|y − b\|의 75 % 순위값 / 1.1503 | D5와 같음 | k |
+| P | **PACT** | `02` 3.5의 float 판 (후보 1 = block 평균 16개의 median), page = 창. X3 검증 조건을 만족해야 함 | – (구조는 설계 때 고정) | k |
 | A1 | ablation: page-aligned MAD | D4를 창 = page로 (page 안 median / MAD) | – | k |
 | A2 | ablation: sliding PACT | PACT 추정기를 centered 2,048 창으로, 128 sample마다 | – | k |
 

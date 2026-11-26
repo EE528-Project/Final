@@ -1,0 +1,149 @@
+"""X5: ECG two-stage pipelines on full MIT-BIH records (SPEC/experiments.md v2.1, X5).
+
+    cd host && python exp2/x5.py        # -> results/X5_curves.csv, X5_report.md, fig_X5.png
+
+Records: the 43 of the PT reproduction (pt.records()), full 30 min, x16 to int16 as in S1.
+Scoring from 5 min, +-150 ms (54 samples), same as pt.py.
+  B / B'  PT on the raw record (accuracy identical; B' = at read time, cost differs)
+  C       lossless raw: second difference + Rice code, Rice parameter chosen per 4-KB page
+  A1'     PACT events (sine_zm filter) -> host adaptive threshold + 200 ms refractory on event peaks
+  A2'     PACT events + 128-sample raw windows -> host PT on a zero-filled timeline, state kept,
+          QRS accepted only inside received samples; received samples minus their median (host-side)
+Energy is NOT computed here (needs X4 firmware cycles); bytes and accuracy only.
+"""
+
+import math
+import sys
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "host"))
+sys.path.insert(0, str(HERE))
+from isp import golden  # noqa: E402
+import core  # noqa: E402
+import dets as D  # noqa: E402
+import pt  # noqa: E402
+import trials as T  # noqa: E402
+
+P = 2048
+FS = 360
+START = 5 * 60 * FS
+TOL = 54
+LAG = 7
+KS = np.round(np.arange(1.0, 6.0001, 0.25), 2)
+
+
+def rice_bits(v):
+    """Bits to code integer array v with the best Rice parameter (zig-zag mapping)."""
+    u = np.where(v >= 0, 2 * v, -2 * v - 1).astype(np.int64)
+    best = None
+    for k in range(0, 16):
+        b = np.sum(u >> k) + len(u) * (1 + k)
+        best = b if best is None or b < best else best
+    return best + 4                                       # 4 bits for k
+
+
+def host_threshold(pos, peak):
+    """A1': adaptive threshold on event peaks (PT-style SPK/NPK, 0.125 update) + 200 ms refractory."""
+    out = []
+    spk = npk = None
+    for p, a in zip(pos, peak):
+        if spk is None:
+            spk, npk = a, 0.0
+        th = npk + 0.25 * (spk - npk)
+        if a > th and (not out or p - out[-1] >= int(0.2 * FS)):
+            out.append(p)
+            spk = 0.125 * a + 0.875 * spk
+        else:
+            npk = 0.125 * a + 0.875 * npk
+    return np.array(out, int)
+
+
+def run_rec(r):
+    raw, ann = pt.load_full(r)
+    n = (len(raw) // P) * P
+    raw, ann = raw[:n], ann[ann < n]
+    x = (raw * 16).astype(np.int64)
+    rows = []
+    nraw = 2 * n
+    scored = lambda det: pt.score(np.asarray(det, int), ann, START, TOL)
+    # B / B'
+    q = pt.detect(raw)
+    tp, fn, fp = scored(q)
+    rows.append((r, "B (PT on node)", np.nan, tp, fn, fp, 8 * len(q), nraw))
+    # C: lossless
+    bits = sum(rice_bits(np.diff(x[j:j + P].astype(np.int64), 2)) + 2 * 16 for j in range(0, n, P))
+    rows.append((r, "C (lossless raw)", np.nan, len(ann[ann >= START]), 0, 0, int(math.ceil(bits / 8)), nraw))
+    # PACT
+    y = golden.filter_y(x, T.H_ZM, 0, n // P).astype(float)
+    z, s, _ = D.pact(y)
+    for k in KS:
+        pos = core.events(z, s, k, k, 0, 72)
+        det1 = pos - LAG
+        tp, fn, fp = scored(det1)
+        rows.append((r, "PACT only", k, tp, fn, fp, core.nbytes(pos, n), nraw))
+        a1 = host_threshold(det1, s[pos])
+        tp, fn, fp = scored(a1)
+        rows.append((r, "A1' (events -> host threshold)", k, tp, fn, fp, core.REC * len(pos), nraw))
+        valid = np.zeros(n, bool)
+        for p in pos:
+            valid[max(0, p - 64):min(n, p + 64)] = True
+        xr = np.where(valid, raw - np.median(raw[valid]), 0.0)   # host knows only received samples
+        a2 = pt.detect(xr, valid=valid)
+        tp, fn, fp = scored(a2)
+        rows.append((r, "A2' (events + windows -> host PT)", k, tp, fn, fp, core.nbytes(pos, n), nraw))
+    return rows
+
+
+def main():
+    recs = pt.records()
+    with Pool(12) as pool:
+        out = pool.map(run_rec, recs, chunksize=1)
+    df = pd.DataFrame([x for o in out for x in o], columns=["record", "method", "k", "tp", "fn", "fp", "bytes", "raw_bytes"])
+    df.to_csv(ROOT / "results" / "X5_curves.csv", index=False)
+    g = df.groupby(["method", "k"], dropna=False)[["tp", "fn", "fp", "bytes", "raw_bytes"]].sum().reset_index()
+    g["se"] = g.tp / (g.tp + g.fn)
+    g["ppv"] = g.tp / (g.tp + g.fp)
+    g["pct"] = 100 * g.bytes / g.raw_bytes
+    L = ["# X5 ECG pipelines (43 MIT-BIH records, 30 min, scored from 5 min, gross)", "",
+         "| method | k | Se % | +P % | bytes % of raw |", "|---|---|---|---|---|"]
+    for m in ["B (PT on node)", "C (lossless raw)"]:
+        r = g[g.method == m].iloc[0]
+        L.append(f"| {m} | - | {100 * r.se:.2f} | {100 * r.ppv:.2f} | {r.pct:.2f} |")
+    for m in ["PACT only", "A1' (events -> host threshold)", "A2' (events + windows -> host PT)"]:
+        for k in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0):
+            r = g[(g.method == m) & (g.k == k)].iloc[0]
+            L.append(f"| {m} | {k} | {100 * r.se:.2f} | {100 * r.ppv:.2f} | {r.pct:.2f} |")
+    L.append("\nNote: PT in 'B' gives the beat list only (8 B/beat); C is the raw itself (any question later). "
+             "Bytes for A2' include 8 B per event and the union of 128-sample windows (Q21).")
+    txt = "\n".join(L) + "\n"
+    (ROOT / "results" / "X5_report.md").write_text(txt)
+    print(txt)
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(3.5, 2.4), dpi=200)
+    for m, c in [("A1' (events -> host threshold)", "tab:blue"), ("A2' (events + windows -> host PT)", "k"), ("PACT only", "0.6")]:
+        d = g[g.method == m].sort_values("pct")
+        ax.plot(d.pct, 100 * d.se, color=c, marker=".", ms=3, lw=1, label=m)
+    for m, mk in [("B (PT on node)", "s"), ("C (lossless raw)", "^")]:
+        r = g[g.method == m].iloc[0]
+        ax.plot(r.pct, 100 * r.se, mk, color="tab:red", ms=4, label=m)
+    ax.set_xscale("log")
+    ax.set_xlabel("bytes sent (% of raw)", fontsize=7)
+    ax.set_ylabel("final Se (%)", fontsize=7)
+    ax.set_ylim(80, 100.5)
+    ax.tick_params(labelsize=6)
+    ax.grid(alpha=0.3, lw=0.4)
+    ax.legend(fontsize=5, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(ROOT / "results" / "fig_X5.png")
+
+
+if __name__ == "__main__":
+    main()

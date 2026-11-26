@@ -39,16 +39,16 @@ NAND Read Path}
 
 \begin{abstract}
 Low-power sensor nodes log raw samples to flash and upload them over slow radios. Such systems
-usually screen data with a cheap, generic first stage and leave an exact, signal-specific decision
-to a second stage, so the first stage sets the bytes that leave the node. Today this stage runs
-as samples arrive, and its criterion is fixed before the data exist. This letter moves the first
-stage to the flash read path: each NAND page is opened once and read three times from its page
-register, so the page sets its own baseline and noise scale, with no state and no page buffer.
-A host can query any page range of the raw log, with one knob $k$ that sets both recall and radio
-bytes. On seven sensor-node signals, PACT sends \TBD{X}$\times$ fewer bytes than generic triggers at
-\TBD{Y}\% recall, and page-aligned windows cut query energy by \TBD{Z}\% against misaligned ones.
-A RISC-V FPGA prototype is bit-exact with the reference model; by a datasheet estimate, a query
-needs \TBD{$\ge$26}$\times$ less energy than sending the raw log.
+screen data with a cheap, generic first stage and leave an exact, signal-specific decision to a
+second stage at the host, so the first stage sets the bytes that leave the node. Adaptive first
+stages need history, which a query on a stored log that starts at an arbitrary page does not have.
+This letter places a history-free first stage on the flash read path: each NAND page is opened
+once and read three times from its page register, so the page sets its own baseline and noise
+scale. On five real noise backgrounds with synthetic targets and two annotated ECG sets, with one
+knob shared across unseen signals, it matches the best tuned generic detector (mean recall 0.874
+at twice the bytes of the true events) without warm-up reads; on 43 MIT-BIH records its event
+list alone reaches 99.7\,\% sensitivity and 99.3\,\% positive predictivity. A RISC-V FPGA
+prototype is bit-exact with the reference model and adds 2,432 LUTs and no block RAM.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -63,16 +63,17 @@ bounds what a node can deliver and how long its battery lasts.
 
 
 
-Systems that face this bound screen their data in two stages \TBD{verify all four examples and
-cite}. A cheap, generic first stage flags candidate events: a short-term to long-term average
-ratio in seismic networks~\cite{allen1978}, an amplitude threshold at a multiple of the noise
-level in neural recording~\cite{quiroga2004}, a constant false-alarm rate (CFAR) detector in
-radar~\cite{rohling1983}, a wake-up threshold in a MEMS accelerometer~\TBD{cite}. A costly,
-signal-specific second stage then decides on what the first stage passed, such as a QRS
-detector~\cite{pan1985}. To decide, the second stage needs the waveform, so the node sends each
-candidate with the raw samples around it. The first stage therefore sets how many bytes leave
-the node. The second stage runs on the host, outside the node's energy budget, so it can be as
-heavy and signal-specific as the application needs; only the first stage must be low-power.
+Systems that face this bound screen their data in two stages: a trigger flags segments for
+later automatic or expert interpretation~\cite{withers1998}. The cheap, generic first stage is a
+short-term to long-term average ratio in seismology~\cite{allen1978}, an amplitude threshold at a
+multiple of the noise level in neural recording~\cite{quiroga2004}, a constant false-alarm rate
+(CFAR) detector in radar~\cite{rohling1983}, or an activity threshold that wakes the host
+processor of a MEMS accelerometer~\cite{adxl362}. A costly, signal-specific second stage, such as
+a QRS detector~\cite{pan1985} or spike sorting, decides on what the first stage passed, often
+away from the node: implants send spike waveforms out~\cite{rizk2007}, and ECG patches are read
+out and analysed at a facility~\cite{barrett2014}. The second stage is thus outside the node's
+energy budget; only the first stage must be low-power, and it sets how many bytes leave the
+node.
 
 % ---------------------------------------------------------------- Fig. 1
 \begin{figure}[!t]
@@ -94,24 +95,27 @@ compression~\cite{sadler2006} and compressed sensing~\cite{mamaghanian2011} stil
 representation of every sample. Event-based sampling~\cite{zanoli2020} skips samples at
 acquisition with a preset criterion. Storage-centric sensor networks answer queries on the
 node~\cite{diao2007}, and in-storage processing in servers runs filters inside the
-drive~\cite{riedel1998,do2013}, but both evaluate exact predicates. In all these systems the
-first stage runs as samples arrive, so its criterion is fixed before the data exist, and what it
-drops is lost. A noise level that doubles turns a threshold at four standard deviations into
-two and raises false alarms about 700-fold, and a different question cannot be asked later.
+drive~\cite{riedel1998,do2013}, but both evaluate exact predicates. Stored records are
+re-analysed later with new criteria~\cite{ross2019,hannun2019}, and a first stage for such
+queries faces a trade-off. A fixed threshold breaks when the noise changes: a noise level that
+doubles turns a threshold at four standard deviations into two and raises false alarms about
+700-fold. Adaptive first stages (running statistics, STA/LTA, CFAR, median thresholds) track the
+noise but need history, which a query that starts at an arbitrary page must first read.
 
-This letter runs the first stage when the log is read. The raw log stays in flash, and a query
-chooses its pages, its filter and one knob $k$ after the fact. Such a query may start at any
-page, so the detector cannot rely on history. NAND flash offers a window that needs none: a page
-read loads the page register, which can then be output repeatedly~\cite{onfi}. Our contributions:
+This letter runs an adaptive first stage that needs no history on the flash read path. The raw
+log stays in flash, and a query chooses its pages, its filter and one knob $k$ after the fact.
+The window is the NAND page: a page read loads the page register, which can then be output
+repeatedly with new column addresses~\cite{onfi,w25n01gv}. Our contributions:
 \begin{enumerate}
-\item A first-stage detector on the NAND read path: one $t_R$ and three passes over the page
-register give each page its own baseline and noise scale, with no state and no page buffer, so a
-one-page query returns the whole-log answer on 98.6\% of pages (58\% for a running detector).
-\item One knob $k$ that sets both recall and radio bytes, with a closed-form byte prediction.
-Against generic triggers on seven sensor-node signals, PACT sends \TBD{X}$\times$ fewer bytes at
-\TBD{Y}\% recall.
-\item A study of page-aligned windows: aligned against misaligned windows and 1--16-KB pages,
-showing \TBD{result} and where the optimum lies relative to the page register.
+\item A page-local first stage on the NAND read path: one $t_R$ and three passes over the page
+register give each page its own baseline and noise scale, with no detector state, so a query may
+start at any page without warm-up reads.
+\item A comparison with six generic first stages under the same read-time conditions, with
+structure tuning for the baselines and group-wise held-out selection: with one knob shared
+across unseen signals PACT matches the best of them; tuned per signal, a running detector is
+equal or slightly better. On ECG, the event list alone matches a QRS detector on the node.
+\item A read-path cost study with datasheet parameters of seven NAND devices: window size,
+alignment, page-register re-reads against a buffer, and warm-up against query length.
 \item A RISC-V SoC prototype on FPGA, bit-exact with the reference model over more than 600
 runs; the detector adds 2,432 LUTs and no block RAM.
 \end{enumerate}
@@ -167,12 +171,11 @@ $M$ follows a closed form in $k$ \TBD{keep Eq. (2) of paper.tex or move to text;
 $k$ raises recall and bytes together; a host picks $k$ for a recall target or a byte budget.
 
 \subsection{Why the Window Is the Page}
-\TBD{Rewrite after the window study.} A window that coincides with a page lies in the page
-register after one $t_R$, so all three passes read it without reloading the array or buffering
-samples. A window of $W$ bytes at offset $o$ from a page boundary spans
-$m=\lceil (o+W)/P\rceil$ pages of $P$ bytes. With one page register, three passes then need
-$3m$ array reads instead of one, or a buffer of $(m-1)P$ bytes. \TBD{check multi-plane and
-cache read on SPI NAND data sheets; define how $m>1$ is counted.}
+A window that lies in the page register after one $t_R$ needs no history and no reload. A window
+of $W$ bytes at offset $o$ from a page boundary spans $m=\lceil (o+W)/P\rceil$ pages of $P$
+bytes, so a misaligned or oversized window needs $3m$ array reads with three passes, or one read
+per page and a buffer. The pass order, not the estimator, ties the window to the page: the
+same estimator on a sliding window gives the same recall (Section~\ref{sec:eval}).
 
 % ---------------------------------------------------------------- III
 \section{Evaluation}
@@ -184,105 +187,121 @@ holds 64 pages in block RAM and makes the first access to a page wait $t_R=50$\,
 same firmware offers three placements with identical results: send raw, firmware detection, and
 detection in storage.
 
-\emph{Data.} Seven sensor-node signals: ECG (MIT-BIH) and ECG with electrode-motion noise
-(NSTDB), with annotated beats; electrode noise, scalp EEG, seismic, environmental audio and
-bearing vibration, with injected 16-sample pulses \TBD{trial counts; real-event set added?}.
+\emph{Data.} Two annotated ECG sets~\cite{physionet} (41 MIT-BIH records, excluding the two that NSTDB reuses;
+NSTDB with electrode-motion noise at 24--6\,dB, two records) and five real noise backgrounds with
+injected 16-sample pulses at five times the noise (electrode noise, scalp EEG, seismic,
+environmental audio, bearing vibration), 64 pages per trial, 209 trials in 74 recordings. The
+PACT rule was designed on these data; the baselines get a structure grid instead.
 
-\emph{Baselines.} Generic first stages, run in firmware on the same core over the stored pages:
-fixed threshold, running mean and deviation, STA/LTA~\cite{allen1978}, a median-based noise
-threshold~\cite{quiroga2004}, and CA-/OS-CFAR~\cite{rohling1983}, each with the time constants of
-its source \TBD{list}. For ECG we also compare complete pipelines with a QRS
-detector~\cite{pan1985} as the second stage.
+\emph{Baselines.} Fixed threshold calibrated at query start, running mean and deviation,
+STA/LTA with lagged LTA and detrigger~\cite{allen1978}, a centred median threshold~\cite{quiroga2004},
+and CA-/OS-CFAR~\cite{rohling1983}, all on the same filter output and run at read time. Each has
+2--9 structure settings (time constants, window, reference and guard cells), chosen together
+with the knob. Two ablations isolate the estimator (median threshold on the page) and the
+alignment (PACT on a sliding window).
 
 \emph{Metrics.} A first stage must not miss events, since the second stage removes false alarms
-but cannot recover a miss. Bytes sent include the raw window of each event ($W_2=128$ samples)
-\TBD{confirm $W_2$ per signal}, since the second stage needs it. Second-stage cost falls on the
-host and is not counted in node energy. We report recall against bytes sent, and precision,
-recall and F1 at
-\TBD{operating point}. An event is found if its peak lies within $\pm8$ samples of the truth
-($\pm54$ for beats).
+but cannot recover a miss. We count bytes as an 8-byte record per event plus the union of
+128-sample raw windows around the events, and normalize by the bytes of the true events
+($\rho$). Recall uses $\pm8$ samples ($\pm150$\,ms for beats). The knob and structure are chosen
+on held-out groups: leave one recording out within a signal, or leave one signal out for a
+shared knob; results are averaged per recording, then per signal.
 
-\emph{Energy.} We estimate energy from datasheets as
+\emph{Energy.} We estimate read-path energy from datasheets as
 \begin{equation}
-E=N_p\bigl(E_{t_R}+3\,P\,e_{o}\bigr)+C\,e_{c}+8\,(8M)\,e_{b},
+E=N_{t_R}E_{t_R}+B_{o}\,e_{o}+B_{s}\,e_{s}+C\,e_{c}+8\,B\,e_{b},
 \label{eq:energy}
 \end{equation}
-where $N_p$ is the number of pages read, $E_{t_R}$ the array-read energy (25\,mA at 3.3\,V for
-$t_R$), $P$ the page size in bytes, $e_o$ the output energy per byte (24\,mA at 3.3\,V plus
-16\,mA at 1.8\,V at 200\,MB/s)~\cite{micron_nand}, $C$ the core cycles and $e_c=156$\,pJ per
-cycle, $M$ the number of events and $e_b=14.4$\,nJ per bit for a BLE transmitter, a lower bound
-without protocol overhead~\cite{nrf52840}. \TBD{SRAM buffer term for misaligned windows.}
+where $N_{t_R}$ is the number of array reads of energy $E_{t_R}$ ($3.7$\,\textmu J for a 2-KB SPI
+NAND with ECC~\cite{mx35lf}), $B_o$ the bytes output from the page register at
+$e_o=0.95$\,nJ/B~\cite{mx35lf}, $B_s$ the bytes moved through an SRAM buffer at
+$e_s=1.25$\,pJ/B~\cite{horowitz2014}, $C$ the core cycles at $e_c=156$\,pJ, and $B$ the bytes
+sent at $e_b=14.4$\,nJ per bit for BLE, a lower bound without protocol overhead~\cite{nrf52840}.
 
 % ---------------------------------------------------------------- Fig. 3
 \begin{figure}[!t]
 \centering
-\PH{4.0cm}{\textbf{Fig.~3 -- Recall against bytes sent} (knob on the x-axis).\\
-x: bytes sent (\% of raw, log scale), y: recall (mean of 7 signals).
-One curve per first stage (PACT, fixed, running, STA/LTA, median threshold, CA-/OS-CFAR),
-traced by its knob. Marker: PACT at the chosen $k$. Optional inset: per-signal recall at the
-operating point.}
-\caption{Recall against bytes sent for first-stage detectors, mean of seven sensor-node signals;
-each curve is traced by the detector's own knob.}
+\includegraphics[width=\columnwidth]{fig_X2.png}
+\caption{Recall against bytes sent (relative to the true events), mean of seven signals; each
+curve is the best structure of a detector at each point, traced by its knob.}
 \label{fig:recall}
 \end{figure}
 
 \subsection{First-Stage Comparison}
-\TBD{Results text: at a recall of Y\%, bytes of PACT vs best baseline; where baselines with
-state lose (noise steps, query start); per-signal spread.} Table~\ref{tab:prior} summarizes the
-comparison, including the properties a read-time query needs.
+Fig.~\ref{fig:recall} shows that PACT, a running detector and the sliding-window ablation share
+the upper envelope. With one knob shared across signals and chosen without the test signal, PACT
+reaches a mean recall of 0.874 at $\rho\le2$, the running detector 0.873, CFAR 0.81, and
+STA/LTA 0.64 (Table~\ref{tab:prior}); at a recall target of 0.95 the shared PACT knob holds on
+all seven signals, the running detector misses vibration (0.927) and seismic (0.946). Tuned per
+signal, the running detector is slightly better than PACT (recall $+0.009$ at $\rho\le2$, Holm
+$p=0.049$, 74 recordings), and the other baselines are not significantly different or worse.
+PACT therefore does not send fewer bytes than a well-tuned generic first stage; it needs no
+per-signal tuning and no history. The sliding window gives the same recall as the page
+($p=0.71$), and a plain median threshold on the page misses the 0.95 target on six signals,
+so the baseline candidates carry the accuracy and the alignment costs none. Without warm-up, a
+one-page PACT query agrees with the whole log on 98.8\,\% of pages, the baselines on at most
+92.8\,\%; the running detector and STA/LTA need two warm-up pages. ECG needs about
+45\,\% of the raw bytes for every detector, since beats are dense and the windows dominate.
 
 % ---------------------------------------------------------------- Table I
 \begin{table}[!t]
-\caption{First-Stage Detectors and Prior Work}
+\caption{First-Stage Detectors at Read Time (Held-Out)}
 \label{tab:prior}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{@{}lcccccc@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-Method & When & State & Re-q. & Bytes & Recall$^{\mathrm a}$ & E (\textmu J)$^{\mathrm b}$\\
+ & \multicolumn{2}{c}{Shared knob} & Per-signal & Warm- & Consist.\\
+Method & Rec.$^{\mathrm a}$ & R95$^{\mathrm b}$ & Rec.$^{\mathrm a}$ & up & (\%)$^{\mathrm c}$\\
 \midrule
-Fixed threshold & acq. & no & no & no & \TBD{} & \TBD{}\\
-Running mean / dev. & acq. & yes & no & no & \TBD{} & \TBD{}\\
-STA/LTA~\cite{allen1978} & acq. & yes & no & no & \TBD{} & \TBD{}\\
-Median threshold~\cite{quiroga2004} & acq. & win. & no & no & \TBD{} & \TBD{}\\
-CA-/OS-CFAR~\cite{rohling1983} & acq. & win. & no & no & \TBD{} & \TBD{}\\
-Storage query~\cite{diao2007} & read & -- & yes & -- & -- & --\\
-SSD in-storage~\cite{do2013} & read & -- & yes & -- & -- & --\\
-\textbf{PACT} & read & no & yes & yes & \TBD{} & \TBD{}\\
+Fixed threshold & 0.652 & 7/7 & 0.900 & -- & 69.7\\
+Running mean / dev. & 0.873 & 5/7 & 0.957 & 2 & 83.6\\
+STA/LTA~\cite{allen1978} & 0.640 & 6/7 & 0.893 & 2 & 46.5\\
+Median threshold~\cite{quiroga2004} & 0.740 & 5/7 & 0.961 & -- & 92.1\\
+CA-CFAR~\cite{rohling1983} & 0.812 & 6/7 & 0.938 & -- & 87.7\\
+OS-CFAR~\cite{rohling1983} & 0.814 & 5/7 & 0.940 & -- & 92.8\\
+\textbf{PACT} & \textbf{0.874} & 7/7 & 0.944 & 0 & \textbf{98.8}\\
 \midrule
-\multicolumn{7}{@{}l}{\emph{ECG, complete pipeline (second stage: QRS detector~\cite{pan1985})}}\\
-QRS on node, always on & acq. & yes & no & no & \TBD{} & \TBD{}\\
-PACT + QRS at host & read & no & yes & yes & \TBD{} & \TBD{}\\
+\multicolumn{6}{@{}l}{\emph{ECG, 43 MIT-BIH records, 30\,min (Se / +P \%, bytes \% of raw)}}\\
+\multicolumn{3}{@{}l}{QRS detector~\cite{pan1985} on node} & \multicolumn{3}{l}{99.37 / 99.70, 1.41}\\
+\multicolumn{3}{@{}l}{PACT event list ($k=2.5$)} & \multicolumn{3}{l}{99.69 / 99.34, $\approx$1.4}\\
+\multicolumn{3}{@{}l}{PACT + windows + QRS at host} & \multicolumn{3}{l}{98.15 / 99.74, 46.9}\\
+\multicolumn{3}{@{}l}{Lossless raw (2nd diff.\ + Rice)} & \multicolumn{3}{l}{100 / 100, 51.5}\\
 \bottomrule
-\multicolumn{7}{@{}p{0.97\columnwidth}@{}}{\footnotesize When: acquisition or read. State: carried
-from earlier samples (win.: fixed window). Re-q.: a stored log can be queried again with another
-criterion. Bytes: predictable from the knob. $^{\mathrm a}$At \TBD{byte budget}, mean of seven
-signals. $^{\mathrm b}$Per 64-page query, Eq.~\eqref{eq:energy}, same core. Per-signal change:
-PACT changes 16 taps; \TBD{baselines}.}
+\multicolumn{6}{@{}p{0.97\columnwidth}@{}}{\footnotesize $^{\mathrm a}$Mean recall at
+$\rho\le2$. $^{\mathrm b}$Signals with recall $\ge0.95$ at the shared knob chosen on the other six.
+Warm-up: pages read before a one-page query to agree with the whole log on $\ge$99\,\% of pages (--: not reached; centred windows need later samples). $^{\mathrm c}$One-page query without warm-up against the whole log, filter started with the 15 previous samples.}
 \end{tabular}
 \end{table}
 
 \subsection{Complete Pipelines on ECG}
-\TBD{PACT at the node plus the QRS detector at the host against the QRS detector running on the
-node at all times: final Se / +P, bytes, energy, re-query.}
+Our Python QRS detector~\cite{pan1985} reaches 99.37\,\% / 99.70\,\% (Se / +P) on 43 MIT-BIH
+records from minute 5 (original: 99.75 / 99.54). PACT's event list alone reaches 99.69 / 99.34 at
+the same byte count, so on ECG the first stage already serves as the beat detector. Sending raw
+windows for a host QRS detector costs 47\,\% of the raw bytes, close to lossless compression of
+the whole record (51.5\,\%), and lowers Se to 98.2\,\% because the windows break the detector's
+continuity; for dense events, windows do not pay off.
 
 \subsection{Window Size and Alignment}
 % ---------------------------------------------------------------- Fig. 4
 \begin{figure}[!t]
 \centering
-\PH{4.0cm}{\textbf{Fig.~4 -- Window size and alignment} (model: MAUPITI Fig.~3, 4).\\
-x: window size 1, 2, 4, 8, 16\,KB (power of two). Markers: aligned (filled), misaligned
-(hollow, offset $W/2$), running (line). Left y: query energy (\textmu J, Eq.~\eqref{eq:energy}),
-stacked: array reads, page output, radio events. Right y or lower panel: recall at fixed
-$k$. Vertical lines: page register size of example devices (SPI NAND 2/4\,KB, \TBD{others}).}
-\caption{Query energy and recall against window size, for windows aligned and misaligned with
-the flash page.}
+\PH{3.6cm}{\textbf{Fig.~4 -- Query energy against query length} (from results/X3\_energy.csv).\\
+x: query length 1, 4, 16, 64 pages; bars: page-local + buffer, page-local 3-pass, misaligned,
+running + 1 / 2 warm-up pages; stacked: array reads, output, buffer. Inset: recall vs window
+size 0.5--8\,K samples, aligned / misaligned.}
+\caption{Read-path energy of a query against its length for a 2-KB SPI NAND.}
 \label{fig:window}
 \end{figure}
-\TBD{Results text after the study: best window, why (estimator spread vs.\ noise change within a
-window), cost of misalignment in array reads or buffer bytes, and the optimum relative to the
-device page register.}
+Recall hardly depends on the window from 1,024 to 8,192 samples (0.940--0.946 at $\rho\le2$) or
+on its alignment; 512 samples lose a little (0.935). The window is therefore set by the read
+path. On a 2-KB SPI NAND a one-page query costs 11.3\,\textmu J page-local with a buffer, twice
+that for a misaligned window or a running detector with one warm-up page, and three times for
+two; over 64 pages the difference shrinks to 1.5\,\% (Fig.~\ref{fig:window}). Re-reading the page
+register instead of buffering pays only below $e_o=1.9$\,pJ/B, which all seven devices exceed by
+300--1,300$\times$, so the absence of a page buffer saves area, not energy, and fits windows no
+larger than the page register.
 
 \subsection{Cost of the Prototype}
 % ---------------------------------------------------------------- Table II
@@ -315,29 +334,51 @@ board it processes a page in 8,612 cycles, of which 2,500 are $t_R$, and the cor
 119$\times$ less work than with firmware detection \TBD{core-awake caveat: 42$\times$ while the
 firmware polls}. More than 600 board runs in all three placements matched the reference model
 bit for bit. \emph{Limitations.} The flash is emulated, the radio is a wired UART, and energy is
-estimated from datasheets; \TBD{noise must be steady within a page; events sparse}.
+estimated from datasheets. The PACT rule was designed on the evaluation data, five of seven sets
+use synthetic targets, and a held-out real-event set is future work. Noise must be steady within
+a page, and a one-page query needs the 15 samples before the page to start the filter.
 
 % ---------------------------------------------------------------- IV
 \section{Conclusion}
-\TBD{3--6 sentences, no new content: first stage moved to the read path; page as a stateless
-window; repeat the three headline numbers (bytes at recall, alignment gain, energy); next step:
-a sensor SoC with real SPI NAND and measured energy.}
+A first-stage detector that calibrates each NAND page on its own lets a host query a stored log
+from any page without history. Against six generic first stages under the same read-time
+conditions, it matches the best one with a single knob shared across unseen signals, and on ECG
+its event list matches a QRS detector. Its advantage is the absence of tuning, state and warm-up
+reads, which matters most for short queries; it does not send fewer bytes than a well-tuned
+running detector. Next steps are a sensor SoC with real SPI NAND and measured energy, and a
+held-out real-event data set.
 
 \section*{Acknowledgment}
 We thank EPIC Lab, KAIST, for the RISC-V core and AHB-Lite platform that host our added blocks.
 \TBD{AI-use disclosure required by ESL, e.g., ``An AI system was used to draft text and analysis
 scripts; the authors reviewed all content.''}
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{99}
 \footnotesize
 \bibitem{mathur2006} G. Mathur, P. Desnoyers, D. Ganesan, and P. Shenoy, ``Ultra-low power data
 storage for sensor networks,'' in \emph{Proc. IPSN}, 2006, pp.~374--381.
+\bibitem{withers1998} M. Withers \emph{et al.}, ``A comparison of select trigger algorithms for
+automated global seismic phase and event detection,'' \emph{Bull. Seismol. Soc. Amer.},
+vol.~88, no.~1, pp.~95--106, Feb. 1998.
 \bibitem{allen1978} R. V. Allen, ``Automatic earthquake recognition and timing from single
-traces,'' \emph{Bull. Seismol. Soc. Amer.}, vol.~68, no.~5, pp.~1521--1532, 1978.
-\TBD{verify}
-\bibitem{quiroga2004} R. Q. Quiroga, Z. Nadasdy, and Y. Ben-Shaul, ``Unsupervised spike detection
-and sorting with wavelets and superparamagnetic clustering,'' \emph{Neural Comput.}, vol.~16,
-no.~8, pp.~1661--1687, 2004. \TBD{verify; add an on-chip neural spike detector}
+traces,'' \emph{Bull. Seismol. Soc. Amer.}, vol.~68, no.~5, pp.~1521--1532, Oct. 1978.
+\bibitem{quiroga2004} R. Quian Quiroga, Z. Nadasdy, and Y. Ben-Shaul, ``Unsupervised spike
+detection and sorting with wavelets and superparamagnetic clustering,'' \emph{Neural Comput.},
+vol.~16, no.~8, pp.~1661--1687, Aug. 2004.
+\bibitem{adxl362} Analog Devices, ``ADXL362: Micropower, 3-axis, $\pm$2\,g/$\pm$4\,g/$\pm$8\,g
+digital output MEMS accelerometer,'' data sheet, rev.~D, Nov. 2015.
+\bibitem{rizk2007} M. Rizk, I. Obeid, S. H. Callender, and P. D. Wolf, ``A single-chip signal
+processing and telemetry engine for an implantable 96-channel neural data acquisition system,''
+\emph{J. Neural Eng.}, vol.~4, no.~3, pp.~309--321, Sep. 2007.
+\bibitem{barrett2014} P. M. Barrett \emph{et al.}, ``Comparison of 24-hour Holter monitoring
+with 14-day novel adhesive patch electrocardiographic monitoring,'' \emph{Amer. J. Med.},
+vol.~127, no.~1, pp.~95.e11--95.e17, Jan. 2014.
+\bibitem{ross2019} Z. E. Ross, D. T. Trugman, E. Hauksson, and P. M. Shearer, ``Searching for
+hidden earthquakes in Southern California,'' \emph{Science}, vol.~364, no.~6442,
+pp.~767--771, May 2019.
+\bibitem{hannun2019} A. Y. Hannun \emph{et al.}, ``Cardiologist-level arrhythmia detection and
+classification in ambulatory electrocardiograms using a deep neural network,'' \emph{Nat. Med.},
+vol.~25, no.~1, pp.~65--69, Jan. 2019.
 \bibitem{rohling1983} H. Rohling, ``Radar CFAR thresholding in clutter and multiple target
 situations,'' \emph{IEEE Trans. Aerosp. Electron. Syst.}, vol.~AES-19, no.~4, pp.~608--621,
 Jul. 1983.
@@ -358,6 +399,12 @@ data mining and multimedia,'' in \emph{Proc. VLDB}, 1998, pp.~62--73.
 \bibitem{do2013} J. Do \emph{et al.}, ``Query processing on smart SSDs: Opportunities and
 challenges,'' in \emph{Proc. ACM SIGMOD}, 2013, pp.~1221--1230.
 \bibitem{onfi} \emph{Open NAND Flash Interface Specification}, rev.~1.0, ONFI Workgroup, 2006.
+\bibitem{w25n01gv} Winbond Electronics, ``W25N01GV: 3V 1G-bit serial SLC NAND flash memory,''
+data sheet, rev.~R, 2023.
+\bibitem{mx35lf} Macronix International, ``MX35LF1GE4AB: 3V, 1Gb serial NAND flash,'' data sheet,
+rev.~1.0, 2024.
+\bibitem{horowitz2014} M. Horowitz, ``Computing's energy problem (and what we can do about
+it),'' in \emph{Proc. IEEE ISSCC}, 2014, pp.~10--14.
 \bibitem{micron_nand} Micron Technology, ``64Gb, 128Gb, 256Gb asynchronous/synchronous NAND
 (MT29F64G08CBABA),'' data sheet, rev.~H, Nov. 2013.
 \bibitem{nrf52840} Nordic Semiconductor, ``nRF52840 product specification.'' [Online].

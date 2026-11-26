@@ -1,0 +1,369 @@
+chip,Q,method,W,offset,mode,reads,out_B,buf_B,sram_B,E_uJ
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,512,0,3-pass re-read,2,12288,0,0,19.0736
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,512,0,1-pass + buffer,2,4096,12288,1024,11.306560000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,512,256,3-pass re-read,16,15360,0,0,73.792
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,512,256,1-pass + buffer,4,5120,15360,1024,19.683200000000003
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,1024,0,3-pass re-read,2,12288,0,0,19.0736
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,1024,0,1-pass + buffer,2,4096,12288,2048,11.306560000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,1024,512,3-pass re-read,16,18432,0,0,76.7104
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,1024,512,1-pass + buffer,4,6144,18432,2048,20.65984
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,2048,0,3-pass re-read,6,12288,0,0,33.8736
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,2048,0,1-pass + buffer,2,4096,12288,4096,11.306560000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,2048,1024,3-pass re-read,12,24576,0,0,67.7472
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,2048,1024,1-pass + buffer,4,8192,24576,4096,22.613120000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,4096,0,3-pass re-read,12,24576,0,0,67.7472
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,4096,0,1-pass + buffer,4,8192,24576,8192,22.613120000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,4096,2048,3-pass re-read,12,24576,0,0,67.7472
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,4096,2048,1-pass + buffer,4,8192,24576,8192,22.613120000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,8192,0,3-pass re-read,24,49152,0,0,135.4944
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,8192,0,1-pass + buffer,8,16384,49152,16384,45.226240000000004
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,8192,4096,3-pass re-read,24,49152,0,0,135.4944
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,PACT,8192,4096,1-pass + buffer,8,16384,49152,16384,45.226240000000004
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,running + warm-up 0,0,0,1-pass stream,2,4096,0,0,11.291200000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,running + warm-up 1,0,0,1-pass stream,4,8192,0,0,22.582400000000003
+"SPI-2KB (MX35LF/W25N class, ECC on)",1,running + warm-up 2,0,0,1-pass stream,6,12288,0,0,33.8736
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,512,0,3-pass re-read,8,49152,0,0,76.2944
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,512,0,1-pass + buffer,8,16384,49152,1024,45.226240000000004
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,512,256,3-pass re-read,46,52224,0,0,219.8128
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,512,256,1-pass + buffer,10,17408,52224,1024,53.60288
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,1024,0,3-pass re-read,8,49152,0,0,76.2944
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,1024,0,1-pass + buffer,8,16384,49152,2048,45.226240000000004
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,1024,512,3-pass re-read,46,55296,0,0,222.7312
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,1024,512,1-pass + buffer,10,18432,55296,2048,54.57952
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,2048,0,3-pass re-read,24,49152,0,0,135.4944
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,2048,0,1-pass + buffer,8,16384,49152,4096,45.226240000000004
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,2048,1024,3-pass re-read,30,61440,0,0,169.368
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,2048,1024,1-pass + buffer,10,20480,61440,4096,56.5328
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,4096,0,3-pass re-read,24,49152,0,0,135.4944
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,4096,0,1-pass + buffer,8,16384,49152,8192,45.226240000000004
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,4096,2048,3-pass re-read,36,73728,0,0,203.2416
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,4096,2048,1-pass + buffer,12,24576,73728,8192,67.83936
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,8192,0,3-pass re-read,24,49152,0,0,135.4944
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,8192,0,1-pass + buffer,8,16384,49152,16384,45.226240000000004
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,8192,4096,3-pass re-read,48,98304,0,0,270.9888
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,PACT,8192,4096,1-pass + buffer,16,32768,98304,16384,90.45248000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,running + warm-up 0,0,0,1-pass stream,8,16384,0,0,45.16480000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,running + warm-up 1,0,0,1-pass stream,10,20480,0,0,56.456
+"SPI-2KB (MX35LF/W25N class, ECC on)",4,running + warm-up 2,0,0,1-pass stream,12,24576,0,0,67.7472
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,512,0,3-pass re-read,32,196608,0,0,305.1776
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,512,0,1-pass + buffer,32,65536,196608,1024,180.90496000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,512,256,3-pass re-read,166,199680,0,0,803.8960000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,512,256,1-pass + buffer,34,66560,199680,1024,189.2816
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,1024,0,3-pass re-read,32,196608,0,0,305.1776
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,1024,0,1-pass + buffer,32,65536,196608,2048,180.90496000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,1024,512,3-pass re-read,166,202752,0,0,806.8144
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,1024,512,1-pass + buffer,34,67584,202752,2048,190.25824
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,2048,0,3-pass re-read,96,196608,0,0,541.9776
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,2048,0,1-pass + buffer,32,65536,196608,4096,180.90496000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,2048,1024,3-pass re-read,102,208896,0,0,575.8512000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,2048,1024,1-pass + buffer,34,69632,208896,4096,192.21152
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,4096,0,3-pass re-read,96,196608,0,0,541.9776
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,4096,0,1-pass + buffer,32,65536,196608,8192,180.90496000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,4096,2048,3-pass re-read,108,221184,0,0,609.7248000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,4096,2048,1-pass + buffer,36,73728,221184,8192,203.51808
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,8192,0,3-pass re-read,96,196608,0,0,541.9776
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,8192,0,1-pass + buffer,32,65536,196608,16384,180.90496000000002
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,8192,4096,3-pass re-read,120,245760,0,0,677.472
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,PACT,8192,4096,1-pass + buffer,40,81920,245760,16384,226.1312
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,running + warm-up 0,0,0,1-pass stream,32,65536,0,0,180.65920000000003
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,running + warm-up 1,0,0,1-pass stream,34,69632,0,0,191.9504
+"SPI-2KB (MX35LF/W25N class, ECC on)",16,running + warm-up 2,0,0,1-pass stream,36,73728,0,0,203.2416
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,512,0,3-pass re-read,128,786432,0,0,1220.7104
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,512,0,1-pass + buffer,128,262144,786432,1024,723.6198400000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,512,256,3-pass re-read,646,789504,0,0,3140.2288000000003
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,512,256,1-pass + buffer,130,263168,789504,1024,731.9964800000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,1024,0,3-pass re-read,128,786432,0,0,1220.7104
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,1024,0,1-pass + buffer,128,262144,786432,2048,723.6198400000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,1024,512,3-pass re-read,646,792576,0,0,3143.1472000000003
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,1024,512,1-pass + buffer,130,264192,792576,2048,732.9731200000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,2048,0,3-pass re-read,384,786432,0,0,2167.9104
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,2048,0,1-pass + buffer,128,262144,786432,4096,723.6198400000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,2048,1024,3-pass re-read,390,798720,0,0,2201.784
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,2048,1024,1-pass + buffer,130,266240,798720,4096,734.9264000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,4096,0,3-pass re-read,384,786432,0,0,2167.9104
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,4096,0,1-pass + buffer,128,262144,786432,8192,723.6198400000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,4096,2048,3-pass re-read,396,811008,0,0,2235.6576
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,4096,2048,1-pass + buffer,132,270336,811008,8192,746.23296
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,8192,0,3-pass re-read,384,786432,0,0,2167.9104
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,8192,0,1-pass + buffer,128,262144,786432,16384,723.6198400000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,8192,4096,3-pass re-read,408,835584,0,0,2303.4048000000003
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,PACT,8192,4096,1-pass + buffer,136,278528,835584,16384,768.84608
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,running + warm-up 0,0,0,1-pass stream,128,262144,0,0,722.6368000000001
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,running + warm-up 1,0,0,1-pass stream,130,266240,0,0,733.928
+"SPI-2KB (MX35LF/W25N class, ECC on)",64,running + warm-up 2,0,0,1-pass stream,132,270336,0,0,745.2192
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,512,0,3-pass re-read,1,12288,0,0,15.373599999999998
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,512,0,1-pass + buffer,1,4096,12288,1024,7.60656
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,512,256,3-pass re-read,11,15360,0,0,55.292
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,512,256,1-pass + buffer,3,5120,15360,1024,15.983200000000004
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,1024,0,3-pass re-read,1,12288,0,0,15.373599999999998
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,1024,0,1-pass + buffer,1,4096,12288,2048,7.60656
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,1024,512,3-pass re-read,11,18432,0,0,58.2104
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,1024,512,1-pass + buffer,3,6144,18432,2048,16.95984
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,2048,0,3-pass re-read,1,12288,0,0,15.373599999999998
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,2048,0,1-pass + buffer,1,4096,12288,4096,7.60656
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,2048,1024,3-pass re-read,11,24576,0,0,64.0472
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,2048,1024,1-pass + buffer,3,8192,24576,4096,18.913120000000003
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,4096,0,3-pass re-read,6,24576,0,0,45.547200000000004
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,4096,0,1-pass + buffer,2,8192,24576,8192,15.21312
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,4096,2048,3-pass re-read,6,24576,0,0,45.547200000000004
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,4096,2048,1-pass + buffer,2,8192,24576,8192,15.21312
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,8192,0,3-pass re-read,12,49152,0,0,91.09440000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,8192,0,1-pass + buffer,4,16384,49152,16384,30.42624
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,8192,4096,3-pass re-read,12,49152,0,0,91.09440000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",1,PACT,8192,4096,1-pass + buffer,4,16384,49152,16384,30.42624
+"SPI-4KB (hypothetical, 2KB-chip values)",1,running + warm-up 0,0,0,1-pass stream,1,4096,0,0,7.591200000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",1,running + warm-up 1,0,0,1-pass stream,2,8192,0,0,15.182400000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",1,running + warm-up 2,0,0,1-pass stream,3,12288,0,0,22.773600000000002
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,512,0,3-pass re-read,4,49152,0,0,61.49439999999999
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,512,0,1-pass + buffer,4,16384,49152,1024,30.42624
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,512,256,3-pass re-read,26,52224,0,0,145.81279999999998
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,512,256,1-pass + buffer,6,17408,52224,1024,38.80288
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,1024,0,3-pass re-read,4,49152,0,0,61.49439999999999
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,1024,0,1-pass + buffer,4,16384,49152,2048,30.42624
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,1024,512,3-pass re-read,26,55296,0,0,148.7312
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,1024,512,1-pass + buffer,6,18432,55296,2048,39.77952
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,2048,0,3-pass re-read,4,49152,0,0,61.49439999999999
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,2048,0,1-pass + buffer,4,16384,49152,4096,30.42624
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,2048,1024,3-pass re-read,26,61440,0,0,154.568
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,2048,1024,1-pass + buffer,6,20480,61440,4096,41.732800000000005
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,4096,0,3-pass re-read,12,49152,0,0,91.09440000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,4096,0,1-pass + buffer,4,16384,49152,8192,30.42624
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,4096,2048,3-pass re-read,18,73728,0,0,136.64159999999998
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,4096,2048,1-pass + buffer,6,24576,73728,8192,45.63936
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,8192,0,3-pass re-read,12,49152,0,0,91.09440000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,8192,0,1-pass + buffer,4,16384,49152,16384,30.42624
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,8192,4096,3-pass re-read,24,98304,0,0,182.18880000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",4,PACT,8192,4096,1-pass + buffer,8,32768,98304,16384,60.85248
+"SPI-4KB (hypothetical, 2KB-chip values)",4,running + warm-up 0,0,0,1-pass stream,4,16384,0,0,30.364800000000002
+"SPI-4KB (hypothetical, 2KB-chip values)",4,running + warm-up 1,0,0,1-pass stream,5,20480,0,0,37.956
+"SPI-4KB (hypothetical, 2KB-chip values)",4,running + warm-up 2,0,0,1-pass stream,6,24576,0,0,45.547200000000004
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,512,0,3-pass re-read,16,196608,0,0,245.97759999999997
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,512,0,1-pass + buffer,16,65536,196608,1024,121.70496
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,512,256,3-pass re-read,86,199680,0,0,507.8960000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,512,256,1-pass + buffer,18,66560,199680,1024,130.08160000000004
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,1024,0,3-pass re-read,16,196608,0,0,245.97759999999997
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,1024,0,1-pass + buffer,16,65536,196608,2048,121.70496
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,1024,512,3-pass re-read,86,202752,0,0,510.8144
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,1024,512,1-pass + buffer,18,67584,202752,2048,131.05823999999998
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,2048,0,3-pass re-read,16,196608,0,0,245.97759999999997
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,2048,0,1-pass + buffer,16,65536,196608,4096,121.70496
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,2048,1024,3-pass re-read,86,208896,0,0,516.6512
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,2048,1024,1-pass + buffer,18,69632,208896,4096,133.01152
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,4096,0,3-pass re-read,48,196608,0,0,364.37760000000003
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,4096,0,1-pass + buffer,16,65536,196608,8192,121.70496
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,4096,2048,3-pass re-read,54,221184,0,0,409.92480000000006
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,4096,2048,1-pass + buffer,18,73728,221184,8192,136.91807999999997
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,8192,0,3-pass re-read,48,196608,0,0,364.37760000000003
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,8192,0,1-pass + buffer,16,65536,196608,16384,121.70496
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,8192,4096,3-pass re-read,60,245760,0,0,455.472
+"SPI-4KB (hypothetical, 2KB-chip values)",16,PACT,8192,4096,1-pass + buffer,20,81920,245760,16384,152.1312
+"SPI-4KB (hypothetical, 2KB-chip values)",16,running + warm-up 0,0,0,1-pass stream,16,65536,0,0,121.45920000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",16,running + warm-up 1,0,0,1-pass stream,17,69632,0,0,129.0504
+"SPI-4KB (hypothetical, 2KB-chip values)",16,running + warm-up 2,0,0,1-pass stream,18,73728,0,0,136.64159999999998
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,512,0,3-pass re-read,64,786432,0,0,983.9103999999999
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,512,0,1-pass + buffer,64,262144,786432,1024,486.81984
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,512,256,3-pass re-read,326,789504,0,0,1956.2288000000003
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,512,256,1-pass + buffer,66,263168,789504,1024,495.19647999999995
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,1024,0,3-pass re-read,64,786432,0,0,983.9103999999999
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,1024,0,1-pass + buffer,64,262144,786432,2048,486.81984
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,1024,512,3-pass re-read,326,792576,0,0,1959.1472
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,1024,512,1-pass + buffer,66,264192,792576,2048,496.17312
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,2048,0,3-pass re-read,64,786432,0,0,983.9103999999999
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,2048,0,1-pass + buffer,64,262144,786432,4096,486.81984
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,2048,1024,3-pass re-read,326,798720,0,0,1964.9840000000004
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,2048,1024,1-pass + buffer,66,266240,798720,4096,498.1264000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,4096,0,3-pass re-read,192,786432,0,0,1457.5104000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,4096,0,1-pass + buffer,64,262144,786432,8192,486.81984
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,4096,2048,3-pass re-read,198,811008,0,0,1503.0576
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,4096,2048,1-pass + buffer,66,270336,811008,8192,502.03296
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,8192,0,3-pass re-read,192,786432,0,0,1457.5104000000001
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,8192,0,1-pass + buffer,64,262144,786432,16384,486.81984
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,8192,4096,3-pass re-read,204,835584,0,0,1548.6048
+"SPI-4KB (hypothetical, 2KB-chip values)",64,PACT,8192,4096,1-pass + buffer,68,278528,835584,16384,517.24608
+"SPI-4KB (hypothetical, 2KB-chip values)",64,running + warm-up 0,0,0,1-pass stream,64,262144,0,0,485.83680000000004
+"SPI-4KB (hypothetical, 2KB-chip values)",64,running + warm-up 1,0,0,1-pass stream,65,266240,0,0,493.42800000000005
+"SPI-4KB (hypothetical, 2KB-chip values)",64,running + warm-up 2,0,0,1-pass stream,66,270336,0,0,501.01919999999996
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,512,0,3-pass re-read,2,12288,0,0,24.395200000000003
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,512,0,1-pass + buffer,2,4096,12288,1024,10.89376
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,512,256,3-pass re-read,22,15360,0,0,70.66400000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,512,256,1-pass + buffer,6,5120,15360,1024,20.8272
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,1024,0,3-pass re-read,2,12288,0,0,24.395200000000003
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,1024,0,1-pass + buffer,2,4096,12288,2048,10.89376
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,1024,512,3-pass re-read,22,18432,0,0,75.73280000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,1024,512,1-pass + buffer,6,6144,18432,2048,22.52064
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,2048,0,3-pass re-read,2,12288,0,0,24.395200000000003
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,2048,0,1-pass + buffer,2,4096,12288,4096,10.89376
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,2048,1024,3-pass re-read,22,24576,0,0,85.87040000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,2048,1024,1-pass + buffer,6,8192,24576,4096,25.907520000000005
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,4096,0,3-pass re-read,12,24576,0,0,65.27040000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,4096,0,1-pass + buffer,4,8192,24576,8192,21.78752
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,4096,2048,3-pass re-read,12,24576,0,0,65.27040000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,4096,2048,1-pass + buffer,4,8192,24576,8192,21.78752
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,8192,0,3-pass re-read,24,49152,0,0,130.54080000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,8192,0,1-pass + buffer,8,16384,49152,16384,43.57504
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,8192,4096,3-pass re-read,24,49152,0,0,130.54080000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,PACT,8192,4096,1-pass + buffer,8,16384,49152,16384,43.57504
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,running + warm-up 0,0,0,1-pass stream,2,4096,0,0,10.878400000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,running + warm-up 1,0,0,1-pass stream,4,8192,0,0,21.756800000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),1,running + warm-up 2,0,0,1-pass stream,6,12288,0,0,32.635200000000005
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,512,0,3-pass re-read,8,49152,0,0,97.58080000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,512,0,1-pass + buffer,8,16384,49152,1024,43.57504
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,512,256,3-pass re-read,52,52224,0,0,193.2896
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,512,256,1-pass + buffer,12,17408,52224,1024,53.508480000000006
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,1024,0,3-pass re-read,8,49152,0,0,97.58080000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,1024,0,1-pass + buffer,8,16384,49152,2048,43.57504
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,1024,512,3-pass re-read,52,55296,0,0,198.35840000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,1024,512,1-pass + buffer,12,18432,55296,2048,55.20192
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,2048,0,3-pass re-read,8,49152,0,0,97.58080000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,2048,0,1-pass + buffer,8,16384,49152,4096,43.57504
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,2048,1024,3-pass re-read,52,61440,0,0,208.496
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,2048,1024,1-pass + buffer,12,20480,61440,4096,58.588800000000006
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,4096,0,3-pass re-read,24,49152,0,0,130.54080000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,4096,0,1-pass + buffer,8,16384,49152,8192,43.57504
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,4096,2048,3-pass re-read,36,73728,0,0,195.8112
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,4096,2048,1-pass + buffer,12,24576,73728,8192,65.36256
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,8192,0,3-pass re-read,24,49152,0,0,130.54080000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,8192,0,1-pass + buffer,8,16384,49152,16384,43.57504
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,8192,4096,3-pass re-read,48,98304,0,0,261.08160000000004
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,PACT,8192,4096,1-pass + buffer,16,32768,98304,16384,87.15008
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,running + warm-up 0,0,0,1-pass stream,8,16384,0,0,43.513600000000004
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,running + warm-up 1,0,0,1-pass stream,10,20480,0,0,54.392
+ONFI-2KB x2 plane (MT29F4G08ABADA),4,running + warm-up 2,0,0,1-pass stream,12,24576,0,0,65.27040000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,512,0,3-pass re-read,32,196608,0,0,390.32320000000004
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,512,0,1-pass + buffer,32,65536,196608,1024,174.30016
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,512,256,3-pass re-read,172,199680,0,0,683.7920000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,512,256,1-pass + buffer,36,66560,199680,1024,184.23360000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,1024,0,3-pass re-read,32,196608,0,0,390.32320000000004
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,1024,0,1-pass + buffer,32,65536,196608,2048,174.30016
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,1024,512,3-pass re-read,172,202752,0,0,688.8608
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,1024,512,1-pass + buffer,36,67584,202752,2048,185.92704
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,2048,0,3-pass re-read,32,196608,0,0,390.32320000000004
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,2048,0,1-pass + buffer,32,65536,196608,4096,174.30016
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,2048,1024,3-pass re-read,172,208896,0,0,698.9984000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,2048,1024,1-pass + buffer,36,69632,208896,4096,189.31392000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,4096,0,3-pass re-read,96,196608,0,0,522.1632000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,4096,0,1-pass + buffer,32,65536,196608,8192,174.30016
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,4096,2048,3-pass re-read,108,221184,0,0,587.4336000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,4096,2048,1-pass + buffer,36,73728,221184,8192,196.08768
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,8192,0,3-pass re-read,96,196608,0,0,522.1632000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,8192,0,1-pass + buffer,32,65536,196608,16384,174.30016
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,8192,4096,3-pass re-read,120,245760,0,0,652.7040000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,PACT,8192,4096,1-pass + buffer,40,81920,245760,16384,217.8752
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,running + warm-up 0,0,0,1-pass stream,32,65536,0,0,174.05440000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,running + warm-up 1,0,0,1-pass stream,34,69632,0,0,184.93280000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),16,running + warm-up 2,0,0,1-pass stream,36,73728,0,0,195.8112
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,512,0,3-pass re-read,128,786432,0,0,1561.2928000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,512,0,1-pass + buffer,128,262144,786432,1024,697.20064
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,512,256,3-pass re-read,652,789504,0,0,2645.8016
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,512,256,1-pass + buffer,132,263168,789504,1024,707.1340800000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,1024,0,3-pass re-read,128,786432,0,0,1561.2928000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,1024,0,1-pass + buffer,128,262144,786432,2048,697.20064
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,1024,512,3-pass re-read,652,792576,0,0,2650.8704000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,1024,512,1-pass + buffer,132,264192,792576,2048,708.82752
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,2048,0,3-pass re-read,128,786432,0,0,1561.2928000000002
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,2048,0,1-pass + buffer,128,262144,786432,4096,697.20064
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,2048,1024,3-pass re-read,652,798720,0,0,2661.0080000000003
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,2048,1024,1-pass + buffer,132,266240,798720,4096,712.2144000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,4096,0,3-pass re-read,384,786432,0,0,2088.6528000000003
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,4096,0,1-pass + buffer,128,262144,786432,8192,697.20064
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,4096,2048,3-pass re-read,396,811008,0,0,2153.9232
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,4096,2048,1-pass + buffer,132,270336,811008,8192,718.9881600000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,8192,0,3-pass re-read,384,786432,0,0,2088.6528000000003
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,8192,0,1-pass + buffer,128,262144,786432,16384,697.20064
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,8192,4096,3-pass re-read,408,835584,0,0,2219.1936
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,PACT,8192,4096,1-pass + buffer,136,278528,835584,16384,740.7756800000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,running + warm-up 0,0,0,1-pass stream,128,262144,0,0,696.2176000000001
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,running + warm-up 1,0,0,1-pass stream,130,266240,0,0,707.096
+ONFI-2KB x2 plane (MT29F4G08ABADA),64,running + warm-up 2,0,0,1-pass stream,132,270336,0,0,717.9744000000001
+"ONFI-8KB (v2 model values, unverified)",1,PACT,512,0,3-pass re-read,1,12288,0,0,10.735520000000001
+"ONFI-8KB (v2 model values, unverified)",1,PACT,512,0,1-pass + buffer,1,4096,12288,1024,6.3271999999999995
+"ONFI-8KB (v2 model values, unverified)",1,PACT,512,256,3-pass re-read,6,15360,0,0,32.894400000000005
+"ONFI-8KB (v2 model values, unverified)",1,PACT,512,256,1-pass + buffer,2,5120,15360,1024,10.984
+"ONFI-8KB (v2 model values, unverified)",1,PACT,1024,0,3-pass re-read,1,12288,0,0,10.735520000000001
+"ONFI-8KB (v2 model values, unverified)",1,PACT,1024,0,1-pass + buffer,1,4096,12288,2048,6.3271999999999995
+"ONFI-8KB (v2 model values, unverified)",1,PACT,1024,512,3-pass re-read,6,18432,0,0,34.55328
+"ONFI-8KB (v2 model values, unverified)",1,PACT,1024,512,1-pass + buffer,2,6144,18432,2048,11.540799999999999
+"ONFI-8KB (v2 model values, unverified)",1,PACT,2048,0,3-pass re-read,1,12288,0,0,10.735520000000001
+"ONFI-8KB (v2 model values, unverified)",1,PACT,2048,0,1-pass + buffer,1,4096,12288,4096,6.3271999999999995
+"ONFI-8KB (v2 model values, unverified)",1,PACT,2048,1024,3-pass re-read,6,24576,0,0,37.87104
+"ONFI-8KB (v2 model values, unverified)",1,PACT,2048,1024,1-pass + buffer,2,8192,24576,4096,12.654399999999999
+"ONFI-8KB (v2 model values, unverified)",1,PACT,4096,0,3-pass re-read,1,24576,0,0,17.37104
+"ONFI-8KB (v2 model values, unverified)",1,PACT,4096,0,1-pass + buffer,1,8192,24576,8192,8.5544
+"ONFI-8KB (v2 model values, unverified)",1,PACT,4096,2048,3-pass re-read,6,24576,0,0,37.87104
+"ONFI-8KB (v2 model values, unverified)",1,PACT,4096,2048,1-pass + buffer,2,8192,24576,8192,12.654399999999999
+"ONFI-8KB (v2 model values, unverified)",1,PACT,8192,0,3-pass re-read,6,49152,0,0,51.14208
+"ONFI-8KB (v2 model values, unverified)",1,PACT,8192,0,1-pass + buffer,2,16384,49152,16384,17.1088
+"ONFI-8KB (v2 model values, unverified)",1,PACT,8192,4096,3-pass re-read,6,49152,0,0,51.14208
+"ONFI-8KB (v2 model values, unverified)",1,PACT,8192,4096,1-pass + buffer,2,16384,49152,16384,17.1088
+"ONFI-8KB (v2 model values, unverified)",1,running + warm-up 0,0,0,1-pass stream,1,4096,0,0,6.31184
+"ONFI-8KB (v2 model values, unverified)",1,running + warm-up 1,0,0,1-pass stream,1,8192,0,0,8.523679999999999
+"ONFI-8KB (v2 model values, unverified)",1,running + warm-up 2,0,0,1-pass stream,2,12288,0,0,14.835519999999999
+"ONFI-8KB (v2 model values, unverified)",4,PACT,512,0,3-pass re-read,2,49152,0,0,34.74208
+"ONFI-8KB (v2 model values, unverified)",4,PACT,512,0,1-pass + buffer,2,16384,49152,1024,17.1088
+"ONFI-8KB (v2 model values, unverified)",4,PACT,512,256,3-pass re-read,16,52224,0,0,93.80095999999999
+"ONFI-8KB (v2 model values, unverified)",4,PACT,512,256,1-pass + buffer,4,17408,52224,1024,25.865599999999997
+"ONFI-8KB (v2 model values, unverified)",4,PACT,1024,0,3-pass re-read,2,49152,0,0,34.74208
+"ONFI-8KB (v2 model values, unverified)",4,PACT,1024,0,1-pass + buffer,2,16384,49152,2048,17.1088
+"ONFI-8KB (v2 model values, unverified)",4,PACT,1024,512,3-pass re-read,16,55296,0,0,95.45984
+"ONFI-8KB (v2 model values, unverified)",4,PACT,1024,512,1-pass + buffer,4,18432,55296,2048,26.4224
+"ONFI-8KB (v2 model values, unverified)",4,PACT,2048,0,3-pass re-read,2,49152,0,0,34.74208
+"ONFI-8KB (v2 model values, unverified)",4,PACT,2048,0,1-pass + buffer,2,16384,49152,4096,17.1088
+"ONFI-8KB (v2 model values, unverified)",4,PACT,2048,1024,3-pass re-read,16,61440,0,0,98.77759999999999
+"ONFI-8KB (v2 model values, unverified)",4,PACT,2048,1024,1-pass + buffer,4,20480,61440,4096,27.535999999999998
+"ONFI-8KB (v2 model values, unverified)",4,PACT,4096,0,3-pass re-read,2,49152,0,0,34.74208
+"ONFI-8KB (v2 model values, unverified)",4,PACT,4096,0,1-pass + buffer,2,16384,49152,8192,17.1088
+"ONFI-8KB (v2 model values, unverified)",4,PACT,4096,2048,3-pass re-read,16,73728,0,0,105.41311999999999
+"ONFI-8KB (v2 model values, unverified)",4,PACT,4096,2048,1-pass + buffer,4,24576,73728,8192,29.763199999999998
+"ONFI-8KB (v2 model values, unverified)",4,PACT,8192,0,3-pass re-read,6,49152,0,0,51.14208
+"ONFI-8KB (v2 model values, unverified)",4,PACT,8192,0,1-pass + buffer,2,16384,49152,16384,17.1088
+"ONFI-8KB (v2 model values, unverified)",4,PACT,8192,4096,3-pass re-read,12,98304,0,0,102.28416
+"ONFI-8KB (v2 model values, unverified)",4,PACT,8192,4096,1-pass + buffer,4,32768,98304,16384,34.2176
+"ONFI-8KB (v2 model values, unverified)",4,running + warm-up 0,0,0,1-pass stream,2,16384,0,0,17.047359999999998
+"ONFI-8KB (v2 model values, unverified)",4,running + warm-up 1,0,0,1-pass stream,3,20480,0,0,23.359199999999998
+"ONFI-8KB (v2 model values, unverified)",4,running + warm-up 2,0,0,1-pass stream,3,24576,0,0,25.57104
+"ONFI-8KB (v2 model values, unverified)",16,PACT,512,0,3-pass re-read,8,196608,0,0,138.96832
+"ONFI-8KB (v2 model values, unverified)",16,PACT,512,0,1-pass + buffer,8,65536,196608,1024,68.4352
+"ONFI-8KB (v2 model values, unverified)",16,PACT,512,256,3-pass re-read,46,199680,0,0,296.4272
+"ONFI-8KB (v2 model values, unverified)",16,PACT,512,256,1-pass + buffer,10,66560,199680,1024,77.192
+"ONFI-8KB (v2 model values, unverified)",16,PACT,1024,0,3-pass re-read,8,196608,0,0,138.96832
+"ONFI-8KB (v2 model values, unverified)",16,PACT,1024,0,1-pass + buffer,8,65536,196608,2048,68.4352
+"ONFI-8KB (v2 model values, unverified)",16,PACT,1024,512,3-pass re-read,46,202752,0,0,298.08608
+"ONFI-8KB (v2 model values, unverified)",16,PACT,1024,512,1-pass + buffer,10,67584,202752,2048,77.74879999999999
+"ONFI-8KB (v2 model values, unverified)",16,PACT,2048,0,3-pass re-read,8,196608,0,0,138.96832
+"ONFI-8KB (v2 model values, unverified)",16,PACT,2048,0,1-pass + buffer,8,65536,196608,4096,68.4352
+"ONFI-8KB (v2 model values, unverified)",16,PACT,2048,1024,3-pass re-read,46,208896,0,0,301.40384
+"ONFI-8KB (v2 model values, unverified)",16,PACT,2048,1024,1-pass + buffer,10,69632,208896,4096,78.8624
+"ONFI-8KB (v2 model values, unverified)",16,PACT,4096,0,3-pass re-read,8,196608,0,0,138.96832
+"ONFI-8KB (v2 model values, unverified)",16,PACT,4096,0,1-pass + buffer,8,65536,196608,8192,68.4352
+"ONFI-8KB (v2 model values, unverified)",16,PACT,4096,2048,3-pass re-read,46,221184,0,0,308.03936
+"ONFI-8KB (v2 model values, unverified)",16,PACT,4096,2048,1-pass + buffer,10,73728,221184,8192,81.08959999999999
+"ONFI-8KB (v2 model values, unverified)",16,PACT,8192,0,3-pass re-read,24,196608,0,0,204.56832
+"ONFI-8KB (v2 model values, unverified)",16,PACT,8192,0,1-pass + buffer,8,65536,196608,16384,68.4352
+"ONFI-8KB (v2 model values, unverified)",16,PACT,8192,4096,3-pass re-read,30,245760,0,0,255.71039999999994
+"ONFI-8KB (v2 model values, unverified)",16,PACT,8192,4096,1-pass + buffer,10,81920,245760,16384,85.544
+"ONFI-8KB (v2 model values, unverified)",16,running + warm-up 0,0,0,1-pass stream,8,65536,0,0,68.18943999999999
+"ONFI-8KB (v2 model values, unverified)",16,running + warm-up 1,0,0,1-pass stream,9,69632,0,0,74.50128000000001
+"ONFI-8KB (v2 model values, unverified)",16,running + warm-up 2,0,0,1-pass stream,9,73728,0,0,76.71311999999999
+"ONFI-8KB (v2 model values, unverified)",64,PACT,512,0,3-pass re-read,32,786432,0,0,555.87328
+"ONFI-8KB (v2 model values, unverified)",64,PACT,512,0,1-pass + buffer,32,262144,786432,1024,273.7408
+"ONFI-8KB (v2 model values, unverified)",64,PACT,512,256,3-pass re-read,166,789504,0,0,1106.9321599999998
+"ONFI-8KB (v2 model values, unverified)",64,PACT,512,256,1-pass + buffer,34,263168,789504,1024,282.4976
+"ONFI-8KB (v2 model values, unverified)",64,PACT,1024,0,3-pass re-read,32,786432,0,0,555.87328
+"ONFI-8KB (v2 model values, unverified)",64,PACT,1024,0,1-pass + buffer,32,262144,786432,2048,273.7408
+"ONFI-8KB (v2 model values, unverified)",64,PACT,1024,512,3-pass re-read,166,792576,0,0,1108.59104
+"ONFI-8KB (v2 model values, unverified)",64,PACT,1024,512,1-pass + buffer,34,264192,792576,2048,283.05440000000004
+"ONFI-8KB (v2 model values, unverified)",64,PACT,2048,0,3-pass re-read,32,786432,0,0,555.87328
+"ONFI-8KB (v2 model values, unverified)",64,PACT,2048,0,1-pass + buffer,32,262144,786432,4096,273.7408
+"ONFI-8KB (v2 model values, unverified)",64,PACT,2048,1024,3-pass re-read,166,798720,0,0,1111.9088
+"ONFI-8KB (v2 model values, unverified)",64,PACT,2048,1024,1-pass + buffer,34,266240,798720,4096,284.168
+"ONFI-8KB (v2 model values, unverified)",64,PACT,4096,0,3-pass re-read,32,786432,0,0,555.87328
+"ONFI-8KB (v2 model values, unverified)",64,PACT,4096,0,1-pass + buffer,32,262144,786432,8192,273.7408
+"ONFI-8KB (v2 model values, unverified)",64,PACT,4096,2048,3-pass re-read,166,811008,0,0,1118.54432
+"ONFI-8KB (v2 model values, unverified)",64,PACT,4096,2048,1-pass + buffer,34,270336,811008,8192,286.3952
+"ONFI-8KB (v2 model values, unverified)",64,PACT,8192,0,3-pass re-read,96,786432,0,0,818.27328
+"ONFI-8KB (v2 model values, unverified)",64,PACT,8192,0,1-pass + buffer,32,262144,786432,16384,273.7408
+"ONFI-8KB (v2 model values, unverified)",64,PACT,8192,4096,3-pass re-read,102,835584,0,0,869.41536
+"ONFI-8KB (v2 model values, unverified)",64,PACT,8192,4096,1-pass + buffer,34,278528,835584,16384,290.8496
+"ONFI-8KB (v2 model values, unverified)",64,running + warm-up 0,0,0,1-pass stream,32,262144,0,0,272.75775999999996
+"ONFI-8KB (v2 model values, unverified)",64,running + warm-up 1,0,0,1-pass stream,33,266240,0,0,279.0695999999999
+"ONFI-8KB (v2 model values, unverified)",64,running + warm-up 2,0,0,1-pass stream,33,270336,0,0,281.28144
