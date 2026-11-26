@@ -284,6 +284,32 @@
   - 세 가지 모두 MIT-BIH와 SVDB 각각에서 만족하면 "과거 재선별 성립"
 - **출력:** `results/X12_rows.csv.gz`, `results/X12_report.md`. 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
 
+### X13. 통신이 좁은 지진 node: template bank로 저장 archive를 다시 훑어 pick만 보내기 (2026-11-27, 결과 전에 고정)
+
+> 배경: X8 (spike)에서 학습 template의 회복 효과가 컸고 X12 (ECG V)에서는 범용 1단으로 이미 쉬워 작았다. 가치는 "범용 1단에게 잘 안 보이는 작은 event"에서 크다. 지진학에서 template matching이 작은 지진을 크게 더 찾는다는 것은 확립됨 (Ross 2019). 통신 제약 node (MERMAID: 1년 raw buffer, Iridium 약 250 B/s)가 자기 archive를 template으로 다시 훑은 사례는 못 찾았다 (`tmp/me/paper/1127-gb-usecases.md`, `1127-seismic-feasibility.md`). data는 육상 관측소를 **대리**로 쓴다 (명시). 실행 2 process
+
+- **data:** SCEDC, 2019-07-10 00:00 – 2019-07-12 00:00 UTC (48 h, Ridgecrest 여진). 주 관측소 CI.CLC 수직 성분 (HHZ). 보조 관측소 2곳: 이 48 h의 정답 P pick 수가 가장 많은 CI 관측소를 M7.1 진앙 (35.770, −117.599) 거리 30–80 km와 80–150 km 구간에서 하나씩 (pick 수로만 고름, 검출 결과는 보지 않음)
+- **node 신호:** 100 Hz → 20 Hz (`scipy.signal.resample_poly(x, 1, 5)`), 비는 구간은 0. int16 변환은 clip 없는 2의 거듭제곱 scale (관측소마다 48 h 전체에 한 번). page = 2,048 sample (102.4 s)
+- **정답:** SCEDC 목록 지진 중 그 관측소 수직 채널에 분석가 P pick이 있는 것. 검출이 pick ±1 s (±20 sample) 안이면 맞음. 규모는 목록 값
+- **probe:** 처음 6 h (t_p = 06:00). template 후보 = probe 안의 정답 지진. SNR = RMS[pick, pick + 0.8 s] / RMS[pick − 5 s, pick − 0.5 s] 상위 K = 8개
+- **template bank:** 각 지진의 20 Hz raw [pick − 0.2 s, pick + 0.6 s) = 16 sample, 평균 빼기, 시간 반전, Σ|h| = 32767 정규화 정수 (X8 규칙) → 8 × 32 B = 256 B
+- **방식:**
+  - S (open loop): STA/LTA (`dets.d3_stalta`, STA 20 sample = 1 s, LTA 600 = 30 s), 입력은 20 Hz raw. 비율 knob은 probe에서 정답 recall ≥ 0.95 중 검출 수 최소 (없으면 recall 최대)
+  - S= (같은 검출 수): 평가 구간에서 R과 검출 수가 가장 가까운 비율 knob (검출률을 맞춘 공정 비교)
+  - F (앞으로만): t_p 전 S, t_p 뒤 template 검출
+  - R (우리, 과거까지): F + t_p 뒤 template bank로 [0, t_p)를 다시 훑어 새 검출 추가
+  - W (지금 관행): 정답 지진마다 240 s 창 요청 (20 Hz × 3 B × 240 = 14.4 kB)
+  - U: 48 h raw (20 Hz × 3 B)
+- **template 검출 (node):** template마다 PACT (`dets.pact`, 1.3절 규칙) 한 pass, 검출 = 어느 template에서든 넘음, ±1 s 안 검출은 하나로. 공통 knob k는 probe에서 정답 recall ≥ 0.95 중 검출 수 최소 (없으면 recall 최대)
+- **byte:** pick 8 B / 검출, bank 다운로드 258 B, W 14.4 kB / 지진, U 전체. Iridium 250 B/s airtime 환산
+- **지표:** recall (전체, M < 1.5, 1.5–2.5, ≥ 2.5, t_p 이전), 검출 수 / 시간 (목록 밖 검출 포함), byte, airtime
+- **판정 (미리 적음, 주 관측소):**
+  - M < 1.5 recall: R − S= ≥ 0.30
+  - t_p 이전 recall: R − F ≥ 0.30
+  - byte: R ≤ W / 10이고 R ≤ U / 100
+  - 셋 다 만족하면 "성립". 보조 관측소는 그대로 보고
+- **출력:** `results/X13_rows.csv.gz`, `results/X13_report.md`. data 받기는 `host/realdata/fetch_x13.py` (원 data는 git에 넣지 않음). 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
+
 ## 3. 일정 요약
 
 ```
