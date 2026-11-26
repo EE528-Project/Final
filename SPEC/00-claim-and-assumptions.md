@@ -19,7 +19,11 @@
 
 **One line:**
 
-> **"Move the first-stage detector to the flash read path: each page calibrates itself, so any page range can be asked again with one knob."**
+> **"Any page, any knob, no history: a first stage that calibrates each flash page by itself matches the best tuned generic trigger on unseen signals, and cuts node energy 2–9× against shipping the log."** (11/26, 결과 뒤)
+
+- 이전 (v2): "Move the first-stage detector to the flash read path: each page calibrates itself, so any page range can be asked again with one knob."
+- 앞 절반 (any page, no history, unseen signals)의 근거: X6 (one-page 일관성 98.8 % vs 최대 92.8 %), X2 공통 knob (ρ ≤ 2 recall 0.874, running 0.873, R95 7/7 vs 5/7)
+- 뒤 절반 (2–9×)은 **1단을 두는 것 자체의 이득** (raw 전송 대비, ECG 1.9–2.0×, 드문 event 4.6–9.3×). PACT만의 energy 이득이 아니다. 지금의 3 pass PACT는 읽기 energy가 1 pass의 3배라 1단끼리 비교에서는 약간 손해 (64 page: PACT HW 7.5 mJ vs running ≥ 6.2 mJ, `results/X2_energy.md`)
 
 **Abstract 뼈대 (논문 `paper/esl_paper_overleaf/paper.tex`와 같음):**
 1. sensor node는 flash에 기록하고 느린 radio로 보낸다. 실제 system은 범용 1단 + 특화 2단이고, 1단이 보내는 byte를 정한다

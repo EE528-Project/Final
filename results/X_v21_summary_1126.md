@@ -84,3 +84,19 @@
 3. C5: ECG에서 창 전송 이득 없음. 대신 "PACT 목록만으로 PT 수준" 결과를 쓴다
 4. step FA 운영점 규칙은 실패로 기록
 5. one-page query는 15 sample filter history를 읽어야 한다 (30 B, HW 변경 필요 여부는 LJH와)
+
+## energy: 1단 없음 vs 1단 (`results/X2_energy.md`, datasheet 추정, SPI 2 KB, BLE)
+
+| 64 page query, 7종 평균 | bytes % | recall | radio | read | 계산 | 합계 (mJ) | raw 대비 |
+|---|---|---|---|---|---|---|---|
+| raw 전송 | 100 | 1 | 30.2 | 0.72 | – | 30.9 | 1.0× |
+| 무손실 압축 | 59.6 | 1 | 18.0 | 0.72 | 미포함 | 18.7 | 1.7× |
+| running (D2) | 18.2 | 0.873 | 5.48 | 0.72 | 미포함 (X4) | ≥ 6.2 | 5.0× |
+| CA-CFAR | 17.0 | 0.812 | 5.14 | 0.72 | 미포함 | ≥ 5.9 | 5.3× |
+| PACT firmware | 17.6 | 0.874 | 5.31 | 2.17 | 3.61 | 11.1 | 2.8× |
+| PACT HW | 17.6 | 0.874 | 5.31 | 2.17 | 0.03 | 7.5 | 4.1× |
+
+- 신호별 PACT HW vs raw: ECG 1.9×, NSTDB-ECG 2.0×, EEG 4.6×, 잡음 7.8×, 음향 8.9×, 진동 9.2×, 지진 9.3×. vs 무손실: ECG 1.0×, 나머지 3.1–7.1×
+- **지금 3 pass PACT는 1단끼리 비교에서 energy 손해** (읽기 3배). 1 pass 설계면 읽기 0.72로 약 6.1 mJ, running과 같은 수준이고 1-page query에서는 running보다 작다 (약 95 vs 108 µJ)
+- baseline의 firmware 계산은 X4 (LJH) 측정 대기
+

@@ -3,7 +3,10 @@
 > **이 폴더가 구현과 실험의 유일한 기준이다.** 코드와 이 문서가 다르면 문서가 맞고 코드가 틀렸다 (문서가 틀렸으면 문서를 먼저 고친다 → `CHANGELOG.md`).
 > **v2 (2026-11-24, 제안, Q20):** 11/24 교수님 피드백 뒤 연구 층 (주장, 실험, milestone)을 논문 v2에 맞춰 다시 썼다. 구현 층은 그대로다. v1 연구 층은 `archive/v1-1110/`.
 
-**Punchline:** *"Move the first-stage detector to the flash read path: each page calibrates itself, so any page range can be asked again with one knob."*
+**Punchline (v2.1 결과 뒤, 11/26):** *"Any page, any knob, no history: a first stage that calibrates each flash page by itself matches the best tuned generic trigger on unseen signals, and cuts node energy 2–9× against shipping the log."*
+
+- 이전 (v2): *"Move the first-stage detector to the flash read path: each page calibrates itself, so any page range can be asked again with one knob."*
+- 근거와 조건: `00` 0.1절, `results/X_v21_summary_1126.md`
 
 ---
 

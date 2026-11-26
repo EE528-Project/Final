@@ -47,7 +47,8 @@ once and read three times from its page register, so the page sets its own basel
 scale. On five real noise backgrounds with synthetic targets and two annotated ECG sets, with one
 knob shared across unseen signals, it matches the best tuned generic detector (mean recall 0.874
 at twice the bytes of the true events) without warm-up reads; on 43 MIT-BIH records its event
-list alone reaches 99.7\,\% sensitivity and 99.3\,\% positive predictivity. A RISC-V FPGA
+list alone reaches 99.7\,\% sensitivity and 99.3\,\% positive predictivity. Against sending the
+log, a first stage cuts estimated node energy 2--9$\times$, set by how sparse the events are. A RISC-V FPGA
 prototype is bit-exact with the reference model and adds 2,432 LUTs and no block RAM.
 \end{abstract}
 
@@ -319,21 +320,32 @@ SoC without detector & 12,980 (20.5\%) & 4,875 (3.8\%) & 4 (1.7\%) & 80 (59\%)\\
 Detector (added) & 2,432 (3.8\%) & 2,939 (2.3\%) & 36 (15\%) & 0\\
 Total & 15,412 (24.3\%) & 7,814 (6.2\%) & 40 (17\%) & 80 (59\%)\\
 \midrule
- & Send raw & Firmware & \multicolumn{2}{c}{In storage}\\
+ & \multicolumn{4}{c}{Energy, 64-page query (mJ)$^{\mathrm a}$}\\
 \midrule
-Bytes on the link & 262,680 & \multicolumn{3}{c}{550--3,350 ($k=3.5$) \TBD{new $k$}}\\
-Node time & 12.4\,ms & 466\,ms & \multicolumn{2}{c}{11.0\,ms}\\
-Energy (estimate) & $\ge$30.7\,mJ & 4.4--4.7\,mJ & \multicolumn{2}{c}{0.86--1.18\,mJ}\\
+Send raw & \multicolumn{4}{l}{30.9 (radio 30.2)}\\
+Lossless raw & \multicolumn{4}{l}{18.7 (59.6\,\% of raw)}\\
+Running mean / dev. & \multicolumn{4}{l}{$\ge$6.2 (compute not counted)}\\
+PACT, FW / HW & \multicolumn{4}{l}{11.1 / 7.5 (read 2.2, 3 passes)}\\
 \bottomrule
 \multicolumn{5}{@{}p{0.97\columnwidth}@{}}{\footnotesize 64 BRAM hold the emulated flash; slack
-+1.59\,ns. \TBD{check split SoC/detector from Vivado utilization report.}}
++1.59\,ns. $^{\mathrm a}$Eq.~\eqref{eq:energy}, 2-KB SPI NAND, BLE, mean of seven signals at the
+shared-knob point. \TBD{check split SoC/detector from Vivado utilization report.}}
 \end{tabular}
 \end{table}
 The detector adds 3.8\% of the device's LUTs and no block RAM (Table~\ref{tab:cost}). On the
 board it processes a page in 8,612 cycles, of which 2,500 are $t_R$, and the core does about
 119$\times$ less work than with firmware detection \TBD{core-awake caveat: 42$\times$ while the
 firmware polls}. More than 600 board runs in all three placements matched the reference model
-bit for bit. \emph{Limitations.} The flash is emulated, the radio is a wired UART, and energy is
+bit for bit.
+
+\emph{Energy.} Radio dominates node energy (Table~\ref{tab:cost}). Any first stage cuts it against
+sending the log, by 1.9--2.0$\times$ on ECG, where windows around dense beats cost as much as
+lossless compression, and by 4.6--9.3$\times$ on the sparse sets. Among first stages the radio
+bytes are similar, so the differences come from reads and compute: firmware PACT costs
+56\,\textmu J per page, the accelerator 0.5, and three passes over the page register cost
+three times the read energy of one pass, which a single-pass variant would remove. For a
+one-page query, a running detector reads one warm-up page more (22.6 against 11.3\,\textmu J).
+\emph{Limitations.} The flash is emulated, the radio is a wired UART, and energy is
 estimated from datasheets. The PACT rule was designed on the evaluation data, five of seven sets
 use synthetic targets, and a held-out real-event set is future work. Noise must be steady within
 a page, and a one-page query needs the 15 samples before the page to start the filter.
@@ -345,7 +357,8 @@ from any page without history. Against six generic first stages under the same r
 conditions, it matches the best one with a single knob shared across unseen signals, and on ECG
 its event list matches a QRS detector. Its advantage is the absence of tuning, state and warm-up
 reads, which matters most for short queries; it does not send fewer bytes than a well-tuned
-running detector. Next steps are a sensor SoC with real SPI NAND and measured energy, and a
+running detector. The energy gain over sending the log, 2--9$\times$, belongs to having a first
+stage at all; PACT makes it available without tuning or history. Next steps are a sensor SoC with real SPI NAND and measured energy, and a
 held-out real-event data set.
 
 \section*{Acknowledgment}
