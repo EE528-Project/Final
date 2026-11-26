@@ -8,6 +8,11 @@ selection (results/X2_loso_R95.csv, mode rho2). A one-page query of page j reads
 its event positions equal those of the whole-log query. Pages with j < w are skipped for that w.
 """
 
+import sys as _s, pathlib as _p
+_s.path.insert(0, str(_p.Path(__file__).resolve().parent))
+from _jobs import JOBS  # noqa: E402  (2 processes max)
+
+
 import sys
 from collections import Counter
 from multiprocessing import Pool
@@ -79,7 +84,7 @@ def trial(args):
 def main():
     o = ops()
     trs = [t for t in T.all_trials() if not t["curve_only"]]
-    with Pool(12) as pool:
+    with Pool(JOBS) as pool:
         out = pool.map(trial, [(t, o) for t in trs], chunksize=1)
     df = pd.DataFrame([r for x in out for r in x], columns=["signal", "trial", "group", "det", "struct", "knob", "fir_hist", "w", "agree", "pages"])
     df.to_csv(ROOT / "results" / "X6_consistency.csv", index=False)

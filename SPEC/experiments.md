@@ -40,6 +40,8 @@
 
 ### 1.1b X1b 검증 규칙 (2026-11-26, data를 받기 전에 고정)
 
+- **data 조건 (11/26 사용자):** 모든 data는 저전력 sensor node가 실제로 모으는 신호여야 한다. 설계 7종: ECG patch / Holter (ECG, NSTDB), 전극 잡음 (착용형 전극), 두피 EEG (착용형 EEG headset), 지진 (무선 field 관측 node), 환경 음향 (acoustic monitoring node), 베어링 진동 (무선 진동 sensor). X1b: SVDB 128 Hz = ambulatory ECG (Holter / patch 급 sampling), simulated spike 24 kHz = 이식형 신경 기록 implant (예: Rizk 2007의 96-channel implant). 관측소, 천문, 실험실 전용 신호는 넣지 않는다
+
 - **목적:** 설계 (PACT, PACT-1P)와 baseline 구조 / knob을 7종 설계 data에서만 정하고, 설계에 쓰지 않은 data에서 그대로 보고한다. X1b data로는 아무것도 고르지 않는다
 - **data 1 (실제 event, ECG):** PhysioNet MIT-BIH Supraventricular Arrhythmia DB (svdb), 78 record 전부, channel 0, 128 Hz, record 앞 64 page. int16 변환은 S1과 같은 규칙 (clip 없는 가장 큰 2의 거듭제곱 배). 정답 = beat annotation (`run_ecg.BEATS`), 위치 = annotation + 7 (filter 지연, sample 단위로 같음). 허용 ±19 sample (150 ms), D_merge 26 sample (200 ms). filter는 설계 ECG와 같은 `sine_zm` (128 Hz에 맞춰 다시 만들지 않음). group = record
 - **data 2 (실제 spike 모양 기반 simulation, 정답 있음):** Leicester simulated extracellular recordings (Quiroga 2004 / Martinez 2009, `Simulator.zip`), C_Easy1, C_Easy2, C_Difficult1, C_Difficult2의 모든 noise level 파일. 24 kHz, 파일마다 전체 full page. int16 변환은 같은 규칙. 정답 = 파일의 spike time (sample), 허용 ±36 sample (1.5 ms), 보조 ±72. D_merge 16 sample. filter는 half-sine (현재 계수). spike 극성: 문서에 적힌 극성을 쓰고, 문서에 없으면 원 신호와 부호를 뒤집은 신호를 **둘 다** 보고한다. group = 난이도 묶음 (Easy1, Easy2, Difficult1, Difficult2)

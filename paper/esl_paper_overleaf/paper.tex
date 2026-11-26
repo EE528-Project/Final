@@ -44,10 +44,11 @@ second stage at the host, so the first stage sets the bytes that leave the node.
 stages need history, which a query on a stored log that starts at an arbitrary page does not have.
 This letter places a history-free first stage on the flash read path: each NAND page is opened
 once and read three times from its page register, so the page sets its own baseline and noise
-scale. On five real noise backgrounds with synthetic targets and two annotated ECG sets, with one
-knob shared across unseen signals, it matches the best tuned generic detector (mean recall 0.874
-at twice the bytes of the true events) without warm-up reads; on 43 MIT-BIH records its event
-list alone reaches 99.7\,\% sensitivity and 99.3\,\% positive predictivity. Against sending the
+scale, and a query that starts at any page gets the whole-log answer on 98.8\,\% of pages without
+warm-up reads (generic detectors: at most 92.8\,\%). Its recall per byte is on par with tuned generic
+detectors on seven design signals but below the best one, STA/LTA, on held-out spike recordings,
+and no detector's knob transfers to unseen signal classes. On 43 MIT-BIH records its event list
+alone reaches 99.7\,\% sensitivity and 99.3\,\% positive predictivity. Against sending the
 log, a first stage cuts estimated node energy 2--9$\times$, set by how sparse the events are. A RISC-V FPGA
 prototype is bit-exact with the reference model and adds 2,432 LUTs and no block RAM.
 \end{abstract}
@@ -112,9 +113,9 @@ repeatedly with new column addresses~\cite{onfi,w25n01gv}. Our contributions:
 register give each page its own baseline and noise scale, with no detector state, so a query may
 start at any page without warm-up reads.
 \item A comparison with six generic first stages under the same read-time conditions, with
-structure tuning for the baselines and group-wise held-out selection: with one knob shared
-across unseen signals PACT matches the best of them; tuned per signal, a running detector is
-equal or slightly better. On ECG, the event list alone matches a QRS detector on the node.
+structure tuning for the baselines, group-wise held-out selection and two held-out data sets:
+PACT's recall per byte is comparable to theirs but not better, and only PACT answers one-page
+queries consistently without warm-up. On ECG, its event list alone matches a QRS detector.
 \item A read-path cost study with datasheet parameters of seven NAND devices: window size,
 alignment, page-register re-reads against a buffer, and warm-up against query length.
 \item A RISC-V SoC prototype on FPGA, bit-exact with the reference model over more than 600
@@ -236,8 +237,12 @@ STA/LTA 0.64 (Table~\ref{tab:prior}); at a recall target of 0.95 the shared PACT
 all seven signals, the running detector misses vibration (0.927) and seismic (0.946). Tuned per
 signal, the running detector is slightly better than PACT (recall $+0.009$ at $\rho\le2$, Holm
 $p=0.049$, 74 recordings), and the other baselines are not significantly different or worse.
-PACT therefore does not send fewer bytes than a well-tuned generic first stage; it needs no
-per-signal tuning and no history. The sliding window gives the same recall as the page
+PACT therefore does not send fewer bytes than a well-tuned generic first stage. On held-out data
+not used in any design choice (78 SVDB ECG records at 128\,Hz; simulated 24-kHz extracellular
+recordings with ground truth~\cite{quiroga2004}), the knobs chosen on the seven signals transfer
+for no detector (recall 0.01--0.91 at the shared point), and with the knob tuned on the held-out
+data STA/LTA reaches 0.91 on spikes against 0.79 for PACT; on dense 128-Hz ECG all detectors reach
+0.98. The knob must be set per signal class, by the host, for any first stage. The sliding window gives the same recall as the page
 ($p=0.71$), and a plain median threshold on the page misses the 0.95 target on six signals,
 so the baseline candidates carry the accuracy and the alignment costs none. Without warm-up, a
 one-page PACT query agrees with the whole log on 98.8\,\% of pages, the baselines on at most
@@ -346,18 +351,17 @@ bytes are similar, so the differences come from reads and compute: firmware PACT
 three times the read energy of one pass, which a single-pass variant would remove. For a
 one-page query, a running detector reads one warm-up page more (22.6 against 11.3\,\textmu J).
 \emph{Limitations.} The flash is emulated, the radio is a wired UART, and energy is
-estimated from datasheets. The PACT rule was designed on the evaluation data, five of seven sets
-use synthetic targets, and a held-out real-event set is future work. Noise must be steady within
+estimated from datasheets. The PACT rule was designed on the evaluation data and five of seven
+sets use synthetic targets; on held-out data PACT is not the most accurate first stage. Noise must be steady within
 a page, and a one-page query needs the 15 samples before the page to start the filter.
 
 % ---------------------------------------------------------------- IV
 \section{Conclusion}
 A first-stage detector that calibrates each NAND page on its own lets a host query a stored log
-from any page without history. Against six generic first stages under the same read-time
-conditions, it matches the best one with a single knob shared across unseen signals, and on ECG
-its event list matches a QRS detector. Its advantage is the absence of tuning, state and warm-up
-reads, which matters most for short queries; it does not send fewer bytes than a well-tuned
-running detector. The energy gain over sending the log, 2--9$\times$, belongs to having a first
+from any page without history: one-page queries agree with the whole log, and short queries need
+no warm-up reads. Its recall per byte is comparable to generic first stages but not better, and as
+for every first stage its knob is set per signal class; on ECG its event list matches a QRS
+detector. The energy gain over sending the log, 2--9$\times$, belongs to having a first
 stage at all; PACT makes it available without tuning or history. Next steps are a sensor SoC with real SPI NAND and measured energy, and a
 held-out real-event data set.
 

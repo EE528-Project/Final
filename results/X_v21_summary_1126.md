@@ -100,3 +100,14 @@
 - **지금 3 pass PACT는 1단끼리 비교에서 energy 손해** (읽기 3배). 1 pass 설계면 읽기 0.72로 약 6.1 mJ, running과 같은 수준이고 1-page query에서는 running보다 작다 (약 95 vs 108 µJ)
 - baseline의 firmware 계산은 X4 (LJH) 측정 대기
 
+## X1b 설계에 안 쓴 data 검증 (11/27, `results/X1b_report.md`, 규칙 c92aa18)
+
+- data: SVDB ECG 78 record (128 Hz, ambulatory ECG), Leicester simulated spike (24 kHz, implant 신경 기록). 둘 다 저전력 node가 모으는 신호
+- **판정: PACT-1P, 지금 PACT 모두 "못 미침".** 운영점 (ii)에서 SVDB P1m 0.299 vs MAD 0.906, spike 0.273 vs CA-CFAR 0.289
+- 설계 7종에서 고른 공통 knob은 어떤 검출기에서도 새 신호 종류로 옮겨 가지 않는다 (recall 0.01–0.91, ρ < 1) → "모르는 신호에 knob 하나" 주장은 뺀다
+- X1b에서 knob을 고른 보조 (oracle): spike에서 STA/LTA 0.906, running 0.85, PACT 0.79, P1m 0.73–0.83. SVDB는 모두 0.98
+- spike 정답은 파형 시작 시각이라 ±36은 빡빡했고, 미리 정한 보조 ±72로도 결론은 같음
+- **남는 PACT의 차별점:** history 없음 (one-page 일관성 98.8 % vs 최대 92.8 %, 짧은 query에서 warm-up 읽기 없음), 작은 HW. 정확도는 범용 검출기와 비슷하지만 더 낫지 않다
+- 펀치라인 수정: "Any page, no history: ... answers any page range like the whole log, at the accuracy of generic triggers, and cuts node energy 2–9× against shipping the log."
+- 실험은 이제 2 process로 제한 (`host/exp2/_jobs.py`)
+

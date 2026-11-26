@@ -19,10 +19,11 @@
 
 **One line:**
 
-> **"Any page, any knob, no history: a first stage that calibrates each flash page by itself matches the best tuned generic trigger on unseen signals, and cuts node energy 2–9× against shipping the log."** (11/26, 결과 뒤)
+> **"Any page, no history: a first stage that calibrates each flash page by itself answers any page range like the whole log, at the accuracy of generic triggers, and cuts node energy 2–9× against shipping the log."** (11/26, 결과 뒤)
 
 - 이전 (v2): "Move the first-stage detector to the flash read path: each page calibrates itself, so any page range can be asked again with one knob."
-- 앞 절반 (any page, no history, unseen signals)의 근거: X6 (one-page 일관성 98.8 % vs 최대 92.8 %), X2 공통 knob (ρ ≤ 2 recall 0.874, running 0.873, R95 7/7 vs 5/7)
+- 11/26판 "any knob ... matches the best tuned generic trigger on unseen signals"는 X1b (설계에 안 쓴 data)에서 지지되지 않아 뺐다
+- 앞 절반 (any page, no history)의 근거: X6 (one-page 일관성 98.8 % vs 최대 92.8 %), X2 공통 knob (ρ ≤ 2 recall 0.874, running 0.873, R95 7/7 vs 5/7)
 - 뒤 절반 (2–9×)은 **1단을 두는 것 자체의 이득** (raw 전송 대비, ECG 1.9–2.0×, 드문 event 4.6–9.3×). PACT만의 energy 이득이 아니다. 지금의 3 pass PACT는 읽기 energy가 1 pass의 3배라 1단끼리 비교에서는 약간 손해 (64 page: PACT HW 7.5 mJ vs running ≥ 6.2 mJ, `results/X2_energy.md`)
 
 **Abstract 뼈대 (논문 `paper/esl_paper_overleaf/paper.tex`와 같음):**
@@ -38,7 +39,7 @@
 | C1 | 실제 system은 범용 1단 + 특화 2단이고 1단이 보내는 양을 정한다 | 문헌 (X0b) | 출처 확인 필요 |
 | C2 | 고정 threshold는 잡음 변화에 깨지고, adaptive 1단은 read-time query에서 warm-up (추가 tR, energy)이 든다 | 계산 (Q(4) → Q(2), 고정 τ만), X2 step FA (NONSTAT-R), X3 / X6 warm-up 비용 | 일부 있음 |
 | C3 | page를 기준 창으로 쓰면 warm-up 0으로 아무 page 범위나 같은 답. stateful 검출기는 같은 일관성에 warm-up page가 든다 | X6 (warm-up w = 0, 1, 2별 일관성과 비용. 기존 98.6 % vs 58 %는 w = 0 비교) | X6로 다시 |
-| C4 | 같은 query 조건 (읽을 때, baseline에 구조 tuning 허용)에서 PACT는 공통 front-end 위의 threshold 규칙보다 같은 recall에서 적은 byte를 보낸다. 차이가 추정기와 page align 중 어디서 오는지 분리한다 | X2 (종별 / 공통 knob, ablation A1, A2), X1b (설계에 안 쓴 data) | **11/26 결과: 지지 안 됨 → C4'로 낮춤.** 종별 tuning에서 running이 같거나 약간 나음 (+0.009, p = 0.049). C4': 모르는 신호에 knob 하나 (LOSO)로 가장 좋은 범용 1단 수준 (ρ ≤ 2 recall 0.874 vs running 0.873, R95 7/7 vs 5/7). align은 정확도 손해 없음 (sliding PACT p = 0.71), 성능은 기저선 후보 추정기에서 (page MAD 6종 R 미달) |
+| C4 | 같은 query 조건 (읽을 때, baseline에 구조 tuning 허용)에서 PACT는 공통 front-end 위의 threshold 규칙보다 같은 recall에서 적은 byte를 보낸다. 차이가 추정기와 page align 중 어디서 오는지 분리한다 | X2 (종별 / 공통 knob, ablation A1, A2), X1b (설계에 안 쓴 data) | **11/26 결과: 지지 안 됨 → C4'로 낮춤.** 종별 tuning에서 running이 같거나 약간 나음 (+0.009, p = 0.049). C4': 모르는 신호에 knob 하나 (LOSO)로 가장 좋은 범용 1단 수준 (ρ ≤ 2 recall 0.874 vs running 0.873, R95 7/7 vs 5/7). **11/27 X1b: 설계에 안 쓴 data (SVDB ECG, simulated spike)에서는 지지 안 됨** (모든 검출기에서 공통 knob이 옮겨 가지 않고, PACT도 판정 기준 미달; knob을 X1b에서 고르면 spike에서 STA/LTA 0.906 > PACT 0.79). align은 정확도 손해 없음 (sliding PACT p = 0.71), 성능은 기저선 후보 추정기에서 (page MAD 6종 R 미달) |
 | C5 | 같은 log에 다른 질문을 여러 번 할 때, PACT (node) + 특화 2단 (host)의 누적 node energy가 node에서 특화 검출기를 다시 돌리는 것보다 작다. 한 번 묻는 byte와 정확도에서 이긴다고 주장하지 않는다 (ECG는 dense라 byte 이득이 작음) | X5 (ECG, Se vs bytes 곡선, f / q별 energy) | **11/26 결과:** PACT event 목록만으로 Se 99.69 / +P 99.34 % (node PT 99.37 / 99.70, 같은 byte). 창 + host PT는 47 % byte에 Se 98.2 % (무손실 raw 51.5 %) → ECG에서 창 전송은 이득 없음. energy 곡선은 X4 대기 |
 | C6 | page에 맞춘 창은 어긋난 창보다 tR이나 buffer가 적게 들고, 창 크기의 최적점은 칩의 page register 크기에 묶인다. buffer 없는 3 pass의 이득은 면적 (SRAM 0)이고, energy 이득은 bus가 싼 경우 (controller / package 안)에만 말한다 | X3 (4칸 읽기 방식, e_o 두 값), X0a | **11/26 결과:** 정확도는 W ≥ 1,024에서 평탄, align 영향 없음. 1-page query energy: page-local + buffer 11.3 µJ, 어긋난 창 / warm-up 1 page 22.6, 64 page에서는 차이 1.5 %. 3 pass는 e_o < 1.9 pJ/B에서만 이김 (칩은 300–1,300배 큼) → buffer 없음 = 면적 이득만 |
 | C7 | HW가 작고, 다른 signal에 쓰려면 계수 16개와 k만 바꾼다 | X7 (2,432 LUT, BRAM 0), X2 (7종 같은 HW와 k) | 있음 |

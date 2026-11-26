@@ -7,6 +7,11 @@ x0.5 -> x1), mean over steps and seeds. Operating point per detector: structure 
 >= 0.95 and minimum bytes on seeds 1-50 (NONSTAT-R), reported on seeds 51-100.
 """
 
+import sys as _s, pathlib as _p
+_s.path.insert(0, str(_p.Path(__file__).resolve().parent))
+from _jobs import JOBS  # noqa: E402  (2 processes max)
+
+
 import sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -68,7 +73,7 @@ def run(args):
 
 def main():
     jobs = [(s, a) for a in (False, True) for s in range(1, 101)]
-    with Pool(12) as pool:
+    with Pool(JOBS) as pool:
         out = pool.map(run, jobs, chunksize=2)
     df = pd.DataFrame([r for o in out for r in o], columns=["seed", "aligned", "det", "struct", "knob", "n_truth", "tp",
                                                             "M", "bytes", "step_fa", "fp"])

@@ -12,6 +12,11 @@ Scoring from 5 min, +-150 ms (54 samples), same as pt.py.
 Energy is NOT computed here (needs X4 firmware cycles); bytes and accuracy only.
 """
 
+import sys as _s, pathlib as _p
+_s.path.insert(0, str(_p.Path(__file__).resolve().parent))
+from _jobs import JOBS  # noqa: E402  (2 processes max)
+
+
 import math
 import sys
 from multiprocessing import Pool
@@ -102,7 +107,7 @@ def run_rec(r):
 
 def main():
     recs = pt.records()
-    with Pool(12) as pool:
+    with Pool(JOBS) as pool:
         out = pool.map(run_rec, recs, chunksize=1)
     df = pd.DataFrame([x for o in out for x in o], columns=["record", "method", "k", "tp", "fn", "fp", "bytes", "raw_bytes"])
     df.to_csv(ROOT / "results" / "X5_curves.csv", index=False)

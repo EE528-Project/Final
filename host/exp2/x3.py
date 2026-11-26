@@ -7,6 +7,11 @@ acc   -> results/X3_curves.csv.gz (same columns as X2 curves, det = "W<W>o<o>"),
 energy-> results/X3_energy.csv, X3_energy.md, fig_X3.png
 """
 
+import sys as _s, pathlib as _p
+_s.path.insert(0, str(_p.Path(__file__).resolve().parent))
+from _jobs import JOBS  # noqa: E402  (2 processes max)
+
+
 import csv
 import gzip
 import math
@@ -86,7 +91,7 @@ def acc_trial(tr):
 
 def acc():
     trs = T.all_trials()
-    with Pool(12) as pool:
+    with Pool(JOBS) as pool:
         out = pool.map(acc_trial, trs, chunksize=1)
     with gzip.open(ROOT / "results" / "X3_curves.csv.gz", "wt", newline="") as f:
         w = csv.writer(f)

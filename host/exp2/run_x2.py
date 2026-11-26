@@ -1,11 +1,16 @@
 """X2: recall vs bytes for all first-stage detectors over structure x knob grids (SPEC v2.1).
 
-    cd host && python exp2/run_x2.py [--variant main|snr3|snr4|snr6|snr8|L32] [--jobs 12]
+    cd host && python exp2/run_x2.py [--variant main|snr3|snr4|snr6|snr8|L32] [--jobs 2]
 
 Output: results/X2_curves[_<variant>].csv.gz (one row per trial x detector structure x knob)
         results/X2_d0[_<variant>].csv (D0: per-trial fixed tau with the truth)
 Also checks PACT float against the bit-exact golden (X3 rule: F1 within 0.005 at k = 3.5).
 """
+
+import sys as _s, pathlib as _p
+_s.path.insert(0, str(_p.Path(__file__).resolve().parent))
+from _jobs import JOBS  # noqa: E402  (2 processes max)
+
 
 import argparse
 import csv
@@ -86,7 +91,7 @@ def f1(tp, m, nt):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", default="main", choices=list(VARIANTS))
-    ap.add_argument("--jobs", type=int, default=12)
+    ap.add_argument("--jobs", type=int, default=JOBS)
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
     snr, plen, rep, ecg = VARIANTS[a.variant]

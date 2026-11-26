@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X1b 결과 — 2026-11-27 (HJJ, 규칙 c92aa18 그대로)
+
+- 미리 정한 판정: **PACT-1P와 지금 PACT 모두 "못 미침".** SVDB에서 P1m 0.299 vs MAD 0.906, spike에서 0.273 vs CA-CFAR 0.289 (`results/X1b_report.md`)
+- 설계 7종에서 고른 공통 knob은 새 신호 종류로 옮겨 가지 않는다 (모든 검출기, recall 0.01–0.91, ρ < 1). C4' (모르는 신호에 knob 하나)는 설계 7종 안의 LOSO에서만 성립했다
+- spike 정답은 파형 시작 시각이라 filter peak가 약 29 sample 늦다 → ±36은 빡빡했다. 미리 정한 보조 허용 ±72로도 결론은 같다
+- 보조 (X1b에서 knob을 고른 oracle, 검증이 아님): spike에서 STA/LTA 0.906, running 0.85, PACT 0.79, P1m 0.73–0.83. ECG (128 Hz)는 모두 0.98 (박동이 촘촘해 창이 record 대부분을 덮음)
+- X1b 원 data는 git에 넣지 않고 `host/realdata/fetch_x1b.sh`로 받는다
+
 ## v2.1 결과 뒤 기록 — 2026-11-26 (HJJ, 결과를 본 뒤 바꾼 것)
 
 결과를 본 뒤 바꾼 것이라 따로 적는다.
