@@ -242,7 +242,7 @@
 - **질문:** (1) host가 처음 V를 담은 strip 하나로 V template을 배운 뒤, patch가 저장 log 전체를 다시 훑으면 strip 이전의 V 박동을 얼마나 되찾나 (앞으로만 적용 대비) (2) 박동마다 code (4 B)만으로 V / 비-V 판정과 PVC 부담률이 맞나 (3) radio byte는 raw upload, 앞으로만 + 안 맞는 박동 창 전송 (Toumaz 형), code 대비 얼마인가 (4) bank를 그 환자 strip으로 배워야 하나, 다른 기록의 평균 bank로 충분한가
 - **data:** MIT-BIH 43 record (`pt.records()`, 360 Hz, 30분 전체), SVDB 78 record (128 Hz, 30분 전체). 정답: AAMI 묶음 V = {5, 10}, 비-V = {1, 2, 3, 4, 6, 7, 8, 9, 11, 34}, 그 밖의 annotation은 채점에서 뺀다. V 분석은 V 박동이 10개 이상인 record만, N 분석은 모두
 - **시간 흐름:** strip = 90 s. 보정 strip = 첫 90 s (N template). **V probe strip = 90 s 격자에서 두 번째 strip 이후 처음으로 V가 3개 이상 든 strip** (없으면 그 record는 V 분석에서 뺌). t_p = 그 strip의 끝
-- **검출:** PACT (`dets.pact`) + 보정 strip으로 배운 검출 template (X8 규칙, 길이 16), knob은 보정 strip 위에서 recall ≥ 0.95 중 bytes 최소 (X8 규칙 2). 검출 위치 − 7 = R 위치 추정
+- **검출:** PACT (`dets.pact`) + 보정 strip으로 배운 검출 template (X8 규칙, 길이 16), knob은 보정 strip 위에서 recall ≥ 0.95 중 bytes 최소 (X8 규칙 2). R 위치 추정 = 검출 위치 ±50 ms 안 |x − median| 최대 (bank의 정답 R도 같은 규칙으로 정렬, smoke test 뒤 수정 — CHANGELOG)
 - **bank (host):** probe와 보정 strip의 정답 박동을 R에 맞춰 class별 평균, 평균 빼기. 길이 L ∈ {16 (주, 지금 HW 계수 형식과 같음), 32, 64 (보조)} sample, R 중심
 - **code (node, firmware):** 검출된 박동마다 같은 길이 raw 창 (평균 뺌)과 bank template의 정규화 상관 → 최대인 class. 최대 상관 < 0.7이면 "안 맞음". code = 4 B (class 2 bit, 크기 8 bit, 시각 차 22 bit)
 - **방식:**

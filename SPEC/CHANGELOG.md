@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X11 구현 수정 — 2026-11-27 (HJJ, record 1개 smoke test 뒤, 전체 결과 전)
+
+- 규칙의 "검출 위치 − 7 = R 위치"는 배운 template에서 맞지 않았다 (record 200에서 R과 −10 / +5 sample로 어긋나 16 sample 창의 상관이 무너짐, 정답 R 기준 상관은 N 0.996). 정렬 규칙을 **bank (host)와 code (node)에 똑같이** "±50 ms 안 |x − median| 최대 위치"로 바꿨다. 판정 기준과 나머지 규칙은 그대로
+
 ## X11 추가 — 2026-11-27 (HJJ, 결과 전)
 
 - 방향 탐색 결과 (`tmp/me/paper/1127-*`): 공통 knob, history 없음 energy, package 배치, 간헐 실행, code 전송 자체는 선행연구가 있거나 이득이 작아 버림. 남은 빈칸: 저장 raw를 새 template로 node가 과거까지 다시 처리 (1-D node). ECG patch 시나리오 (14일 raw 저장, strip 무선, 사후 구간 요청)에서 X11 규칙 고정
