@@ -38,6 +38,16 @@
 - 통제용 합성: STAT, NONSTAT (page 경계에 맞춘 step, best case), **NONSTAT-R (주 지표):** 같은 생성 규칙에서 잡음 배율 (×1, ×2, ×0.5, ×1)이 바뀌는 위치를 16 page마다 + page 안 균일 무작위 offset으로 둔다. seed 1–100
 - **X1b (필수, 설계에 쓰지 않은 실제 event data 1종):** 1순위 지진 P파 pick이 있는 공개 data (SeisBench 계열, 100 Hz), 2순위 CWRU 고장 베어링 (충격 시각을 BPFI / BPFO 주기로 근사, 근사라고 명시). label 규칙과 허용 오차는 data를 받기 전에 이 절에 추가하고 commit한다. 11/30까지 받을 수 없으면 "한계"로 논문에 적는다
 
+### 1.1b X1b 검증 규칙 (2026-11-26, data를 받기 전에 고정)
+
+- **목적:** 설계 (PACT, PACT-1P)와 baseline 구조 / knob을 7종 설계 data에서만 정하고, 설계에 쓰지 않은 data에서 그대로 보고한다. X1b data로는 아무것도 고르지 않는다
+- **data 1 (실제 event, ECG):** PhysioNet MIT-BIH Supraventricular Arrhythmia DB (svdb), 78 record 전부, channel 0, 128 Hz, record 앞 64 page. int16 변환은 S1과 같은 규칙 (clip 없는 가장 큰 2의 거듭제곱 배). 정답 = beat annotation (`run_ecg.BEATS`), 위치 = annotation + 7 (filter 지연, sample 단위로 같음). 허용 ±19 sample (150 ms), D_merge 26 sample (200 ms). filter는 설계 ECG와 같은 `sine_zm` (128 Hz에 맞춰 다시 만들지 않음). group = record
+- **data 2 (실제 spike 모양 기반 simulation, 정답 있음):** Leicester simulated extracellular recordings (Quiroga 2004 / Martinez 2009, `Simulator.zip`), C_Easy1, C_Easy2, C_Difficult1, C_Difficult2의 모든 noise level 파일. 24 kHz, 파일마다 전체 full page. int16 변환은 같은 규칙. 정답 = 파일의 spike time (sample), 허용 ±36 sample (1.5 ms), 보조 ±72. D_merge 16 sample. filter는 half-sine (현재 계수). spike 극성: 문서에 적힌 극성을 쓰고, 문서에 없으면 원 신호와 부호를 뒤집은 신호를 **둘 다** 보고한다. group = 난이도 묶음 (Easy1, Easy2, Difficult1, Difficult2)
+- **simulation임을 밝힌다:** data 2는 실제 기록이 아니라 실제 spike 모양과 배경으로 만든 simulation이다
+- **검출기와 운영점:** D1–D6, P (지금 PACT), P1m (PACT-1P pooled, K = 4, `host/exp2/dets.py` 이 commit의 정의 그대로), 보조 P1 (median). 운영점은 7종 설계 data 전체에서 고른 공통 (구조, knob): (i) 7종 각각 recall ≥ 0.95인 것 중 bytes 기하평균 최소, (ii) 7종 각각 ρ ≤ 2인 것 중 평균 recall 최대. X1b에서는 그대로 적용만 한다. 보조로 knob 곡선 전체 (recall vs ρ)도 그린다
+- **판정 (미리 적음):** P1m의 (ii) 운영점 recall이 두 data 모두에서 가장 좋은 baseline − 0.01 이상이면 "같은 수준", group bootstrap CI가 겹치지 않게 높으면 "낫다", 아니면 "못 미침"으로 그대로 보고한다. P (지금 PACT)도 같은 기준으로 보고
+- 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
+
 ### 1.2 고르기와 보고 (split, 운영점, 통계)
 
 - **group split:** 짝/홀 split을 버린다. 종 안에서 **leave-one-group-out (LOGO):** group 하나를 보고용으로 두고 나머지 group으로 knob과 구조 parameter를 고른다. 모든 group이 한 번씩 보고에 쓰인다
