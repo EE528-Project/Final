@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X11 추가 — 2026-11-27 (HJJ, 결과 전)
+
+- 방향 탐색 결과 (`tmp/me/paper/1127-*`): 공통 knob, history 없음 energy, package 배치, 간헐 실행, code 전송 자체는 선행연구가 있거나 이득이 작아 버림. 남은 빈칸: 저장 raw를 새 template로 node가 과거까지 다시 처리 (1-D node). ECG patch 시나리오 (14일 raw 저장, strip 무선, 사후 구간 요청)에서 X11 규칙 고정
+
 ## X8 추가 — 2026-11-27 (HJJ, 결과 전)
 
 - 방향 (사용자 결정): G1 "닫힌 고리". host 2단이 probe로 1단 (template, k)을 맞추고 저장된 과거 log를 다시 묻는다. DIVA (ATC 2021)를 인용하고 차이 (1-D 저전력 node, 수십 byte 1단, open loop가 놓친 event 회복, HW 변경 없음)를 숫자로 보인다

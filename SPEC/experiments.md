@@ -235,6 +235,31 @@
 - **출력:** `results/X8_rows.csv.gz`, `results/X8_report.md`, `results/fig_X8.png` (가로 node energy % raw, 세로 recall, 방식별 점)
 - 담당 HJJ. 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
 
+### X11. ECG patch: 새 박동 모양을 strip 하나로 배운 뒤 저장 log 전체를 다시 훑기 (2026-11-27, 결과 전에 고정)
+
+> 배경: `tmp/me/paper/1127-code-prior-work.md`, `1127-drift-prior-work.md`. host가 template을 배워 내려보내고 node가 code를 보내는 것은 있다 (Navajas 2014, Luan 2018, Toumaz 특허). **저장된 과거 raw를 새 template로 node가 다시 처리하는 것은 1-D node에서 비어 있다.** ECG patch (Zio 계열)는 며칠치 raw를 저장하고 착용 중 strip을 무선으로 보내며 사후 구간 요청이 있다 (FDA K163512). 실행 2 process
+
+- **질문:** (1) host가 처음 V를 담은 strip 하나로 V template을 배운 뒤, patch가 저장 log 전체를 다시 훑으면 strip 이전의 V 박동을 얼마나 되찾나 (앞으로만 적용 대비) (2) 박동마다 code (4 B)만으로 V / 비-V 판정과 PVC 부담률이 맞나 (3) radio byte는 raw upload, 앞으로만 + 안 맞는 박동 창 전송 (Toumaz 형), code 대비 얼마인가 (4) bank를 그 환자 strip으로 배워야 하나, 다른 기록의 평균 bank로 충분한가
+- **data:** MIT-BIH 43 record (`pt.records()`, 360 Hz, 30분 전체), SVDB 78 record (128 Hz, 30분 전체). 정답: AAMI 묶음 V = {5, 10}, 비-V = {1, 2, 3, 4, 6, 7, 8, 9, 11, 34}, 그 밖의 annotation은 채점에서 뺀다. V 분석은 V 박동이 10개 이상인 record만, N 분석은 모두
+- **시간 흐름:** strip = 90 s. 보정 strip = 첫 90 s (N template). **V probe strip = 90 s 격자에서 두 번째 strip 이후 처음으로 V가 3개 이상 든 strip** (없으면 그 record는 V 분석에서 뺌). t_p = 그 strip의 끝
+- **검출:** PACT (`dets.pact`) + 보정 strip으로 배운 검출 template (X8 규칙, 길이 16), knob은 보정 strip 위에서 recall ≥ 0.95 중 bytes 최소 (X8 규칙 2). 검출 위치 − 7 = R 위치 추정
+- **bank (host):** probe와 보정 strip의 정답 박동을 R에 맞춰 class별 평균, 평균 빼기. 길이 L ∈ {16 (주, 지금 HW 계수 형식과 같음), 32, 64 (보조)} sample, R 중심
+- **code (node, firmware):** 검출된 박동마다 같은 길이 raw 창 (평균 뺌)과 bank template의 정규화 상관 → 최대인 class. 최대 상관 < 0.7이면 "안 맞음". code = 4 B (class 2 bit, 크기 8 bit, 시각 차 22 bit)
+- **방식:**
+  - F (앞으로만): t_p 전에는 N bank만 (V는 "안 맞음" 또는 N), t_p 뒤에는 N + V bank
+  - T (Toumaz 형): F와 같고 "안 맞음" 박동은 128 sample 창을 보내며 host가 그 박동을 맞게 분류한다고 둔다 (상한)
+  - R (우리, 과거까지): t_p 뒤 N + V bank로 저장 log 전체 [0, 끝)를 다시 훑음
+  - Rp (평균 bank): R과 같고 bank는 같은 data set의 다른 record로 만든 평균 (LOGO)
+  - U (raw upload): log 전체를 보내 host가 다 처리 (정확도 상한, byte 기준)
+- **지표:** record 전체에서 V Se / +P, **t_p 이전 V의 Se (회복률)**, PVC 부담률 오차 (|검출 V 수 − 정답 V 수| / 정답 박동 수, %p), 비-V 정확도. byte: code, 창, strip (보정 + probe raw), bank 다운로드 (2 · L · 2 B), raw, 무손실. node energy (1.5절, 저장 log 재검색 읽기 포함)
+- **판정 (미리 적음):**
+  - 회복: L = 16에서 R의 t_p 이전 V Se ≥ 0.80이고 F보다 0.30 이상 높으면 "과거 회복 성립" (MIT-BIH와 SVDB 각각)
+  - code 정확도: R의 V Se, +P ≥ 0.80 (L = 16). 못 미치면 L = 32 / 64 결과를 보고 "16 tap 부족"으로 기록
+  - byte: R의 radio byte가 raw의 2 % 이하이고 T보다 작으면 "radio 주 항목 제거"
+  - 자기 bank: R이 Rp보다 V Se 또는 +P에서 group (record) bootstrap CI가 겹치지 않게 좋으면 "환자 자기 strip이 필요"
+- **출력:** `results/X11_rows.csv.gz`, `results/X11_report.md`
+- 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
+
 ## 3. 일정 요약
 
 ```
