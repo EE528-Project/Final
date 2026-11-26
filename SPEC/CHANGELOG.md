@@ -2,6 +2,22 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v2.1 — 2026-11-26 (HJJ, 방향은 LJH 동의 11/24 카톡, 세부 Q22)
+
+결과를 보기 전에 review 2건 (`tmp/me/paper/review-methodology.md`, `review-systems.md`)을 반영했다.
+- `00`: 기여를 "page 하나로 끝나 warm-up이 필요 없는 adaptive 1단 + read-path HW"로 좁힘. 700배는 고정 threshold의 예로만. C2–C6 문장, A6를 "raw 보관이 system 요구"라는 전제로, 말할 때 조건 추가
+- `experiments.md`:
+  - data: MIT-BIH에서 118, 119 제외 (NSTDB와 같은 박동), NSTDB-ECG SNR ≤ 0 dB는 운영점에서 빼고 SNR 곡선만, "7종 신호" 대신 "배경 5 + ECG 2", ECG 계열은 합 0 filter, NONSTAT-R (step 위치 무작위)을 주 지표로, X1b (설계에 안 쓴 실제 event data) 필수
+  - split: 짝/홀 → group 단위 LOGO, 공통 knob은 leave-one-signal-out, 집계 trial → group → 종
+  - 운영점: 7종 평균 recall 제약 → 종별 제약 (종별 knob 주 표 + 공통 knob 표), infeasible은 "R 미달", byte 예산 운영점 (ρ ≤ 2, 1.5) 추가, grid k 1.0부터, ratio 1.1부터
+  - 검출기: 모두 읽을 때 같은 query 조건 (warm-up w), 한쪽 비교, 위치 = argmax(y − b), event 합치기, baseline 구조 grid를 LOGO로 고름, STA/LTA detrigger와 lagged LTA, MAD centered, CFAR 비교식 명시, D0는 "고정 τ의 상한"으로만, ablation A1 (page MAD), A2 (sliding PACT)
+  - 통계: group cluster bootstrap CI, paired Wilcoxon + Holm
+  - energy: E_buf, e_o 두 값 (외부 / 내부 bus), idle 항, 칩 값은 X0a로
+  - X3: {aligned, misaligned} × {3 pass, buffer} 4칸, warm-up 비교, query 길이 축
+  - X4: PACT firmware 행 추가
+  - X5: PT 재현 먼저, 방식 B / B' / C (압축) / A1' / A2', Se vs bytes 곡선, f / q별 누적 energy
+  - X6: warm-up w = 0, 1, 2별 일관성과 비용
+
 ## v2 보완 — 2026-11-24 (HJJ, LJH 합의 대기: Q21)
 
 - `00` A7과 0.0절: node가 보내는 것은 event 목록 + event마다 주변 raw 창 W2 (2단이 파형을 봐야 판정), 2단은 host에서 돌아 node energy 예산 밖 (low power가 필요한 것은 1단뿐)

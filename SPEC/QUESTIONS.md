@@ -277,14 +277,14 @@
   7. 분담: HJJ (P6). 11/30까지
 - 결정:
 
-## Q20 (2026-11-24, SPEC 연구 층, HJJ) [OPEN — LJH 합의]
+## Q20 (2026-11-24, SPEC 연구 층, HJJ) [방향 동의 — LJH 11/24 카톡, 세부는 Q22]
 - 문서/절: `README.md`, `00-claim-and-assumptions.md`, `experiments.md`, `milestones.md` (v2), `archive/v1-1110/` (v1), `CHANGELOG.md`
 - 배경: Q17–Q19와 논문 방향 (범용 1단 검출을 read path로, `tmp/me/paper/paper-direction.md` v1, `paper.tex` v2 placeholder)에 맞춰 무엇을 주장하고 어떤 실험으로 보일지 SPEC에 고정할 필요가 있다. v1 연구 층은 F1, data 10종, speedup 중심이라 새 논문과 맞지 않는다
 - 질문: 연구 층을 v2로 바꾸고 v1을 archive하는 것에 동의하는가? 특히 (1) 주 지표 recall vs bytes와 운영점 규칙 bytes@R95 (2) 검출기 D1–D6의 parameter (3) X5의 2단 pipeline 정의 (A1 event만 / A2 event + raw 창) (4) 분담 (X4, X7은 LJH, 나머지 HJJ)과 날짜
 - 제안: 구현 층은 그대로 두고 연구 층만 v2로 바꾼다 (hjj branch에 제안으로 올림). 결과를 보기 전에 규칙을 고정하는 것이 목적이므로 합의 뒤 바꾸려면 `CHANGELOG.md`에 남긴다. 외부 관점 검토 (실험 설계 review)를 한 번 받은 뒤 반영한다
 - 결정:
 
-## Q21 (2026-11-24, 주장/실험/논문, HJJ) [OPEN — LJH 상의]
+## Q21 (2026-11-24, 주장/실험/논문, HJJ) [동의 — LJH 11/24 카톡 (1단만 low power, 2단 SOTA는 host)]
 - 문서/절: `00` 0.0절과 A7, `experiments.md` 1.3절 (bytes), X5, `paper.tex` (Intro 2문단, Architecture, One Knob, Metrics)
 - 배경: 범용 1단 + 특화 2단 구조에서 2단은 1단이 radio로 보낸 것만 보고 판정한다 (radio 대역폭을 아끼려면 이 방식뿐). 그런데 v2 SPEC의 주 지표 bytes는 event 목록 (8 · M)만 세고, X5 A2는 raw 창 (256 B / event)을 받는다고 해서 서로 맞지 않았다. event 목록 (시각, 크기)만으로는 2단이 파형을 볼 수 없어 판정할 거리가 없다 (실제 예: 신경 implant는 spike 파형 조각을 보내 host에서 sorting, 지진망은 trigger 앞뒤 파형을 보내 위상 판독)
 - 질문: (1) node가 event마다 주변 raw 창 W2를 기본으로 보내고, 주 지표 bytes에 창을 포함하는 것에 동의하는가? (2) 2단은 host (폰, gateway, 서버)에서 돌아 node energy 예산 밖이고, low power가 필요한 것은 1단뿐이라는 논리를 논문과 SPEC에 명시하는 것에 동의하는가?
@@ -294,4 +294,20 @@
   3. SOTA 비교 (Q18): 특화 SOTA 검출기는 경쟁 상대가 아니라 우리 뒤에 붙는 2단이 될 수 있다. 전력 비교는 1단끼리 (같은 platform), 최종 정확도는 "PACT + host SOTA" (X5)로 보인다. node energy = 1단 계산 + flash 읽기 + radio 송신, host 계산은 빠진다
   4. 2단 지연 시간: 조기 경보처럼 즉시 판정이 필요한 경우 radio 왕복이 문제지만, 우리 대상 (저장 뒤 나중에 묻는 log)은 해당하지 않는다 (범위에 적음)
   5. 반영 (hjj, 제안): `00` A7 / 0.0절, `experiments.md` 1.3절과 X5 주의, `CHANGELOG.md`, `paper.tex` 4곳. W2 값을 신호마다 정하는 것은 X1에서 고정
+- 결정:
+
+## Q22 (2026-11-26, SPEC v2.1 실험 규칙, HJJ) [OPEN — LJH 확인]
+- 문서/절: `00` (0.0, C2–C6, A6, 0.5), `experiments.md` v2.1 전체, `CHANGELOG.md` v2.1
+- 배경: 11/24 방향 (범용 1단 + host 2단, Q20 / Q21)에 LJH가 동의했다. 실험을 돌리기 전에 외부 관점 review 2건 (`tmp/me/paper/review-*.md`)의 지적을 규칙에 반영해야 결과를 보고 고른 것처럼 보이지 않는다. 기존 결과로 보면 v2 규칙 (7종 평균 recall ≥ 0.95, 공통 k)은 PACT 자신도 grid 안에서 못 맞춘다 (k = 2.0에서 0.936)
+- 질문: 아래 결정을 v2.1 규칙으로 확정해도 되는가?
+- 제안 (HJJ가 정해 반영함, 다르면 말해 주세요):
+  1. **기여를 좁힘:** raw를 저장하므로 어떤 검출기든 읽을 때 돌릴 수 있다. 새로운 것은 page 하나로 끝나 warm-up이 필요 없는 adaptive 1단과 그 HW. Table I의 When / Re-q. 열은 warm-up page 수와 일관성 열로 바꾼다
+  2. **운영점:** 종별 knob (주 표) + 공통 knob (leave-one-signal-out) 두 표, 종별 recall 제약, R 미달 표시, byte 예산 운영점 (ρ ≤ 2)
+  3. **split:** group 단위 LOGO (record, 환자, station, file). MIT-BIH에서 118, 119 제외
+  4. **baseline 공정성:** 모두 읽을 때 같은 조건, 구조 grid tuning 허용, 공통 비교식과 위치 정의, ablation 2개 (page MAD, sliding PACT)로 추정기와 align 기여를 분리
+  5. **설계에 안 쓴 실제 event data 1종 필수 (X1b):** 지진 P파 pick (1순위) 또는 CWRU 고장 베어링. 11/30까지 못 하면 한계로 적음
+  6. **energy:** 외부 bus에서는 1 pass + buffer가 더 쌀 수 있다. 그러면 buffer 없음은 면적 이득으로만 말한다. 칩 값은 X0a datasheet로 바꾼다
+  7. **X5:** "한 번 묻는 byte / 정확도에서 이긴다"를 빼고 "여러 번 물을 때 누적 energy"로. PT 재현부터
+  8. **X4 (LJH):** PACT firmware 행 (E10 361,203 cycle/page)을 같은 표에
+  9. 분담은 v2와 같다 (X4, X7 LJH, 나머지 HJJ)
 - 결정:
