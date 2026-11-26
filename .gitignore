@@ -77,3 +77,4 @@ results/fake/
 # X1b data: fetched by host/realdata/fetch_x1b.sh (large)
 host/realdata/spikesim/
 host/realdata/svdb/
+host/realdata/seis_x13/

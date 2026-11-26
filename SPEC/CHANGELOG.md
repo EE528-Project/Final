@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X13 구현 수정 — 2026-11-27 (HJJ, CLC smoke test 뒤, 전체 결과 전)
+
+- SCEDC에 CLC의 07-11 01:00 이후 파형이 없다 (모든 채널 / location에서 HTTP 204), pick은 있다. node가 기록하지 못한 구간의 지진은 어떤 방식도 찾을 수 없으므로, **정답은 그 관측소 data가 pick −5 s ~ +1 s에 모두 있는 것만** 쓴다 (W, U도 같은 정답 수). 주 관측소 CLC는 48 h 중 약 25 h만 data가 있음을 결과에 적는다. 판정 기준은 그대로
+
 ## X13 추가 — 2026-11-27 (HJJ, 결과 전)
 
 - X12 실패 (ECG V는 범용 1단으로도 쉬움) 뒤, 학습 template의 가치가 큰 영역 (작은 event)으로: 통신 제약 지진 node의 archive 재검색. 육상 관측소 대리 data (SCEDC Ridgecrest 48 h). 규칙과 판정 고정
