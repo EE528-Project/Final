@@ -2,6 +2,11 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X8 추가 — 2026-11-27 (HJJ, 결과 전)
+
+- 방향 (사용자 결정): G1 "닫힌 고리". host 2단이 probe로 1단 (template, k)을 맞추고 저장된 과거 log를 다시 묻는다. DIVA (ATC 2021)를 인용하고 차이 (1-D 저전력 node, 수십 byte 1단, open loop가 놓친 event 회복, HW 변경 없음)를 숫자로 보인다
+- `experiments.md` X8 규칙 고정 (probe, 2단 오류, template 학습, 비교, energy, 판정). spike 주 허용 ±72 (X1b 진단 근거, X8 결과 전)
+
 ## X1b 결과 — 2026-11-27 (HJJ, 규칙 c92aa18 그대로)
 
 - 미리 정한 판정: **PACT-1P와 지금 PACT 모두 "못 미침".** SVDB에서 P1m 0.299 vs MAD 0.906, spike에서 0.273 vs CA-CFAR 0.289 (`results/X1b_report.md`)

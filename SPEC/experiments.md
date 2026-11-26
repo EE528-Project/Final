@@ -213,6 +213,28 @@
 - **완료:** Table II의 "SoC without detector"가 report 값으로 바뀜
 - 담당 LJH, 11/28
 
+### X8. 닫힌 고리: host 2단이 probe로 1단을 맞추고 과거 log를 다시 묻기 (2026-11-27, 결과 전에 고정)
+
+> 배경: X1b에서 1단의 기준 (template, knob)은 신호 종류 사이에서 옮겨 가지 않았고, 같은 종류 안에서는 옮겨 갔다 (LOGO). 선행연구: DIVA (USENIX ATC 2021)가 video camera에서 같은 구조 (저장된 과거 영상에 cloud가 학습한 operator 적용)를 했다. 1-D 저전력 node, 수십 byte 1단, open loop가 놓친 event 회복은 비어 있다 (`tmp/me/paper/1127-g1-prior-work.md`). 실행은 2 process (`host/exp2/_jobs.py`)
+
+- **질문:** (층 1) 같은 node energy에서 고리가 open loop보다 recall이 얼마나 높은가 (층 2) 고리 안에서 어떤 1단이 가장 잘 맞춰지는가 (층 3) 2단 오류에 얼마나 강한가
+- **data:** X1b의 SVDB ECG (78 record, 앞 64 page)와 simulated spike (pos / neg, 파일마다 앞 128 page). 설계 7종은 쓰지 않는다
+- **probe와 평가:** record마다 probe = 앞 p page, p ∈ {1, 2, 4, 8}. 보조: p = 2를 무작위 위치 (seed = record 순번)로. 평가 = probe가 아닌 나머지 page 중 **p = 8 probe 뒤 구간** (모든 p에서 같은 평가 구간). 평가 query는 앞 15 sample filter history 포함 (Q23)
+- **2단 (probe label):** (a) 정답 그대로 (b) 정답 + 오류: (놓침 m, 거짓 확정 f) ∈ {(10 %, 5 %), (20 %, 10 %)}, 거짓 확정 위치는 probe 안 균일 무작위, seed 고정 (c) ECG만 실제 2단: `pt.py` Pan-Tompkins를 probe raw에 fs = 128로 실행
+- **고리가 맞추는 것 (모든 1단 같은 규칙):**
+  1. template: 확정 event t마다 [t − 72, t + 72] 안에서 |x − 그 구간 median|이 최대인 c를 찾고, 구간 x[c − 8 : c + 8]를 median을 빼고 모아 평균 → 평균 빼기 (zero-sum) → 시간 반전 → Σ|h| = 32767로 정규화하고 정수로 반올림 (Σ|h| ≤ 32767 유지). 확정 event가 4개 미만이면 기본 template (그 data의 X1b filter)
+  2. 1단 (구조, knob): 새 template의 filter 출력에서, probe 위 recall ≥ 0.95인 것 중 probe bytes 최소, 없으면 probe recall 최대 (같으면 bytes 최소). probe 채점은 2단 label 기준
+  3. 1단: P (지금 PACT), D2, D3, D4, D5, D6. 구조 grid와 knob grid는 1.3절
+- **open loop 기준:** O1 = 설계 7종 공통 운영점 (ii) (X1b와 같음), 기본 template. O2 = 같은 data set의 **다른 record**에서 고른 (구조, knob) (LOGO, 규칙 2와 같은 기준을 다른 record의 정답으로), 기본 template. R = raw 전부, L = 무손실 압축
+- **채점:** 평가 구간, ECG ±19 sample, spike **±72** (X1b에서 spike 정답이 파형 시작 시각임을 확인해 X8의 주 허용으로 정함, ±36은 보조)
+- **node energy:** probe raw 전송 (8 · 2 · p · 2,048 · e_b) + probe 읽기 + 평가 질의 (읽기: PACT 3 pass, 나머지 1 pass, + radio + 계산: PACT HW만 E10 값, 나머지는 미포함으로 표시) + 내려보내는 parameter (template 32 B + knob 2 B, host → node라 node 수신 energy는 BLE 수신 e_b와 같다고 둠). raw 대비 %
+- **판정 (미리 적음):**
+  - 층 1: 고리 (p = 2, 2단 (a))의 recall이 O1보다 0.20 이상 높고, energy가 raw의 50 % 이하이면 "고리가 open loop를 압도". O2와의 차이도 그대로 보고
+  - 층 2: 같은 조건에서 P의 recall이 고리 안 최고 baseline − 0.01 이상이면 "같은 수준", group bootstrap CI가 겹치지 않게 높으면 "PACT가 가장 적합", 아니면 그대로
+  - 층 3: (10 %, 5 %) 오류에서 recall 하락이 0.05 이하이면 "오류에 강함"
+- **출력:** `results/X8_rows.csv.gz`, `results/X8_report.md`, `results/fig_X8.png` (가로 node energy % raw, 세로 recall, 방식별 점)
+- 담당 HJJ. 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
+
 ## 3. 일정 요약
 
 ```

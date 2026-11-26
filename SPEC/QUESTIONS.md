@@ -318,3 +318,10 @@
 - 질문: (1) HW / firmware의 요청 시작을 "start_page 앞 15 sample로 filter를 채운 뒤 시작"으로 바꿀지 (interface와 golden이 바뀜) (2) 아니면 논문에 한계로 적고 host가 zero-sum 계수를 쓸 때만 문제라고 할지
 - 제안: 이번 학기는 (2)로 논문 한계에 적고, (1)은 다음 단계. 바꾸면 `02`, golden, RTL, firmware를 함께 고쳐야 하므로 혼자 바꾸지 않는다
 - 결정:
+
+## Q24 (2026-11-27, 주장/실험/논문, HJJ) [OPEN — LJH 상의]
+- 문서/절: `00` (주장), `experiments.md` X8, `tmp/me/paper/1127-gap-analysis.md`, `1127-g1-prior-work.md`
+- 배경: X2–X1b 결과로 PACT는 같은 byte의 정확도에서 범용 1단을 이기지 못했고, 1단의 기준 (template, k)은 신호 종류 사이에서 옮겨 가지 않았다 (모든 검출기). 같은 종류 안에서는 옮겨 간다. 선행연구 중 DIVA (video)가 "저장된 과거 data에 cloud가 맞춘 판별기 적용"을 했고, 1-D 저전력 sensor node에서는 비어 있다
+- 질문: 논문의 중심을 "닫힌 고리: host의 SOTA 2단이 짧은 probe로 1단 (template 16개, k)을 맞추고 flash에 저장된 과거 log를 다시 묻는다"로 옮겨도 되는가? HW는 바꾸지 않는다 (SETCOEF / K 경로 그대로)
+- 제안: X8로 시험 (판정 기준 미리 고정). 통과하면 논문과 final을 이 framing으로, 실패하면 지금 확인된 결과로 정직하게 줄인 판으로. PACT-1P (구조 변경)는 보류
+- 결정:
