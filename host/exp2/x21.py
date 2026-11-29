@@ -89,9 +89,9 @@ def main():
 
     # 2. equal-weight difference with cluster bootstrap and TOST (per-signal knob, rho <= 2)
     L += ["", "## 2. Signal-equal-weight recall difference (per-signal knob, rho <= 2), cluster bootstrap over groups", "",
-          f"TOST margin +-{MARGIN}: equivalent if the 90 % CI lies inside. {NBOOT} resamples, groups resampled within signal.", "",
-          "| detector | 7 signals: diff [95 % CI] | 90 % CI | equivalent | 5 non-ECG: diff [95 % CI] | Wilcoxon over groups (pooled) p, nonzero pairs |",
-          "|---|---|---|---|---|---|"]
+          f"{NBOOT} resamples, groups resampled within signal (post hoc analysis choice; no equivalence margin is used).", "",
+          "| detector | 7 signals: diff [95 % CI] | 5 non-ECG: diff [95 % CI] | Wilcoxon over groups (pooled) p, nonzero pairs |",
+          "|---|---|---|---|"]
     for det in ["D2", "D3", "D4", "D5", "D6", "A1", "A2"]:
         j = group_diffs("paged", det)
         if j.empty:
@@ -100,8 +100,7 @@ def main():
         e5, c95b, _, _ = equal_weight(j, NONECG)
         nz = int((j.d != 0).sum())
         p = wilcoxon(j.d, zero_method="wilcox").pvalue if nz > 5 else np.nan
-        eq = "yes" if (c90[0] > -MARGIN and c90[1] < MARGIN) else "no"
-        L.append(f"| {NAMES[det]} | {e:+.3f} [{c95[0]:+.3f}, {c95[1]:+.3f}] | [{c90[0]:+.3f}, {c90[1]:+.3f}] | {eq} | "
+        L.append(f"| {NAMES[det]} | {e:+.3f} [{c95[0]:+.3f}, {c95[1]:+.3f}] | "
                  f"{e5:+.3f} [{c95b[0]:+.3f}, {c95b[1]:+.3f}] | {p:.2g}, {nz}/{len(j)} |")
 
     # 3. sensitivity runs (v2.1 event rule)

@@ -36,7 +36,7 @@ def x6b():
 
 X2_NAMES = {"fixed (query-start cal.)": "Fixed threshold", "running mean/dev": "Running mean", "STA/LTA": "STA/LTA",
             "MAD (centred)": "Sliding MAD", "CA-CFAR": "CA-CFAR", "OS-CFAR": "OS-CFAR", "PACT": "PACT"}
-RESET_NAMES = {"page-reset running mean": "Page-reset running mean", "page-reset CA-CFAR": "Page-reset CA-CFAR"}
+RESET_NAMES = {"page-reset running mean": "Page-reset RM (1 pass)", "page-reset CA-CFAR": "Page-reset CA-CFAR"}
 
 
 def x2(head, report="X2_report_paged.md", names=X2_NAMES):
@@ -141,7 +141,7 @@ def plot_pareto(ax):
     d = pd.read_csv(RES / "X22_pareto.csv")
     d = d[d.budget >= 1.0]
     sers = [("P", "PACT (page-local)", 0, "-"), ("D2", "Running mean", 1, "-"), ("D4", "Centred MAD", 2, "-"),
-            ("R2w", "Page-reset running mean", 3, "--"), ("R5", "Page-reset CA-CFAR", 4, "--")]
+            ("R2w", "Page-restarted running mean", 3, "--"), ("R5", "Page-reset CA-CFAR", 4, "--")]
     for det, name, k, ls in sers:
         o = d[d.det == det].sort_values("budget")
         S.series(ax, o.pct, o.recall, k, name)[0].set_linestyle(ls)

@@ -41,6 +41,8 @@ module tb_soc_console;
     );
 
     reg [8*256:1] hexfile;
+
+    reg [8*512-1:0] flashfile;                 // +FLASH=<memh>: flash image preloaded through the backdoor (2026-11-30)
     integer maxcyc, ri;
     reg [8*8:1] last8 = 0;          // last 8 characters
     reg         in_result = 0, pass = 0;
@@ -61,6 +63,7 @@ module tb_soc_console;
         if (!$value$plusargs("MAXCYC=%d", maxcyc)) maxcyc = 20_000_000;
         #1;                                          // after the RTL initial blocks
         $readmemh(hexfile, dut.mem.mem);
+        if ($value$plusargs("FLASH=%s", flashfile)) $readmemh(flashfile, dut.u_flash.mem);
         dut.FF_IMEM.Q = 32'h0;
         dut.mem.read_data0_reg = 32'h0;  dut.mem.read_data1_reg = 32'h0;
         dut.bios_tb.douta = 32'h0;  dut.bios_tb.doutb = 32'h0;

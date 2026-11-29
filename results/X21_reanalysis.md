@@ -19,17 +19,17 @@ Differences are baseline - PACT. Page-scoped events (paged) unless the variant s
 
 ## 2. Signal-equal-weight recall difference (per-signal knob, rho <= 2), cluster bootstrap over groups
 
-TOST margin +-0.02: equivalent if the 90 % CI lies inside. 2000 resamples, groups resampled within signal.
+2000 resamples, groups resampled within signal (post hoc analysis choice; no equivalence margin is used).
 
-| detector | 7 signals: diff [95 % CI] | 90 % CI | equivalent | 5 non-ECG: diff [95 % CI] | Wilcoxon over groups (pooled) p, nonzero pairs |
-|---|---|---|---|---|---|
-| running mean | +0.014 [+0.008, +0.020] | [+0.009, +0.019] | yes | +0.019 [+0.011, +0.027] | 0.011, 34/74 |
-| STA/LTA | -0.051 [-0.076, -0.025] | [-0.075, -0.026] | no | -0.071 [-0.108, -0.035] | 0.007, 42/74 |
-| centred MAD | -0.007 [-0.016, +0.001] | [-0.015, +0.000] | yes | -0.010 [-0.023, +0.001] | 0.033, 38/73 |
-| CA-CFAR | -0.006 [-0.022, +0.011] | [-0.020, +0.009] | no | -0.009 [-0.031, +0.014] | 0.16, 35/74 |
-| OS-CFAR | -0.004 [-0.012, +0.005] | [-0.011, +0.003] | yes | -0.006 [-0.017, +0.005] | 0.057, 37/74 |
-| page MAD | -0.025 [-0.040, -0.012] | [-0.038, -0.013] | no | -0.035 [-0.056, -0.016] | 0.0024, 36/73 |
-| sliding PACT | -0.000 [-0.002, +0.002] | [-0.002, +0.001] | yes | -0.000 [-0.003, +0.003] | 0.74, 20/74 |
+| detector | 7 signals: diff [95 % CI] | 5 non-ECG: diff [95 % CI] | Wilcoxon over groups (pooled) p, nonzero pairs |
+|---|---|---|---|
+| running mean | +0.014 [+0.008, +0.020] | +0.019 [+0.011, +0.027] | 0.011, 34/74 |
+| STA/LTA | -0.051 [-0.076, -0.025] | -0.071 [-0.108, -0.035] | 0.007, 42/74 |
+| centred MAD | -0.007 [-0.016, +0.001] | -0.010 [-0.023, +0.001] | 0.033, 38/73 |
+| CA-CFAR | -0.006 [-0.022, +0.011] | -0.009 [-0.031, +0.014] | 0.16, 35/74 |
+| OS-CFAR | -0.004 [-0.012, +0.005] | -0.006 [-0.017, +0.005] | 0.057, 37/74 |
+| page MAD | -0.025 [-0.040, -0.012] | -0.035 [-0.056, -0.016] | 0.0024, 36/73 |
+| sliding PACT | -0.000 [-0.002, +0.002] | -0.000 [-0.003, +0.003] | 0.74, 20/74 |
 
 ## 3. Sensitivity runs (pre-registered; v2.1 event rule): running mean - PACT
 
