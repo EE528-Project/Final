@@ -8,7 +8,7 @@ buffer (1 page + the 15-sample history read); stateful = running mean with L = 2
 | compute | page-local (PACT) | stateful (running mean, L = 2) | saving from page-locality |
 |---|---|---|---|
 | Accelerator (core share, SoC sim.) | 15.5 | 35.3 | 19.8 |
-| Firmware, Cortex-M4 (compiled C, est.) | 48-57 | 107-127 | 50-79 |
+| Firmware, Cortex-M4 (est.; PACT 121-268 k cycles incl. a dual-MAC filter) | 34-57 | 107-127 | 50-93 |
 
 Flash reads: page-local 15.0 uJ, stateful 33.9 uJ. The stateful detector must also filter and update its
 state over the warm-up pages, so in firmware page-locality saves more than with the accelerator. Table III of the
@@ -32,7 +32,7 @@ Radio for one page's events: 83.0 uJ (BLE 14.4 nJ/bit, no protocol overhead).
 ## 4. Daily significance and leakage
 
 - 360 Hz ECG node: 15,188 pages / day x 45.1 uJ = 0.68 J / day of flash writes (a lower bound on the node's daily energy)
-- saving with the accelerator: 19.8 uJ per query -> 1 % of the flash-write energy at 346 queries / day; in firmware (50-79 uJ) at 86-137 queries / day
+- saving with the accelerator: 19.8 uJ per query -> 1 % of the flash-write energy at 346 queries / day; in firmware (50-93 uJ) at 74-137 queries / day
 - leakage: every 1 uW left on costs 86.4 mJ / day, the saving of 4,368 one-page queries; the accelerator and its 4 KB buffer must be power-gated between queries (wake-up cost goes into the fixed cost above)
 - reads per exact 1-page query: page-local 1 page + one history read; stateful 3 pages
 
@@ -43,10 +43,11 @@ Flash read per page (page-local, history read amortized): 11.35 uJ.
 | detection | uJ per page | relative to the read |
 |---|---|---|
 | PACT firmware, Cortex-M4 compiled C | 32.6-41.8 | 2.9-3.7x |
+| PACT firmware, Cortex-M4 hand-written dual-MAC filter (121-160 k cycles) | 18.9-25.0 | 1.7-2.2x |
 | running-mean firmware, Cortex-M4 compiled C | 24.3-31.0 | 2.1-2.7x |
 | PACT firmware statistics after an FMAC / LEA-class FIR unit | 12.5-16.9 | 1.1-1.5x |
 | accelerator, core active (2,998 cycles) | 0.47 | 4.1 % |
-| accelerator, core awake while polling (8,601 cycles) | 1.34 | 11.8 % |
+| accelerator, core awake while polling (8,621 cycles) | 1.34 | 11.8 % |
 | accelerator own dynamic energy, ASIC est. | 0.14-0.68 | 1.2-6.0 % |
 
 Re-scan of a 4,096-page archive after a filter change (flash + detection, no radio), mJ:

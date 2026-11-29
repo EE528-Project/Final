@@ -26,6 +26,7 @@ def main():
     acc = 2998 * EC * 1e6                                                       # core share per page, accelerator
     # Cortex-M4 compiled C (T3): PACT 209-268 k, running mean 156-199 k cycles per page
     fw_p, fw_rm = (209e3 * EC * 1e6, 268e3 * EC * 1e6), (156e3 * EC * 1e6, 199e3 * EC * 1e6)
+    fw_p_all = (121e3 * EC * 1e6, fw_p[1])          # incl. the hand-written dual-MAC filter (as Fig. 4 and Table II)
     # firmware statistics with the FIR offloaded to an MCU filter unit (FMAC / LEA class): residual 24-26, block sums
     # 5-7, event scan 9-19, copy 1 cycles per sample (T3 hot loops)
     stats = (P * (24 + 5 + 9 + 1) * EC * 1e6, P * (26 + 7 + 19 + 1) * EC * 1e6)
@@ -35,9 +36,10 @@ def main():
     acc_asic = (0.02 + clk[0], 0.2 + clk[1])
 
     rows = [("Accelerator (core share, SoC sim.)", f_p + acc, f_rm + 3 * acc),
-            ("Firmware, Cortex-M4 (compiled C, est.)", (f_p + fw_p[0], f_p + fw_p[1]), (f_rm + 3 * fw_rm[0], f_rm + 3 * fw_rm[1]))]
+            ("Firmware, Cortex-M4 (est.; PACT 121-268 k cycles incl. a dual-MAC filter)", (f_p + fw_p_all[0], f_p + fw_p_all[1]),
+             (f_rm + 3 * fw_rm[0], f_rm + 3 * fw_rm[1]))]
     sv_acc = (f_rm + 3 * acc) - (f_p + acc)
-    sv_fw = ((f_rm + 3 * fw_rm[0]) - (f_p + fw_p[1]), (f_rm + 3 * fw_rm[1]) - (f_p + fw_p[0]))
+    sv_fw = ((f_rm + 3 * fw_rm[0]) - (f_p + fw_p_all[1]), (f_rm + 3 * fw_rm[1]) - (f_p + fw_p_all[0]))
 
     pages_day_ecg = 360 * 86400 / P
     write_page = 2 * (20.6 + P * 2 * 0.95e-3 / 2)                              # two 2 KB programs + data in, uJ (T3)
@@ -81,10 +83,12 @@ def main():
           f"Flash read per page (page-local, history read amortized): {fpg:.2f} uJ.", "",
           "| detection | uJ per page | relative to the read |", "|---|---|---|",
           f"| PACT firmware, Cortex-M4 compiled C | {fw_p[0]:.1f}-{fw_p[1]:.1f} | {r(fw_p)[0]:.1f}-{r(fw_p)[1]:.1f}x |",
+          f"| PACT firmware, Cortex-M4 hand-written dual-MAC filter (121-160 k cycles) | {121e3 * EC * 1e6:.1f}-{160e3 * EC * 1e6:.1f} | "
+          f"{121e3 * EC * 1e6 / fpg:.1f}-{160e3 * EC * 1e6 / fpg:.1f}x |",
           f"| running-mean firmware, Cortex-M4 compiled C | {fw_rm[0]:.1f}-{fw_rm[1]:.1f} | {r(fw_rm)[0]:.1f}-{r(fw_rm)[1]:.1f}x |",
           f"| PACT firmware statistics after an FMAC / LEA-class FIR unit | {stats[0]:.1f}-{stats[1]:.1f} | {r(stats)[0]:.1f}-{r(stats)[1]:.1f}x |",
           f"| accelerator, core active (2,998 cycles) | {acc:.2f} | {100 * acc / fpg:.1f} % |",
-          f"| accelerator, core awake while polling (8,601 cycles) | {awake:.2f} | {100 * awake / fpg:.1f} % |",
+          f"| accelerator, core awake while polling (8,621 cycles) | {awake:.2f} | {100 * awake / fpg:.1f} % |",
           f"| accelerator own dynamic energy, ASIC est. | {acc_asic[0]:.2f}-{acc_asic[1]:.2f} | {100 * acc_asic[0] / fpg:.1f}-{100 * acc_asic[1] / fpg:.1f} % |", "",
           "Re-scan of a 4,096-page archive after a filter change (flash + detection, no radio), mJ:", ""]
     N = 4096
