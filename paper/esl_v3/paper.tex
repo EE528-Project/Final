@@ -92,11 +92,11 @@ The detector sits beside a flash emulator on an AHB-Lite RISC-V (RV32IM) SoC wit
 \toprule
 Design & LUT (\%) & FF (\%) & DSP (\%) & BRAM36 & Core cycles/page & Core energy/page (\textmu J) \\
 \midrule
-PACT in firmware (no accelerator) & -- & -- & -- & -- & 363,776 & 56.7 \\
-Running mean in firmware (same filter) & -- & -- & -- & -- & 465,782 & 72.7 \\
+PACT firmware, RV32IM & -- & -- & -- & -- & 363,776 & 56.7 \\
+Running mean firmware, RV32IM & -- & -- & -- & -- & 465,782 & 72.7 \\
 PACT firmware, Cortex-M4 (est.) & -- & -- & -- & -- & 121--268\,k & 19--42 \\
-FPGA prototype, 3 passes from flash (Vivado, board) & 2,432 (3.8) & 2,939 (2.3) & 36 (15.0) & 0 & 3,040 & 0.47 \\
-Buffered accelerator, one read (synthesis estimate) & $\approx$2,480 (3.9) & $\approx$2,950 (2.3) & 36 (15.0) & 1 & 2,998 & 0.47 \\
+FPGA prototype, 3 passes (board) & 2,432 (3.8) & 2,939 (2.3) & 36 (15.0) & 0 & 3,040 & 0.47 \\
+Buffered accelerator (synth. est.) & $\approx$2,480 (3.9) & $\approx$2,950 (2.3) & 36 (15.0) & 1 & 2,998 & 0.47 \\
 \bottomrule
 \multicolumn{7}{@{}p{0.95\textwidth}@{}}{\scriptsize Cycles: full-SoC Verilator simulation on 4 pages; the prototype board value 3,040 is from 64-page runs. Simulated firmware and accelerator cycles per page match the board within 1\,\%. Core energy = cycles $\times$ 156\,pJ (Cortex-M4-class MCU datasheet value); accelerator dynamic energy not included. Buffered-accelerator resources: prototype Vivado values plus the difference reported by Yosys synth\_xilinx (+44 LUT, +13 FF, +1 RAMB36).}
 \end{tabular}
