@@ -452,6 +452,14 @@
 - **다시 하는 것 (판정은 X28과 같음):** (a) X2 주 seed와 X26 1–9 Hz에서 R2h vs R2w (7-signal 평균 \|차이\| ≤ 0.01이면 "평가한 검출기를 구현"); 지진에서는 R2h와 R2w의 station 평균 차이를 보고. (b) golden test, accel tb, SoC 74 trial, board E3 + 74 trial 모두 100 %. (c) Vivado
 - **공개:** CHANGELOG와 supplement Table S1에 "결과를 본 뒤의 설계 수정"으로 적는다. PACT의 HW threshold (`tau_from_sum`, P03 ADAPTIVE와 공유)도 평균을 정수 count로 내리므로 잡음이 약 1 count인 data에서 거칠다는 점을 논문 한계에 적는다 (평가의 PACT는 floating point)
 
+### X29. 지진 평가의 진폭 해상도와 HW 추정기 (2026-11-30, 새 리뷰어 G-meth W1 / G-emb W2 뒤, 결과 전에 고정)
+
+- **배경:** X13 / X26은 station마다 48 h 최대값을 int16에 맞춘다 → 1–9 Hz filter 출력의 page 잡음 중앙값이 4 / 6 station에서 0.76–0.94 count (리뷰어 측정, 내 측정 1.05). 모든 검출기가 정수 y에서 돌아 양자화가 결과를 제한할 수 있다. 또 HW PACT (정수 threshold)는 평가된 적이 없다
+- **X29a (재척도):** 같은 6 station, 1–9 Hz만. station마다 원래 척도에서 잰 page 잡음 중앙값 n0로 gain = 2^round(log2(64 / n0)) (잡음 약 64 count), int16로 clip, clip된 sample 비율을 보고. 검출기: X26 전부 (running mean, STA/LTA, centred MAD, CA/OS-CFAR, PACT, page-restarted running mean, one-candidate PACT) + page-reset / page-restarted STA/LTA (X26c) + HW 판 PACT (PH: golden ROBUST, threshold (K · ⌊S/2048⌋) >> 8) + R2h (X28b). selection과 지표는 X26과 같음 (station 하나 빼기, ρ ≤ 1 … 4)
+- **X29b (원래 척도의 HW PACT):** 원래 척도에서 PH만 추가 실행, X26과 합쳐 보고
+- **보고:** station별 held-out recall (ρ ≤ 2, 3), page-locality 짝 차이 (running mean − page-restarted, STA/LTA − page-restarted STA/LTA), 추정기 순위, 원래 척도와의 차이, PH − PACT, R2h − R2w
+- **판정:** 없음 (보고). 논문의 자연 event 문장은 두 척도의 결과를 함께 쓴다
+
 ## 3. 일정 요약
 
 ```
