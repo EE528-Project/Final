@@ -1,6 +1,6 @@
-# X26: natural seismic events (Ridgecrest 2019, analyst P picks; 3 stations x 48 h at 20 Hz)
+# X26: natural seismic events (Ridgecrest 2019, analyst P picks; 6 stations x 48 h at 20 Hz)
 
-Trials: station x 6-h segment; picks: 3297 per band in total. Held-out = leave one station out within a band. Values: mean over the 3 stations (per-station in brackets).
+Trials: station x 6-h segment; picks: 3297 per band in total. Held-out = leave one station out within a band. Values: mean over the stations (per-station in brackets).
 
 ## Byte budget rho <= 2, 6 stations (CLC / JRC2 / TEH / SRT / MPM / WAS2): held-out recall (per station), held-out bytes % of raw
 

@@ -119,3 +119,28 @@ Differences are baseline - PACT. Page-scoped events (paged) unless the variant s
 | PACT | 14.22 (17.91) | reference | 0.874 / 0.829 |
 | PACT, one candidate | 18.75 (36.86) | -0.024 [-0.038, -0.011]; -0.033 [-0.052, -0.017] | 0.820 / 0.755 |
 | page-reset running mean, page-stat init | 13.61 (19.52) | +0.007 [-0.006, +0.020]; +0.010 [-0.009, +0.028] | 0.826 / 0.763 |
+
+## 9. Paired cost of page-locality: stateful - page-local (knob per signal, rho <= 2)
+
+Signal-equal-weight mean of per-group differences; 95 % cluster bootstrap (groups within signal). Signals where the page-local version is infeasible are left out (listed).
+
+| pair | diff [95 % CI] | signals | left out |
+|---|---|---|---|
+| running mean - page-restarted (whole-page statistics) | +0.007 [-0.004, +0.017] | 7 | - |
+| running mean - page-reset (first samples) | +0.024 [+0.017, +0.033] | 7 | - |
+| STA/LTA - page-reset | +0.076 [+0.066, +0.085] | 6 | EEG+inj |
+| centred MAD - page-reset | +0.003 [-0.004, +0.009] | 7 | - |
+| CA-CFAR - page-reset | +0.001 [-0.003, +0.006] | 7 | - |
+| OS-CFAR - page-reset | +0.005 [+0.001, +0.009] | 7 | - |
+| sliding PACT - PACT | -0.000 [-0.002, +0.002] | 7 | - |
+
+## 10. Paired cost of page-locality on natural seismic events (Ridgecrest 1-9 Hz, per station, leave one station out)
+
+| pair | budget | mean diff | per station | bootstrap over stations 95 % |
+|---|---|---|---|---|
+| running mean - page-restarted | rho <= 2 | -0.005 | -0.01 / -0.00 / +0.01 / -0.01 / +0.00 / -0.02 | [-0.013, +0.005] |
+| running mean - page-restarted | rho <= 3 | -0.010 | -0.01 / -0.00 / +0.01 / +0.00 / -0.00 / -0.06 | [-0.029, +0.002] |
+| STA/LTA - page-reset | rho <= 2 | -0.008 | -0.00 / +0.00 / -0.07 / +0.01 / +0.01 / +0.01 | [-0.033, +0.008] |
+| STA/LTA - page-reset | rho <= 3 | +0.012 | +0.00 / +0.01 / +0.02 / +0.01 / +0.01 / +0.02 | [+0.008, +0.017] |
+| STA/LTA - page-restarted | rho <= 2 | +0.010 | +0.00 / +0.01 / +0.01 / +0.01 / +0.01 / +0.02 | [+0.006, +0.014] |
+| STA/LTA - page-restarted | rho <= 3 | +0.018 | +0.01 / +0.03 / +0.02 / +0.02 / +0.02 / +0.02 | [+0.014, +0.022] |

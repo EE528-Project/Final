@@ -124,7 +124,7 @@ sliding PACT & 13.86 (7/7) & 0 & 17.46 \\
 \begin{table}[H]
 \centering
 \scriptsize
-\caption{Signal-equal-weight recall difference (baseline - PACT), knob per signal, budget rho <= 2; cluster bootstrap over groups, equivalence margin +-0.02}
+\caption{Signal-equal-weight recall difference (baseline - PACT), knob per signal, budget rho <= 2; cluster bootstrap over groups}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}@{}}
 \toprule
 detector & 7 signals: diff [95 \% CI] & 5 non-ECG: diff [95 \% CI] & Wilcoxon over groups (pooled) p, nonzero pairs \\
@@ -646,6 +646,43 @@ Vibration & 100 & 0.980 & 0.973 & 0.987 & 0.973 \\
 Vibration & 97 & 0.980 & 0.980 & 0.980 & 0.960 \\
 Vibration & 98 & 0.987 & 0.987 & 0.973 & 0.980 \\
 Vibration & 99 & 0.993 & 0.993 & 0.980 & 0.993 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Paired cost of page-locality on the design signals: stateful - page-local, knob per signal, byte budget}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}@{}}
+\toprule
+pair & diff [95 \% CI] & signals & left out \\
+\midrule
+running mean - page-restarted (whole-page statistics) & +0.007 [-0.004, +0.017] & 7 & - \\
+running mean - page-reset (first samples) & +0.024 [+0.017, +0.033] & 7 & - \\
+STA/LTA - page-reset & +0.076 [+0.066, +0.085] & 6 & EEG \\
+centred MAD - page-reset & +0.003 [-0.004, +0.009] & 7 & - \\
+CA-CFAR - page-reset & +0.001 [-0.003, +0.006] & 7 & - \\
+OS-CFAR - page-reset & +0.005 [+0.001, +0.009] & 7 & - \\
+sliding PACT - PACT & -0.000 [-0.002, +0.002] & 7 & - \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Paired cost of page-locality on natural seismic events (1-9 Hz), per station}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}@{}}
+\toprule
+pair & budget & mean diff & per station & bootstrap over stations 95 \% \\
+\midrule
+running mean - page-restarted & rho <= 2 & -0.005 & -0.01 / -0.00 / +0.01 / -0.01 / +0.00 / -0.02 & [-0.013, +0.005] \\
+running mean - page-restarted & rho <= 3 & -0.010 & -0.01 / -0.00 / +0.01 / +0.00 / -0.00 / -0.06 & [-0.029, +0.002] \\
+STA/LTA - page-reset & rho <= 2 & -0.008 & -0.00 / +0.00 / -0.07 / +0.01 / +0.01 / +0.01 & [-0.033, +0.008] \\
+STA/LTA - page-reset & rho <= 3 & +0.012 & +0.00 / +0.01 / +0.02 / +0.01 / +0.01 / +0.02 & [+0.008, +0.017] \\
+STA/LTA - page-restarted & rho <= 2 & +0.010 & +0.00 / +0.01 / +0.01 / +0.01 / +0.01 / +0.02 & [+0.006, +0.014] \\
+STA/LTA - page-restarted & rho <= 3 & +0.018 & +0.01 / +0.03 / +0.02 / +0.02 / +0.02 / +0.02 & [+0.014, +0.022] \\
 \bottomrule
 \end{tabular}
 \end{table}

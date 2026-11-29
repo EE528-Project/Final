@@ -143,7 +143,7 @@ def main():
     ho.to_csv(ROOT / "results" / f"X26{sfx}_heldout.csv", index=False)
     ho3 = held_out(df[df.group.isin(STATIONS3)], [2.0])
     dets = [d for d in ["P", "R2w", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
-    L = ["# X26: natural seismic events (Ridgecrest 2019, analyst P picks; 3 stations x 48 h at 20 Hz)", "",
+    L = [f"# X26: natural seismic events (Ridgecrest 2019, analyst P picks; {len(STATIONS)} stations x 48 h at 20 Hz)", "",
          f"Trials: station x 6-h segment; picks: {int(df.drop_duplicates(['trial']).n_truth.sum() / len(BANDS))} per band in total. "
          "Held-out = leave one station out within a band. Values: mean over the 3 stations (per-station in brackets).", ""]
     L += [f"## Byte budget rho <= 2, {len(STATIONS)} stations ({' / '.join(STATIONS)}): held-out recall (per station), held-out bytes % of raw", ""]

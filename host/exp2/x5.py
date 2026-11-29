@@ -37,11 +37,14 @@ import trials as T  # noqa: E402
 
 P = 2048
 FS = 360
-START = 5 * 60 * FS
+import os as _os
+START = int(float(_os.environ.get("X5_START_MIN", "5")) * 60 * FS)   # scoring start; 6.1 min = after the design samples
+
 import os
 PAGED = os.environ.get("X5_PAGED") == "1"   # X17: page-scoped events for PACT
 REC44 = os.environ.get("X5_REC44") == "1"   # X20: the 44 pre-registered records (114 on its MLII channel 1)
-TAG = ("_paged" if PAGED else "") + ("44" if REC44 else "")
+TAG = ("_paged" if PAGED else "") + ("44" if REC44 else "") + ("_from" + _os.environ["X5_START_MIN"].replace(".", "p")
+                                                                 if "X5_START_MIN" in _os.environ else "")
 
 
 def load_rec(r):

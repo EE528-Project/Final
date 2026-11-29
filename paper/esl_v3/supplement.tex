@@ -48,7 +48,7 @@ Design data disclosed; held-out test on two unseen sets is decisive & PACT's bas
 Primary metric: bytes at recall $\ge0.95$ & Both metrics reported; Fig.~3 shows the held-out recall--bytes curve & Running mean needs 16\,\% fewer bytes than PACT (Tables~S2, S7) \\
 Statistic: group-level Wilcoxon on the log byte ratio, Holm & Signal-equal-weight recall difference with cluster bootstrap CI (chosen after the data were seen); pooled Wilcoxon on recall in Table~S8 & Running mean +0.014 [0.008, 0.020] \\
 Analyses of X21, X22 (re-analysis of existing files) & Specified after the main results were known; reported as such & No new data \\
-Cluster-bootstrap 95\,\% CI (2,000 resamples); per-group values for signals with $\le6$ groups & CIs for the main comparison (Table~S8); per-group values in the result files & -- \\
+Cluster-bootstrap 95\,\% CI (2,000 resamples); per-group values for signals with $\le6$ groups & CIs for the main comparison (Table~S8); per-group values in Table~S33 & -- \\
 Non-stationarity metric (step false alarms on a synthetic set) & Not used: at the pre-registered operating point every detector needed 24--74\,\% of raw bytes ($k\approx1.75$), which we judged uninformative & PACT had fewer step false alarms than the running mean (15.5 vs 27.4; Table~S32) \\
 Sensitivity runs (SNR 3--8, pulse length 32, seeds) & Reported in Table~S9 & Running mean better at SNR 3, 4, 6 and seed 2 \\
 MIT-BIH: 44 non-paced records & Earlier draft used 43 (record 114 excluded); now 44 with record 114 on its MLII channel. 41 of the records, first 64 pages (about 6.1 min), are also design data, and $k=4$ was set on the design signals & $k=4$: Se 98.88\,\%, +P 99.44\,\% \\
@@ -56,6 +56,7 @@ MIT-BIH knob fixed in advance ($k=4$) & $k=4$ is the main result; $k=2.5$, chose
 Exactness aggregated trial--group--signal & Main text uses this aggregation; pooled values in Table~S13 & Running mean 15.3\,\% (pooled 19.9\,\%) \\
 Event rule (events may span pages) & After the first exactness test (98.8\,\% of pages), events are closed at page ends; accuracy re-measured with this rule & Shared-knob recall unchanged; ECG +P falls 0.4--0.7 points \\
 Energy test of the prototype (three passes) & The pre-registered model priced one read per page and passed; a later analysis priced the three-pass prototype at $-11$\,\% (no radio) and $-3$\,\% (BLE), after which the 4\,KB buffer was added & All buffered-datapath numbers are post hoc and simulated \\
+Natural events (X26, X26b) & Three of the six stations were seen in an earlier, rejected template study; the page-local STA/LTA analysis (X26c) was added after the first natural-event result, with its rule committed before it ran & Reported as such; the three unseen stations give the same ordering \\
 Overall hypothesis & The exactness claim and the read model were written after the first exactness result; other directions were tried on overlapping data and rejected & Treat the letter as a characterization, not a confirmatory test \\
 \bottomrule
 \end{tabular}

@@ -187,6 +187,50 @@ def main():
             e5, c5, _, _ = equal_weight(j, NONECG)
             L.append(f"| {NAMES[det]} | {g:.2f} ({shb:.2f}) | {e:+.3f} [{c95[0]:+.3f}, {c95[1]:+.3f}]; {e5:+.3f} [{c5[0]:+.3f}, {c5[1]:+.3f}] | {sh_txt} |")
 
+    # 9. paired cost of page-locality (stateful - page-local), design signals and natural seismic events
+    def lg_(v):
+        q = pd.read_csv(RES / f"X2_logo_{v}_R95.csv", dtype={"group": str})
+        return q[(q["mode"] == "rho2") & q.feasible.astype(bool)]
+    def pair_(va, da, vb, db):
+        A = lg_(va); B = lg_(vb)
+        A = A[A.det == da].set_index(["signal", "group"]).recall
+        B = B[B.det == db].set_index(["signal", "group"]).recall
+        j = pd.concat([A.rename("x"), B.rename("p")], axis=1, join="inner").reset_index()
+        j["d"] = j.x - j.p
+        return j
+    L += ["", "## 9. Paired cost of page-locality: stateful - page-local (knob per signal, rho <= 2)", "",
+          "Signal-equal-weight mean of per-group differences; 95 % cluster bootstrap (groups within signal). Signals where the "
+          "page-local version is infeasible are left out (listed).", "",
+          "| pair | diff [95 % CI] | signals | left out |", "|---|---|---|---|"]
+    for lab, args in [("running mean - page-restarted (whole-page statistics)", ("paged", "D2", "x23", "R2w")),
+                      ("running mean - page-reset (first samples)", ("paged", "D2", "pagereset", "R2")),
+                      ("STA/LTA - page-reset", ("paged", "D3", "pagereset", "R3")),
+                      ("centred MAD - page-reset", ("paged", "D4", "pagereset", "R4")),
+                      ("CA-CFAR - page-reset", ("paged", "D5", "pagereset", "R5")),
+                      ("OS-CFAR - page-reset", ("paged", "D6", "pagereset", "R6")),
+                      ("sliding PACT - PACT", ("paged", "A2", "paged", "P"))]:
+        j = pair_(*args)
+        sigs = [s_ for s_ in SIGS if (j.signal == s_).any()]
+        e, c95, _, _ = equal_weight(j, sigs)
+        L.append(f"| {lab} | {e:+.3f} [{c95[0]:+.3f}, {c95[1]:+.3f}] | {len(sigs)} | {', '.join(s_ for s_ in SIGS if s_ not in sigs) or '-'} |")
+    if (RES / "X26c_heldout.csv").exists():
+        ho = pd.read_csv(RES / "X26c_heldout.csv")
+        sig = "Ridgecrest 1-9 Hz"
+        L += ["", f"## 10. Paired cost of page-locality on natural seismic events ({sig}, per station, leave one station out)", "",
+              "| pair | budget | mean diff | per station | bootstrap over stations 95 % |", "|---|---|---|---|---|"]
+        rng = np.random.default_rng(0)
+        for lab, a_, b_ in [("running mean - page-restarted", "D2", "R2w"), ("STA/LTA - page-reset", "D3", "R3"),
+                            ("STA/LTA - page-restarted", "D3", "R3w")]:
+            for B in (2.0, 3.0):
+                A = ho[(ho.signal == sig) & (ho.det == a_) & (ho.budget == B)].set_index("group").recall
+                Bq = ho[(ho.signal == sig) & (ho.det == b_) & (ho.budget == B)].set_index("group").recall
+                d = (A - Bq).dropna()
+                if d.empty:
+                    continue
+                bs = [d.sample(len(d), replace=True, random_state=int(rng.integers(1e9))).mean() for _ in range(NBOOT)]
+                L.append(f"| {lab} | rho <= {B:g} | {d.mean():+.3f} | {' / '.join(f'{v:+.2f}' for v in d)} | "
+                         f"[{np.percentile(bs, 2.5):+.3f}, {np.percentile(bs, 97.5):+.3f}] |")
+
     (RES / "X21_reanalysis.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
