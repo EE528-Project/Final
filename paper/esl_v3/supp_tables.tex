@@ -686,3 +686,91 @@ STA/LTA - page-restarted & rho <= 3 & +0.018 & +0.01 / +0.03 / +0.02 / +0.02 / +
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Injection seeds: mean held-out recall over the five non-ECG signals (shared knob / knob per signal)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}@{}}
+\toprule
+detector & seed 0 shared / per-signal & seed 1 shared / per-signal & seed 2 shared / per-signal \\
+\midrule
+PACT & 0.829 / 0.922 & 0.828 / 0.927 & 0.778 / 0.924 \\
+running mean & 0.831 / 0.942 & 0.834 / 0.931 & 0.840 / 0.944 \\
+page-reset running mean & 0.746 / 0.908 & 0.747 / 0.904 & 0.742 / 0.910 \\
+page-reset running mean, page-stat init & 0.763 / 0.932 & 0.774 / 0.936 & 0.786 / 0.938 \\
+PACT, one candidate & 0.755 / 0.889 & 0.750 / 0.904 & 0.745 / 0.900 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Recall difference across byte budgets (held-out, knob per signal)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}@{}}
+\toprule
+budget rho <= B & running mean - page-restarted & running mean - PACT \\
+\midrule
+1 & +0.049 & +0.024 \\
+1.25 & +0.049 & +0.023 \\
+1.5 & +0.010 & +0.016 \\
+2 & +0.007 & +0.014 \\
+3 & +0.006 & +0.012 \\
+4 & +0.005 & +0.005 \\
+6 & +0.001 & +0.004 \\
+8 & -0.000 & +0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Pre-registered test: Wilcoxon on log byte ratios at recall >= 0.95, Holm}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}@{}}
+\toprule
+detector & groups & median log ratio & geometric mean ratio & p & p (Holm) \\
+\midrule
+fixed & 73 & -0.000 & 1.057 & 0.95 & 0.95 \\
+running mean & 74 & -0.002 & 0.855 & 1.4e-05 & 5.5e-05 \\
+STA/LTA & 74 & -0.000 & 1.123 & 0.073 & 0.22 \\
+centred MAD & 74 & +0.035 & 1.104 & 7e-07 & 4.2e-06 \\
+CA-CFAR & 74 & -0.001 & 1.006 & 0.25 & 0.5 \\
+OS-CFAR & 74 & +0.015 & 1.063 & 1e-06 & 5.1e-06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Signal-level intervals (the seven signals as the unit)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}@{}}
+\toprule
+pair & diff & 95 \% interval (signals as unit) \\
+\midrule
+running mean - PACT & +0.014 & [+0.002, +0.028] \\
+running mean - page-restarted running mean & +0.007 & [-0.007, +0.023] \\
+sliding PACT - PACT & -0.000 & [-0.003, +0.002] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Natural seismic events, the three stations of the original rule only}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}@{}}
+\toprule
+detector & Ridgecrest 1-9 Hz & Ridgecrest 2-9 Hz & Ridgecrest 3-9 Hz \\
+\midrule
+PACT & 0.263 (0.17 / 0.20 / 0.42), 11.3 \% & - & - \\
+page-restarted running mean & 0.288 (0.19 / 0.21 / 0.47), 10.7 \% & - & - \\
+running mean & 0.289 (0.18 / 0.21 / 0.48), 10.7 \% & 0.280 (0.10 / 0.11 / 0.63), 12.8 \% & 0.294 (0.12 / 0.13 / 0.63), 11.0 \% \\
+STA/LTA & 0.322 (0.16 / 0.30 / 0.51), 11.8 \% & 0.324 (0.09 / 0.09 / 0.79), 9.3 \% & 0.296 (0.09 / 0.10 / 0.71), 8.9 \% \\
+page-reset STA/LTA & 0.320 (0.16 / 0.30 / 0.50), 11.5 \% & 0.362 (0.15 / 0.17 / 0.77), 10.9 \% & 0.326 (0.10 / 0.17 / 0.70), 10.5 \% \\
+page-restarted STA/LTA & 0.312 (0.15 / 0.28 / 0.50), 11.5 \% & 0.314 (0.09 / 0.09 / 0.77), 9.6 \% & 0.313 (0.09 / 0.08 / 0.76), 9.3 \% \\
+\bottomrule
+\end{tabular}
+\end{table}

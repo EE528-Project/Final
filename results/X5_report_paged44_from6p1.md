@@ -1,4 +1,4 @@
-# X5 ECG pipelines (44 MIT-BIH records, 30 min, scored from 5 min, gross)
+# X5 ECG pipelines (44 MIT-BIH records, 30 min, scored from minute 6.1, gross)
 
 | method | k | Se % | +P % | bytes % of raw |
 |---|---|---|---|---|
