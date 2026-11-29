@@ -404,6 +404,11 @@
 - 평가 trial (X6b / X19와 같은 209개)의 앞 min(63, page 수) page를 flash에 넣고 full-SoC RTL simulation (`hw/sw/page_agree_flash.c`)으로 page마다 "한 page 요청 + history read" = "전체 요청의 그 page" (accelerator, ROBUST, k = 4)를 비교. 대조: history 없는 한 page 요청
 - 판정: 불일치 0이면 논문의 RTL 문장을 "평가 trial의 N page 전부"로 바꾼다. 하나라도 있으면 원인을 찾기 전에는 RTL exactness를 주장하지 않는다
 
+### X25. board에서 평가 trial의 page 일치와 bit-exact (2026-11-30, board 측정, 결과 전에 고정)
+
+- group마다 첫 trial 1개 (74 trial)를 board flash에 UART로 쓰고 (앞 min(64, page 수) page, trial의 filter), HW_ISP ROBUST k = 4로 (1) 전체 요청의 event가 기준 model (`golden.detect_fast`)과 같은지, (2) page마다 한 page 요청 + history = 전체 요청의 그 page인지 본다
+- 판정: 불일치 0이면 논문에 "board에서 평가 signal의 N page"로 쓴다. 하나라도 있으면 원인을 찾기 전에는 board exactness를 주장하지 않는다
+
 ## 3. 일정 요약
 
 ```
