@@ -308,6 +308,30 @@ def pact_hw(y, **_):
     return d / (C * np.repeat(m, P) + EPS), d, "k"
 
 
+def lookback(fn, L):
+    """X35: fixed warm-up. Each page's answer comes from fn run on that page and the L pages before it (fresh state
+    there): deterministic for every query, but not the whole-log answer."""
+    def g(y, **kw):
+        n = (len(y) // P) * P
+        zs, ss, kind = [], [], "k"
+        for a in range(0, n, P):
+            lo = max(0, a - L * P)
+            z, s, kind = fn(y[lo:a + P], **kw)
+            zs.append(z[a - lo:])
+            ss.append(s[a - lo:])
+        return np.concatenate(zs), np.concatenate(ss), kind
+    return g
+
+
+def grid_x35():
+    g = [("P", pact, {})]
+    g += [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    for Lw in (1, 2, 4):
+        g += [(f"F{Lw}", lookback(d2_running, Lw), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]

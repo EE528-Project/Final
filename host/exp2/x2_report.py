@@ -28,8 +28,9 @@ NAMES = {"D1": "fixed (query-start cal.)", "D2": "running mean/dev", "D3": "STA/
          "D7": "line-length (EEG)", "D8": "short-time energy (audio)", "D9": "kurtosis (vibration)",
          "R2": "page-reset running mean", "R3": "page-reset STA/LTA", "R4": "page-reset MAD", "R5": "page-reset CA-CFAR",
          "R6": "page-reset OS-CFAR", "C1": "PACT, one candidate", "R2w": "page-restarted running mean",
-         "R2h": "page-restarted running mean, HW fixed point", "PH": "PACT, HW integer"}
-ORDER = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "R2", "R3", "R4", "R5", "R6", "R2w", "R2h", "C1", "P", "PH", "A1", "A2"]
+         "R2h": "page-restarted running mean, HW fixed point", "PH": "PACT, HW integer",
+         "F1": "running mean, fixed 1-page warm-up", "F2": "running mean, fixed 2-page warm-up", "F4": "running mean, fixed 4-page warm-up"}
+ORDER = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "R2", "R3", "R4", "R5", "R6", "R2w", "R2h", "F1", "F2", "F4", "C1", "P", "PH", "A1", "A2"]
 SIGS = ["ECG", "NSTDB-ECG", "Noise+inj", "EEG+inj", "Seismic+inj", "Audio+inj", "Vib+inj"]
 CFG = ["det", "struct", "knob"]
 

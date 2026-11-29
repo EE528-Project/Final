@@ -491,6 +491,12 @@
 - **방법:** X28 run의 곡선에서 stateful running mean의 구조를 Ts ≤ 512 (정확한 warm-up L ≤ 4, X32), Ts ≤ 2,048 (L ≤ 16), 전부 (L > 32)로 제한하고 X2와 같은 per-signal / shared selection (recall 0.95의 byte, ρ ≤ 2의 recall)을 다시 한다. page-restarted running mean (L = 0 + history read)과 비교
 - **보고:** 제한마다 byte (7 signal 기하평균), page-restarted / stateful byte 비 (signal 단위 t 구간), recall 차이, 한 page 질의의 read 수 (1 + L). 판정 없음
 
+### X35. 고정 warm-up stateful 비교 (2026-11-30, 리뷰 J-emb W1 / K-emb W3 / K-meth, 결과 전에 고정; 탐색용, 논문에는 아직 넣지 않음)
+
+- **검출기:** running mean (stateful과 같은 9 구조)을 page마다 앞 L page (L = 1, 2, 4)부터 새로 시작해 그 page의 답만 쓴다 (`dets.lookback`). 같은 query에 늘 같은 답 (결정적)이지만 전체 log 답과 같지는 않다. page 단위 event
+- **평가:** X2 주 seed 7 signal, held-out protocol 그대로 (variant `x35`, PACT, stateful running mean, page-restarted running mean과 같은 run). 보고: recall 0.95의 byte (per-signal, 7 signal 기하평균, signal 단위 t 구간), ρ ≤ 2 recall, 한 page 질의의 read 수 (L + 1)
+- **판정 없음.** X34 frontier에 점을 더해 re-framing 재료로 쓴다
+
 ## 3. 일정 요약
 
 ```
