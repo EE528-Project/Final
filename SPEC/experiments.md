@@ -431,6 +431,12 @@
 - **평가:** X26과 같은 6 관측소, 3 대역, leave-one-station-out, 예산 ρ ≤ 1–4
 - **판정 (미리 적음, 1–9 Hz, ρ ≤ 3):** 가장 좋은 page-local STA/LTA ≥ STA/LTA − 0.02이면 "page 통계로 다시 시작하면 STA/LTA도 page-local 비용이 작다", 아니면 "STA/LTA처럼 긴 이력이 필요한 검출기는 page-local 비용이 X"로 논문에 쓴다
 
+### X27. 새 리뷰어 지적 (2026-11-30, 결과 전에 고정)
+
+- **seed 반복:** X2의 seed 1, 2 주입 (rep1, rep2: 5 non-ECG signal)에서 PACT, running mean (stateful), page-reset running mean (R2), page-restarted running mean (R2w), one-candidate PACT (C1)를 같은 run에서 (page-local은 page 단위 event). 출력 `X2_report_x27rep1.md`, `X2_report_x27rep2.md`. 보고: seed마다 shared-knob ρ ≤ 2 평균, per-signal knob 평균, 짝 차이
+- **미리 정한 검정 (원래 1.2절, 보고 안 했던 것):** per-signal knob의 recall ≥ 0.95 운영점에서 group 단위 log byte 비 (baseline / PACT) Wilcoxon, 6 baseline에 Holm. 함께: signal을 단위로 한 구간 (7 signal의 signal 평균 차이를 signal 단위로 bootstrap), 예산별 (ρ ≤ 1 … 4) page-locality 비용 (X22 곡선)
+- **판정:** 없음 (보고만). 논문의 정확도 문장은 이 값들을 조건과 함께 쓴다
+
 ## 3. 일정 요약
 
 ```
