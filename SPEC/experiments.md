@@ -485,6 +485,12 @@
 - **X33b:** X26 / X26c의 저장된 곡선 (±20)에서 pick 없는 구간만 제외해 다시 보고
 - **보고:** 검출기별 held-out recall (ρ ≤ 2, 3), page-locality 짝 차이 (running mean − page-restarted, STA/LTA − page-reset / page-restarted), 원래 X26과의 차이. 판정 없음. 논문은 원래 (±1 s)를 주로 쓰고 민감도를 함께 적는다
 
+### X34. 정확도와 warm-up의 frontier (2026-11-30, 리뷰 J-meth W1 / J-emb W1 뒤, 결과 전에 고정)
+
+- **배경:** byte +14 % (recall 0.95)는 시간 상수가 긴 (warm-up 8–32+ page) stateful 설정과 비교한 값이고, read 절감 (56 %)은 L = 2 기준이다. 같은 기준으로 맞춘다
+- **방법:** X28 run의 곡선에서 stateful running mean의 구조를 Ts ≤ 512 (정확한 warm-up L ≤ 4, X32), Ts ≤ 2,048 (L ≤ 16), 전부 (L > 32)로 제한하고 X2와 같은 per-signal / shared selection (recall 0.95의 byte, ρ ≤ 2의 recall)을 다시 한다. page-restarted running mean (L = 0 + history read)과 비교
+- **보고:** 제한마다 byte (7 signal 기하평균), page-restarted / stateful byte 비 (signal 단위 t 구간), recall 차이, 한 page 질의의 read 수 (1 + L). 판정 없음
+
 ## 3. 일정 요약
 
 ```
