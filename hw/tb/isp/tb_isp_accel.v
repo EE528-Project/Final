@@ -440,7 +440,7 @@ module tb_isp_accel;
     task busy_pokes;
         input integer is_stats;
         reg [31:0] v, tau0, c0, n0, st;
-        integer p0;
+        integer p0, r0;
         begin
             repeat (200) @(negedge clk);
             bus_read(`ISP_ACCEL_STATUS, st);
@@ -451,11 +451,14 @@ module tb_isp_accel;
             bus_read(`ISP_ACCEL_COEF0, c0);
             bus_wr_rd(`ISP_ACCEL_COEF0, 32'h0000_7777, `ISP_ACCEL_COEF0, v);
             check(v, c0, "COEF write during BUSY");
-            // a DETECT pass may push events between the two reads: count them (POP itself must do nothing)
+            // POP while BUSY must do nothing: the FIFO read pointer (moved only by POP) stays put. A DETECT pass may
+            // push events meanwhile, so EVCNT can only grow, by at most the pushes counted around the two reads.
             p0 = npush;
+            r0 = dut.f_rd;
             bus_read(`ISP_ACCEL_EVCNT, n0);
             bus_wr_rd(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_POP, `ISP_ACCEL_EVCNT, v);
-            check(v, n0 + (npush - p0), "POP during BUSY");
+            check(dut.f_rd, r0, "POP during BUSY (read pointer)");
+            if (v < n0 || v > n0 + (npush - p0)) fail("EVCNT around POP during BUSY", v, n0);
             // LOC_* writes during BUSY are ignored (the table is what LSUM / DETECT use)
             bus_read(`ISP_ACCEL_LOC_IDX, c0);
             bus_wr_rd(`ISP_ACCEL_LOC_IDX, c0 ^ 32'h15, `ISP_ACCEL_LOC_IDX, v);

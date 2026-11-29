@@ -15,7 +15,7 @@
 //         --> S3 acc -> y = acc >>> 15  (both lanes)
 //         --> R1..R4 (v3 RUNNING, 02-algorithm 3.6; a plain delay for the other modes):
 //               R1 baseline update (y0 then y1), R2 residual d and |d|,
-//               R3 scale update, R4 tau[n] = (K * (Sd >> 16)) >> 8
+//               R3 scale update, R4 tau[n] = (K * (Sd >> 8)) >> 16 (X28b: 8 fraction bits)
 //         --> S4 SUM += |y0|+|y1| ; DETECT: compare/merge (y0 then y1), FIFO
 //
 //   DONE is set at the S4 edge of the 1024th word: 8 clocks after the edge
@@ -424,7 +424,8 @@ module isp_accel (
     //   R1  Bm = Bm + (((y << 16) - Bm) >>> sb), y0 then y1   (loop: Bm)
     //   R2  d = y - (Bm >>> 16) with the Bm after that sample ; |d|
     //   R3  Sd = Sd + (((|d| << 16) - Sd) >>> ss), d0 then d1  (loop: Sd)
-    //   R4  tau[n] = (K * (Sd >>> 16)) >> 8 with the Sd after that sample
+    //   R4  tau[n] = (K * (Sd >> 8)) >> 16 with the Sd after that sample (the scale keeps 8 fraction
+    //       bits: data whose noise is about one count still get a fine threshold, X28b)
     // Bm <- RM_B0 and Sd <- RM_S0 at every ARM; the state advances only when EN.
     //--------------------------------------------------------------------------
     // R1
@@ -492,7 +493,7 @@ module isp_accel (
     reg  signed [LW-1:0]  v_l [0:NL-1];
     reg  signed [LW-1:0]  v_ls;
     reg  signed [DW-1:0]  v_d0, v_d1;
-    reg         [15:0]    v_s1, v_s2;         // Sd >>> 16 after d0, after d1 (Sd < 2^32)
+    reg         [23:0]    v_s1, v_s2;         // Sd >> 8 after d0, after d1 (Sd < 2^32)
     always @(posedge clk) begin
         if (rst || cmd_reset)  rm_s <= 32'd0;
         else if (cmd_arm)      rm_s <= rm_s0;
@@ -506,12 +507,12 @@ module isp_accel (
         for (i = 0; i < NL; i = i + 1) v_l[i] <= u_l[i];
         v_d0 <= u_d0;
         v_d1 <= u_d1;
-        v_s1 <= r3_s1[31:16];
-        v_s2 <= r3_s2[31:16];
+        v_s1 <= r3_s1[31:8];
+        v_s2 <= r3_s2[31:8];
     end
     // R4 -> S4 inputs
-    wire [31:0]           r4_m0 = rm_k * v_s1;        // < 2^32
-    wire [31:0]           r4_m1 = rm_k * v_s2;
+    wire [39:0]           r4_m0 = rm_k * v_s1;        // < 2^40 (16 x 24 bit: one DSP48)
+    wire [39:0]           r4_m1 = rm_k * v_s2;
     reg                   d_v, d_last, d_blast;
     reg  signed [YW-1:0]  y0, y1;
     reg  [NBW-1:0]        d_blk;
@@ -529,8 +530,8 @@ module isp_accel (
         for (i = 0; i < NL; i = i + 1) d_l[i] <= v_l[i];
         rm_d0 <= v_d0;
         rm_d1 <= v_d1;
-        rm_t0 <= r4_m0[31:8];
-        rm_t1 <= r4_m1[31:8];
+        rm_t0 <= r4_m0[39:16];
+        rm_t1 <= r4_m1[39:16];
     end
 
     //--------------------------------------------------------------------------
@@ -805,7 +806,7 @@ module isp_accel (
     wire unused_ok = &{1'b0, HTRANS[0], HSIZE, s_addr, HADDR[31:AW], HADDR[1:0],
                        wr_cdif, rd_cdif, rd_bdif, rd_ldif, sel_m1, rd_lm1, sh0, sh1,
                        r1_b1[RXW-1:32], r1_b1[15:0], r1_b2[RXW-1:32], r1_b2[15:0],
-                       r3_s1[RXW-1:32], r3_s1[15:0], r3_s2[RXW-1:32], r3_s2[15:0], r4_m0[7:0], r4_m1[7:0]};
+                       r3_s1[RXW-1:32], r3_s1[7:0], r3_s2[RXW-1:32], r3_s2[7:0], r4_m0[15:0], r4_m1[15:0]};
     /* verilator lint_on UNUSEDSIGNAL */
 
 endmodule

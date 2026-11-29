@@ -268,8 +268,8 @@ def grid_x27():
 
 def r2h_running_hw(y, Tb, Ts, **_):
     """R2h (X28): the accelerator's RUNNING mode (SPEC/02-algorithm 3.6), the page-restarted running mean in Q.16
-    integer arithmetic, all pages at once (page-local). Event rule: d > (K * (Sd >> 16)) >> 8 with K = k * C * 256;
-    here z = d / (C * (Sd >> 16)) against k (equal up to the 1/256 rounding of K)."""
+    integer arithmetic, all pages at once (page-local). Event rule (X28b): d > (K * (Sd >> 8)) >> 16 with
+    K = k * C * 256; here z = d / (C * (Sd >> 8) / 256) against k (equal up to the 1/256 rounding of K)."""
     F, L2 = 16, 11
     sb, ss = int(Tb).bit_length() - 1, int(Ts).bit_length() - 1
     n = (len(y) // P) * P
@@ -283,8 +283,8 @@ def r2h_running_hw(y, Tb, Ts, **_):
         Bm = Bm + (((yp[:, i] << F) - Bm) >> sb)
         d[:, i] = yp[:, i] - (Bm >> F)
         Sd = Sd + (((np.abs(d[:, i]) << F) - Sd) >> ss)
-        si[:, i] = Sd >> F
-    d, si = d.reshape(-1).astype(float), si.reshape(-1).astype(float)
+        si[:, i] = Sd >> 8                              # scale with 8 fraction bits (X28b)
+    d, si = d.reshape(-1).astype(float), si.reshape(-1).astype(float) / 256.0
     return d / (C * si + EPS), d, "k"
 
 

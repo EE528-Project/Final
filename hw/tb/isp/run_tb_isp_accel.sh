@@ -2,7 +2,7 @@
 # P3 testbench runner (iverilog / vvp).
 #   hw/tb/isp/run_tb_isp_accel.sh            required set (Done when) + misc + gaps
 #   hw/tb/isp/run_tb_isp_accel.sh all        + every standard setting for N=64 and N=8
-#   hw/tb/isp/run_tb_isp_accel.sh one STAT 1 1283 64 [GAP] [MISC]   single run
+#   hw/tb/isp/run_tb_isp_accel.sh one STAT 1 1283 64 [GAP] [MISC] [RMF]   single run (RMF: RUNNING tau field)
 #                                       (MODE 1=ADAPTIVE, 0=FIXED, 2=ROBUST)
 # Needs vectors: cd host && python -m isp.gen && python -m isp.golden --all
 set -u
@@ -27,7 +27,7 @@ run() {  # SET MODE P NPAGES GAP MISC SEED [RMF]
 TAUF=1109   # meta.json tau_fixed (same for both sets)
 case "${1:-req}" in
 one)
-    run "$2" "$3" "$4" "$5" "${6:-0}" "${7:-0}" 1 ;;
+    run "$2" "$3" "$4" "$5" "${6:-0}" "${7:-0}" 1 "${8:-2823}" ;;
 *)
     for S in STAT NONSTAT; do
         TAUF="$(python3 -c "import json,sys;print(json.load(open('vectors/$S/meta.json'))['tau_fixed'])")"

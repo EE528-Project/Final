@@ -192,7 +192,7 @@ def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=F
             sb, ss = rm_shifts(tau)
             Sy, S1, Bm, Sd = rm_page_start(ys)
             SUM = S1
-            t = (K * (Sd >> RM_F)) >> 8                 # page-start value, for the record only
+            t = (K * (Sd >> 8)) >> 16                   # page-start value, for the record only
             extra = dict(rm_sy=Sy, rm_s1=S1)
         else:
             t = tau
@@ -203,7 +203,7 @@ def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=F
                 Bm = Bm + (((y << RM_F) - Bm) >> sb)
                 d = y - (Bm >> RM_F)
                 Sd = Sd + (((abs(d) << RM_F) - Sd) >> ss)
-                tn = (K * (Sd >> RM_F)) >> 8
+                tn = (K * (Sd >> 8)) >> 16              # X28b: the scale keeps 8 fraction bits
                 y, t_cmp = d, tn
             else:
                 t_cmp = t
@@ -251,12 +251,12 @@ def _running_fast(y, K, tau, npages):
     Bm, Sd = Sy << sh, S1 << sh
     d = np.empty_like(yp)
     th = np.empty_like(yp)
-    taus = [int(v) for v in (K * (Sd >> RM_F)) >> 8]
+    taus = [int(v) for v in (K * (Sd >> 8)) >> 16]
     for i in range(P):
         Bm = Bm + (((yp[:, i] << RM_F) - Bm) >> sb)
         d[:, i] = yp[:, i] - (Bm >> RM_F)
         Sd = Sd + (((np.abs(d[:, i]) << RM_F) - Sd) >> ss)
-        th[:, i] = (K * (Sd >> RM_F)) >> 8
+        th[:, i] = (K * (Sd >> 8)) >> 16
     extras = [dict(rm_sy=int(a), rm_s1=int(b)) for a, b in zip(Sy, S1)]
     return d.reshape(-1), th.reshape(-1), [int(v) for v in S1], taus, extras
 
