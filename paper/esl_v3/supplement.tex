@@ -27,7 +27,9 @@
 
 \paragraph{Bytes and budget.} An answer costs 8\,B per event plus the union of 128-sample windows around events (2\,B per sample). $\rho$ is the ratio of an answer's bytes to the bytes of the true events with the same window rule. The byte budget selects, on the selection groups, the configuration with the highest recall among those with mean $\rho\le2$; it is a selection constraint, and realized held-out $\rho$ can exceed it (Table~S10).
 
-\paragraph{Selection and aggregation.} Knob per signal: leave one group out within a signal. Shared knob: leave one signal out; the knob must satisfy the constraint on each of the six other signals. Results are averaged trial, then group, then signal. Matching tolerance $\pm36$ samples ($\pm150$\,ms for ECG).
+\paragraph{Selection and aggregation.} Knob per signal: leave one group out within a signal. Shared knob: leave one signal out; the knob must satisfy the constraint on each of the six other signals. Results are averaged trial, then group, then signal. Matching tolerance $\pm36$ samples ($\pm150$\,ms for ECG). When no configuration satisfies a constraint on the selection groups, that fold is infeasible: per-signal tables (S2--S6) average over feasible folds only, while the paired differences (S8, S12, S24) use groups feasible for both detectors. The two can therefore rank detectors differently; for example centred MAD's EEG value excludes one infeasible fold, and on matched groups its difference to PACT is $-0.007$.
+
+\paragraph{Page-local controls.} One-pass page-reset detectors start each page from its first 128 samples; the page-restarted running mean starts from whole-page statistics (baseline = page mean, scale = page mean absolute deviation), a two-pass control. PACT with one candidate uses only the page median of block means with the same scale.
 
 \section{Deviations from the Pre-Registered Protocol}
 
@@ -46,9 +48,9 @@ Design data disclosed; held-out test on two unseen sets is decisive & PACT's bas
 Primary metric: bytes at recall $\ge0.95$ & Both metrics reported; Fig.~3 shows the held-out recall--bytes curve & Running mean needs 16\,\% fewer bytes than PACT (Tables~S2, S7) \\
 Statistic: group-level Wilcoxon on the log byte ratio, Holm & Signal-equal-weight recall difference with cluster bootstrap CI and an equivalence margin of $\pm0.02$; pooled Wilcoxon on recall in Table~S8 & Running mean +0.014 [0.008, 0.020], equivalent within the margin \\
 Cluster-bootstrap 95\,\% CI (2,000 resamples); per-group values for signals with $\le6$ groups & CIs for the main comparison (Table~S8); per-group values in the result files & -- \\
-Non-stationarity metric (step false alarms on a synthetic set) & Dropped after an earlier result showed it did not separate detectors & Not reported \\
+Non-stationarity metric (step false alarms on a synthetic set) & Not used: at the pre-registered operating point every detector needed 24--74\,\% of raw bytes ($k\approx1.75$), which we judged uninformative & PACT had fewer step false alarms than the running mean (15.5 vs 27.4; Table~S28) \\
 Sensitivity runs (SNR 3--8, pulse length 32, seeds) & Reported in Table~S9 & Running mean better at SNR 3, 4, 6 and seed 2 \\
-MIT-BIH: 44 non-paced records & Earlier draft used 43 (record 114 excluded); now 44 with record 114 on its MLII channel & $k=4$: Se 98.88\,\%, +P 99.44\,\% \\
+MIT-BIH: 44 non-paced records & Earlier draft used 43 (record 114 excluded); now 44 with record 114 on its MLII channel. 41 of the records, first 64 pages (about 6.1 min), are also design data, and $k=4$ was set on the design signals & $k=4$: Se 98.88\,\%, +P 99.44\,\% \\
 MIT-BIH knob fixed in advance ($k=4$) & $k=4$ is the main result; $k=2.5$, chosen on these records, is shown in Table~S17 & -- \\
 Exactness aggregated trial--group--signal & Main text uses this aggregation; pooled values in Table~S13 & Running mean 15.3\,\% (pooled 19.9\,\%) \\
 Event rule (events may span pages) & After the first exactness test (98.8\,\% of pages), events are closed at page ends; accuracy re-measured with this rule & Shared-knob recall unchanged; ECG +P falls 0.4--0.7 points \\

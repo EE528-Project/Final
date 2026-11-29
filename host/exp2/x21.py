@@ -16,7 +16,8 @@ SIGS = ["ECG", "NSTDB-ECG", "Noise+inj", "EEG+inj", "Seismic+inj", "Audio+inj", 
 NONECG = SIGS[2:]
 NAMES = {"D1": "fixed", "D2": "running mean", "D3": "STA/LTA", "D4": "centred MAD", "D5": "CA-CFAR", "D6": "OS-CFAR",
          "P": "PACT", "A1": "page MAD", "A2": "sliding PACT", "R2": "page-reset running mean", "R3": "page-reset STA/LTA",
-         "R4": "page-reset MAD", "R5": "page-reset CA-CFAR", "R6": "page-reset OS-CFAR"}
+         "R4": "page-reset MAD", "R5": "page-reset CA-CFAR", "R6": "page-reset OS-CFAR",
+         "C1": "PACT, one candidate", "R2w": "page-reset running mean, page-stat init"}
 NBOOT, MARGIN = 2000, 0.02
 
 
@@ -169,6 +170,23 @@ def main():
             j = group_diffs("pagereset", det)
             e, c95, _, _ = equal_weight(j, [s_ for s_ in SIGS if (j.signal == s_).any()])
             L.append(f"| {NAMES[det]} | {g:.2f} ({shb:.2f}) | {e:+.3f} [{c95[0]:+.3f}, {c95[1]:+.3f}] | {sh_txt} |")
+
+    # 8. X23 (single-candidate ablation, two-pass page reset) vs PACT, same protocol
+    if (RES / "X2_logo_x23_R95.csv").exists():
+        L += ["", "## 8. X23: one-candidate PACT and two-pass page-reset running mean vs PACT (same run)", "",
+              "| detector | bytes@R95 geo. mean, per-signal (shared) | per-signal knob rho <= 2: equal-weight diff [95 % CI]; 5 non-ECG | shared knob rho <= 2: mean recall 7 / 5 non-ECG |",
+              "|---|---|---|---|"]
+        shp = shared_table("x23")
+        for det, g, nf, miss, shb in bytes_r95("x23"):
+            sh_ = shp[shp.det == det].set_index("signal").recall
+            sh_txt = f"{sh_.reindex(SIGS).mean():.3f} / {sh_.reindex(NONECG).mean():.3f}"
+            if det == "P":
+                L.append(f"| {NAMES[det]} | {g:.2f} ({shb:.2f}) | reference | {sh_txt} |")
+                continue
+            j = group_diffs("x23", det)
+            e, c95, _, _ = equal_weight(j)
+            e5, c5, _, _ = equal_weight(j, NONECG)
+            L.append(f"| {NAMES[det]} | {g:.2f} ({shb:.2f}) | {e:+.3f} [{c95[0]:+.3f}, {c95[1]:+.3f}]; {e5:+.3f} [{c5[0]:+.3f}, {c5[1]:+.3f}] | {sh_txt} |")
 
     (RES / "X21_reanalysis.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))

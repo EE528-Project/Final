@@ -416,3 +416,127 @@ fixed cost per query (wake-up, connection event; assumed) & share saved \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{One-candidate PACT and page-restarted running mean (whole-page initial state): held-out recall, knob per signal}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}@{}}
+\toprule
+detector & ECG & ECG+noise & Noise & EEG & Seismic & Audio & Vibration & mean \\
+\midrule
+page-reset running mean, page-stat init & 0.996 (1.01) & 0.996 (1.07) & 0.958 (2.26) & 0.802 (1.87) & 0.978 (1.93) & 0.948 (1.87) & 0.977 (1.83) & 0.950 \\
+PACT, one candidate & 0.996 (1.01) & 0.997 (1.08) & 0.876 (1.95) & 0.719 (1.80) & 0.954 (1.89) & 0.915 (1.72) & 0.983 (1.85) & 0.920 \\
+PACT & 0.995 (1.01) & 0.997 (1.08) & 0.993 (2.02) & 0.731 (1.83) & 0.958 (1.91) & 0.946 (1.66) & 0.985 (1.87) & 0.944 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{One-candidate PACT and page-restarted running mean: held-out recall with one shared knob}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}@{}}
+\toprule
+detector & ECG & ECG+noise & Noise & EEG & Seismic & Audio & Vibration & mean \\
+\midrule
+page-reset running mean, page-stat init & 0.980 (0.99) & 0.988 (1.02) & 0.703 (0.74) & 0.933 (3.12) & 0.741 (0.74) & 0.761 (0.84) & 0.675 (0.70) & 0.826 \\
+PACT, one candidate & 0.980 (0.98) & 0.990 (1.02) & 0.637 (0.72) & 0.938 (3.30) & 0.738 (0.74) & 0.683 (0.76) & 0.777 (0.78) & 0.820 \\
+PACT & 0.980 (0.98) & 0.990 (1.02) & 0.955 (1.18) & 0.924 (2.97) & 0.741 (0.74) & 0.756 (0.84) & 0.770 (0.78) & 0.874 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{One-candidate PACT and page-restarted running mean against PACT}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}@{}}
+\toprule
+detector & bytes@R95 geo. mean, per-signal (shared) & per-signal knob rho <= 2: equal-weight diff [95 \% CI]; 5 non-ECG & shared knob rho <= 2: mean recall 7 / 5 non-ECG \\
+\midrule
+PACT & 14.22 (17.91) & reference & 0.874 / 0.829 \\
+PACT, one candidate & 18.75 (36.86) & -0.024 [-0.038, -0.011]; -0.033 [-0.052, -0.017] & 0.820 / 0.755 \\
+page-reset running mean, page-stat init & 13.61 (19.52) & +0.007 [-0.006, +0.020]; +0.010 [-0.009, +0.028] & 0.826 / 0.763 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Unseen data, page-local detectors, operating point chosen on the design signals: byte budget}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}@{}}
+\toprule
+detector & structure, knob & SVDB-ECG & Spike-pos & Spike-neg \\
+\midrule
+PACT & P, 4.0 & 0.640 (0.559-0.718) / 69.6 & 0.261 (0.078-0.461) / 10.3 & 0.022 (0.003-0.040) / 4.6 \\
+PACT, one candidate & C1, 4.0 & 0.639 (0.558-0.717) / 69.5 & 0.256 (0.078-0.453) / 10.1 & 0.022 (0.003-0.040) / 4.6 \\
+page-reset running mean & R2(Tb=128,Ts=512), 4.0 & 0.646 (0.570-0.719) / 70.2 & 0.257 (0.095-0.431) / 10.1 & 0.027 (0.008-0.046) / 4.9 \\
+page-reset STA/LTA & infeasible on design & - & - & - \\
+page-reset MAD & R4(Wm=512), 5.25 & 0.895 (0.841-0.941) / 94.7 & 0.202 (0.062-0.352) / 8.0 & 0.018 (0.004-0.033) / 3.7 \\
+page-reset CA-CFAR & R5(R=256,G=16), 3.75 & 0.278 (0.211-0.346) / 30.6 & 0.246 (0.073-0.440) / 10.4 & 0.021 (0.002-0.040) / 4.8 \\
+page-reset OS-CFAR & R6(R=64,G=16), 5.25 & 0.804 (0.743-0.855) / 87.8 & 0.222 (0.070-0.382) / 10.2 & 0.017 (0.003-0.037) / 5.2 \\
+page-reset running mean, page-stat init & R2w(Tb=32,Ts=512), 3.75 & 0.712 (0.639-0.781) / 77.0 & 0.291 (0.103-0.479) / 10.7 & 0.038 (0.018-0.059) / 7.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Unseen data, page-local detectors, operating point chosen on the design signals: recall >= 0.95}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}>{\raggedright\arraybackslash}p{0.190\linewidth}@{}}
+\toprule
+detector & structure, knob & SVDB-ECG & Spike-pos & Spike-neg \\
+\midrule
+PACT & P, 2.5 & 0.947 (0.913-0.975) / 99.5 & 0.477 (0.285-0.728) / 22.2 & 0.082 (0.046-0.117) / 14.3 \\
+PACT, one candidate & C1, 1.5 & 0.983 (0.971-0.992) / 103.2 & 0.694 (0.568-0.866) / 57.1 & 0.340 (0.299-0.380) / 53.3 \\
+page-reset running mean & R2(Tb=32,Ts=512), 2.25 & 0.961 (0.932-0.982) / 100.8 & 0.584 (0.412-0.788) / 32.3 & 0.165 (0.128-0.201) / 26.4 \\
+page-reset STA/LTA & R3(sta=8,lta=4096), 2.25 & 0.937 (0.917-0.953) / 98.9 & 0.792 (0.669-0.914) / 68.4 & 0.522 (0.432-0.642) / 68.5 \\
+page-reset MAD & R4(Wm=512), 2.0 & 0.975 (0.958-0.989) / 104.6 & 0.606 (0.466-0.830) / 44.2 & 0.208 (0.173-0.244) / 35.8 \\
+page-reset CA-CFAR & R5(R=256,G=32), 1.75 & 0.962 (0.940-0.980) / 100.9 & 0.624 (0.497-0.838) / 48.3 & 0.209 (0.169-0.254) / 41.8 \\
+page-reset OS-CFAR & R6(R=256,G=16), 2.25 & 0.969 (0.943-0.988) / 102.2 & 0.556 (0.406-0.791) / 36.3 & 0.153 (0.114-0.193) / 27.5 \\
+page-reset running mean, page-stat init & R2w(Tb=32,Ts=512), 2.25 & 0.961 (0.933-0.983) / 100.9 & 0.562 (0.376-0.774) / 27.5 & 0.134 (0.098-0.171) / 21.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Long scans: detection energy relative to the flash read of a page}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}@{}}
+\toprule
+detection & uJ per page & relative to the read \\
+\midrule
+PACT firmware, Cortex-M4 compiled C & 32.6-41.8 & 2.9-3.7x \\
+running-mean firmware, Cortex-M4 compiled C & 24.3-31.0 & 2.1-2.7x \\
+PACT firmware statistics after an FMAC / LEA-class FIR unit & 12.5-16.9 & 1.1-1.5x \\
+accelerator, core active (2,998 cycles) & 0.47 & 4.1 \% \\
+accelerator, core awake while polling (8,601 cycles) & 1.34 & 11.8 \% \\
+accelerator own dynamic energy, ASIC est. & 0.14-0.68 & 1.2-6.0 \% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Step false alarms on the non-stationary synthetic set at the pre-registered operating point (not used in the letter)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}@{}}
+\toprule
+detector & NONSTAT-R step FA & recall & bytes \% & NONSTAT (aligned) step FA & recall & structure, knob \\
+\midrule
+D1 & 8.64 & 0.954 & 24.33 & 8.22 & 0.957 & D1, 3.0 \\
+D2 & 27.40 & 0.950 & 44.60 & 27.70 & 0.952 & (Tb=512,Ts=8192), 2.0 \\
+D3 & 37.23 & 0.951 & 73.51 & 37.81 & 0.948 & (sta=8,lta=4096), 2.75 \\
+D4 & 23.33 & 0.960 & 62.38 & 23.28 & 0.963 & (Wm=8192), 1.75 \\
+D5 & 13.74 & 0.956 & 55.79 & 13.28 & 0.960 & (R=1024,G=32), 1.75 \\
+D6 & 15.63 & 0.956 & 62.79 & 15.50 & 0.960 & (R=1024,G=32), 1.75 \\
+P & 15.48 & 0.955 & 60.22 & 11.77 & 0.957 & P, 1.75 \\
+A1 & 17.23 & 0.955 & 62.59 & 12.26 & 0.957 & A1, 1.75 \\
+A2 & 14.82 & 0.955 & 60.32 & 14.34 & 0.959 & A2, 1.75 \\
+\bottomrule
+\end{tabular}
+\end{table}

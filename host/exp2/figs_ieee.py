@@ -141,7 +141,7 @@ def plot_pareto(ax):
     d = pd.read_csv(RES / "X22_pareto.csv")
     d = d[d.budget >= 1.0]
     sers = [("P", "PACT (page-local)", 0, "-"), ("D2", "Running mean", 1, "-"), ("D4", "Centred MAD", 2, "-"),
-            ("R2", "Page-reset running mean", 3, "--"), ("R5", "Page-reset CA-CFAR", 4, "--")]
+            ("R2w", "Page-reset running mean", 3, "--"), ("R5", "Page-reset CA-CFAR", 4, "--")]
     for det, name, k, ls in sers:
         o = d[d.det == det].sort_values("budget")
         S.series(ax, o.pct, o.recall, k, name)[0].set_linestyle(ls)

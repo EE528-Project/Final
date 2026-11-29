@@ -42,7 +42,8 @@ def held_out(variant):
 
 
 def main():
-    d = pd.concat([held_out("paged"), held_out("pagereset")[lambda x: x.det.str.startswith("R")]])
+    d = pd.concat([held_out("paged"), held_out("pagereset")[lambda x: x.det.str.startswith("R")],
+                   held_out("x23")[lambda x: x.det.isin(["R2w", "C1"])]])                 # X23 (2026-11-30)
     sig = d.groupby(["det", "budget", "signal"])[["recall", "pct", "rho"]].mean().reset_index()
     full = sig.groupby(["det", "budget"]).signal.nunique()
     out = sig.groupby(["det", "budget"]).agg(recall=("recall", "mean"), pct=("pct", lambda v: float(np.exp(np.log(v).mean()))),

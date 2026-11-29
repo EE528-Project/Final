@@ -75,6 +75,15 @@ def main():
         ("X15c_v3.md", "# X15c", "Energy per exact query (uJ): page-local datapath vs running mean with L warm-up pages"),
         ("X15d_posthoc.md", "## 1.", "Energy per exact one-page query (uJ, no radio): firmware vs accelerator"),
         ("X15d_posthoc.md", "## 3.", "Share saved by an exact one-page query (BLE) with a fixed per-query cost"),
+        ("X2_report_x23.md", "## Per-signal knob (LOGO): held-out recall at mean rho <= 2",
+         "One-candidate PACT and page-restarted running mean (whole-page initial state): held-out recall, knob per signal"),
+        ("X2_report_x23.md", "## Shared knob, byte budget",
+         "One-candidate PACT and page-restarted running mean: held-out recall with one shared knob"),
+        ("X21_reanalysis.md", "## 8.", "One-candidate PACT and page-restarted running mean against PACT"),
+        ("X23_unseen.md", "## operating point (ii)", "Unseen data, page-local detectors, operating point chosen on the design signals: byte budget"),
+        ("X23_unseen.md", "## operating point (i)", "Unseen data, page-local detectors, operating point chosen on the design signals: recall >= 0.95"),
+        ("X15d_posthoc.md", "## 5.", "Long scans: detection energy relative to the flash read of a page"),
+        ("X2_nonstat.md", "# X2 step FA", "Step false alarms on the non-stationary synthetic set at the pre-registered operating point (not used in the letter)"),
     ]
     parts = []
     for path, head, cap in T:

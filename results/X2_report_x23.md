@@ -1,0 +1,55 @@
+# X2 report (x23, R = 0.95)
+
+Aggregation: trial -> group -> signal. Held-out values only (LOGO inside each signal, LOSO for the shared knob).
+bytes = 8 M + 2 x union of 128-sample windows, % of raw. rho = bytes / bytes of the true events.
+
+## Per-signal knob (LOGO): bytes % of raw at recall >= R (held-out recall), or 'R miss (folds)'
+
+| detector | ECG | NSTDB-ECG | Noise+inj | EEG+inj | Seismic+inj | Audio+inj | Vib+inj |
+|---|---|---|---|---|---|---|---|
+| page-reset running mean, page-stat init | 44.67 (0.944) | 41.63 (0.949) | 9.45 (0.944) | 16.61 (0.937) | 5.61 (0.937) | 8.00 (0.953) | 6.61 (0.955) |
+| PACT, one candidate | 44.79 (0.947) | 41.81 (0.953) | 21.26 (0.945) | 18.55 (0.945) | 7.96 (0.954) | 20.57 (0.947) | 6.75 (0.963) |
+| PACT | 44.79 (0.947) | 41.81 (0.953) | 5.80 (0.948) | 18.92 (0.946) | 7.53 (0.958) | 11.04 (0.954) | 6.88 (0.962) |
+
+## Per-signal knob (LOGO): held-out recall at mean rho <= 2 (rho)
+
+| detector | ECG | NSTDB-ECG | Noise+inj | EEG+inj | Seismic+inj | Audio+inj | Vib+inj | mean |
+|---|---|---|---|---|---|---|---|---|
+| page-reset running mean, page-stat init | 0.996 (1.01) | 0.996 (1.07) | 0.958 (2.26) | 0.802 (1.87) | 0.978 (1.93) | 0.948 (1.87) | 0.977 (1.83) | 0.950 |
+| PACT, one candidate | 0.996 (1.01) | 0.997 (1.08) | 0.876 (1.95) | 0.719 (1.80) | 0.954 (1.89) | 0.915 (1.72) | 0.983 (1.85) | 0.920 |
+| PACT | 0.995 (1.01) | 0.997 (1.08) | 0.993 (2.02) | 0.731 (1.83) | 0.958 (1.91) | 0.946 (1.66) | 0.985 (1.87) | 0.944 |
+
+## Shared knob (leave-one-signal-out): held-out bytes % (recall); 'R miss' if no knob meets R on all 6 others
+
+| detector | ECG | NSTDB-ECG | Noise+inj | EEG+inj | Seismic+inj | Audio+inj | Vib+inj |
+|---|---|---|---|---|---|---|---|
+| page-reset running mean, page-stat init | 47.61 (0.997) | 47.66 (0.998) | 7.52 (0.942) | 18.38 (0.948) | 10.27 (0.981) | 14.37 (0.976) | 23.28 (0.995) |
+| PACT, one candidate | 49.24 (0.993) | 50.15 (0.996) | 12.59 (0.922) | 38.97 (0.982) | 30.88 (0.997) | 39.27 (0.984) | 62.99 (1.000) |
+| PACT | 47.50 (0.995) | 46.96 (0.998) | 12.19 (0.994) | 19.36 (0.952) | 7.53 (0.958) | 11.19 (0.963) | 13.35 (0.990) |
+
+## Shared knob, byte budget (every other signal rho <= 2): held-out recall (rho)
+
+| detector | ECG | NSTDB-ECG | Noise+inj | EEG+inj | Seismic+inj | Audio+inj | Vib+inj | mean |
+|---|---|---|---|---|---|---|---|---|
+| page-reset running mean, page-stat init | 0.980 (0.99) | 0.988 (1.02) | 0.703 (0.74) | 0.933 (3.12) | 0.741 (0.74) | 0.761 (0.84) | 0.675 (0.70) | 0.826 |
+| PACT, one candidate | 0.980 (0.98) | 0.990 (1.02) | 0.637 (0.72) | 0.938 (3.30) | 0.738 (0.74) | 0.683 (0.76) | 0.777 (0.78) | 0.820 |
+| PACT | 0.980 (0.98) | 0.990 (1.02) | 0.955 (1.18) | 0.924 (2.97) | 0.741 (0.74) | 0.756 (0.84) | 0.770 (0.78) | 0.874 |
+
+## Paired test (per-signal knob, rho <= 2): held-out recall, baseline - PACT, over all groups (Wilcoxon, Holm)
+
+| detector | groups | mean diff | median diff | p | p (Holm, baselines) |
+|---|---|---|---|---|---|
+| page-reset running mean, page-stat init | 74 | +0.002 | +0.000 | 0.72 | 0.72 |
+| PACT, one candidate | 74 | -0.012 | +0.000 | 0.0071 | 0.014 |
+
+## D0 (fixed tau per trial chosen with the truth; fixed-threshold bound only): bytes % at R95, trials meeting R95
+
+| signal | bytes % (feasible trials, group mean) | feasible trials |
+|---|---|---|
+| ECG | 45.94 | 39/41 |
+| NSTDB-ECG | 43.20 | 24/24 |
+| Noise+inj | 8.74 | 24/24 |
+| EEG+inj | 14.42 | 83/84 |
+| Seismic+inj | 6.43 | 6/6 |
+| Audio+inj | 7.22 | 19/20 |
+| Vib+inj | 7.04 | 10/10 |

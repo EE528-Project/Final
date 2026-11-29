@@ -111,3 +111,11 @@ TOST margin +-0.02: equivalent if the 90 % CI lies inside. 2000 resamples, group
 | page-reset MAD | 17.08 (27.61) | -0.010 [-0.016, -0.004] | 0.712 / 0.599 |
 | page-reset CA-CFAR | 15.82 (33.01) | -0.007 [-0.019, +0.005] | 0.826 / 0.787 |
 | page-reset OS-CFAR | 15.31 (25.38) | -0.009 [-0.018, +0.000] | 0.804 / 0.734 |
+
+## 8. X23: one-candidate PACT and two-pass page-reset running mean vs PACT (same run)
+
+| detector | bytes@R95 geo. mean, per-signal (shared) | per-signal knob rho <= 2: equal-weight diff [95 % CI]; 5 non-ECG | shared knob rho <= 2: mean recall 7 / 5 non-ECG |
+|---|---|---|---|
+| PACT | 14.22 (17.91) | reference | 0.874 / 0.829 |
+| PACT, one candidate | 18.75 (36.86) | -0.024 [-0.038, -0.011]; -0.033 [-0.052, -0.017] | 0.820 / 0.755 |
+| page-reset running mean, page-stat init | 13.61 (19.52) | +0.007 [-0.006, +0.020]; +0.010 [-0.009, +0.028] | 0.826 / 0.763 |
