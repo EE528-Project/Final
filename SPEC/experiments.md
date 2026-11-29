@@ -424,6 +424,13 @@
 - X26을 6 관측소 (group 6개)로 돌리고, 원래 규칙의 3 관측소 결과도 같이 보고한다. 판정 규칙은 X26과 같다 (6 관측소 결과를 주 결과로)
 - 받을 수 없는 관측소는 그 구간의 다음 순위로 바꾸고 그 사실을 적는다
 
+### X26c. 자연 지진 event에서 page-local STA/LTA (2026-11-30, X26 결과를 본 뒤 추가, 결과 전에 고정)
+
+> X26에서 STA/LTA가 가장 좋았다 (ρ ≤ 3에서 0.46–0.50, PACT 0.33). STA/LTA는 긴 LTA 이력이 필요하다. page-local로 만들 때의 비용을 잰다. X26 결과를 본 뒤 추가한 분석임을 논문에 밝힌다
+- **검출기:** R3 = page마다 따로 STA/LTA (page 시작에서 LTA 없음, X18과 같음), R3w = page마다 따로 하되 LTA가 아직 없는 구간은 그 page의 평균 특성값으로 시작 (2-pass). grid는 STA/LTA와 같다. page 단위 event
+- **평가:** X26과 같은 6 관측소, 3 대역, leave-one-station-out, 예산 ρ ≤ 1–4
+- **판정 (미리 적음, 1–9 Hz, ρ ≤ 3):** 가장 좋은 page-local STA/LTA ≥ STA/LTA − 0.02이면 "page 통계로 다시 시작하면 STA/LTA도 page-local 비용이 작다", 아니면 "STA/LTA처럼 긴 이력이 필요한 검출기는 page-local 비용이 X"로 논문에 쓴다
+
 ## 3. 일정 요약
 
 ```

@@ -234,6 +234,30 @@ def d2_running_pageinit(y, Tb, Ts, **_):
     return (y - b) / s, y - b, "k"
 
 
+def d3_stalta_pageinit(y, sta, lta, **_):
+    """R3w (via per_page): STA/LTA on one page whose missing LTA is filled with the page's mean characteristic value
+    (two-pass); no blind start."""
+    b = ema(y, 128, y[:BLK].mean())
+    c = (y - b) ** 2
+    cs = np.concatenate(([0.0], np.cumsum(c)))
+    n = len(y)
+    i = np.arange(n)
+    s_lo = np.maximum(i - sta + 1, 0)
+    STA = (cs[i + 1] - cs[s_lo]) / (i + 1 - s_lo)
+    l_hi = s_lo
+    l_lo = np.maximum(l_hi - lta, 0)
+    cnt = l_hi - l_lo
+    mc = c.mean()
+    LTA = np.where(cnt > 0, (cs[l_hi] - cs[l_lo] + (lta - cnt) * mc) / lta, mc)   # missing history = page mean
+    return STA / (LTA + EPS), y - b, "ratio"
+
+
+def grid_x26c():
+    g = [("R3", per_page(d3_stalta), dict(sta=a, lta=b)) for a in (8, 16, 32) for b in (256, 1024, 4096)]
+    g += [("R3w", per_page(d3_stalta_pageinit), dict(sta=a, lta=b)) for a in (8, 16, 32) for b in (256, 1024, 4096)]
+    return g
+
+
 def grid_x23():
     g = [("P", pact, {}), ("C1", pact_onecand, {})]
     g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
