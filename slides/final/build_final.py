@@ -152,7 +152,11 @@ def table(slide, rows, x, y, w, col_w=None, size=20, row_h=0.5, header=True, bol
     return gt
 
 
+LAST = {}
+
+
 def frame(prs, n, title, msg=None):
+    LAST.update(title=title, msg=msg)
     s = prs.slides.add_slide(prs.slide_layouts[6])
     for ph in list(s.placeholders):
         ph._element.getparent().remove(ph._element)
@@ -165,9 +169,83 @@ def frame(prs, n, title, msg=None):
     return s
 
 
-def notes(slide, key, script):
-    slide.notes_slide.notes_text_frame.text = script
-    NOTES[key] = script
+
+# Talk script, one entry per speaking slide (HEAD / LOOK / POINT / NEXT):
+#   HEAD  : link words from the previous slide + the navy key message, read as written ("say" overrides symbols)
+#   LOOK  : walk the figure left -> right / top -> bottom using its labels
+#   POINT : the one sentence to remember
+#   NEXT  : click first; the next slide's HEAD starts with its link words, so only those are memorised
+TALK = {
+    "S01": dict(time="0:00", head="Hello, we are Team 16. Our project is page-local event detection on the flash read path, "
+                                  "and the one thing to remember is: exact answers from any page."),
+    "S02": dict(time="0:30", link="Our setting:",
+                look="Inside the node, left to right: the sensor writes raw samples into NAND flash, and a read-path detector "
+                     "sits between flash and radio. On the right, the host asks 'events in a to b?' and gets back only an "
+                     "event list.",
+                point="Raw data stays on the node; only events cross the radio."),
+    "S03": dict(time="0:40", link="But",
+                look="Top row: a running mean or STA/LTA reads page j minus 2 and j minus 1 before page j, three pages. "
+                     "Bottom row: our page-local detector reads page j only. The grey box: reading only page j, the running "
+                     "mean differs from the whole-log answer on 20 percent of pages, STA/LTA on 80.",
+                point="Stored state belongs to the old filter, so after a filter change it is useless."),
+    "S04": dict(time="0:30", link="So our idea:",
+                look="Left, the read model: q query pages, plus L for detector state, M for misalignment, H for filter "
+                     "history. Right, a one-page query: running mean three pages, misaligned two, our hardware one page plus "
+                     "one array read, a self-contained page exactly one.",
+                point="Page-locality makes L zero; alignment makes M zero."),
+    "S05": dict(time="0:40", link="Now, how PACT works.",
+                say="Per page: block sums, the baseline with the smallest residual, then tau equals k times sigma-hat; "
+                    "2.4 thousand LUTs, no BRAM, bit-exact on the board.",
+                look="Left, three passes over one page: 16 block sums; five baseline candidates, the smallest residual wins; "
+                     "events above tau. Right, the SoC: RISC-V core, DMA, flash emulator and the PACT detector on AHB-Lite. "
+                     "The table: over 600 bit-exact board runs, 119 times less core work than firmware.",
+                point="Nothing is carried from one page to the next."),
+    "S06": dict(time="0:30", link="Result one:",
+                look="X-axis: warm-up pages read before the query; y-axis: pages that differ. STA/LTA starts at 80 percent, "
+                     "the running mean at 20, OS-CFAR stays near 4. PACT is zero everywhere. The box: our new firmware "
+                     "closes events at each page end, verified in RTL and SoC simulation.",
+                point="Any page, no warm-up, the same answer."),
+    "S07": dict(time="0:30", link="Exact, but is it accurate? Result two:",
+                look="Two bars per detector: light, knob tuned per signal; dark, one knob shared by seven signals. Shared "
+                     "knob: PACT 0.874, running mean 0.873. Right, ECG: sensitivity 99.69 versus 99.37 percent.",
+                point="On par, not better; exactness is our claim."),
+    "S08": dict(time="0:40", link="And what does exactness save? Result three:",
+                say="an exact one-page query reads 15 microjoules of flash instead of 34; the node saves 56 percent without "
+                    "radio, 17 percent with BLE.",
+                look="Left bars: running mean 33.9, misaligned 22.6, our aligned hardware 15.0, self-contained page 11.3. "
+                     "Right: saving versus query length, blue without radio, orange with BLE. Both drop below the 5 percent "
+                     "line, by 16 pages and by 4.",
+                point="Alignment pays for short queries, not for long scans."),
+    "S09": dict(time="0:30", link="Finally, the limits:",
+                look="Four claims we tested, top to bottom. Fewer bytes: no, on par. Three passes save energy: no, a buffer "
+                     "is cheaper. Seismic template re-search: no, a band-passed STA/LTA wins, 0.77 to 0.52. Energy gain unique "
+                     "to PACT: no, any first stage saves two to nine times.",
+                point="Every rule was fixed before we saw the results."),
+    "S10": dict(time="Q&A", head="To sum up: exact answers from any page, accuracy on par, and alignment that pays for short "
+                                 "queries.", point="Thank you; we are happy to take questions."),
+}
+ORDER = ["S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10"]
+
+
+def _head(key):
+    t = TALK[key]
+    if "head" in t:
+        return t["head"]
+    body = t.get("say") or LAST["msg"]
+    link = t.get("link", "")
+    if link and not link.endswith((":", ".", "?")):
+        body = body[0].lower() + body[1:]
+    return (link + " " + body).strip()
+
+
+def script(slide, key):
+    t = TALK[key]
+    i = ORDER.index(key)
+    nxt = TALK[ORDER[i + 1]].get("link", "") if i + 1 < len(ORDER) else ""
+    parts = {"HEAD": _head(key), "LOOK": t.get("look", ""), "POINT": t.get("point", ""),
+             "NEXT": (f'click, then "{nxt}"' if nxt else ("click" if i + 1 < len(ORDER) else ""))}
+    slide.notes_slide.notes_text_frame.text = "\n".join(f"[{k}] {v}" for k, v in parts.items() if v)
+    NOTES[key] = dict(parts, title=LAST.get("title") or "Title", time=t["time"])
 
 
 def new_deck():
@@ -183,6 +261,7 @@ def new_deck():
 # ---------------------------------------------------------------- slides
 
 def s01(prs):
+    LAST.update(title="Title", msg=None)
     s = prs.slides.add_slide(prs.slide_layouts[6])
     for ph in list(s.placeholders):
         ph._element.getparent().remove(ph._element)
@@ -194,8 +273,7 @@ def s01(prs):
     rule(s, 4.55, 3)
     text(s, 0.6, 4.8, 12.0, 0.5, "Jeongjin Han, Jeehwan Lee", size=28, bold=True)
     text(s, 0.6, 5.45, 12.0, 0.5, "Team 16 · 2026.12.16", size=24, color=GRAY)
-    notes(s, "S01", "Hello, we are Team 16. Our project is a page-local event detector on the flash read path of a sensor "
-                    "node, and the one thing we want you to remember is: it gives exact answers from any page.")
+    script(s, "S01")
 
 
 def s02(prs):
@@ -217,10 +295,7 @@ def s02(prs):
     text(s, 8.2, 4.25, 1.9, 0.6, "event list", size=20, bold=True, color=BLUE, align=PP_ALIGN.CENTER)
     text(s, 0.5, 5.6, 12.3, 1.2, ["System model of archival sensor storage (TSAR [1], StonesDB [2]);",
                                  "a volcano network fetched 60 s windows after the fact (Volcano [3])."], size=20)
-    notes(s, "S02", "Our setting: a battery sensor node keeps its raw samples in NAND flash. Later, a host asks: what "
-                    "events happened between time a and time b? Instead of sending raw data, a small detector on the flash "
-                    "read path answers with an event list. This system model comes from archival sensor storage work, "
-                    "and a real volcano network used exactly this kind of after-the-fact window request.")
+    script(s, "S02")
 
 
 def s03(prs):
@@ -244,11 +319,7 @@ def s03(prs):
                                   ("Store the state per page? It is a statistic of the filter output, so it is invalid once "
                                    "the host changes the filter.", {"size": 20, "bold": True})],
         fill=LGRAY, line=None, align=PP_ALIGN.LEFT)
-    notes(s, "S03", "Here is the problem. A stateful detector like a running mean or STA/LTA carries state from page to "
-                    "page. If you read only the queried page, its answer differs from the whole-log answer on 20 to 80 "
-                    "percent of pages. To be exact it must read L warm-up pages first; for our running mean L is two. "
-                    "And storing the state per page does not help once the host changes the filter, because the state "
-                    "belongs to the old filter.")
+    script(s, "S03")
 
 
 def s04(prs):
@@ -268,11 +339,7 @@ def s04(prs):
     table(s, rows, 5.6, 1.95, 7.5, col_w=[3.55, 0.55, 0.55, 0.55, 2.3], size=20, row_h=0.6, bold_rows=(3,))
     text(s, 0.4, 5.25, 12.6, 1.5, ["Self-contained page: store the last 15 raw samples of the previous page with each page "
                                   "(0.7 % of storage); raw samples stay valid for any new filter."], size=20)
-    notes(s, "S04", "Our idea fits in one line: the reads for an exact answer are q plus L plus M plus H. L is the warm-up "
-                    "for detector state, M is one more page when the detection window is not aligned to the flash page, "
-                    "and H is the extra read for the filter history. Page-local detection makes L zero, alignment makes M "
-                    "zero, and our current hardware still pays one extra array read for H, which a self-contained page "
-                    "would remove.")
+    script(s, "S04")
 
 
 def s05(prs):
@@ -301,11 +368,7 @@ def s05(prs):
     rows = [["Detector (Artix-7)", "Value"], ["LUT / FF", "2,432 / 2,939"], ["DSP / BRAM", "36 / 0"],
             ["Bit-exact board runs", "600+"], ["Core work vs firmware", "119× less"]]
     table(s, rows, 6.9, 4.35, 6.2, col_w=[3.6, 2.6], size=20, row_h=0.48)
-    notes(s, "S05", "PACT works per page in three passes over the page register after one array read. Pass one sums 16 "
-                    "blocks, pass two picks the baseline with the smallest residual among five candidates and estimates "
-                    "the noise, and pass three marks events above k times sigma. Nothing is carried between pages. On the "
-                    "FPGA SoC the detector uses 2,432 LUTs and no BRAM, matches the Python golden model bit for bit in over "
-                    "600 board runs, and cuts core work 119 times compared with the same algorithm in firmware.")
+    script(s, "S05")
 
 
 def s06(prs):
@@ -316,12 +379,7 @@ def s06(prs):
                                 ("100 %, verified in RTL and SoC simulation", {"bold": True, "color": BLUE}),
                                 ("v2.1 (board runs) carried open events across pages: 98.8 %", {})],
         fill=LGRAY, line=None, align=PP_ALIGN.LEFT)
-    notes(s, "S06", "Result one. We query one page and compare with the whole-log answer, using the same front-end for all "
-                    "detectors. PACT agrees on all 13,318 pages with no warm-up. The running mean needs two warm-up pages, "
-                    "STA/LTA more, and centred-window detectors like OS-CFAR never get there from earlier pages because "
-                    "they also need the next page. Our first board runs carried an event that was still open at a page end into the "
-                    "next page, which gave 98.8 percent; the new firmware closes events at each page end, verified in RTL and "
-                    "full SoC simulation, and that makes it exact.")
+    script(s, "S06")
 
 
 def s07(prs):
@@ -332,21 +390,14 @@ def s07(prs):
     table(s, rows, 8.85, 2.3, 4.25, col_w=[2.35, 0.95, 0.95], size=20, row_h=0.6)
     text(s, 8.85, 4.2, 4.3, 0.9, ["One shared knob:", "PACT 0.874 vs running mean 0.873"], size=20)
     text(s, 8.85, 5.25, 4.3, 1.5, ["On par, not better:", "exactness is our claim."], size=20, bold=True, color=NAVY)
-    notes(s, "S07", "Result two answers the question about state-of-the-art baselines. With the same front-end and the same "
-                    "byte budget, PACT's held-out recall is on par with the best generic first-stage detectors: 0.874 with "
-                    "one shared knob, against 0.873 for the running mean. On ECG its event list matches Pan-Tompkins. We "
-                    "claim parity, not superiority.")
+    script(s, "S07")
 
 
 def s08(prs):
     s = frame(prs, 8, "Result 3: Memory Alignment",
               "An exact 1-page query reads 15 µJ of flash instead of 34 µJ; the node saves 56 % without radio, 17 % with BLE.")
     pic(s, RES / "fig_X15.png", 0.87, 1.85, h=4.95)
-    notes(s, "S08", "Result three answers the alignment question. On the left, an exact one-page query: a running mean with "
-                    "warm-up reads 34 microjoules of flash, a misaligned page-local window 23, our aligned hardware 15, and "
-                    "a self-contained page 11. On the right, the node-level saving: 56 percent without radio, 17 percent "
-                    "with BLE, and it fades as queries grow. Beyond four to sixteen pages there is no gain, and we show "
-                    "that boundary as it is.")
+    script(s, "S08")
 
 
 def s09(prs):
@@ -360,11 +411,7 @@ def s09(prs):
     table(s, rows, 0.4, 1.9, 12.5, col_w=[5.4, 5.9, 1.2], size=20, row_h=0.72)
     text(s, 0.4, 5.75, 12.5, 1.0, "Every experiment fixed its rules and pass criteria before seeing results.", size=20,
          bold=True, color=NAVY)
-    notes(s, "S09", "We also report what PACT does not buy. It does not send fewer bytes than other detectors. Three passes "
-                    "over the page register cost more than one pass with a small buffer on external flash. A seismic "
-                    "re-search idea failed once we gave the baseline the same band-pass filter. And the energy saving of "
-                    "two to nine times belongs to any first-stage detector. Every experiment fixed its rules before we saw "
-                    "results.")
+    script(s, "S09")
 
 
 def s10(prs):
@@ -376,7 +423,7 @@ def s10(prs):
         y = 1.6 + i * 1.6
         box(s, 0.6, y, 0.9, 0.9, n, fill=NAVY, color=WHITE, bold=True, line=None, shape=MSO_SHAPE.OVAL, size=28)
         text(s, 1.8, y, 11.0, 1.2, t, size=24)
-    notes(s, "S10", "Summary slide, shown while taking questions.")
+    script(s, "S10")
 
 
 def backup(prs):
@@ -462,13 +509,25 @@ def main():
     out = HERE / "final_16.pptx"
     prs.save(str(out))
     L = ["# Final talk script (English, generated by build_final.py)", "",
-         "Speaking slides S02–S09, target 4:40 at about 140 words per minute.", ""]
-    total = 0
+         "Each slide: **[HEAD]** read the navy key message (after the link words) · **[LOOK]** walk the figure by its "
+         "labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link "
+         "words, so only those are memorised.", ""]
+    total, rows = 0, []
+    for k in ORDER:
+        v = NOTES[k]
+        w = sum(len(v[p].split()) for p in ("HEAD", "LOOK", "POINT"))
+        if k not in ("S01", "S10"):
+            total += w
+            mm, ss = (int(x) for x in v["time"].split(":"))
+            rows.append(f"| {k} | {v['time']} | {w} | {round((mm * 60 + ss) * 140 / 60)} |")
+        L += [f"## {k} · {v['title']} · {v['time']}", ""]
+        L += [f"- **[{p}]** {v[p]}" for p in ("HEAD", "LOOK", "POINT", "NEXT") if v[p]]
+        L.append("")
+    L[4:4] = [f"Words on S02–S09: {total} (about {total / 140:.1f} min at 140 wpm; budget 4:40).", "",
+              "| slide | time | words | budget (140 wpm) |", "|---|---|---|---|"] + rows + [""]
     for k, v in NOTES.items():
-        if k.startswith("S") and k not in ("S01", "S10"):
-            total += len(v.split())
-        L += [f"## {k}", "", v, ""]
-    L.insert(3, f"Words on S02–S09: {total} (about {total / 140:.1f} min at 140 wpm).")
+        if not k.startswith("S"):
+            L += [f"## {k} (backup)", "", v, ""]
     (HERE / "SCRIPT.md").write_text("\n".join(L) + "\n")
     print(out, f"words {total}")
 
