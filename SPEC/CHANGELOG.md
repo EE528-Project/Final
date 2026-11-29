@@ -2,6 +2,13 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 수정 round 준비 (post hoc 추정) — 2026-11-29 (HJJ, branch `tmp`)
+
+- `results/T3_estimates.md` (결과 뒤 추가, 추정값): Cortex-M4 firmware 121–268 k cycle / page (19–42 µJ, compile한 핫 루프 명령 수 + stall 범위, cycle-accurate simulator 없음), accelerator ASIC 동적 energy 0.02–0.2 µJ / page (160 k gate 환산, 동작률 0.1–0.2, toggle당 0.5–2 fJ 가정), 손익분기 (360 Hz ECG node에서 1-page query 하루 약 350번이 하루 flash 쓰기 energy의 1 %). 논문 Table II, 4절, slide S05b에 "est."로 표기
+- 관련 연구 갱신 (`tmp/me/paper/1129-related-recent.md`): Biscuit, YourSQL, TS-CSD, SBITS / EmbedDB, 검출 회로. Table I에 행 2개 추가와 열 정의 각주
+- 그림 색: Origin 원색 → Paul Tol muted (사용자 요청), 색각 이상 구분 ΔE ≥ 9.5. 숫자 변화 없음
+- 수정 반복 루프 규칙 (`tmp/me/paper/1129-revision-loop.md`)은 첫 리뷰 전에 정함
+
 ## X16 / X17 결과 반영 — 2026-11-29 (HJJ, branch `tmp`)
 
 - X16 (signal별 domain 검출기): home signal에서 PACT를 넘지 못함 (`results/X16_summary.md`), 미리 정한 보고 기준 (0.05 이상) 해당 없음
