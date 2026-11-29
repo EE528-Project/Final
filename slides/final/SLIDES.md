@@ -85,6 +85,7 @@
 - Done when: 3단계가 HW pass와 대응, 자원 숫자가 합성 report와 같다
 
 ### S06 Result 1: Exact from Any Page (L = 0) — HJJ, 0:30
+- **정정 (11/29):** 지금 RTL은 `02-algorithm.md` 113행대로 page 끝에서 열린 event를 다음 page로 잇는다 → 이 규칙에서는 98.8 % (X6). 100 %는 page 단위 event (page 끝에서 event를 닫음)일 때. slide에 둘 다 표시
 - 핵심 메시지 (초안): "PACT matches the whole-log answer on 13,318 of 13,318 pages; a running mean needs 2 warm-up pages, STA/LTA more, and centred-window detectors never get there from earlier pages."
 - 보여줄 것: 선 그림, x = warm-up pages (0, 1, 2), y = 불일치 page 수 (log). PACT, page median+MAD는 0에 붙어 있음. running mean 2,645 → 81 → 0, STA/LTA 10,706 → 6,448 → 100, CFAR류 약 500에서 멈춤
 - 말할 것: page median+MAD도 page-local이라 0이다. 성질은 PACT 하나가 아니라 page-local 설계의 성질이고, PACT는 그중 정확도가 범용 수준인 것 (S07)

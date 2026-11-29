@@ -310,12 +310,18 @@ def s05(prs):
 
 def s06(prs):
     s = frame(prs, 6, "Result 1: Exact from Any Page (L = 0)",
-              "PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up; a running mean needs 2 pages.")
-    pic(s, RES / "fig_X6b.png", 1.6, 1.85, h=5.0)
+              "With page-scoped events, PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up.")
+    pic(s, RES / "fig_X6b.png", 0.3, 1.85, h=5.0)
+    box(s, 9.7, 2.3, 3.4, 3.6, [("Current RTL", {"bold": True, "color": NAVY}),
+                                ("carries an open event into the next page:", {}),
+                                ("98.8 % match", {"bold": True}),
+                                ("Close events at each page end: 100 %", {"bold": True, "color": BLUE})],
+        fill=LGRAY, line=None, align=PP_ALIGN.LEFT)
     notes(s, "S06", "Result one. We query one page and compare with the whole-log answer, using the same front-end for all "
                     "detectors. PACT agrees on all 13,318 pages with no warm-up. The running mean needs two warm-up pages, "
                     "STA/LTA more, and centred-window detectors like OS-CFAR never get there from earlier pages because "
-                    "they also need the next page.")
+                    "they also need the next page. One honest note: our current RTL carries an event that is still open at "
+                    "a page end into the next page, which gives 98.8 percent; closing events at each page end makes it exact.")
 
 
 def s07(prs):
@@ -363,7 +369,7 @@ def s09(prs):
 
 def s10(prs):
     s = frame(prs, 10, "Summary")
-    items = [("1", "Page-local detection answers any page exactly — 0 of 13,318 pages differ, no warm-up."),
+    items = [("1", "Page-local detection with page-scoped events answers any page exactly — 0 of 13,318 pages differ."),
              ("2", "Accuracy is on par with standard detectors under the same front-end and bytes."),
              ("3", "Alignment removes extra reads: 56 % (no radio) / 17 % (BLE) on 1-page queries, none beyond 4–16 pages.")]
     for i, (n, t) in enumerate(items):
