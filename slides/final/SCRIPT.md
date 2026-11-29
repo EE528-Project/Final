@@ -2,7 +2,7 @@
 
 Each slide: **[HEAD]** read the key message under the title (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 645 (about 4.6 min at 140 wpm; budget 4:40).
+Words on S02–S09: 653 (about 4.7 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Words on S02–S09: 645 (about 4.6 min at 140 wpm; budget 4:40).
 | S05 | 0:30 | 79 | 70 |
 | S05b | 0:30 | 74 | 70 |
 | S06 | 0:30 | 71 | 70 |
-| S07 | 0:30 | 78 | 70 |
+| S07 | 0:30 | 86 | 70 |
 | S08 | 0:40 | 73 | 93 |
 | S09 | 0:20 | 54 | 47 |
 
@@ -65,9 +65,9 @@ Words on S02–S09: 645 (about 4.6 min at 140 wpm; budget 4:40).
 
 ## S07 · Result 2: What Page-Locality Costs in Accuracy · 0:30
 
-- **[HEAD]** Exact, but what does it cost in accuracy? Result two: Page-locality costs 14 % more bytes at recall 0.95; PACT trails a running mean by as much.
+- **[HEAD]** Exact, but what does it cost in accuracy? Result two: Page-locality costs 4.5–14 % more bytes at recall 0.95, against a stateful warm-up of 2–4 to over 32 pages.
 - **[LOOK]** Left: held-out recall against bytes; black, PACT; rose, the running mean, slightly above; dashed, page-reset detectors, below. Right: one shared knob, PACT 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.
-- **[POINT]** Page-locality costs about 14 percent more bytes at the same recall; the estimator decides the rest.
+- **[POINT]** Page-locality costs 4.5 to 14 percent more bytes at the same recall, depending on how much warm-up the stateful detector may read.
 - **[NEXT]** click, then "And energy? Result three:"
 
 ## S08 · Result 3: Short Queries vs Long Scans · 0:40

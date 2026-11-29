@@ -413,7 +413,7 @@ TALK = {
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but what does it cost in accuracy? Result two:",
                 look="Left: held-out recall against bytes; black, PACT; rose, the running mean, slightly above; dashed, page-reset detectors, below. Right: one shared knob, PACT 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.",
-                point="Page-locality costs about 14 percent more bytes at the same recall; the estimator decides the rest."),
+                point="Page-locality costs 4.5 to 14 percent more bytes at the same recall, depending on how much warm-up the stateful detector may read."),
     "S08": dict(time="0:40", link="And energy? Result three:",
                 look="X-axis: query length; y-axis: energy per queried page. Rose, firmware with warm-up, high on short queries. Black, accelerator, page-local, lowest everywhere. Blue, firmware page-local, flat but high: on long scans the firmware detection costs more than reading the flash.",
                 point="Page-locality pays on short queries; the accelerator pays on long scans."),
@@ -677,7 +677,7 @@ def per_signal_rows():
 
 def s07(prs):
     s = frame(prs, "Result 2: What Page-Locality Costs in Accuracy",
-              "Page-locality costs 14 % more bytes at recall 0.95; PACT trails a running mean by as much.")
+              "Page-locality costs 4.5–14 % more bytes at recall 0.95, against a stateful warm-up of 2–4 to over 32 pages.")
     f, fw = RES / "fig_pareto.png", 7.2
     ecg = ["ECG (44 records, preset knob) vs Pan-Tompkins [4]:", "Se 98.88 / 99.38 %, +P 99.44 / 99.70 %"]
     rows = per_signal_rows()
@@ -747,7 +747,7 @@ def badge(slide, x, y, n, d=0.55):
 def s10(prs):
     s = frame(prs, "Summary")
     items = [["Exact answers from any page:", "0 of 13,318 pages differ, in RTL and on the FPGA board."],
-             ["Accuracy: page-locality costs 14 % more bytes at recall 0.95;", "the datapath hosts PACT and a running mean."],
+             ["Accuracy: page-locality costs 4.5–14 % more bytes at recall 0.95;", "the datapath hosts PACT and a running mean."],
              ["Short or scattered queries: one read instead of 3–33", "saves 56–96 % per page (no radio)."],
              ["Long scans: the accelerator makes detection", "a few percent of the flash read."]]
     xt = LX + 0.85
