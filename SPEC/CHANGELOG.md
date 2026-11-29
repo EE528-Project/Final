@@ -2,6 +2,12 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X15 정정 (post-hoc) — 2026-11-29 (HJJ, branch `tmp`)
+
+- X15 규칙의 PL1 이름 "지금 HW"는 틀렸다. 규칙의 비용 model (logical page 1개 = tR 2번 + 4,096 B 출력)은 page를 **한 번** 읽는 설계 (1 pass + 4 KB buffer)다. 지금 PACT는 page register를 3번 지나가고, register가 4 KB 창보다 작은 SPI-2KB에서는 array를 다시 읽는다
+- `host/exp2/x15b.py` → `results/X15b_posthoc.md`: 지금 3-pass 설계의 1-page query는 SPI-2KB에서 37.6 µJ (running mean + warm-up 2: 33.9) → node 절감 radio 없음 −11 %, BLE −3 %. 4 KB register (2-plane ONFI)에서는 +12 % / +4 %
+- X15 판정 자체 (규칙에 적힌 model 기준 PL1 g = 17 %)는 바꾸지 않는다. 다만 규칙 이름대로 "지금 HW"를 읽으면 ESL 중단 기준 (g < 5 %)에 걸린다 → 사용자 결정 필요. slide S04 / S08, 논문은 "page를 한 번 읽는 설계"로 표기를 고쳤다
+
 ## v3: page 단위 event (`PAGE_SCOPED_EVENTS`) — 2026-11-29 (HJJ, branch `tmp`, LJH 합의 전: Q25)
 
 - **무엇:** 공통 상수 `PAGE_SCOPED_EVENTS` = 1 추가 (`host/isp/defs.py` → `isp_defs.vh`, `isp_defs.h` 재생성). page 끝에 열린 event를 매 page flush한다. `02-algorithm.md` page 경계 규칙과 5절 pseudo-code 변경

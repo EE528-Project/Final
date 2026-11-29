@@ -210,12 +210,12 @@ TALK = {
                      "knob: PACT 0.874, running mean 0.873. Right, ECG: sensitivity 99.69 versus 99.37 percent.",
                 point="On par, not better; exactness is our claim."),
     "S08": dict(time="0:40", link="And what does exactness save? Result three:",
-                say="an exact one-page query reads 15 microjoules of flash instead of 34; the node saves 56 percent without "
-                    "radio, 17 percent with BLE.",
-                look="Left bars: running mean 33.9, misaligned 22.6, our aligned hardware 15.0, self-contained page 11.3. "
-                     "Right: saving versus query length, blue without radio, orange with BLE. Both drop below the 5 percent "
-                     "line, by 16 pages and by 4.",
-                point="Alignment pays for short queries, not for long scans."),
+                say="reading each page once, an exact one-page query reads 15 microjoules of flash instead of 34: 56 percent "
+                    "node saving without radio, 17 percent with BLE.",
+                look="Left bars: running mean 33.9, misaligned 22.6, page-local with one read 15.0, self-contained page 11.3. "
+                     "Right: saving versus query length, blue without radio, orange with BLE; both drop below 5 percent by 16 "
+                     "and 4 pages. Our three-pass design re-reads a 2-kilobyte page register, so it needs a 4-kilobyte buffer.",
+                point="Alignment pays for short queries, and only if each page is read once."),
     "S09": dict(time="0:30", link="Finally, the limits:",
                 look="Four claims we tested, top to bottom. Fewer bytes: no, on par. Three passes save energy: no, a buffer "
                      "is cheaper. Seismic template re-search: no, a band-passed STA/LTA wins, 0.77 to 0.52. Energy gain unique "
@@ -334,7 +334,7 @@ def s04(prs):
     rows = [["Design (q = 1)", "L", "M", "H", "Reads"],
             ["Running mean, warm-up", "2", "0", "0", "3 pages"],
             ["Page-local, misaligned", "0", "1", "0", "2 pages"],
-            ["Page-local, aligned (HW)", "0", "0", "1", "1 page + tR"],
+            ["Page-local, aligned, 1 read", "0", "0", "1", "1 page + tR"],
             ["+ self-contained page", "0", "0", "0", "1 page"]]
     table(s, rows, 5.6, 1.95, 7.5, col_w=[3.55, 0.55, 0.55, 0.55, 2.3], size=20, row_h=0.6, bold_rows=(3,))
     text(s, 0.4, 5.25, 12.6, 1.5, ["Self-contained page: store the last 15 raw samples of the previous page with each page "
@@ -395,7 +395,7 @@ def s07(prs):
 
 def s08(prs):
     s = frame(prs, 8, "Result 3: Memory Alignment",
-              "An exact 1-page query reads 15 µJ of flash instead of 34 µJ; the node saves 56 % without radio, 17 % with BLE.")
+              "Reading each page once, an exact 1-page query reads 15 µJ of flash instead of 34 µJ: 56 % node saving without radio, 17 % with BLE.")
     pic(s, RES / "fig_X15.png", 0.87, 1.85, h=4.95)
     script(s, "S08")
 
@@ -474,11 +474,12 @@ def backup(prs):
 
     s = frame(prs, 16, "B5  Node Energy per 1-Page Query",
               "The radio dominates; any first stage cuts node energy 2–9× versus sending raw (X2, datasheet estimates).")
-    rows = [["Method", "Radio (µJ)", "Read (µJ)", "Compute (µJ)", "Total (µJ)"],
+    rows = [["Method (X2 model)", "Radio (µJ)", "Read (µJ)", "Compute (µJ)", "Total (µJ)"],
             ["Raw", "471.9", "11.3", "—", "483.2"], ["Running mean", "85.7", "22.6", "—", "108.2"],
             ["PACT firmware", "83.0", "33.9", "56.3", "173.2"], ["PACT HW", "83.0", "33.9", "0.5", "117.4"]]
     table(s, rows, 1.0, 2.0, 11.3, col_w=[3.3, 2.0, 2.0, 2.0, 2.0], size=20, row_h=0.62)
-    text(s, 1.0, 5.3, 11.3, 1.2, "BLE 14.4 nJ/bit; mean of 7 signals; firmware compute of baselines not counted (lower bounds).",
+    text(s, 1.0, 5.3, 11.3, 1.4, ["BLE 14.4 nJ/bit; mean of 7 signals; baseline firmware compute not counted.",
+                                 "PACT read = 3 passes on a 2 KB-register chip (S08 uses 1 read per page, X15 / X15b)."],
          size=20)
     NOTES["B5"] = "Energy backup."
 

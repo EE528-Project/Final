@@ -12,7 +12,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 BARS = [("D2w", "Running mean\n+2 warm-up"), ("PLm", "Page-local\nmisaligned"),
-        ("PL1", "Page-local\naligned\n(current HW)"), ("PL0", "Page-local\naligned +\nself-contained")]
+        ("PL1", "Page-local\naligned\n(1 read)"), ("PL0", "Page-local\naligned +\nself-contained")]
 
 
 def main():
@@ -43,7 +43,7 @@ def main():
     b.set_xticks([1, 4, 16, 64])
     b.set_xticklabels(["1", "4", "16", "64"])
     b.set_xlabel("Query length (pages)")
-    b.set_ylabel("Node energy saved by current HW\nvs best exact alternative (%)")
+    b.set_ylabel("Node energy saved by page-local\n(1 read) vs best exact alternative (%)")
     b.set_ylim(0, 65)
     b.set_title("The gain is a short-query effect", fontsize=17, loc="left")
     b.legend(loc="upper right", frameon=False, fontsize=14)

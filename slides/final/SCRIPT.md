@@ -2,7 +2,7 @@
 
 Each slide: **[HEAD]** read the navy key message (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 603 (about 4.3 min at 140 wpm; budget 4:40).
+Words on S02–S09: 622 (about 4.4 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Words on S02–S09: 603 (about 4.3 min at 140 wpm; budget 4:40).
 | S05 | 0:40 | 85 | 93 |
 | S06 | 0:30 | 74 | 70 |
 | S07 | 0:30 | 64 | 70 |
-| S08 | 0:40 | 77 | 93 |
+| S08 | 0:40 | 96 | 93 |
 | S09 | 0:30 | 65 | 70 |
 
 ## S01 · Title · 0:00
@@ -64,9 +64,9 @@ Words on S02–S09: 603 (about 4.3 min at 140 wpm; budget 4:40).
 
 ## S08 · Result 3: Memory Alignment · 0:40
 
-- **[HEAD]** And what does exactness save? Result three: an exact one-page query reads 15 microjoules of flash instead of 34; the node saves 56 percent without radio, 17 percent with BLE.
-- **[LOOK]** Left bars: running mean 33.9, misaligned 22.6, our aligned hardware 15.0, self-contained page 11.3. Right: saving versus query length, blue without radio, orange with BLE. Both drop below the 5 percent line, by 16 pages and by 4.
-- **[POINT]** Alignment pays for short queries, not for long scans.
+- **[HEAD]** And what does exactness save? Result three: reading each page once, an exact one-page query reads 15 microjoules of flash instead of 34: 56 percent node saving without radio, 17 percent with BLE.
+- **[LOOK]** Left bars: running mean 33.9, misaligned 22.6, page-local with one read 15.0, self-contained page 11.3. Right: saving versus query length, blue without radio, orange with BLE; both drop below 5 percent by 16 and 4 pages. Our three-pass design re-reads a 2-kilobyte page register, so it needs a 4-kilobyte buffer.
+- **[POINT]** Alignment pays for short queries, and only if each page is read once.
 - **[NEXT]** click, then "Finally, the limits:"
 
 ## S09 · Limits: What PACT Does Not Buy · 0:30
