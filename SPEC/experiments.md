@@ -389,6 +389,16 @@
 - ECG 2개를 뺀 5 signal 평균
 - page 일치를 group 평균으로 (trial → group → signal), pooled와 같이
 
+### X23. 기저선 후보 ablation, 2-pass page reset, unseen data의 page-local 검출기 (2차 리뷰 R-meth N2 / N3, 2026-11-30, 결과 전에 고정)
+
+- **검출기 (새로):** C1 = PACT에서 기저선 후보를 page median of block means 하나로 (scale은 같은 평균 절대 잔차); R2w = page-reset running mean을 page 전체 통계로 초기화 (기저선 초기값 = page 평균, scale 초기값 = page 평균 절대 편차, 2-pass), grid는 R2와 같다. 기준으로 P를 같은 run에 넣는다. page 단위 event
+- **설계 data:** X2와 같은 trial과 선택 규칙 (LOGO / LOSO, ρ ≤ 2, bytes@R95). 출력 `X2_report_x23.md`
+- **unseen data (X1b와 같은 trial: SVDB 78 record, simulated spike):** P, C1, R2–R6, R2w를 page 단위 event로. 운영점은 설계 data에서 고른 것 그대로 ((i) 7종 모두 recall ≥ 0.95 중 bytes 최소, (ii) 7종 모두 ρ ≤ 2 중 평균 recall 최대; R2–R6는 X18 curve, P / C1 / R2w는 이 run의 curve). 출력 `X23_unseen.md`
+- **판정 (미리 적음):**
+  - C1 shared-knob 평균 recall (ρ ≤ 2) ≥ PACT − 0.01: "shared knob 결과는 후보가 아니라 scale에서 온다"로 고쳐 쓴다. 아니면 후보의 기여로 쓴다
+  - R2w shared-knob 평균 recall ≥ PACT − 0.01: "PACT만 한 knob으로 유지한다"를 지우고 "page 전체 통계로 초기화한 page-local 검출기도 유지한다"로 쓴다
+  - unseen data의 운영점 (ii)에서 PACT가 가장 좋은 page-local 검출기보다 0.01 넘게 낮으면 논문에 그대로 적는다 (어떤 검출기가 더 좋은지)
+
 ## 3. 일정 요약
 
 ```
