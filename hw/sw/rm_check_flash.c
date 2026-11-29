@@ -1,0 +1,95 @@
+/* ============================================================================
+ * rm_check_flash.c — accelerator RUNNING mode on recorded signals (X28, 2026-11-30).
+ *
+ * Data already in the flash (Verilator: tb_soc_console +FLASH=<memh>, built by host/exp2/x28_rtl.py from the
+ * evaluation trials). Flash layout: pages 0 .. N-1 = the trial's samples (N <= 63), page 63 = metadata:
+ *   word 0..7  : the 16 filter coefficients, two per word (low half = h[2i])
+ *   word 8     : N (pages)
+ *   word 9     : K (Q8.8)
+ *   word 10    : RUNNING tau field sb | ss << RM_TAU_SS_LSB (02-algorithm 3.6)
+ * 1. HW whole request (pages 0 .. N-1, RUNNING): every event printed as "RMEV <page> <pos> <peak>" (hex) for the
+ *    host's comparison with the reference model.
+ * 2. For every page j: HW one-page request with the history read == page j of the whole request (pos, peak).
+ * ========================================================================== */
+
+#include "types.h"
+#include "ascii.h"
+#include "uart.h"
+#include "isp_defs.h"
+#include "dma_hw.h"
+#include "isp_sw.h"
+#include "isp_hw.h"
+
+#define FW         ((volatile uint32_t *)ISP_ADDR_FLASH)
+#define META       (ISP_FLASH_PAGES - 1)
+#define MAXPG      (ISP_FLASH_PAGES - 1)
+#define MAXEV      ISP_MAX_EV_PAGE
+
+static void puts_(const char *s) { uwrite_int8s((const int8_t *)s); }
+static void hex_(uint32_t v)
+{
+    int8_t b[16];
+    puts_("0x");
+    uwrite_int8s(uint32_to_ascii_hex(v, b, 16));
+}
+static void kv(const char *k, uint32_t v)
+{
+    puts_("RMCHECK "); puts_(k); puts_(" = "); hex_(v); puts_("\r\n");
+}
+
+static int16_t coef[ISP_NTAPS];
+static hw_ctx_t hw;
+static uint32_t ref_n[MAXPG];
+static isp_event_t ref[MAXPG][MAXEV];
+
+static int same(uint32_t j, const isp_event_t *ev, uint32_t nev)
+{
+    uint32_t e;
+    if (nev != ref_n[j]) return 0;
+    for (e = 0; e < nev; e++)
+        if (ev[e].pos + j * ISP_PAGE_SAMPLES != ref[j][e].pos || ev[e].peak != ref[j][e].peak) return 0;
+    return 1;
+}
+
+int main(void)
+{
+    uint32_t i, j, e, ne = 0, ok = 0, npg, K, f;
+    int16_t h15[ISP_NTAPS - 1];
+
+    for (i = 0; i < ISP_NTAPS / 2; i++) {
+        uint32_t w = FW[META * ISP_PAGE_WORDS + i];
+        coef[2 * i] = (int16_t)(w & 0xFFFFu);
+        coef[2 * i + 1] = (int16_t)(w >> 16);
+    }
+    npg = FW[META * ISP_PAGE_WORDS + 8];
+    K = FW[META * ISP_PAGE_WORDS + 9];
+    f = FW[META * ISP_PAGE_WORDS + 10];
+    if (npg < 1 || npg > MAXPG) { puts_("bad metadata\r\nRESULT: FAIL\r\n"); while (1); }
+    hw_set_coef(coef);
+
+    hw_close_pages();
+    hw_begin(&hw, ISP_MODE_RUNNING, (uint16_t)K, (int32_t)f);
+    for (j = 0; j < npg; j++) {
+        if (hw_detect_page(j, j, &hw, j == npg - 1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        ref_n[j] = hw.nev;
+        for (e = 0; e < hw.nev; e++) {
+            ref[j][e] = hw.ev[e];
+            puts_("RMEV "); hex_(j); puts_(" "); hex_(hw.ev[e].pos); puts_(" "); hex_((uint32_t)hw.ev[e].peak); puts_("\r\n");
+        }
+        ne += hw.nev;
+    }
+    for (j = 0; j < npg; j++) {
+        hw_close_pages();
+        hw_begin(&hw, ISP_MODE_RUNNING, (uint16_t)K, (int32_t)f);
+        if (j > 0) { hw_read_history(j, h15); hw_set_history(h15); }
+        if (hw_detect_page(j, 0, &hw, 1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        ok += same(j, hw.ev, hw.nev);
+    }
+    kv("pages", npg);
+    kv("events", ne);
+    kv("agree", ok);
+    kv("drop", hw_drop());
+    puts_(ok == npg ? "RESULT: PASS\r\n" : "RESULT: FAIL\r\n");
+    while (1);
+    return 0;
+}

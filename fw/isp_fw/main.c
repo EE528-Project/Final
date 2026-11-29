@@ -220,7 +220,9 @@ static void cmd_detect(const uint8_t *p, uint16_t len)
     }
     if (ex != ISP_EXEC_HOST) {                              /* HOST ignores them (I1 3) */
         if ((mode != ISP_MODE_FIXED && mode != ISP_MODE_ADAPTIVE &&
-             mode != ISP_MODE_ROBUST) ||                    /* ROBUST: V9 (02-alg 3.5) */
+             mode != ISP_MODE_ROBUST && mode != ISP_MODE_RUNNING) ||   /* ROBUST: V9 (02-alg 3.5) */
+            (mode == ISP_MODE_RUNNING && (ex != ISP_EXEC_HW_ISP ||      /* v3 RUNNING (3.6): HW only */
+                                          (tau & ~(ISP_RM_SHIFT_MAX | (ISP_RM_SHIFT_MAX << ISP_RM_TAU_SS_LSB))) != 0)) ||
             (mode != ISP_MODE_FIXED && K < 1) ||
             (mode == ISP_MODE_FIXED && tau < 0) ||
             !coef_valid) {

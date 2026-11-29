@@ -13,9 +13,12 @@
 //         --> S1 32 products h[i]*x  (2 lanes x 16 taps, DSP48)
 //         --> S2 partial sums (groups of 4)
 //         --> S3 acc -> y = acc >>> 15  (both lanes)
+//         --> R1..R4 (v3 RUNNING, 02-algorithm 3.6; a plain delay for the other modes):
+//               R1 baseline update (y0 then y1), R2 residual d and |d|,
+//               R3 scale update, R4 tau[n] = (K * (Sd >> 16)) >> 8
 //         --> S4 SUM += |y0|+|y1| ; DETECT: compare/merge (y0 then y1), FIFO
 //
-//   DONE is set at the S4 edge of the 1024th word: 4 clocks after the edge
+//   DONE is set at the S4 edge of the 1024th word: 8 clocks after the edge
 //   that takes it (I2 limit: 32).
 //
 // ROBUST mode (V9, 02-algorithm 3.5; I2 BSUM / LSUM / LOC_*), every pass:
@@ -94,6 +97,9 @@ module isp_accel (
     localparam CSW  = clog2(NC);              // LOC_SEL width
     localparam LW   = YW;                     // location width (|L| <= 32768, a block mean)
     localparam DW   = YW + 1;                 // d = y - L width (|d| <= 65535)
+    // RUNNING (v3, 02-algorithm 3.6)
+    localparam RF   = `ISP_RM_FRAC_BITS;      // state fraction bits (16)
+    localparam RXW  = 34;                     // intermediate width ((y << 16) - Bm, (|d| << 16) - Sd)
 
     localparam [WCW-1:0] WC_LAST = NW - 1;
     localparam [WCW-1:0] WC_FULL = NW;
@@ -138,6 +144,12 @@ module isp_accel (
     reg signed [31:0] bsum [0:NB-1];          // BSUM[b]
     reg signed [31:0] bacc;                   // running sum of the current block
     reg        [31:0] lsum [0:NL-1];          // LSUM[c], c = 1..4 (LSUM[0] = sum)
+    // RUNNING (v3): control and start values (RESET 0, written only while not BUSY), state
+    reg        [11:0] rm_ctl;                 // bit0 EN, [7:4] sb, [11:8] ss
+    reg        [15:0] rm_k;
+    reg        [31:0] rm_b0, rm_s0;
+    reg signed [31:0] rm_b;                   // Bm (int32, Q.16)
+    reg        [31:0] rm_s;                   // Sd (uint32, Q.16)
     reg     [FPW-1:0] f_rd, f_wr;
     reg     [FCW-1:0] f_cnt;
 
@@ -178,6 +190,11 @@ module isp_accel (
     wire wr_lidx = wr_v && (wr_off == `ISP_ACCEL_LOC_IDX)  && !busy;
     wire wr_ldat = wr_v && (wr_off == `ISP_ACCEL_LOC_DATA) && !busy;
     wire wr_lsel = wr_v && (wr_off == `ISP_ACCEL_LOC_SEL)  && !busy && (HWDATA < NC);
+    // RUNNING (v3) registers: ignored while BUSY, cleared by RESET
+    wire wr_rmc  = wr_v && (wr_off == `ISP_ACCEL_RM_CTL) && !busy;
+    wire wr_rmk  = wr_v && (wr_off == `ISP_ACCEL_RM_K)   && !busy;
+    wire wr_rmb  = wr_v && (wr_off == `ISP_ACCEL_RM_B0)  && !busy;
+    wire wr_rms  = wr_v && (wr_off == `ISP_ACCEL_RM_S0)  && !busy;
     // v3 filter history: word i = {hist[2i+1], hist[2i]}; written after RESET so that a request starting at page j
     // filters from the 15 samples before it (exact one-page answers); ignored while BUSY
     wire        wr_hist = wr_v && (wr_off >= `ISP_ACCEL_HIST0) && (wr_off < HIST_END) && !busy;
@@ -228,6 +245,23 @@ module isp_accel (
             if (wr_lsel)      loc_sel <= HWDATA[CSW-1:0];
         end
     end
+
+    always @(posedge clk) begin
+        if (rst || cmd_reset) begin
+            rm_ctl <= 12'd0;
+            rm_k   <= 16'd0;
+            rm_b0  <= 32'd0;
+            rm_s0  <= 32'd0;
+        end else begin
+            if (wr_rmc) rm_ctl <= HWDATA[11:0];
+            if (wr_rmk) rm_k   <= HWDATA[15:0];
+            if (wr_rmb) rm_b0  <= HWDATA;
+            if (wr_rms) rm_s0  <= HWDATA;
+        end
+    end
+    wire       rm_en = rm_ctl[0];
+    wire [3:0] rm_sb = rm_ctl[`ISP_ACCEL_RM_SB_LSB +: 4];
+    wire [3:0] rm_ss = rm_ctl[`ISP_ACCEL_RM_SS_LSB +: 4];
 
     //--------------------------------------------------------------------------
     // S0: take a word, build the 17-sample window, advance working history
@@ -350,38 +384,153 @@ module isp_accel (
     wire signed [31:0] sh0 = acc0 >>> SHIFT;
     wire signed [31:0] sh1 = acc1 >>> SHIFT;
 
-    reg                  d_v, d_last;
-    reg signed [YW-1:0]  y0, y1;
+    reg                  t_v, t_last;         // S3 outputs (before R1..R4)
+    reg signed [YW-1:0]  t_y0, t_y1;
 
     always @(posedge clk) begin
         if (rst || cmd_reset || cmd_arm) begin
-            d_v    <= 1'b0;
-            d_last <= 1'b0;
+            t_v    <= 1'b0;
+            t_last <= 1'b0;
         end else begin
-            d_v    <= c_v;
-            d_last <= c_last;
+            t_v    <= c_v;
+            t_last <= c_last;
         end
-        y0 <= sh0[YW-1:0];
-        y1 <= sh1[YW-1:0];
+        t_y0 <= sh0[YW-1:0];
+        t_y1 <= sh1[YW-1:0];
     end
 
     // ROBUST: block of the word entering S4 and its table locations (registered here,
     // so S4 only subtracts). s3_wc = words that entered S4 in this pass.
     reg  [BWL+NBW-1:0]   s3_wc;
     wire [NBW-1:0]       s3_blk = s3_wc[BWL+NBW-1:BWL];
-    reg  [NBW-1:0]       d_blk;
-    reg                  d_blast;             // last word of its block
-    reg  signed [LW-1:0] d_l [0:NL-1];        // L_c[b], c = 1..4
-    reg  signed [LW-1:0] d_ls;                // L_LOC_SEL[b] (0 for LOC_SEL = 0)
+    reg  [NBW-1:0]       t_blk;
+    reg                  t_blast;             // last word of its block
+    reg  signed [LW-1:0] t_l [0:NL-1];        // L_c[b], c = 1..4
+    reg  signed [LW-1:0] t_ls;                // L_LOC_SEL[b] (0 for LOC_SEL = 0)
     wire [CSW-1:0]       sel_m1 = loc_sel - 1'b1;     // LOC_SEL 1..4 -> bank 0..3
 
     always @(posedge clk) begin
         if (rst || cmd_reset || cmd_arm) s3_wc <= {(BWL+NBW){1'b0}};
         else if (c_v)                    s3_wc <= s3_wc + 1'b1;
-        d_blk   <= s3_blk;
-        d_blast <= &s3_wc[BWL-1:0];
-        for (i = 0; i < NL; i = i + 1) d_l[i] <= loc[i][s3_blk];
-        d_ls    <= (loc_sel == 0) ? {LW{1'b0}} : loc[sel_m1[NLW-1:0]][s3_blk];
+        t_blk   <= s3_blk;
+        t_blast <= &s3_wc[BWL-1:0];
+        for (i = 0; i < NL; i = i + 1) t_l[i] <= loc[i][s3_blk];
+        t_ls    <= (loc_sel == 0) ? {LW{1'b0}} : loc[sel_m1[NLW-1:0]][s3_blk];
+    end
+
+    //--------------------------------------------------------------------------
+    // R1..R4: RUNNING (v3, 02-algorithm 3.6). The other signals pass through
+    // four registers unchanged, so every mode sees the same S4 inputs as before.
+    //   R1  Bm = Bm + (((y << 16) - Bm) >>> sb), y0 then y1   (loop: Bm)
+    //   R2  d = y - (Bm >>> 16) with the Bm after that sample ; |d|
+    //   R3  Sd = Sd + (((|d| << 16) - Sd) >>> ss), d0 then d1  (loop: Sd)
+    //   R4  tau[n] = (K * (Sd >>> 16)) >> 8 with the Sd after that sample
+    // Bm <- RM_B0 and Sd <- RM_S0 at every ARM; the state advances only when EN.
+    //--------------------------------------------------------------------------
+    // R1
+    wire signed [RXW-1:0] r1_bx  = {{(RXW-32){rm_b[31]}}, rm_b};
+    wire signed [RXW-1:0] r1_y0s = {{(RXW-YW-RF){t_y0[YW-1]}}, t_y0, {RF{1'b0}}};
+    wire signed [RXW-1:0] r1_y1s = {{(RXW-YW-RF){t_y1[YW-1]}}, t_y1, {RF{1'b0}}};
+    wire signed [RXW-1:0] r1_e0  = r1_y0s - r1_bx;
+    wire signed [RXW-1:0] r1_b1  = r1_bx + (r1_e0 >>> rm_sb);
+    wire signed [RXW-1:0] r1_e1  = r1_y1s - r1_b1;
+    wire signed [RXW-1:0] r1_b2  = r1_b1 + (r1_e1 >>> rm_sb);
+    reg                   x_v, x_last, x_blast;
+    reg  signed [YW-1:0]  x_y0, x_y1;
+    reg  [NBW-1:0]        x_blk;
+    reg  signed [LW-1:0]  x_l [0:NL-1];
+    reg  signed [LW-1:0]  x_ls;
+    reg  signed [15:0]    x_b1, x_b2;         // Bm >>> 16 after y0, after y1 (|Bm| < 2^31)
+    always @(posedge clk) begin
+        if (rst || cmd_reset)  rm_b <= 32'sd0;
+        else if (cmd_arm)      rm_b <= rm_b0;
+        else if (t_v && rm_en) rm_b <= r1_b2[31:0];
+        if (rst || cmd_reset || cmd_arm) begin
+            x_v <= 1'b0; x_last <= 1'b0;
+        end else begin
+            x_v <= t_v;  x_last <= t_last;
+        end
+        x_y0 <= t_y0; x_y1 <= t_y1; x_blk <= t_blk; x_blast <= t_blast; x_ls <= t_ls;
+        for (i = 0; i < NL; i = i + 1) x_l[i] <= t_l[i];
+        x_b1 <= r1_b1[31:16];
+        x_b2 <= r1_b2[31:16];
+    end
+    // R2
+    wire signed [DW-1:0]  r2_d0 = {x_y0[YW-1], x_y0} - {{(DW-16){x_b1[15]}}, x_b1};
+    wire signed [DW-1:0]  r2_d1 = {x_y1[YW-1], x_y1} - {{(DW-16){x_b2[15]}}, x_b2};
+    reg                   u_v, u_last, u_blast;
+    reg  signed [YW-1:0]  u_y0, u_y1;
+    reg  [NBW-1:0]        u_blk;
+    reg  signed [LW-1:0]  u_l [0:NL-1];
+    reg  signed [LW-1:0]  u_ls;
+    reg  signed [DW-1:0]  u_d0, u_d1;
+    reg         [DW-2:0]  u_a0, u_a1;         // |d| <= 65535
+    always @(posedge clk) begin
+        if (rst || cmd_reset || cmd_arm) begin
+            u_v <= 1'b0; u_last <= 1'b0;
+        end else begin
+            u_v <= x_v;  u_last <= x_last;
+        end
+        u_y0 <= x_y0; u_y1 <= x_y1; u_blk <= x_blk; u_blast <= x_blast; u_ls <= x_ls;
+        for (i = 0; i < NL; i = i + 1) u_l[i] <= x_l[i];
+        u_d0 <= r2_d0;
+        u_d1 <= r2_d1;
+        u_a0 <= r2_d0[DW-1] ? -r2_d0[DW-2:0] : r2_d0[DW-2:0];
+        u_a1 <= r2_d1[DW-1] ? -r2_d1[DW-2:0] : r2_d1[DW-2:0];
+    end
+    // R3
+    wire signed [RXW-1:0] r3_sx  = {{(RXW-32){1'b0}}, rm_s};
+    wire signed [RXW-1:0] r3_a0s = {{(RXW-(DW-1)-RF){1'b0}}, u_a0, {RF{1'b0}}};
+    wire signed [RXW-1:0] r3_a1s = {{(RXW-(DW-1)-RF){1'b0}}, u_a1, {RF{1'b0}}};
+    wire signed [RXW-1:0] r3_e0  = r3_a0s - r3_sx;
+    wire signed [RXW-1:0] r3_s1  = r3_sx + (r3_e0 >>> rm_ss);
+    wire signed [RXW-1:0] r3_e1  = r3_a1s - r3_s1;
+    wire signed [RXW-1:0] r3_s2  = r3_s1 + (r3_e1 >>> rm_ss);
+    reg                   v_v, v_last, v_blast;
+    reg  signed [YW-1:0]  v_y0, v_y1;
+    reg  [NBW-1:0]        v_blk;
+    reg  signed [LW-1:0]  v_l [0:NL-1];
+    reg  signed [LW-1:0]  v_ls;
+    reg  signed [DW-1:0]  v_d0, v_d1;
+    reg         [15:0]    v_s1, v_s2;         // Sd >>> 16 after d0, after d1 (Sd < 2^32)
+    always @(posedge clk) begin
+        if (rst || cmd_reset)  rm_s <= 32'd0;
+        else if (cmd_arm)      rm_s <= rm_s0;
+        else if (u_v && rm_en) rm_s <= r3_s2[31:0];
+        if (rst || cmd_reset || cmd_arm) begin
+            v_v <= 1'b0; v_last <= 1'b0;
+        end else begin
+            v_v <= u_v;  v_last <= u_last;
+        end
+        v_y0 <= u_y0; v_y1 <= u_y1; v_blk <= u_blk; v_blast <= u_blast; v_ls <= u_ls;
+        for (i = 0; i < NL; i = i + 1) v_l[i] <= u_l[i];
+        v_d0 <= u_d0;
+        v_d1 <= u_d1;
+        v_s1 <= r3_s1[31:16];
+        v_s2 <= r3_s2[31:16];
+    end
+    // R4 -> S4 inputs
+    wire [31:0]           r4_m0 = rm_k * v_s1;        // < 2^32
+    wire [31:0]           r4_m1 = rm_k * v_s2;
+    reg                   d_v, d_last, d_blast;
+    reg  signed [YW-1:0]  y0, y1;
+    reg  [NBW-1:0]        d_blk;
+    reg  signed [LW-1:0]  d_l [0:NL-1];
+    reg  signed [LW-1:0]  d_ls;
+    reg  signed [DW-1:0]  rm_d0, rm_d1;
+    reg         [23:0]    rm_t0, rm_t1;
+    always @(posedge clk) begin
+        if (rst || cmd_reset || cmd_arm) begin
+            d_v <= 1'b0; d_last <= 1'b0;
+        end else begin
+            d_v <= v_v;  d_last <= v_last;
+        end
+        y0 <= v_y0; y1 <= v_y1; d_blk <= v_blk; d_blast <= v_blast; d_ls <= v_ls;
+        for (i = 0; i < NL; i = i + 1) d_l[i] <= v_l[i];
+        rm_d0 <= v_d0;
+        rm_d1 <= v_d1;
+        rm_t0 <= r4_m0[31:8];
+        rm_t1 <= r4_m1[31:8];
     end
 
     //--------------------------------------------------------------------------
@@ -395,9 +544,12 @@ module isp_accel (
     wire [31:0]   n0  = w_nsamp;
     wire [31:0]   n1  = w_nsamp + 32'd1;
 
-    // detection input d = y - L_LOC_SEL[b] (02-algorithm 3.5; = y when LOC_SEL = 0)
-    wire signed [DW-1:0] e0  = {y0[YW-1], y0} - {d_ls[LW-1], d_ls};
-    wire signed [DW-1:0] e1  = {y1[YW-1], y1} - {d_ls[LW-1], d_ls};
+    // detection input d = y - L_LOC_SEL[b] (02-algorithm 3.5; = y when LOC_SEL = 0),
+    // or the RUNNING residual with its per-sample threshold (3.6, RM_CTL.EN)
+    wire signed [DW-1:0] e0  = rm_en ? rm_d0 : ({y0[YW-1], y0} - {d_ls[LW-1], d_ls});
+    wire signed [DW-1:0] e1  = rm_en ? rm_d1 : ({y1[YW-1], y1} - {d_ls[LW-1], d_ls});
+    wire signed [31:0]   t0x = rm_en ? {8'd0, rm_t0} : taus;
+    wire signed [31:0]   t1x = rm_en ? {8'd0, rm_t1} : taus;
     wire signed [31:0]   e0x = {{(32-DW){e0[DW-1]}}, e0};
     wire signed [31:0]   e1x = {{(32-DW){e1[DW-1]}}, e1};
 
@@ -416,7 +568,7 @@ module isp_accel (
         m_cpos  = 32'd0;
         m_cpeak = {DW{1'b0}};
         // sample n0
-        if (e0x > taus) begin
+        if (e0x > t0x) begin
             if (!m_open) begin
                 m_open = 1'b1; m_pos = n0; m_peak = e0;
             end else if (e0 > m_peak) begin
@@ -427,7 +579,7 @@ module isp_accel (
         end
         // sample n1 (at most one close per word: a close needs d0 <= tau,
         // so the event is not open again before d1)
-        if (e1x > taus) begin
+        if (e1x > t1x) begin
             if (!m_open) begin
                 m_open = 1'b1; m_pos = n1; m_peak = e1;
             end else if (e1 > m_peak) begin
@@ -632,6 +784,10 @@ module isp_accel (
                 `ISP_ACCEL_EV_PEAK: rmux = head_peak;
                 `ISP_ACCEL_DROP:    rmux = drop;
                 `ISP_ACCEL_NSAMP:   rmux = c_nsamp;
+                `ISP_ACCEL_RM_CTL:  rmux = {20'd0, rm_ctl};
+                `ISP_ACCEL_RM_K:    rmux = {16'd0, rm_k};
+                `ISP_ACCEL_RM_B0:   rmux = rm_b0;
+                `ISP_ACCEL_RM_S0:   rmux = rm_s0;
                 `ISP_ACCEL_LOC_IDX: rmux = {{(32-TIW){1'b0}}, loc_idx};
                 `ISP_ACCEL_LOC_SEL: rmux = {{(32-CSW){1'b0}}, loc_sel};
                 default:            rmux = 32'd0;   // CTRL, LOC_DATA read 0
@@ -647,7 +803,9 @@ module isp_accel (
     // ports not used by design (I2: word access only; I5: s_addr ignored)
     /* verilator lint_off UNUSEDSIGNAL */
     wire unused_ok = &{1'b0, HTRANS[0], HSIZE, s_addr, HADDR[31:AW], HADDR[1:0],
-                       wr_cdif, rd_cdif, rd_bdif, rd_ldif, sel_m1, rd_lm1, sh0, sh1};
+                       wr_cdif, rd_cdif, rd_bdif, rd_ldif, sel_m1, rd_lm1, sh0, sh1,
+                       r1_b1[RXW-1:32], r1_b1[15:0], r1_b2[RXW-1:32], r1_b2[15:0],
+                       r3_s1[RXW-1:32], r3_s1[15:0], r3_s2[RXW-1:32], r3_s2[15:0], r4_m0[7:0], r4_m1[7:0]};
     /* verilator lint_on UNUSEDSIGNAL */
 
 endmodule

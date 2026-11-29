@@ -42,9 +42,10 @@ VARIANTS = {"main": (5.0, 16, 0, True), "snr3": (3.0, 16, 0, False), "snr4": (4.
             "domain": (5.0, 16, 0, True), "paged": (5.0, 16, 0, True),     # X16, X17 (2026-11-29)
             "pagereset": (5.0, 16, 0, True),                                # X18 (2026-11-29)
             "x23": (5.0, 16, 0, True),                                      # X23 (2026-11-30)
+            "x28": (5.0, 16, 0, True),                                      # X28 (2026-11-30): HW RUNNING mode
             "x27rep1": (5.0, 16, 1, False), "x27rep2": (5.0, 16, 2, False)} # X27 (2026-11-30)
 VARIANT = "main"
-PAGED_DETS = ("P", "A1", "R2", "R3", "R4", "R5", "R6", "C1", "R2w")   # X17 / X18 / X23: page-local, page-scoped events
+PAGED_DETS = ("P", "A1", "R2", "R3", "R4", "R5", "R6", "C1", "R2w", "R2h")   # X17 / X18 / X23: page-local, page-scoped events
 
 
 def run_trial(tr):
@@ -57,6 +58,7 @@ def run_trial(tr):
     grid = D.grid_pilot() if PILOT else (D.grid_domain() if VARIANT == "domain" else
                                          D.grid_pagereset() if VARIANT == "pagereset" else
                                          D.grid_x23() if VARIANT == "x23" else
+                                         D.grid_x28() if VARIANT == "x28" else
                                          D.grid_x27() if VARIANT.startswith("x27") else D.grid())
     for det, fn, kw in grid:
         z, s, kind = fn(y, **kw)
@@ -64,7 +66,7 @@ def run_trial(tr):
         ext = kw.get("sta", 0)
         for kb in knobs:
             off = kb if kind == "k" else 1 + (kb - 1) / 2
-            ev = core.events_paged if ((VARIANT in ("paged", "pagereset", "x23") or VARIANT.startswith("x27")) and det in PAGED_DETS) else core.events
+            ev = core.events_paged if ((VARIANT in ("paged", "pagereset", "x23", "x28") or VARIANT.startswith("x27")) and det in PAGED_DETS) else core.events
             pos = ev(z, s, kb, off, ext, tr["dmerge"])
             pos0 = ev(z, s, kb, off, ext, 0)
             rows.append(base + [det, D.sname(det, kw), float(kb), len(truth), len(pos),

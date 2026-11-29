@@ -9,7 +9,7 @@
 #include "isp_sw.h"            /* isp_event_t, ISP_MAX_EV_PAGE, tau_from_sum */
 
 typedef struct {
-    int       mode;            /* ISP_MODE_FIXED / ISP_MODE_ADAPTIVE / ISP_MODE_ROBUST */
+    int       mode;            /* ISP_MODE_FIXED / ADAPTIVE / ROBUST / RUNNING (v3: tau = sb | ss << 8) */
     uint16_t  K;
     int32_t   tau;
     /* results of the last page */

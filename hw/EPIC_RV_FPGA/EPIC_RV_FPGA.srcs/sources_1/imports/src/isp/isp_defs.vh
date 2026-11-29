@@ -21,6 +21,7 @@
 `define ISP_K_FRAC_BITS              8  // K is Q8.8
 `define ISP_RM_FRAC_BITS             16  // RUNNING: baseline and scale state in Q.16 (02-algorithm 3.6, v3)
 `define ISP_RM_SHIFT_MAX             15  // RUNNING: largest time-constant shift (sb, ss)
+`define ISP_RM_TAU_SS_LSB            8  // RUNNING: DETECT tau field = sb | ss << RM_TAU_SS_LSB (I1 3)
 `define ISP_EVENT_BYTES              8  // event record (pos u32, peak i32)
 `define ISP_FILTER_DELAY             15  // pulse start -> filter peak (NTAPS - 1)
 `define ISP_MATCH_TOL                8  // position tolerance in evaluation

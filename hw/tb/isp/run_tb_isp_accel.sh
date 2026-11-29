@@ -16,10 +16,10 @@ iverilog -g2005 -Wall -Wno-sensitivity-entire-array -I "$RTL" -o "$OUT/tb.vvp" "
 
 cd "$ROOT"
 NPASS=0; NFAIL=0
-run() {  # SET MODE P NPAGES GAP MISC SEED
+run() {  # SET MODE P NPAGES GAP MISC SEED [RMF]
     local line
     line="$(vvp -n "$OUT/tb.vvp" +VDIR=vectors +SET="$1" +MODE="$2" +P="$3" +NPAGES="$4" \
-            +GAP="$5" +MISC="$6" +SEED="$7" | grep -E '^(PASS|FAIL|FATAL|  MISMATCH)')"
+            +GAP="$5" +MISC="$6" +SEED="$7" +RMF="${8:-2823}" | grep -E '^(PASS|FAIL|FATAL|  MISMATCH)')"
     echo "$line"
     if echo "$line" | grep -q '^PASS'; then NPASS=$((NPASS+1)); else NFAIL=$((NFAIL+1)); fi
 }
@@ -44,11 +44,17 @@ one)
             run $S 2 1604 64 $G 0 53
             run $S 2 1    4  $G 0 54        # ROBUST K = 1: drop path
             run $S 2 1    1  $G 0 55
+            run $S 3 1283 64 $G 0 81 2823   # v3 RUNNING (02-algorithm 3.6): Tb 128, Ts 2048
+            run $S 3 642  64 $G 0 82 2309   #   Tb 32, Ts 512
+            run $S 3 1604 8  $G 0 83 3337   #   Tb 512, Ts 8192
+            run $S 3 1    4  $G 0 84 2823   #   K = 1: drop path
         done
         run $S 1 642 4 0 1 21
         run $S 1 642 4 1 1 22
         run $S 2 642 4 0 1 61
         run $S 2 642 4 1 1 62
+        run $S 3 1 4 0 1 91 2823
+        run $S 3 1 4 1 1 92 2823
         if [ "${1:-req}" = all ]; then
             for N in 64 8; do
                 for K in 642 802 963 1123 1283 1444 1604; do run $S 1 $K $N 1 0 3$K; done

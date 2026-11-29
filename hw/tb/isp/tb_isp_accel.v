@@ -7,7 +7,8 @@
 //   +VDIR=vectors   vector root (relative to the run directory)
 //   +SET=STAT       data set (STAT / NONSTAT)
 //   +MODE=1         ISP_MODE_ADAPTIVE (1), ISP_MODE_FIXED (0) or ISP_MODE_ROBUST (2)
-//   +P=1283         K (ADAPTIVE, ROBUST) or tau (FIXED)
+//   +P=1283         K (ADAPTIVE, ROBUST, RUNNING) or tau (FIXED)
+//   +RMF=2823       RUNNING (MODE=3, v3): tau field sb | ss << 8 (02-algorithm 3.6)
 //   +NPAGES=64      pages from start_page 0
 //   +GAP=0          1: random idle clocks between I5 words
 //   +SEED=1         random seed
@@ -20,6 +21,9 @@
 // Verilog copy) -> LOC_IDX = 0, 64 x LOC_DATA -> ARM_STATS -> LSUM[5]
 // (= s0..s4 of _pages.csv) -> c* (= cand) -> tau_from_sum(S_c*, K) -> LOC_SEL,
 // TAU -> ARM_DETECT -> events (peak = d = y - L) as for the other modes.
+// RUNNING (v3, 02-algorithm 3.6, I2 4) per page: ARM_STATS -> BSUM (sum = rm_sy)
+// -> LOC_IDX = 0, 16 x LOC_DATA = m -> REPLAY_STATS -> LSUM[1] (= rm_s1) ->
+// RM_B0, RM_S0, RM_K, RM_CTL -> REPLAY_DETECT -> events (peak = d).
 //
 // Bus model = P03 core: store address phase has HWRITE=1 and HTRANS=00,
 // HWDATA comes one clock later; load has HTRANS=10. Between transfers the
@@ -72,7 +76,9 @@ module tb_isp_accel;
     // settings, vectors
     //--------------------------------------------------------------------------
     reg [8*256:1] vdir, set_name, stem, fname, line;
-    integer mode, pval, npages, gap, seed, misc;
+    integer mode, pval, npages, gap, seed, misc, rmf;
+    integer     exp_rsy [0:MAXPG-1];            // RUNNING: rm_sy, rm_s1 of _pages.csv
+    integer     exp_rs1 [0:MAXPG-1];
 
     reg  [31:0] mem [0:65535];
     integer     coefv [0:NT-1];
@@ -139,6 +145,8 @@ module tb_isp_accel;
                 $sformat(stem, "expected_ADAPTIVE_K%0d_0_%0d", pval, npages);
             else if (mode == `ISP_MODE_ROBUST)
                 $sformat(stem, "expected_ROBUST_K%0d_0_%0d", pval, npages);
+            else if (mode == `ISP_MODE_RUNNING)
+                $sformat(stem, "expected_RUNNING_K%0dS%0d_0_%0d", pval, rmf, npages);
             else
                 $sformat(stem, "expected_FIXED_T%0d_0_%0d", pval, npages);
 
@@ -165,6 +173,12 @@ module tb_isp_accel;
                     exp_cand[a] = cc;
                     exp_s[NC*a] = s0; exp_s[NC*a+1] = s1; exp_s[NC*a+2] = s2;
                     exp_s[NC*a+3] = s3; exp_s[NC*a+4] = s4;
+                    k = k + 1;
+                end
+            end else if (mode == `ISP_MODE_RUNNING) begin   // page,sum,tau,n_events,drop,rm_sy,rm_s1
+                while ($fscanf(fd, "%d,%d,%d,%d,%d,%d,%d\n", a, b, c, d, e, s0, s1) == 7) begin
+                    exp_sum[a] = b; exp_tau[a] = c; exp_nev[a] = d; exp_drop[a] = e;
+                    exp_rsy[a] = s0; exp_rs1[a] = s1;
                     k = k + 1;
                 end
             end else begin
@@ -446,6 +460,13 @@ module tb_isp_accel;
             bus_read(`ISP_ACCEL_LOC_SEL, c0);
             bus_wr_rd(`ISP_ACCEL_LOC_SEL, (c0 == 1) ? 2 : 1, `ISP_ACCEL_LOC_SEL, v);
             check(v, c0, "LOC_SEL write during BUSY");
+            // v3 RUNNING registers: writes during BUSY are ignored
+            bus_read(`ISP_ACCEL_RM_CTL, c0);
+            bus_wr_rd(`ISP_ACCEL_RM_CTL, c0 ^ 32'h0000_0F01, `ISP_ACCEL_RM_CTL, v);
+            check(v, c0, "RM_CTL write during BUSY");
+            bus_read(`ISP_ACCEL_RM_S0, c0);
+            bus_wr_rd(`ISP_ACCEL_RM_S0, c0 ^ 32'h0001_0000, `ISP_ACCEL_RM_S0, v);
+            check(v, c0, "RM_S0 write during BUSY");
             // re-ARM while BUSY must not restart the pass
             bus_write(`ISP_ACCEL_CTRL, is_stats ? `ISP_ACCEL_CTRL_ARM_DETECT : `ISP_ACCEL_CTRL_ARM_STATS);
             bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_FLUSH);
@@ -500,6 +521,36 @@ module tb_isp_accel;
         end
     endtask
 
+    // RUNNING (v3) pass 2 setup: Sy from BSUM, LOC table L_1 = m, REPLAY_STATS, S1 = LSUM[1], RM_* registers
+    task running_mid;
+        input integer j;
+        integer b, sy, m, s1;
+        reg [31:0] v;
+        begin
+            sy = 0;
+            for (b = 0; b < NB; b = b + 1) begin
+                bus_read(`ISP_ACCEL_BSUM0 + 4 * b, v);
+                sy = sy + $signed(v);
+            end
+            check(sy, exp_rsy[j], "RUNNING page sum (BSUM)");
+            m = sy >>> `ISP_PAGE_SAMPLES_LOG2;
+            bus_write(`ISP_ACCEL_LOC_IDX, 0);
+            for (b = 0; b < NB; b = b + 1) bus_write(`ISP_ACCEL_LOC_DATA, m);
+            bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_REPLAY_STATS);
+            poll_done;
+            bus_read(`ISP_ACCEL_LSUM0 + 4, v);
+            s1 = v;
+            check(s1, exp_rs1[j], "RUNNING S1 (LSUM[1])");
+            bus_write(`ISP_ACCEL_RM_B0, sy << (`ISP_RM_FRAC_BITS - `ISP_PAGE_SAMPLES_LOG2));
+            bus_write(`ISP_ACCEL_RM_S0, s1 << (`ISP_RM_FRAC_BITS - `ISP_PAGE_SAMPLES_LOG2));
+            bus_write(`ISP_ACCEL_RM_K, pval);
+            bus_wr_rd(`ISP_ACCEL_RM_CTL, `ISP_ACCEL_RM_EN | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
+                      | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB), `ISP_ACCEL_RM_CTL, v);
+            check(v, `ISP_ACCEL_RM_EN | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB) | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB),
+                  "RM_CTL sw->lw");
+        end
+    endtask
+
     task run_request;
         integer j, tau, lastj, dcum, deferred, b, c;
         reg [31:0] v, ns0, st0, st, n;
@@ -522,8 +573,12 @@ module tb_isp_accel;
                     bus_read(`ISP_ACCEL_STATUS, st);
                     check(st & `ISP_ACCEL_ST_OPEN, st0 & `ISP_ACCEL_ST_OPEN, "OPEN changed by STATS");
                     bus_read(`ISP_ACCEL_SUM, v);
-                    check(v, exp_s[NC*j], "SUM pass 1");
+                    if (mode != `ISP_MODE_RUNNING) check(v, exp_s[NC*j], "SUM pass 1");
                     if (mode == `ISP_MODE_ROBUST) robust_mid(j, tau);         // passes 1b, 2
+                    else if (mode == `ISP_MODE_RUNNING) begin                  // v3: passes 1b, 2
+                        running_mid(j);
+                        tau = exp_tau[j];                                      // record only (RM_CTL.EN)
+                    end
                     else tau = (pval * (v >> `ISP_PAGE_SAMPLES_LOG2)) >> `ISP_K_FRAC_BITS;
                     if (deferred >= 0) begin
                         pop_all(deferred);
@@ -550,7 +605,7 @@ module tb_isp_accel;
                 end
                 poll_done;
                 bus_read(`ISP_ACCEL_SUM, v);
-                check(v, exp_s[NC*j], "SUM pass 2");
+                if (mode != `ISP_MODE_RUNNING) check(v, exp_s[NC*j], "SUM pass 2");
                 bus_read(`ISP_ACCEL_NSAMP, v);
                 check(v, (j + 1) * NS, "NSAMP after DETECT");
                 if (mode == `ISP_MODE_ROBUST) begin          // every pass: BSUM, LSUM
@@ -641,6 +696,24 @@ module tb_isp_accel;
             for (k = 0; k < `ISP_ACCEL_HIST_WORDS; k = k + 1) begin
                 bus_read(`ISP_ACCEL_HIST0 + 4 * k, v);
                 check(v, 0, "HIST cleared by RESET");
+            end
+            // v3 RUNNING CSRs: reset 0, write / read back (RM_CTL 12 bits, RM_K 16 bits), cleared by RESET
+            for (k = `ISP_ACCEL_RM_CTL; k <= `ISP_ACCEL_RM_S0; k = k + 4) begin
+                bus_read(k, v);
+                check(v, 0, "reset RM_*");
+            end
+            bus_wr_rd(`ISP_ACCEL_RM_CTL, 32'hFFFF_FFFF, `ISP_ACCEL_RM_CTL, v);
+            check(v, 32'h0000_0FFF, "RM_CTL 12 bits");
+            bus_wr_rd(`ISP_ACCEL_RM_K, 32'hFFFF_1234, `ISP_ACCEL_RM_K, v);
+            check(v, 32'h0000_1234, "RM_K 16 bits");
+            bus_wr_rd(`ISP_ACCEL_RM_B0, 32'h8765_4321, `ISP_ACCEL_RM_B0, v);
+            check(v, 32'h8765_4321, "RM_B0 sw->lw");
+            bus_wr_rd(`ISP_ACCEL_RM_S0, 32'hFEDC_BA98, `ISP_ACCEL_RM_S0, v);
+            check(v, 32'hFEDC_BA98, "RM_S0 sw->lw");
+            bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_RESET);
+            for (k = `ISP_ACCEL_RM_CTL; k <= `ISP_ACCEL_RM_S0; k = k + 4) begin
+                bus_read(k, v);
+                check(v, 0, "RM_* cleared by RESET");
             end
             // LOC_IDX: 6 bits, +1 after each LOC_DATA (seen by the next lw), wraps;
             // LOC_DATA reads 0; LOC_SEL takes 0..4 only
@@ -756,7 +829,7 @@ module tb_isp_accel;
     //--------------------------------------------------------------------------
     initial begin
         vdir = "vectors"; set_name = "STAT";
-        mode = `ISP_MODE_ADAPTIVE; pval = 1283; npages = 64; gap = 0; seed = 1; misc = 0;
+        mode = `ISP_MODE_ADAPTIVE; pval = 1283; npages = 64; gap = 0; seed = 1; misc = 0; rmf = 2823;
         if ($value$plusargs("VDIR=%s", vdir)) ;
         if ($value$plusargs("SET=%s", set_name)) ;
         if ($value$plusargs("MODE=%d", mode)) ;
@@ -765,6 +838,7 @@ module tb_isp_accel;
         if ($value$plusargs("GAP=%d", gap)) ;
         if ($value$plusargs("SEED=%d", seed)) ;
         if ($value$plusargs("MISC=%d", misc)) ;
+        if ($value$plusargs("RMF=%d", rmf)) ;
         load_vectors;
 
         repeat (5) @(negedge clk);

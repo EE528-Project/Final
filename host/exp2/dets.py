@@ -266,6 +266,36 @@ def grid_x27():
     return g
 
 
+def r2h_running_hw(y, Tb, Ts, **_):
+    """R2h (X28): the accelerator's RUNNING mode (SPEC/02-algorithm 3.6), the page-restarted running mean in Q.16
+    integer arithmetic, all pages at once (page-local). Event rule: d > (K * (Sd >> 16)) >> 8 with K = k * C * 256;
+    here z = d / (C * (Sd >> 16)) against k (equal up to the 1/256 rounding of K)."""
+    F, L2 = 16, 11
+    sb, ss = int(Tb).bit_length() - 1, int(Ts).bit_length() - 1
+    n = (len(y) // P) * P
+    yp = np.asarray(y[:n]).astype(np.int64).reshape(-1, P)
+    Sy = yp.sum(axis=1)
+    S1 = np.abs(yp - (Sy >> L2)[:, None]).sum(axis=1)
+    Bm, Sd = Sy << (F - L2), S1 << (F - L2)
+    d = np.empty_like(yp)
+    si = np.empty_like(yp)
+    for i in range(P):
+        Bm = Bm + (((yp[:, i] << F) - Bm) >> sb)
+        d[:, i] = yp[:, i] - (Bm >> F)
+        Sd = Sd + (((np.abs(d[:, i]) << F) - Sd) >> ss)
+        si[:, i] = Sd >> F
+    d, si = d.reshape(-1).astype(float), si.reshape(-1).astype(float)
+    return d / (C * si + EPS), d, "k"
+
+
+def grid_x28():
+    g = [("P", pact, {})]
+    g += [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g += [("R2h", r2h_running_hw, dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    return g
+
+
 def grid_x23():
     g = [("P", pact, {}), ("C1", pact_onecand, {})]
     g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]

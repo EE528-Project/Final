@@ -19,6 +19,12 @@
  *             The page stays open in the flash: only pass 1 pays tR.
  *             RESET (hw_begin) sets LOC_SEL = 0, so FIXED / ADAPTIVE never touch
  *             the new registers and behave exactly as before.
+ *   RUNNING (v3, 02-algorithm 3.6, I2 4), page j:
+ *             CTRL = ARM_STATS ; DMA page ; wait ; Sy = sum BSUM[0..15] ; m = Sy >> 11
+ *             LOC_IDX = 0 ; 16 x LOC_DATA = m (L_1) ; REPLAY_STATS ; S1 = LSUM[1]
+ *             RM_B0 = Sy << 5 ; RM_S0 = S1 << 5 ; RM_K = K ; RM_CTL = EN | sb, ss (tau field)
+ *             REPLAY_DETECT ; ... (as above). RESET clears RM_CTL, so the other modes
+ *             never see RUNNING.
  * Every wait gives up after ISP_HW_TIMEOUT_CYCLES (cycle counter).
  * ========================================================================== */
 #include "isp_hw.h"
@@ -178,6 +184,35 @@ static int robust_passes(uint32_t flash_page, hw_ctx_t *c)
     return 0;
 }
 
+/* RUNNING (v3, 02-algorithm 3.6) passes 1 and 2: page sum, |y - m| sum, then the RM_* registers */
+static int running_passes(uint32_t flash_page, hw_ctx_t *c)
+{
+    int32_t  sy = 0, m;
+    uint32_t s1, b, ctl;
+    const uint32_t sh = ISP_RM_FRAC_BITS - ISP_PAGE_SAMPLES_LOG2;
+
+    ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_STATS;         /* pass 1: block sums */
+    if (dma_page(flash_page))
+        return -1;
+    for (b = 0; b < ISP_V9_NBLK; b++)
+        sy += (int32_t)ACC(ISP_ACCEL_BSUM0 + 4u * b);
+    m = sy >> ISP_PAGE_SAMPLES_LOG2;                        /* arithmetic (floor), as 02-algorithm 2 */
+    ACC(ISP_ACCEL_LOC_IDX) = 0;                             /* L_1[b] = m (c = 1) */
+    for (b = 0; b < ISP_V9_NBLK; b++)
+        ACC(ISP_ACCEL_LOC_DATA) = (uint32_t)m;
+    if (pass_again(flash_page, ISP_ACCEL_CTRL_ARM_STATS))  /* pass 2: sum |y - m| */
+        return -1;
+    s1 = ACC(ISP_ACCEL_LSUM0 + 4u);
+    c->sum = s1;
+    ctl = ISP_ACCEL_RM_EN | (((uint32_t)c->tau & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SB_LSB)
+                          | ((((uint32_t)c->tau >> ISP_RM_TAU_SS_LSB) & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SS_LSB);
+    ACC(ISP_ACCEL_RM_B0) = (uint32_t)sy << sh;              /* page mean, Q.16 (|Sy| < 2^26) */
+    ACC(ISP_ACCEL_RM_S0) = s1 << sh;                        /* mean |y - m|, Q.16 (S1 < 2^27) */
+    ACC(ISP_ACCEL_RM_K) = c->K;
+    ACC(ISP_ACCEL_RM_CTL) = ctl;
+    return 0;
+}
+
 int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
 {
     uint32_t tau;
@@ -189,6 +224,10 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
         if (robust_passes(flash_page, c))
             return -1;
         tau = tau_from_sum(c->sum, c->K);
+    } else if (c->mode == ISP_MODE_RUNNING) {
+        if (running_passes(flash_page, c))
+            return -1;
+        tau = 0;                                            /* not used: RM_CTL.EN gives tau[n] */
     } else if (c->mode == ISP_MODE_ADAPTIVE) {
         ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_STATS;     /* pass 1: statistics */
         if (dma_page(flash_page))

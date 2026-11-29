@@ -31,6 +31,7 @@ GROUPS = [
         ("K_FRAC_BITS",        8,          "dec", "K is Q8.8"),
         ("RM_FRAC_BITS",       16,         "dec", "RUNNING: baseline and scale state in Q.16 (02-algorithm 3.6, v3)"),
         ("RM_SHIFT_MAX",       15,         "dec", "RUNNING: largest time-constant shift (sb, ss)"),
+        ("RM_TAU_SS_LSB",      8,          "dec", "RUNNING: DETECT tau field = sb | ss << RM_TAU_SS_LSB (I1 3)"),
         ("EVENT_BYTES",        8,          "dec", "event record (pos u32, peak i32)"),
         ("FILTER_DELAY",       15,         "dec", "pulse start -> filter peak (NTAPS - 1)"),
         ("MATCH_TOL",          8,          "dec", "position tolerance in evaluation"),

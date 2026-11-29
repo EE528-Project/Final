@@ -62,7 +62,8 @@ def test_history_flag_gives_exact_one_page_answers(vdir):
         pytest.skip("v2.1 rule")
     P = defs.PAGE_SAMPLES
     x, h, _, _ = gen.load_set("NONSTAT", vdir)
-    for mode, K, tau in ((defs.MODE_ADAPTIVE, 1283, None), (defs.MODE_ROBUST, 1283, None), (defs.MODE_FIXED, None, 1109)):
+    for mode, K, tau in ((defs.MODE_ADAPTIVE, 1283, None), (defs.MODE_ROBUST, 1283, None), (defs.MODE_FIXED, None, 1109),
+                         (defs.MODE_RUNNING, 1283, golden.rm_tau_field(128, 2048))):
         full = golden.detect_fast(x, h, mode, K=K, tau=tau, npages=8)
         for j in range(8):
             one = golden.detect_fast(x, h, mode, K=K, tau=tau, start_page=j, npages=1, history=True)
@@ -192,3 +193,37 @@ def test_robust_survives_baseline_drift(vdir):
     fa = evalm.metrics(golden.detect_fast(x, h, defs.MODE_ADAPTIVE, K=K).events, truth)["f1"]
     fr = evalm.metrics(golden.detect_fast(x, h, defs.MODE_ROBUST, K=K).events, truth)["f1"]
     assert fr > fa - 0.05                                       # no drift: about the same
+
+
+def test_running_mode_matches_float_r2w_and_slow_path(vdir):
+    """v3 RUNNING (02-algorithm 3.6): slow == fast on every shift pair used in the evaluation, and the fixed-point
+    residual and scale follow the float page-restarted running mean (dets.d2_running_pageinit) closely."""
+    if not defs.PAGE_SCOPED_EVENTS:
+        pytest.skip("v2.1 rule")
+    P = defs.PAGE_SAMPLES
+    x, h, _, _ = gen.load_set("NONSTAT", vdir)
+    for Tb, Ts in ((32, 512), (128, 2048), (512, 8192)):
+        f = golden.rm_tau_field(Tb, Ts)
+        for K in (1283, 2566, 1):
+            fast = golden.detect_fast(x, h, defs.MODE_RUNNING, K=K, tau=f, npages=4)
+            slow = golden.detect_slow(x, h, defs.MODE_RUNNING, K=K, tau=f, npages=4)
+            assert fast.events == slow.events and fast.pages == slow.pages, (Tb, Ts, K)
+    # float reference: same recursion order, C folded into K
+    yi = golden.filter_y(x, h, 0, 1)
+    y = yi.astype(float)
+    a, m = 1 / 128, y.mean()
+    b, s = m, np.abs(y - m).mean()
+    sb, ss = 7, 11
+    Sy = int(yi.sum())
+    Bm, Sd = Sy << 5, int(np.abs(yi - (Sy >> 11)).sum()) << 5
+    worst = 0.0
+    for n in range(P):
+        b = (1 - a) * b + a * y[n]
+        s = (1 - 1 / 2048) * s + abs(y[n] - b) / 2048
+        Bm = Bm + (((int(yi[n]) << 16) - Bm) >> sb)
+        d = int(yi[n]) - (Bm >> 16)
+        Sd = Sd + (((abs(d) << 16) - Sd) >> ss)
+        worst = max(worst, abs(d - (y[n] - b)), abs(Sd / 65536 - s))
+    assert worst < 2.0, worst
+    with pytest.raises(AssertionError):
+        golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=16 | (3 << 8), npages=1)   # sb = 16 > max

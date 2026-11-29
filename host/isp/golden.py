@@ -5,7 +5,8 @@ Two implementations that must agree:
     detect_fast  numpy, whole request at once (used by the host for HOST mode)
 
 Modes: FIXED, ADAPTIVE, ROBUST (V9, 02-algorithm 3.5: per-page location candidates,
-the one with the smallest sum |y - L| sets tau, events on d = y - L).
+the one with the smallest sum |y - L| sets tau, events on d = y - L), RUNNING (v3, 02-algorithm 3.6:
+page-restarted running mean in Q.16, per-sample tau; the request's tau field carries sb | ss << 8).
 
     cd host && python -m isp.golden --all
     cd host && python -m isp.golden --set STAT --mode ADAPTIVE --k 4 --npages 8
@@ -22,8 +23,33 @@ from . import defs
 from .gen import load_set
 
 MODE_NAMES = {defs.MODE_FIXED: "FIXED", defs.MODE_ADAPTIVE: "ADAPTIVE",
-              defs.MODE_ROBUST: "ROBUST"}
-K_MODES = (defs.MODE_ADAPTIVE, defs.MODE_ROBUST)        # modes that take K (I1 3)
+              defs.MODE_ROBUST: "ROBUST", defs.MODE_RUNNING: "RUNNING"}
+K_MODES = (defs.MODE_ADAPTIVE, defs.MODE_ROBUST, defs.MODE_RUNNING)   # modes that take K (I1 3)
+RM_F = defs.RM_FRAC_BITS
+
+
+def rm_shifts(tau):
+    """RUNNING: the request's tau field -> (sb, ss) (I1 3)."""
+    S = defs.RM_TAU_SS_LSB
+    sb, ss = tau & ((1 << S) - 1), tau >> S
+    assert sb <= defs.RM_SHIFT_MAX and ss <= defs.RM_SHIFT_MAX, "bad RUNNING shifts"
+    return sb, ss
+
+
+def rm_tau_field(Tb, Ts):
+    """RUNNING: time constants (powers of 2) -> tau field sb | ss << 8."""
+    sb, ss = int(Tb).bit_length() - 1, int(Ts).bit_length() - 1
+    assert (1 << sb) == Tb and (1 << ss) == Ts
+    return sb | (ss << defs.RM_TAU_SS_LSB)
+
+
+def rm_page_start(ys):
+    """02-algorithm 3.6: page statistics -> (Sy, S1, Bm, Sd) at the page start."""
+    sh = RM_F - defs.PAGE_SAMPLES_LOG2
+    Sy = int(sum(int(v) for v in ys))
+    m = Sy >> defs.PAGE_SAMPLES_LOG2
+    S1 = int(sum(abs(int(v) - m) for v in ys))
+    return Sy, S1, Sy << sh, S1 << sh
 STD_K = [2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
 STD_NPAGES = [64, 8, 4, 1]
 
@@ -52,6 +78,7 @@ SCALES = ((4, 2), (2, 1), (1, 0))         # (r, log2 r): blocks of 512, 256, 128
 GUARD = (-2, -1, 1, 2)                    # neighbours used for loc_r[i]; i itself is not
 PAGE_COLS = ["page", "sum", "tau", "n_events", "drop"]
 ROBUST_COLS = ["cand"] + [f"s{c}" for c in range(defs.V9_NCAND)]
+RM_COLS = ["rm_sy", "rm_s1"]                          # RUNNING (3.6): page sum of y, sum |y - m|
 
 
 def med(v):
@@ -105,6 +132,9 @@ def _check_args(x, h, mode, K, tau, start_page, npages):
     assert mode in MODE_NAMES
     if mode in K_MODES:
         assert K is not None and 1 <= K <= 0xFFFF
+        if mode == defs.MODE_RUNNING:
+            assert defs.PAGE_SCOPED_EVENTS, "RUNNING is defined for page-scoped events only"
+            rm_shifts(tau)
     else:
         assert tau is not None and 0 <= tau < (1 << 31)
     assert 0 <= start_page and 1 <= npages and start_page + npages <= defs.FLASH_PAGES
@@ -158,12 +188,26 @@ def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=F
             SUM = S[c]                          # the sum tau came from (I8 3)
         elif mode == defs.MODE_ADAPTIVE:
             t = tau_from_sum(SUM, K)
+        elif mode == defs.MODE_RUNNING:
+            sb, ss = rm_shifts(tau)
+            Sy, S1, Bm, Sd = rm_page_start(ys)
+            SUM = S1
+            t = (K * (Sd >> RM_F)) >> 8                 # page-start value, for the record only
+            extra = dict(rm_sy=Sy, rm_s1=S1)
         else:
             t = tau
         ev = []
         for n in range(n0, n0 + P):
             y = filt(hist, xs[n]) - L[(n - n0) >> defs.V9_BLK_LOG2]   # ROBUST: d[n]
-            if y > t:
+            if mode == defs.MODE_RUNNING:               # 3.6, line by line
+                Bm = Bm + (((y << RM_F) - Bm) >> sb)
+                d = y - (Bm >> RM_F)
+                Sd = Sd + (((abs(d) << RM_F) - Sd) >> ss)
+                tn = (K * (Sd >> RM_F)) >> 8
+                y, t_cmp = d, tn
+            else:
+                t_cmp = t
+            if y > t_cmp:
                 if not is_open:
                     is_open, pos, peak = True, n, y
                 elif y > peak:
@@ -195,6 +239,28 @@ def filter_y(x, h, start_page=0, npages=64, history=False):
     return acc >> 15
 
 
+def _running_fast(y, K, tau, npages):
+    """RUNNING (3.6) for all pages at once: the recursion runs over the 2,048 positions, vectorised across pages."""
+    P = defs.PAGE_SAMPLES
+    sb, ss = rm_shifts(tau)
+    yp = y.reshape(npages, P).astype(np.int64)
+    sh = RM_F - defs.PAGE_SAMPLES_LOG2
+    Sy = yp.sum(axis=1)
+    m = Sy >> defs.PAGE_SAMPLES_LOG2
+    S1 = np.abs(yp - m[:, None]).sum(axis=1)
+    Bm, Sd = Sy << sh, S1 << sh
+    d = np.empty_like(yp)
+    th = np.empty_like(yp)
+    taus = [int(v) for v in (K * (Sd >> RM_F)) >> 8]
+    for i in range(P):
+        Bm = Bm + (((yp[:, i] << RM_F) - Bm) >> sb)
+        d[:, i] = yp[:, i] - (Bm >> RM_F)
+        Sd = Sd + (((np.abs(d[:, i]) << RM_F) - Sd) >> ss)
+        th[:, i] = (K * (Sd >> RM_F)) >> 8
+    extras = [dict(rm_sy=int(a), rm_s1=int(b)) for a, b in zip(Sy, S1)]
+    return d.reshape(-1), th.reshape(-1), [int(v) for v in S1], taus, extras
+
+
 def _robust_fast(y, K, npages):
     """ROBUST per page with numpy: d = y - L_c*[b], tau, page extras, block sums."""
     P = defs.PAGE_SAMPLES
@@ -221,13 +287,18 @@ def detect_fast(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=F
     y = filter_y(x, h, start_page, npages, history)
     sums = [int(s) for s in np.abs(y).reshape(npages, P).sum(axis=1)]
     extras, blocks = [{}] * npages, []
+    thr = None
     if mode == defs.MODE_ROBUST:
         y, sums, taus, extras, blocks = _robust_fast(y, K, npages)       # y -> d
     elif mode == defs.MODE_ADAPTIVE:
         taus = [tau_from_sum(s, K) for s in sums]
+    elif mode == defs.MODE_RUNNING:
+        y, thr, sums, taus, extras = _running_fast(y, K, tau, npages)   # y -> d, per-sample tau
     else:
         taus = [tau] * npages
-    above = y > np.repeat(np.array(taus, dtype=np.int64), P)
+    if thr is None:
+        thr = np.repeat(np.array(taus, dtype=np.int64), P)
+    above = y > thr
 
     # runs of consecutive "above" samples: [start, end) ; end == segment end -> flush.
     # PAGE_SCOPED_EVENTS: every page is its own segment (an open event closes at the page end);
@@ -268,6 +339,8 @@ detect = detect_fast
 # ---------------------------------------------------------------- files (I8 3)
 
 def param_tag(mode, K=None, tau=None):
+    if mode == defs.MODE_RUNNING:
+        return f"K{K}S{tau}"
     return f"K{K}" if mode in K_MODES else f"T{tau}"
 
 
@@ -278,7 +351,7 @@ def expected_name(mode, K=None, tau=None, start_page=0, npages=64):
 def write_expected(d, res, stem):
     (d / f"{stem}.csv").write_text(
         "page,pos,peak\n" + "".join(f"{j},{p},{k}\n" for j, p, k in res.events))
-    cols = PAGE_COLS + (ROBUST_COLS if res.blocks else [])
+    cols = PAGE_COLS + (ROBUST_COLS if res.blocks else []) + (RM_COLS if res.pages and "rm_sy" in res.pages[0] else [])
     (d / f"{stem}_pages.csv").write_text(
         ",".join(cols) + "\n" + "".join(
             ",".join(str(r[c]) for c in cols) + "\n" for r in res.pages))
@@ -318,7 +391,10 @@ def standard_settings(meta):
 # hundreds of events per page, so the FIFO limit and drop count (02-algorithm 4.3)
 # get exercised.
 EXTRA_SETTINGS = [(defs.MODE_FIXED, None, 0, 0, 1), (defs.MODE_FIXED, None, 0, 0, 4),
-                  (defs.MODE_ROBUST, 1, None, 0, 1), (defs.MODE_ROBUST, 1, None, 0, 4)]
+                  (defs.MODE_ROBUST, 1, None, 0, 1), (defs.MODE_ROBUST, 1, None, 0, 4),
+                  # v3 RUNNING (3.6): the knob grid's corners and the middle, K = 1 for the drop path
+                  (defs.MODE_RUNNING, 1283, 7 | (11 << 8), 0, 64), (defs.MODE_RUNNING, 642, 5 | (9 << 8), 0, 64),
+                  (defs.MODE_RUNNING, 1604, 9 | (13 << 8), 0, 8), (defs.MODE_RUNNING, 1, 7 | (11 << 8), 0, 4)]
 
 
 def write_all(sets=("STAT", "NONSTAT"), vdir=None):
