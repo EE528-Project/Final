@@ -36,3 +36,26 @@ Radio for one page's events: 83.0 uJ (BLE 14.4 nJ/bit, no protocol overhead).
 - leakage: every 1 uW left on costs 86.4 mJ / day, the saving of 4,368 one-page queries; the accelerator and its 4 KB buffer must be power-gated between queries (wake-up cost goes into the fixed cost above)
 - reads per exact 1-page query: page-local 1 page + one history read; stateful 3 pages
 
+## 5. Long scans: detection energy relative to the flash read of a page (q = 64)
+
+Flash read per page (page-local, history read amortized): 11.35 uJ.
+
+| detection | uJ per page | relative to the read |
+|---|---|---|
+| PACT firmware, Cortex-M4 compiled C | 32.6-41.8 | 2.9-3.7x |
+| running-mean firmware, Cortex-M4 compiled C | 24.3-31.0 | 2.1-2.7x |
+| PACT firmware statistics after an FMAC / LEA-class FIR unit | 12.5-16.9 | 1.1-1.5x |
+| accelerator, core active (2,998 cycles) | 0.47 | 4.1 % |
+| accelerator, core awake while polling (8,601 cycles) | 1.34 | 11.8 % |
+| accelerator own dynamic energy, ASIC est. | 0.14-0.68 | 1.2-6.0 % |
+
+Re-scan of a 4,096-page archive after a filter change (flash + detection, no radio), mJ:
+
+- accelerator: 48.4 (core active) to 54.8 (awake + ASIC upper)
+- firmware PACT: 180-218; firmware running mean: 146-174; firmware PACT after an FIR unit: 98-116
+
+## 6. Storing raw-domain sufficient statistics instead (16-tap filter: 136 lag products, 4 B each)
+
+- 544 B per 4 KB page; write energy 11.0 nJ/B -> 6.0 uJ per page; 360 Hz ECG node: 91 mJ / day
+- equals the page-local saving of 4,599 one-page queries per day (accelerator case); it also supports only squared-deviation statistics
+

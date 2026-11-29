@@ -213,11 +213,13 @@ class Device:
             raise ValueError(f"need {defs.NTAPS} coefficients")
         self.request(defs.OP_SETCOEF, struct.pack(f"<{defs.NTAPS}h", *h), defs.TYPE_ACK)
 
-    def detect(self, exec_, mode=defs.MODE_ADAPTIVE, K=0, tau=0, start_page=0, npages=1):
-        """Send DETECT, collect RAW / EVENTS until END. Times per I1 6."""
+    def detect(self, exec_, mode=defs.MODE_ADAPTIVE, K=0, tau=0, start_page=0, npages=1, history=False):
+        """Send DETECT, collect RAW / EVENTS until END. Times per I1 6. history=True sets DETECT_FLAG_HISTORY
+        (v3): the device starts the filter from the 15 samples before start_page (exact one-page answers)."""
         res = DetectResult(exec_, mode, start_page, npages)
+        wire_mode = mode | (defs.DETECT_FLAG_HISTORY if history else 0)
         self.ser.write(encode_req(defs.OP_DETECT,
-                                  detect_payload(exec_, mode, K, tau, start_page, npages)))
+                                  detect_payload(exec_, wire_mode, K, tau, start_page, npages)))
         self.ser.flush()
         t0 = time.perf_counter()                    # T_e2e start
         while True:

@@ -708,7 +708,42 @@ def exp_S1P(a, dev, vec):
     print(f"{len(rows)} runs, {len(rows) - nb} bit-exact" + ("" if nb == 0 else "  <- CHECK"))
 
 
-EXPS = {f"E{i}": globals()[f"exp_E{i}"] for i in range(1, 11)}
+def exp_E11(a, dev, vec):
+    """E11 (v3, 2026-11-30): exact one-page answers on the device. For each set, the whole 64-page request and 64
+    one-page requests with DETECT_FLAG_HISTORY (ROBUST, k = 4); page j of the whole request must equal the one-page
+    answer at j (positions offset by j pages), on HW_ISP and SW_ISP; control: HW one-page without history."""
+    K = golden.k_to_K(a.k)
+    P = defs.PAGE_SAMPLES
+    rows, L = [], ["# E11: one-page vs whole-request answers on the device (ROBUST, k = %.2f)" % a.k, ""]
+    for set_name in (a.set.split(",") if "," in a.set else ["STAT", "NONSTAT"]):
+        if not a.no_load:
+            do_load(dev, set_name)
+        for ex_name in ("HW", "SW"):
+            ex = proto.EXEC_BY_NAME[ex_name]
+            whole = dev.detect(ex, defs.MODE_ROBUST, K=K, start_page=0, npages=defs.FLASH_PAGES)
+            ref = {j: sorted((p, k) for jj, p, k in whole.events if jj == j) for j in range(defs.FLASH_PAGES)}
+            agree = differ_nohist = 0
+            for j in range(defs.FLASH_PAGES):
+                one = dev.detect(ex, defs.MODE_ROBUST, K=K, start_page=j, npages=1, history=True)
+                got = sorted((p + j * P, k) for _, p, k in one.events)
+                ok = got == ref[j]
+                agree += ok
+                row = dict(set=set_name, exec=ex_name, page=j, events=len(ref[j]), agree=int(ok))
+                if ex_name == "HW" and j > 0:
+                    no = dev.detect(ex, defs.MODE_ROBUST, K=K, start_page=j, npages=1)
+                    nd = sorted((p + j * P, k) for _, p, k in no.events) != ref[j]
+                    differ_nohist += nd
+                    row["differ_without_history"] = int(nd)
+                rows.append(row)
+            L.append(f"- {set_name} {ex_name}: pages agree {agree} / {defs.FLASH_PAGES}"
+                     + (f"; without history {differ_nohist} / {defs.FLASH_PAGES - 1} differ" if ex_name == "HW" else ""))
+    out = RESULTS / "E11_page_agreement.md"
+    out.write_text("\n".join(L) + "\n")
+    write_rows(RESULTS / "E11_page_agreement.csv", rows, ["set", "exec", "page", "events", "agree", "differ_without_history"])
+    print("\n".join(L))
+
+
+EXPS = {f"E{i}": globals()[f"exp_E{i}"] for i in range(1, 12)}
 EXPS["S1"] = exp_S1
 EXPS["S1P"] = exp_S1P
 NO_BOARD = {"E8"}                     # never needs a port

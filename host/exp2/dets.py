@@ -211,6 +211,35 @@ def grid_pagereset():
     return g
 
 
+# ---------------------------------------------------------------- X23 (2026-11-30, rules fixed before results)
+
+def pact_onecand(y, **_):
+    """C1: PACT with one baseline candidate (median of the 16 block means); same scale (mean absolute residual)."""
+    n = (len(y) // P) * P
+    rows = y[:n].reshape(-1, P)
+    bm = rows.reshape(rows.shape[0], P // BLK, BLK).mean(2)
+    loc = np.median(bm, axis=1, keepdims=True)
+    sc = C * np.abs(rows - loc).mean(1) + EPS
+    b = np.repeat(loc[:, 0], P)
+    return (y[:n] - b) / np.repeat(sc, P), y[:n] - b, "k"
+
+
+def d2_running_pageinit(y, Tb, Ts, **_):
+    """R2w (one page at a time via per_page): running mean whose state starts from whole-page statistics
+    (baseline = page mean, scale = page mean absolute deviation), i.e. a two-pass page reset."""
+    m = y.mean()
+    b = ema(y, Tb, m)
+    dev = np.abs(y - b)
+    s = ema(dev, Ts, np.abs(y - m).mean()) * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def grid_x23():
+    g = [("P", pact, {}), ("C1", pact_onecand, {})]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    return g
+
+
 # ---------------------------------------------------------------- X16 domain detectors (2026-11-29, rules fixed before results)
 
 def _trail_mean(v, W):

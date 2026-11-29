@@ -71,6 +71,35 @@ def main():
           f"- leakage: every 1 uW left on costs 86.4 mJ / day, the saving of {86.4e-3 / (sv_acc * 1e-6):,.0f} one-page queries; "
           "the accelerator and its 4 KB buffer must be power-gated between queries (wake-up cost goes into the fixed cost above)",
           f"- reads per exact 1-page query: page-local 1 page + one history read; stateful 3 pages", ""]
+    # 5. long scans (q = 64, per page) and re-scans of a 4,096-page archive (revision round 2)
+    e64 = pd.read_csv(RES / "X15_energy.csv")
+    e64 = e64[(e64.N == 4096) & (e64.Q == 64) & (e64.q == 64) & (e64.radio == "local")].set_index("method")
+    fpg = e64.loc["PL1", "flash_uJ"] / 64
+    awake = 8601 * EC * 1e6
+    r = lambda c: (c[0] / fpg, c[1] / fpg)
+    L += ["## 5. Long scans: detection energy relative to the flash read of a page (q = 64)", "",
+          f"Flash read per page (page-local, history read amortized): {fpg:.2f} uJ.", "",
+          "| detection | uJ per page | relative to the read |", "|---|---|---|",
+          f"| PACT firmware, Cortex-M4 compiled C | {fw_p[0]:.1f}-{fw_p[1]:.1f} | {r(fw_p)[0]:.1f}-{r(fw_p)[1]:.1f}x |",
+          f"| running-mean firmware, Cortex-M4 compiled C | {fw_rm[0]:.1f}-{fw_rm[1]:.1f} | {r(fw_rm)[0]:.1f}-{r(fw_rm)[1]:.1f}x |",
+          f"| PACT firmware statistics after an FMAC / LEA-class FIR unit | {stats[0]:.1f}-{stats[1]:.1f} | {r(stats)[0]:.1f}-{r(stats)[1]:.1f}x |",
+          f"| accelerator, core active (2,998 cycles) | {acc:.2f} | {100 * acc / fpg:.1f} % |",
+          f"| accelerator, core awake while polling (8,601 cycles) | {awake:.2f} | {100 * awake / fpg:.1f} % |",
+          f"| accelerator own dynamic energy, ASIC est. | {acc_asic[0]:.2f}-{acc_asic[1]:.2f} | {100 * acc_asic[0] / fpg:.1f}-{100 * acc_asic[1] / fpg:.1f} % |", "",
+          "Re-scan of a 4,096-page archive after a filter change (flash + detection, no radio), mJ:", ""]
+    N = 4096
+    mj = lambda c: (N * (fpg + c[0]) * 1e-3, N * (fpg + c[1]) * 1e-3)
+    L += [f"- accelerator: {N * (fpg + acc) * 1e-3:.1f} (core active) to {N * (fpg + awake + acc_asic[1]) * 1e-3:.1f} (awake + ASIC upper)",
+          f"- firmware PACT: {mj(fw_p)[0]:.0f}-{mj(fw_p)[1]:.0f}; firmware running mean: {mj(fw_rm)[0]:.0f}-{mj(fw_rm)[1]:.0f}; "
+          f"firmware PACT after an FIR unit: {mj(stats)[0]:.0f}-{mj(stats)[1]:.0f}", ""]
+    # 6. raw-domain sufficient statistics stored at write time (R-emb N7)
+    write_b = write_page / 4096                                   # uJ per byte written
+    extra = 136 * 4 * write_b
+    day = pages_day_ecg * extra * 1e-3
+    L += ["## 6. Storing raw-domain sufficient statistics instead (16-tap filter: 136 lag products, 4 B each)", "",
+          f"- 544 B per 4 KB page; write energy {write_b * 1e3:.1f} nJ/B -> {extra:.1f} uJ per page; 360 Hz ECG node: {day:.0f} mJ / day",
+          f"- equals the page-local saving of {day * 1e-3 / (sv_acc * 1e-6):,.0f} one-page queries per day (accelerator case); "
+          "it also supports only squared-deviation statistics", ""]
     (RES / "X15d_posthoc.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 

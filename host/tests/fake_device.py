@@ -154,6 +154,8 @@ class FakeDevice:
         if len(p) != defs.DETECT_PAYLOAD_BYTES:
             return defs.ERR_BAD_LEN
         ex, mode, K, tau, s, n = proto.DETECT.unpack(p)
+        hist = bool(mode & defs.DETECT_FLAG_HISTORY)          # v3 history flag (I1)
+        mode &= ~defs.DETECT_FLAG_HISTORY & 0xFF
         if ex not in (defs.EXEC_HOST, defs.EXEC_SW_ISP, defs.EXEC_HW_ISP):
             return defs.ERR_BAD_PARAM
         if not (s < defs.FLASH_PAGES and 1 <= n <= defs.FLASH_PAGES and s + n <= defs.FLASH_PAGES):
@@ -181,7 +183,7 @@ class FakeDevice:
         else:
             x = np.frombuffer(bytes(self.flash), dtype="<i2")
             fn = golden.detect_slow if ex == defs.EXEC_SW_ISP else golden.detect_fast
-            res = fn(x, self.coef, mode, K=K, tau=tau, start_page=s, npages=n)
+            res = fn(x, self.coef, mode, K=K, tau=tau, start_page=s, npages=n, history=hist)
             by_page = {}
             for j, pos, peak in res.events:
                 by_page.setdefault(j, []).append((pos, peak))
