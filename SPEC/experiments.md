@@ -467,6 +467,11 @@
 - **에너지 (X15 datasheet model):** 4 KB page read 11.35 µJ (array 2 × 3.7 + output 3.9), history read 3.7 µJ, accelerator core 0.47 µJ / 처리한 page. radio와 연결 비용은 따로 (batch당 100 µJ)
 - **보고:** station별, 전체: 요청 page, run 수, read 수 (세 방식), flash + 처리 에너지, page-local이 아끼는 비율. 판정 없음 (보고)
 
+### X31. HW 정수 PACT의 held-out 평가와 최종 bitstream 재확인 (2026-11-30, 리뷰 H 뒤, 결과 전에 고정)
+
+- **X31a:** X2 주 seed의 7 signal에서 HW 정수 PACT (PH, golden ROBUST: threshold (K · ⌊S/2048⌋) >> 8)를 float PACT와 같은 run으로 (variant `x31`, held-out protocol 그대로). 보고: per-signal / shared knob held-out recall, bytes at recall 0.95, PH − P. 판정 없음
+- **X31b:** 최종 bitstream (X28b, RUNNING 포함)에서 X25 (PACT, 평가 trial 한 group에 하나, one-page + history = whole, whole = 기준 model)를 다시 돌린다. 판정: 100 %
+
 ## 3. 일정 요약
 
 ```
