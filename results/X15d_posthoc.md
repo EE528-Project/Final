@@ -74,3 +74,13 @@ Array reads: stateful 3m (L = 2 per run), page-local 2m (page + 15-sample histor
 
 A contiguous 4-page query saves 19.8 uJ in all (4.0 % with BLE and one connection); 4 scattered pages save 4 x that amount.
 
+
+## 8. Exact one-page query versus the stateful detector's warm-up L (X32: L = 2 for Ts = 512, 8-16 for Ts = 2,048, >= 32 for Ts = 8,192)
+
+| L | stateful page reads | stateful, accelerator uJ | page-local uJ | saved (no radio) | saved with BLE | stateful, firmware uJ (Cortex-M4) |
+|---|---|---|---|---|---|---|
+| 2 | 3 | 35.3 | 15.5 | 56 % | 17 % | 107-127 |
+| 4 | 5 | 58.8 | 15.5 | 74 % | 31 % | 178-212 |
+| 8 | 9 | 105.8 | 15.5 | 85 % | 48 % | 321-381 |
+| 16 | 17 | 199.8 | 15.5 | 92 % | 65 % | 606-720 |
+| 32 | 33 | 387.9 | 15.5 | 96 % | 79 % | 1176-1397 |

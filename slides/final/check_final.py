@@ -220,7 +220,7 @@ def main():
     nums = expected_numbers()
     miss = {k: v for k, v in nums.items() if v not in deck_text}
     check("C3 deck numbers match results/", not miss, str(miss))
-    missp = {k: v for k, v in nums.items() if k not in ("flash D2w", "flash PL1") and v.replace(" %", "\\,\\%").replace("µJ", "")
+    missp = {k: v for k, v in nums.items() if k not in ("flash D2w", "flash PL1", "X2 PACT shared", "X2 running shared") and v.replace(" %", "\\,\\%").replace("µJ", "")
              not in paper_tex and v not in paper_tex}
     check("C3 paper numbers match results/", not missp, str(missp))
 

@@ -905,6 +905,44 @@ PACT & 0.980 (0.98) & 0.990 (1.02) & 0.955 (1.18) & 0.924 (2.97) & 0.741 (0.74) 
 \begin{table}[H]
 \centering
 \scriptsize
+\caption{Warm-up pages for exact one-page answers by running-mean configuration (X32); folds = held-out selections that chose it}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}@{}}
+\toprule
+structure & folds & w=2 & w=4 & w=8 & w=16 & w=32 & L for 99 \% & L for 100 \% \\
+\midrule
+(Tb=32,Ts=512) & 40 & 100.0 \% & 100.0 \% & 100.0 \% & 100.0 \% & 100.0 \% & 2 & 4 \\
+(Tb=32,Ts=2048) & 9 & 85.2 \% & 96.9 \% & 99.9 \% & 100.0 \% & 100.0 \% & 8 & 16 \\
+(Tb=32,Ts=8192) & 3 & 51.0 \% & 62.3 \% & 80.4 \% & 95.5 \% & 99.8 \% & 32 & >32 \\
+(Tb=128,Ts=512) & 0 & 100.0 \% & 100.0 \% & 100.0 \% & 100.0 \% & 100.0 \% & 2 & 4 \\
+(Tb=128,Ts=2048) & 0 & 84.7 \% & 97.1 \% & 99.9 \% & 100.0 \% & 100.0 \% & 8 & 16 \\
+(Tb=128,Ts=8192) & 12 & 49.9 \% & 61.8 \% & 80.3 \% & 97.4 \% & 100.0 \% & 32 & >32 \\
+(Tb=512,Ts=512) & 3 & 100.0 \% & 100.0 \% & 100.0 \% & 100.0 \% & 100.0 \% & 2 & 2 \\
+(Tb=512,Ts=2048) & 1 & 84.6 \% & 97.9 \% & 100.0 \% & 100.0 \% & 100.0 \% & 8 & 16 \\
+(Tb=512,Ts=8192) & 6 & 49.8 \% & 60.8 \% & 79.6 \% & 96.8 \% & 100.0 \% & 32 & >32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Exact one-page query energy versus the stateful running mean's warm-up L (datasheet model)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}@{}}
+\toprule
+L & stateful page reads & stateful, accelerator uJ & page-local uJ & saved (no radio) & saved with BLE & stateful, firmware uJ (Cortex-M4) \\
+\midrule
+2 & 3 & 35.3 & 15.5 & 56 \% & 17 \% & 107-127 \\
+4 & 5 & 58.8 & 15.5 & 74 \% & 31 \% & 178-212 \\
+8 & 9 & 105.8 & 15.5 & 85 \% & 48 \% & 321-381 \\
+16 & 17 & 199.8 & 15.5 & 92 \% & 65 \% & 606-720 \\
+32 & 33 & 387.9 & 15.5 & 96 \% & 79 \% & 1176-1397 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
 \caption{Natural seismic events with a gain for about 64 counts of page noise (X29a): held-out recall @ bytes \% of raw across budgets}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}@{}}
 \toprule

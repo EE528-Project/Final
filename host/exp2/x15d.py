@@ -119,6 +119,19 @@ def main():
     L += ["", f"A contiguous {4}-page query saves {sv_acc:.1f} uJ in all ({100 * sv_acc / (4 * (fpg + acc) + (f_rm - f_p) + 2 * acc + radio * 4 + 100):.1f} % "
           "with BLE and one connection); 4 scattered pages save 4 x that amount.", ""]
 
+    # 8. warm-up L of the accuracy-setting running-mean configurations (X32): one-page query cost versus L
+    L += ["", "## 8. Exact one-page query versus the stateful detector's warm-up L (X32: L = 2 for Ts = 512, 8-16 for Ts = 2,048, "
+          ">= 32 for Ts = 8,192)", "",
+          "| L | stateful page reads | stateful, accelerator uJ | page-local uJ | saved (no radio) | saved with BLE | stateful, firmware uJ (Cortex-M4) |",
+          "|---|---|---|---|---|---|---|"]
+    rd_page = (f_rm - f_p + fpg) / 3 if False else None
+    page_read = (f_rm) / 3.0                                     # one 4 KB page read in the stateful query (datasheet model)
+    for Lw in (2, 4, 8, 16, 32):
+        st_acc = (1 + Lw) * (page_read + acc)
+        st_fw = ((1 + Lw) * (page_read + fw_rm[0]), (1 + Lw) * (page_read + fw_rm[1]))
+        L.append(f"| {Lw} | {1 + Lw} | {st_acc:.1f} | {f_p + acc:.1f} | {100 * (1 - (f_p + acc) / st_acc):.0f} % | "
+                 f"{100 * (st_acc - (f_p + acc)) / (st_acc + radio):.0f} % | {st_fw[0]:.0f}-{st_fw[1]:.0f} |")
+
     (RES / "X15d_posthoc.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
