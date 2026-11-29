@@ -2,6 +2,13 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X31 결과와 숫자 대조 — 2026-11-30 (HJJ, branch `tmp`)
+
+- **X31a:** HW 정수 PACT = float PACT on 설계 signal (per-signal held-out recall 0.944 = 0.944; bytes at R95 0.1 % 안)
+- **X31b:** 최종 bitstream에서 X25 재실행: 74 / 74 trial bit-exact, 4,678 / 4,678 page
+- **숫자 대조 (179개, 독립 agent):** 불일치 3 (running mean 지진 이득 0.005–0.011, Table II firmware 행을 한 run으로, FPGA energy 기준), 출처 없음 2 (구간 → X21 16절, SPI 속도 → supplement), 표현 15, Table S1 6행 → 모두 고침
+- **리뷰 H (새 리뷰어):** 2/8/48/42, 1/7/47/45 → plateau. 핵심은 significance
+
 ## X29 / X30 결과와 계수 합 — 2026-11-30 (HJJ, branch `tmp`)
 
 - **X29a (gain 잡음 약 64 count, clip 0.12–0.31 %):** recall은 여전히 낮음 (ρ ≤ 2에서 0.26–0.35) → 양자화 산물 아님. page-locality 짝 차이 −0.018 … 0.013 (두 척도, 두 예산). STA/LTA 0.472 (ρ ≤ 3) > running mean 0.360 > PACT 0.340. HW 정수 PACT 0.338 = float 0.340, HW RUNNING 0.370 = float 0.371

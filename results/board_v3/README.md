@@ -30,3 +30,8 @@ RUNNING mode were measured with the first definition (scale floored to whole cou
 E3 264 / 264 bit-exact (`E3_bitexact_rm.csv`, overwritten), X28 board 74 / 74 trials bit-exact (23,624 events), one-page =
 whole on 4,678 / 4,678 pages (`X28_board_running.md`, overwritten), E10 2,997 / 8,569 cycles per page.
 RTL (`results/X28_rtl_running.md`): 74 / 74 trials (23,251 events), 4,606 / 4,606 pages.
+
+## X31b: PACT on the final bitstream (2026-11-30)
+
+`X25_board_pages.md` / `.csv` were re-run on the final bitstream (RUNNING mode with eight fraction bits): 74 / 74 trials
+bit-exact with the reference model, one-page + history = whole request on 4,678 / 4,678 pages (same as the first run).
