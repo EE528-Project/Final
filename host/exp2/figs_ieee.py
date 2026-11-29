@@ -166,7 +166,7 @@ def energy_vs_q():
     qs = [1, 4, 16, 64]
     ec = 156e-6
     acc = 2998 * ec
-    fwp, fwr = (209e3 * ec, 268e3 * ec), (156e3 * ec, 199e3 * ec)
+    fwp, fwr = (121e3 * ec, 268e3 * ec), (156e3 * ec, 199e3 * ec)       # PACT: dual-MAC filter .. compiled C (T3)
     mid = lambda r: sum(r) / 2
     out = {}
     out["fw_rm"] = [((f.D2w[q] + (q + 2) * mid(fwr)) / q, (f.D2w[q] + (q + 2) * fwr[0]) / q, (f.D2w[q] + (q + 2) * fwr[1]) / q) for q in qs]
