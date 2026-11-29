@@ -276,22 +276,22 @@ def paper():
 def slides():
     S.setup("slide")
     # slide figures are drawn at the size they are placed on the slide (slides/final/build_final.py), so fonts stay 17 pt
-    fig, ax = S.figure(8.9, 4.25)
+    fig, ax = S.figure(8.9, 4.1)
     plot_exact(ax, with_mad=False)
     S.place_legend(ax)
     S.save(fig, RES / "fig_X6b.png")
 
-    fig, ax = S.figure(8.2, 3.75)
+    fig, ax = S.figure(8.2, 3.6)
     plot_acc(ax)
     S.place_legend(ax)
     S.save(fig, RES / "fig_X2_parity.png")
 
-    fig, ax = S.figure(8.2, 3.75)                         # S07: held-out Pareto front
+    fig, ax = S.figure(8.2, 3.55)                         # S07: held-out Pareto front
     plot_pareto(ax)
     S.place_legend(ax)
     S.save(fig, RES / "fig_pareto.png")
 
-    fig, ax = S.figure(8.4, 4.2)                          # S08: energy per queried page vs query length
+    fig, ax = S.figure(8.4, 4.05)                         # S08: energy per queried page vs query length
     plot_energy(ax)
     S.place_legend(ax)
     S.save(fig, RES / "fig_energy.png")
@@ -314,7 +314,7 @@ def slides():
     radio = e2[(e2.Q == 1) & (e2.method == "PACT HW")].radio_uJ.mean()
     rows = [("Running mean, firmware", rm * 156e-6, S.ROSE, ""), ("PACT, firmware", fw * 156e-6, S.ROSE, ""),
             ("PACT, accelerator", hw * 156e-6, S.BLACK, ""), ("BLE: one page's events", radio, S.CYAN, "")]
-    fig, ax = S.figure(8.4, 4.2)
+    fig, ax = S.figure(8.4, 4.05)
     for i, (n, v, fc, h) in enumerate(rows):
         ax.barh(i, v, height=0.55, color=fc, edgecolor=S.BLACK, hatch=h, zorder=3)
         ax.text(v + 1.5, i, f"{v:.1f}", va="center")

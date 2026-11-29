@@ -47,7 +47,7 @@ NOTES = {}
 TEMPLATE = ROOT / "slides" / "camel_base_ver2.pptx"
 LX, RX = 0.23, 13.10
 CW = RX - LX
-CB = 6.75
+CB = 6.6                        # content ends 0.3 in above the bottom rule (6.91): visible margin
 GAP = 0.3
 SPACING = 1.2
 KEY_PT = 24
@@ -104,7 +104,7 @@ def _fill_tf(tf, lines, size, bold, color, align, spacing):
         p.alignment = align
         p.line_spacing = spacing
         r = p.add_run()
-        r.text = s
+        r.text = protect(s)
         _font(r, o["size"], o["bold"], o["color"] or color, o["italic"])
 
 
@@ -223,7 +223,47 @@ def clone(slide, src_idx, name):
     return next(sh for sh in slide.shapes if sh._element is el)
 
 
-def set_text(sh, s, size=None):
+def protect(text):
+    """No-break spaces where a line must not break: number | unit, and 'n / m'."""
+    import re
+    text = re.sub(r"(\d) (µJ|mJ|nJ|pJ|%|KB|ms|Hz|kHz|MHz|×|k\b|pages\b|runs\b|cycles\b)", "\\1\u00a0\\2", text)
+    return re.sub(r"(\d) / (\d)", "\\1\u00a0/\u00a0\\2", text)
+
+
+def nat_lines(text, size, bold, width):
+    """Line breaks at natural places: when the text needs two lines, break after '; ', ': ' or ', ' so that both lines
+    fit and are as even as possible (clause punctuation preferred over commas); otherwise keep the width wrap."""
+    text = protect(text)
+    if len(textfit.wrap(text, size, bold, width)) <= 1:
+        return [text]
+    best = None
+    for sep, pen in (("; ", 0), (": ", 0), (", ", 6)):
+        i = text.find(sep)
+        while i >= 0:
+            a, b = text[:i + 1], text[i + 2:]
+            if textfit.width_in(a, size, bold) <= width and len(textfit.wrap(b, size, bold, width)) == 1:
+                score = abs(textfit.width_in(a, size, bold) - textfit.width_in(b, size, bold)) + pen
+                if best is None or score < best[0]:
+                    best = (score, [a, b])
+            i = text.find(sep, i + 1)
+    return best[1] if best else textfit.wrap(text, size, bold, width)
+
+
+def _br_lines(p, r, lines):
+    """Put lines into paragraph p as run r + <a:br/> + copies of r (same formatting)."""
+    r.text = lines[0]
+    for ln in lines[1:]:
+        br = p._p.makeelement(qn("a:br"), {})
+        rpr = r._r.find(qn("a:rPr"))
+        if rpr is not None:
+            br.append(copy.deepcopy(rpr))
+        p._p.append(br)
+        nr = copy.deepcopy(r._r)
+        nr.find(qn("a:t")).text = ln
+        p._p.append(nr)
+
+
+def set_text(sh, s, size=None, lines=None):
     """Replace the text of a cloned template text box, keeping the first run's formatting."""
     tf = sh.text_frame
     for p in tf.paragraphs[1:]:
@@ -233,10 +273,13 @@ def set_text(sh, s, size=None):
     for r in runs[1:]:
         r._r.getparent().remove(r._r)
     r = runs[0] if runs else p.add_run()
-    r.text = s
     if size:
         r.font.size = Pt(size)
     _face(r)
+    end = p._p.find(qn("a:endParaRPr"))
+    if end is not None:
+        p._p.remove(end)
+    _br_lines(p, r, lines or [s])
     return sh
 
 
@@ -260,10 +303,11 @@ def frame(prs, title, msg=None):
     set_text(clone(s, 3, "TextBox 13"), f"<{len(prs.slides._sldIdLst)}>")
     LAST["ct"] = 1.2
     if msg:
-        k = set_text(clone(s, 3, "TextBox 2"), msg)
+        lines = nat_lines(msg, KEY_PT, False, 12.95 - 0.2)
+        k = set_text(clone(s, 3, "TextBox 2"), msg, lines=lines)
         k.width = Inches(12.95)                      # the template box runs past the slide edge
-        n = len(textfit.wrap(msg, KEY_PT, False, 12.95 - 0.2))
-        LAST["ct"] = 1.08 + 0.1 + n * textfit.line_h(KEY_PT, SPACING) + 0.2
+        n = len(lines)
+        LAST["ct"] = 1.08 + 0.1 + n * textfit.line_h(KEY_PT, SPACING) + 0.12
     return s
 
 
@@ -418,7 +462,7 @@ def s03(prs):
               "A stateful detector needs the pages before the query to answer exactly, and stored state breaks when the filter changes.")
     note = [("Read only page j: the running mean differs on 15.3 % of pages, STA/LTA on 71.8 %.", {}),
             ("Store the state per page? It belongs to the filter used at recording time.", {"bold": True})]
-    rh, h_warm, h_note = 1.0, text_h("warm-up: L = 2 pages", 3.35), box_h(note, CW, pad=0.2)
+    rh, h_warm, h_note = 0.95, text_h("warm-up: L = 2 pages", 3.35), box_h(note, CW, pad=0.2)
     y1, yw, y2, yn = stack([rh, h_warm, rh, h_note], gaps=[0.05, 0.3, GAP])
     labels = ["page j−2", "page j−1", "page j", "page j+1"]
     for name, sub, warm, y in (("Stateful detector", "(running mean, STA/LTA)", 2, y1), ("Page-local detector", "(ours)", 0, y2)):
@@ -451,7 +495,7 @@ def s04(prs):
             ["+ self-contained page", "0", "0", "0", "1 page"]]
     foot = ("Self-contained page: store the last 15 raw samples of the previous page with each page (0.7 % of storage); "
             "raw samples stay valid for any new filter.")
-    h_top = 3.0
+    h_top = 2.85
     y0, y1 = stack([h_top, text_h(foot, CW)])
     box(s, LX, y0, 5.2, h_top, form, line=NAVY, align=PP_ALIGN.LEFT, pad=0.3)
     table(s, rows, 5.73, y0, RX - 5.73, col_w=[3.42, 0.55, 0.55, 0.55, 2.3], row_h=h_top / 5, bold_rows=(3,))
@@ -473,7 +517,7 @@ def s05(prs):
     hl = text_h(legend, xm - LX)
     rows = [["Artix-7", "Prototype", "Buffered"], ["LUT / FF", "2,432 / 2,939", "+44 / +13"], ["DSP / BRAM", "36 / 0", "36 / 1"],
             ["Bit-exact", "600+ runs", "768 runs"]]
-    soc_h, trh = 2.05, 0.48
+    soc_h, trh = 2.05, 0.45
     left_h, right_h = 3 * rh + 0.25 + hl, soc_h + GAP + 4 * trh
     (y0,) = stack([max(left_h, right_h)])
     yl, yr = y0 + (max(left_h, right_h) - left_h) / 2, y0 + (max(left_h, right_h) - right_h) / 2
@@ -602,16 +646,35 @@ def s09(prs):
     script(s, "S09")
 
 
+def badge(slide, x, y, n, d=0.55):
+    """Index badge: navy square with a slightly rounded corner and a white bold number (user's reference)."""
+    sh = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(d), Inches(d))
+    sh.adjustments[0] = 0.18
+    sh.shadow.inherit = False
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = NAVY
+    sh.line.fill.background()
+    tf = sh.text_frame
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run()
+    r.text = str(n)
+    _font(r, 24, bold=True, color=WHITE)
+    return sh
+
+
 def s10(prs):
     s = frame(prs, "Summary")
-    items = ["Exact answers from any page: 0 of 13,318 pages differ, also in RTL with the history read.",
-             "Page-locality costs ≤ 0.007 recall; PACT trails a running mean by 0.014.",
-             "Short queries: one read instead of three saves 56 % (no radio) / 17 % (BLE).",
-             "Long scans: the accelerator makes detection a few % of the flash read."]
-    xt = LX + 0.8
+    items = [["Exact answers from any page:", "0 of 13,318 pages differ, in RTL and on the FPGA board."],
+             ["Accuracy: page-locality costs at most 0.007 recall;", "PACT trails a running mean by 0.014."],
+             ["Short queries: one read instead of three", "saves 56 % (no radio) / 17 % (BLE)."],
+             ["Long scans: the accelerator makes detection", "a few percent of the flash read."]]
+    xt = LX + 0.85
     hs = [text_h(t, RX - xt, size=24) for t in items]
-    for i, (t, y) in enumerate(zip(items, stack(hs, gaps=0.35))):
-        text(s, LX, y, 0.6, str(i + 1), size=24, bold=True, color=NAVY)
+    for i, (t, y) in enumerate(zip(items, stack(hs, gaps=0.25))):
+        badge(s, LX, y + 0.05 + (textfit.line_h(24, SPACING) - 0.55) / 2, i + 1)
         text(s, xt, y, RX - xt, t, size=24)
     script(s, "S10")
 
@@ -683,7 +746,7 @@ def backup(prs):
                 [3.67, 2.3, 2.3, 2.3, 2.3],
                 note=["BLE 14.4 nJ/bit; mean of 7 signals; baseline firmware compute not counted.",
                       "PACT read = the prototype's 3 passes on a 2 KB-register chip; the buffered accelerator reads once (B7)."],
-                trh=0.52)
+                trh=0.48)
     NOTES["B5"] = "Energy backup."
 
     table_slide("B6  Board Measurement (prototype, 64 pages)",
@@ -696,7 +759,7 @@ def backup(prs):
     NOTES["B6"] = "Board backup."
 
     s = frame(prs, "B7  Node Energy vs Query Length",
-              "Reading each page once, an exact 1-page query reads 15 µJ of flash instead of 34 µJ: 56 % node saving without radio, 17 % with BLE.")
+              "Reading each page once, a 1-page query reads 15 µJ of flash instead of 34 µJ: 56 % saving without radio, 17 % with BLE.")
     f = RES / "fig_X15.png"
     (y0,) = stack([pic_h(f, CW)])
     pic(s, f, LX, y0, w=CW)

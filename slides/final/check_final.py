@@ -100,7 +100,7 @@ def expected_numbers():
     return nums
 
 
-LX, RX, CB = 0.23, 13.10, 6.75
+LX, RX, CB = 0.23, 13.10, 6.6
 OK_COLORS = {"000000", "1F3081", "257DE0", "FFFFFF"}
 
 
@@ -183,7 +183,7 @@ def layout_checks(prs):
         if key:
             k = key[0]
             n = len(textfit.wrap(k.text_frame.text, 24, False, _in(k.width) - _in(k.text_frame.margin_left) - _in(k.text_frame.margin_right)))
-            ct = 1.08 + 0.1 + n * textfit.line_h(24, 1.2) + 0.2
+            ct = 1.08 + 0.1 + n * textfit.line_h(24, 1.2) + 0.12
         gt = min(_in(sh.top) for sh in content) - ct
         gb = CB - max(_in(sh.top + sh.height) for sh in content)
         if gt < -0.05 or gb < -0.05 or abs(gt - gb) > 0.6:
@@ -210,7 +210,7 @@ def main():
     badf = [(i, r.text[:20]) for i, sh, r in runs(prs) if r.font.name != "맑은 고딕"]
     check("C1 font Malgun Gothic", not badf, str(badf[:5]))
 
-    deck_text = "\n".join(r.text for _, _, r in runs(prs))
+    deck_text = "\n".join(r.text for _, _, r in runs(prs)).replace("\u00a0", " ")   # no-break spaces bind number | unit
     paper_tex = (PAPER / "paper.tex").read_text()
     ph = [w for w in ("[ ]", "TBD", "PLACEHOLDER", "Owner tag", "XX", "??") if w in deck_text]
     check("C2 no placeholders in deck", not ph, str(ph))
