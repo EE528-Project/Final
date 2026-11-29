@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X32–X34와 리뷰 I, J — 2026-11-30 (HJJ, branch `tmp`)
+
+- **리뷰 I:** 1/6/38/55, 1/6/43/50; **리뷰 J (X32 반영본):** 2/8/40/50, 1/7/40/52 → 정체, 공통 요구는 re-framing (정확도와 warm-up의 trade-off, 고정 warm-up 비교, characterization 표현)
+- **X32:** 정확도를 낸 running mean 설정의 warm-up: Ts 512 → L 2 (100 %는 4), Ts 2,048 → 8 (16), Ts 8,192 → 32 이상. byte budget 선택의 31 / 74, recall 0.95 선택의 65 / 74가 긴 시간 상수. 한 page 질의 절감 56–96 % (무선 없음)
+- **X33:** 지진 채점 민감도. 계획된 보조 허용 ±64 sample을 계산하지 않았었음 + pick 없는 구간이 recall 0으로 들어감 → ±64, 빈 구간 제외에서 recall 0.40–0.56, 순위 같음, page-local STA/LTA 최대 0.025
+- **X34:** 정확도–warm-up frontier. stateful을 Ts ≤ 512 (L 2–4)로 제한하면 page-local의 byte 추가 4.5 % (0.83–1.31배), Ts ≤ 2,048이면 12.9 %, 제한 없으면 14.1 % → 논문의 핵심 문장을 이 trade-off로
+- 논문: "pre-registered" 표현을 "fixed in advance"로, characterization임을 한계에 명시, Table II 행 이름 (both modes)
+
 ## X31 결과와 숫자 대조 — 2026-11-30 (HJJ, branch `tmp`)
 
 - **X31a:** HW 정수 PACT = float PACT on 설계 signal (per-signal held-out recall 0.944 = 0.944; bytes at R95 0.1 % 안)

@@ -129,8 +129,11 @@ def main():
     parts.append(md_table("X21_reanalysis.md", "## 13.", "Signal-level intervals (the seven signals as the unit)"))
     parts.append(md_table("X26c_report.md", "## Byte budget rho <= 2, the 3 stations", "Natural seismic events, the three stations of the original rule only"))
     parts.append(md_table("X21_reanalysis.md", "## 15.", "Recall difference at matched realized bytes (held-out curves, mean of seven signals)"))
+    parts.append(md_table("X34_frontier.md", "| stateful restricted to |", "Accuracy versus warm-up (X34): page-restarted against a stateful running mean limited by its time constant"))
     parts.append(md_table("X21_reanalysis.md", "## 16.", "Bytes at recall 0.95: page-restarted over stateful running mean per signal, with the signal-level interval"))
     parts.append(md_table("X21_reanalysis.md", "## 17.", "Paired cost of page-locality on the seismic data at a gain for about 64 counts, per station"))
+    parts.append(md_table("X26x33_report.md", "## Byte budget rho <= 2, 6 stations", "Seismic scoring sensitivity (X33a): planned auxiliary tolerance of 64 samples, segments without picks excluded"))
+    parts.append(md_table("X26x33b_report.md", "## Byte budget rho <= 2, 6 stations", "Seismic scoring sensitivity (X33b): 1 s tolerance, segments without picks excluded"))
     parts.append(md_table("X2_report_x31.md", "## Per-signal knob (LOGO): held-out recall at mean rho <= 2", "Hardware (integer) PACT against the floating-point model on the design signals (X31a), knob per signal"))
     parts.append(md_table("X30_batch_workload.md", "## hourly batches", "Catalog-driven batch queries on the seismic data: reads and energy (one page per analyst pick, hourly batches)"))
     # X28: the accelerator's RUNNING mode (page-restarted running mean in Q.16) against the float detector
