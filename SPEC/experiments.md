@@ -445,6 +445,13 @@
 - **(c) 비용:** Vivado post-route LUT / FF / DSP / BRAM, 50 MHz timing, 추가분을 따로 보고
 - 일정이 모자라면 (b)의 board를 빼고 sim까지로 쓰고, 그렇게 적는다
 
+### X28b. RUNNING threshold 정밀도 수정 (2026-11-30, X26 R2h 결과 뒤, 재검증 전에 고정)
+
+- **배경:** X28 (a)의 자연 지진 평가에서 R2h (scale을 정수로 내린 첫 정의)가 ρ ≤ 1 … 4 어느 예산도 못 맞춤. 원인: 20 Hz 지진 기록의 잡음이 약 1 count (page 평균 절대 편차 중앙값 1.05, 5 % 지점 0.44). 설계 signal은 80–3,000 count라 영향 없음
+- **바꾸는 것:** `02` 3.6의 tau[n] = (K · (Sd >> 8)) >> 16 (scale 소수 8 bit). 다른 정의와 CSR은 그대로
+- **다시 하는 것 (판정은 X28과 같음):** (a) X2 주 seed와 X26 1–9 Hz에서 R2h vs R2w (7-signal 평균 \|차이\| ≤ 0.01이면 "평가한 검출기를 구현"); 지진에서는 R2h와 R2w의 station 평균 차이를 보고. (b) golden test, accel tb, SoC 74 trial, board E3 + 74 trial 모두 100 %. (c) Vivado
+- **공개:** CHANGELOG와 supplement Table S1에 "결과를 본 뒤의 설계 수정"으로 적는다. PACT의 HW threshold (`tau_from_sum`, P03 ADAPTIVE와 공유)도 평균을 정수 count로 내리므로 잡음이 약 1 count인 data에서 거칠다는 점을 논문 한계에 적는다 (평가의 PACT는 floating point)
+
 ## 3. 일정 요약
 
 ```

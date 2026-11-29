@@ -2,6 +2,12 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v3: RUNNING threshold keeps 8 fraction bits of the scale (X28b) — 2026-11-30 (HJJ, branch `tmp`)
+
+- **왜:** X28 자연 지진 평가에서 첫 정의 (tau = (K · (Sd >> 16)) >> 8)가 어떤 byte 예산도 못 맞춤. 20 Hz 지진 기록은 잡음이 약 1 count라 정수로 내린 scale이 0 또는 1이 됨. 결과를 본 뒤의 설계 수정 (공개)
+- **무엇:** `02` 3.6 tau[n] = (K · (Sd >> 8)) >> 16. RTL R4 stage만 (16 × 24 bit 곱, DSP 1개 그대로), golden, vectors, tb. CSR / firmware 그대로
+- **PACT:** `tau_from_sum`도 평균을 정수 count로 내림 (P03 ADAPTIVE와 공유라 바꾸지 않음). 논문 한계에 적음; 평가의 PACT는 floating point
+
 ## v3: accelerator RUNNING mode (page-restarted running mean) — 2026-11-30 (HJJ, branch `tmp`, LJH 합의 전: Q28)
 
 - **왜:** 새 리뷰어 2명 (이력 모름)이 "board에서 검증한 datapath는 PACT를 구현하지만 논문의 결과는 page-restarted running mean이 같거나 낫다"를 가장 큰 약점으로 지적. 사용자 결정으로 HW에 추가

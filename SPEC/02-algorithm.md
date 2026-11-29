@@ -114,11 +114,12 @@ page마다 기저선 (running mean)과 scale (running mean absolute deviation)�
       Bm    = Bm + (((y[n] << F) - Bm) >> sb)         baseline update (sb = log2 Tb)
       d[n]  = y[n] - (Bm >> F)                        residual (|d| <= 65535)
       Sd    = Sd + (((|d[n]| << F) - Sd) >> ss)       scale update (ss = log2 Ts)
-      tau[n]= (K * (Sd >> F)) >> 8                    uint32 multiply (K <= 65535, Sd >> F <= 65535)
+      tau[n]= (K * (Sd >> 8)) >> 16                   40-bit multiply (K <= 65535, Sd >> 8 < 2^24): the scale keeps 8 fraction bits
       event rule (4.1) with d[n] in place of y and tau[n] in place of tau_j
 ```
 
 - 기호: F = 상태의 소수 bit 수, Sy = page의 y 합, m = page 평균 (floor), S1 = 평균에서의 절대 편차 합, Bm = 기저선 상태 (Q.16), Sd = scale 상태 (Q.16, 평균 절대 편차), sb / ss = 기저선 / scale 시간 상수의 log2 (0 … 15), K = Q8.8 knob, d[n] = 잔차, tau[n] = sample n의 threshold
+- **2026-11-30 수정 (X28b):** 처음 정의는 tau[n] = (K · (Sd >> 16)) >> 8 (scale을 정수 count로 내림)였다. 잡음이 약 1 count인 20 Hz 지진 기록 (page 평균 절대 편차 중앙값 1.05)에서 threshold가 0 근처로 뭉개져 어떤 knob도 byte 예산을 못 맞췄다. scale의 소수 8 bit를 남긴다 (DSP 1개, 16 × 24 bit)
 - 모든 `>>`는 arithmetic (floor). 중간값 ((y << F) − Bm), ((\|d\| << F) − Sd)는 34 bit signed로 계산한다 (overflow 없음). Bm은 int32, Sd는 uint32 범위 안에 머문다 (EMA는 입력과 시작값 사이에 있고 floor는 입력 쪽으로만 내림)
 - 순서는 평가의 R2w와 같다: 갱신 뒤 비교 (기저선과 scale이 현재 sample을 포함). R2w의 C = √(π/2)는 K에 넣는다 (3.4와 같은 변환: K = round_half_up(k · √(π/2) · 256)). R2w의 EPS는 없다 (Sd >> F = 0이면 tau = 0)
 - page마다 다시 시작하므로 답은 그 page와 앞 15 sample (filter history)에만 의존한다 (page-local). PAGE_SCOPED_EVENTS = 1에서만 정의한다

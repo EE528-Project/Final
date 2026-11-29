@@ -715,9 +715,9 @@ def s09(prs):
             ["Best estimator on natural seismic events", "No — STA/LTA 0.33 vs PACT 0.27"],
             ["One knob transfers to unseen signals", "No — held-out test failed (all detectors)"],
             ["Energy saved for any query length", "No — ≤ 5 % from 4 pages with BLE"],
-            ["Rules fixed before every result", "Two design changes after results (disclosed)"]]
-    note = ("Page-scoped events, the page buffer and the history read were added after early results; all three now run "
-            "bit-exact on the FPGA board.")
+            ["Rules fixed before every result", "Four design changes after results (disclosed)"]]
+    note = ("Page-scoped events, the page buffer, the history read and the running-mean mode came after early results; "
+            "all four run bit-exact on the FPGA board.")
     trh = 0.56
     y0, y1 = stack([trh * len(rows), text_h(note, CW, bold=True)])
     table(s, rows, LX, y0, CW, col_w=[5.9, CW - 5.9], row_h=trh)
