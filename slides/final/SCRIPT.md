@@ -2,7 +2,7 @@
 
 Each slide: **[HEAD]** read the navy key message (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 612 (about 4.4 min at 140 wpm; budget 4:40).
+Words on S02–S09: 623 (about 4.5 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Words on S02–S09: 612 (about 4.4 min at 140 wpm; budget 4:40).
 | S05 | 0:30 | 64 | 70 |
 | S05b | 0:30 | 73 | 70 |
 | S06 | 0:30 | 61 | 70 |
-| S07 | 0:30 | 64 | 70 |
+| S07 | 0:30 | 75 | 70 |
 | S08 | 0:40 | 87 | 93 |
 | S09 | 0:20 | 49 | 47 |
 
@@ -65,8 +65,8 @@ Words on S02–S09: 612 (about 4.4 min at 140 wpm; budget 4:40).
 
 ## S07 · Result 2: Accuracy on Par with Standard Detectors · 0:30
 
-- **[HEAD]** Exact, but is it accurate? Result two: With the same front-end and bytes, PACT is as accurate as tuned generic detectors; on ECG it matches Pan-Tompkins.
-- **[LOOK]** Left: red circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: ECG matches Pan-Tompkins.
+- **[HEAD]** Exact, but is it accurate? Result two: With the same front-end and bytes, PACT is as accurate as tuned generic detectors; on ECG its sensitivity matches Pan-Tompkins.
+- **[LOOK]** Left: red circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: on ECG, sensitivity matches Pan-Tompkins; beats split at page ends cost some precision.
 - **[POINT]** On par, not better; exactness is our claim.
 - **[NEXT]** click, then "Which window size? Result three, memory alignment:"
 

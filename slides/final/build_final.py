@@ -216,7 +216,7 @@ TALK = {
                 look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 80 percent, running mean at 20, OS-CFAR stays near 4; PACT is zero. Box: the new firmware closes events at each page end.",
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but is it accurate? Result two:",
-                look="Left: red circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: ECG matches Pan-Tompkins.",
+                look="Left: red circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: on ECG, sensitivity matches Pan-Tompkins; beats split at page ends cost some precision.",
                 point="On par, not better; exactness is our claim."),
     "S08": dict(say="aligned and read once, energy is flat in window size; misalignment adds a page, and three passes pay only within the page register.", time="0:40", link="Which window size? Result three, memory alignment:",
                 look="X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Black, aligned and read once, stays flat; red, misaligned, grows; blue, three passes, jumps past the register.",
@@ -409,7 +409,7 @@ def s06(prs):
 
 def per_signal_rows():
     """X2 shared-knob byte-budget table: PACT and the best other detector per signal (+ mean)."""
-    txt = (RES / "X2_report.md").read_text()
+    txt = (RES / "X2_report_paged.md").read_text()      # page-scoped events (presented detector)
     head = "## Shared knob, byte budget (every other signal rho <= 2): held-out recall"
     seg = txt[txt.index(head):].split("\n## ")[0]
     rows, names = {}, None
@@ -432,10 +432,10 @@ def per_signal_rows():
 
 def s07(prs):
     s = frame(prs, 7, "Result 2: Accuracy on Par with Standard Detectors",
-              "With the same front-end and bytes, PACT is as accurate as tuned generic detectors; on ECG it matches Pan-Tompkins.")
+              "With the same front-end and bytes, PACT is as accurate as tuned generic detectors; on ECG its sensitivity matches Pan-Tompkins.")
     pic(s, RES / "fig_X2_parity.png", 0.2, 1.85, w=8.3)
     table(s, per_signal_rows(), 8.7, 1.85, 4.45, col_w=[1.9, 1.05, 1.5], size=20, row_h=0.42, bold_rows=(8,))
-    text(s, 8.7, 5.7, 4.5, 1.15, ["ECG vs Pan-Tompkins [4]:", "Se 99.69 / 99.37 %", "+P 99.34 / 99.70 %"], size=20)
+    text(s, 8.7, 5.7, 4.5, 1.15, ["ECG vs Pan-Tompkins [4]:", "Se 99.70 / 99.37 %", "+P 98.67 / 99.70 %"], size=20)
     script(s, "S07")
 
 

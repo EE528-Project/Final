@@ -38,7 +38,7 @@ X2_NAMES = {"fixed (query-start cal.)": "Fixed threshold", "running mean/dev": "
 
 
 def x2(head):
-    txt = (RES / "X2_report.md").read_text()
+    txt = (RES / "X2_report_paged.md").read_text()      # page-scoped events (presented detector)
     seg = txt[txt.index(head):].split("\n## ")[0]
     out = {}
     for line in seg.splitlines():

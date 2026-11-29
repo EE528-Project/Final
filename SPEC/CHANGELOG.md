@@ -2,6 +2,11 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X16 / X17 결과 반영 — 2026-11-29 (HJJ, branch `tmp`)
+
+- X16 (signal별 domain 검출기): home signal에서 PACT를 넘지 못함 (`results/X16_summary.md`), 미리 정한 보고 기준 (0.05 이상) 해당 없음
+- X17 (page 단위 event로 재측정): PACT shared-knob recall 0.874 그대로 (|Δ| = 0 ≤ 0.01 → "영향 없음" 한 줄). MIT-BIH: 민감도 그대로, 양성 예측도 99.34 → 98.67 % (k = 2.5), 99.86 → 99.43 % (k = 4): page 경계의 심박이 둘로 나뉨. 발표하는 검출기의 규칙이므로 논문 / slide의 ECG 숫자를 X17 값으로 바꿨다. 점검 C3의 기준 파일도 `X2_report_paged.md`, `X5_report_paged.md`로
+
 ## v3: page buffer (`PAGE_BUFFER`, one flash read per page) — 2026-11-29 (HJJ, branch `tmp`, gate D1 = A, LJH 합의 전: Q26)
 
 - **무엇:** accelerator에 page buffer (1,024 × 32 bit, 1 RAMB36). stream (DMA)에서 받은 word는 늘 buffer에도 쓴다. 새 CTRL 명령 `REPLAY_STATS` (bit 5), `REPLAY_DETECT` (bit 6): 같은 pass를 buffer에서 1 word / clock으로. 공통 상수 `PAGE_BUFFER`, `ACCEL_CTRL_REPLAY_*` 추가. I2 문서 갱신. firmware: page의 첫 pass만 DMA, 나머지는 REPLAY (FIXED는 그대로)

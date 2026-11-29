@@ -64,10 +64,10 @@ def expected_numbers():
     f = e[(e.q == 1) & (e.radio == "local")].set_index("method").flash_uJ
     gl = e[(e.q == 1) & (e.radio == "local") & (e.method == "PL1")].g_vs_best_exact.iloc[0]
     gb = e[(e.q == 1) & (e.radio == "BLE") & (e.method == "PL1")].g_vs_best_exact.iloc[0]
-    x2 = (RES / "X2_report.md").read_text()
+    x2 = (RES / "X2_report_paged.md").read_text()          # page-scoped events (X17); shared-knob values unchanged
     pact_shared = re.search(r"Shared knob, byte budget.*?\| PACT \|.*?\| ([0-9.]+) \|\n", x2, re.S).group(1)
     run_shared = re.search(r"Shared knob, byte budget.*?\| running mean/dev \|.*?\| ([0-9.]+) \|\n", x2, re.S).group(1)
-    x5 = (RES / "X5_report.md").read_text()
+    x5 = (RES / "X5_report_paged.md").read_text()          # presented detector: page-scoped events (X17)
     pt = re.search(r"\| B \(PT on node\) \| - \| ([0-9.]+) \| ([0-9.]+) \|", x5).groups()
     pk = re.search(r"\| PACT only \| 2.5 \| ([0-9.]+) \| ([0-9.]+) \|", x5).groups()
     ab = pd.read_csv(RES / "X14_ablate.csv")
