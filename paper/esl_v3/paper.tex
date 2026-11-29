@@ -38,7 +38,7 @@ Sensor nodes, in-storage processing, NAND flash, event detection, embedded hardw
 
 For a stateful detector (running mean, STA/LTA, sliding-window CFAR) it does. Reading only the queried page, a running mean disagrees with the whole-log answer on 19.9\,\% of pages and STA/LTA on 80.4\,\% (Section~\ref{sec:eval}). Exact answers require $L$ warm-up pages. Storing the detector state with each page does not remove the problem: the state is a statistic of the filter output, so it is invalid once the host re-tasks the node with a new filter or template.
 
-This letter makes three contributions: (i) a read model, $q+L+M+H$, for exact range queries over an on-node archive; (ii) a page-local detector on the NAND read path that sets $L=M=0$, implemented on an FPGA SoC and bit-exact with its reference model; (iii) an evaluation of exactness, accuracy, core work and energy, including where the benefit ends. Table~\ref{tab:prior} positions the work; sampling-based verification of outsourced computation~\cite{du2004} relies on the same independence of inputs that page-locality provides.
+This letter makes three contributions: (i) a read model, $q+L+M+H$, for exact range queries over an on-node archive; (ii) a page-local detector on the NAND read path that sets $L=M=0$, implemented on an FPGA SoC and bit-exact with its reference model; (iii) an evaluation of exactness, accuracy, core work and energy, including where the benefit ends. Computational storage already filters data on the flash read path: Biscuit and YourSQL stream pages through a hardware pattern matcher on each flash channel~\cite{biscuit,yoursql}, and TS-CSD runs an autoencoder anomaly detector inside an SSD behind a time-range query interface~\cite{tscsd}; these target data-centre drives with stateless predicates or trained models. On sensor nodes, embedded time-series stores answer time-range queries from per-page summaries computed at write time, so they support only queries planned before recording~\cite{sbits,embeddb}, and always-on detector circuits~\cite{tekeste} see the live stream, where history is always present. Table~\ref{tab:prior} positions the work.
 
 \begin{table}[t]
 \caption{Prior Work and This Letter}
@@ -48,16 +48,18 @@ This letter makes three contributions: (i) a read model, $q+L+M+H$, for exact ra
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Work & On-node & Time-range & Event detec- & Filter chosen & Exact from \\
-     & archive & query      & tion on read & after record  & any page \\
+Work & Node    & Range & Detect  & Filter & Exact \\
+     & archive & query & on read & later  & any page \\
 \midrule
 TSAR~\cite{tsar}         & \y & \y & -- & -- & -- \\
 Capsule~\cite{capsule}   & \y & \y & -- & -- & -- \\
 StonesDB~\cite{stonesdb} & \y & \y & \y & -- & -- \\
 Volcano~\cite{volcano}   & \y & \y & -- & -- & -- \\
-iSSD~\cite{issd}         & -- & -- & \y & \y & -- \\
+Emb. TS DB~\cite{sbits,embeddb} & \y & \y & -- & -- & -- \\
+Comp. SSD~\cite{issd,biscuit} & -- & -- & \y & \y & -- \\
 \textbf{This letter}     & \y & \y & \y & \y & \y \\
 \bottomrule
+\multicolumn{6}{@{}p{0.95\columnwidth}@{}}{\scriptsize Node archive: raw data stay in node flash. Filter later: the detection filter can be chosen after recording. Exact any page: the answer for any page equals the whole-log answer for a detector with a data-dependent threshold.}
 \end{tabular}
 \end{table}
 
@@ -163,14 +165,19 @@ The buffered accelerator has been verified in simulation, not yet on the board; 
 \section{Conclusion}
 A detector whose output for each flash page depends on that page alone answers any range of an on-node archive exactly with no warm-up reads, even after the host changes the filter. Implemented with one flash read per page, it leaves the core 3.0\,k cycles per page instead of 364\,k in firmware, and the read model $q+L+M+H$ shows where it saves energy: for short queries, up to 56\,\% of query energy, and not for long scans.
 
-\begin{thebibliography}{12}
+\begin{thebibliography}{18}
 \bibitem{tsar} P.~Desnoyers, D.~Ganesan, and P.~Shenoy, ``TSAR: A two tier sensor storage architecture using interval skip graphs,'' in \emph{Proc. ACM SenSys}, 2005.
 \bibitem{stonesdb} Y.~Diao, D.~Ganesan, G.~Mathur, and P.~Shenoy, ``Rethinking data management for storage-centric sensor networks,'' in \emph{Proc. CIDR}, 2007.
 \bibitem{capsule} G.~Mathur, P.~Desnoyers, P.~Chukiu, D.~Ganesan, and P.~Shenoy, ``Ultra-low power data storage for sensor networks,'' \emph{ACM Trans. Sensor Netw.}, vol.~5, no.~4, 2009.
 \bibitem{volcano} G.~Werner-Allen, K.~Lorincz, J.~Johnson, J.~Lees, and M.~Welsh, ``Fidelity and yield in a volcano monitoring sensor network,'' in \emph{Proc. USENIX OSDI}, 2006.
 \bibitem{microhash} D.~Zeinalipour-Yazti, S.~Lin, V.~Kalogeraki, D.~Gunopulos, and W.~A.~Najjar, ``MicroHash: An efficient index structure for flash-based sensor devices,'' in \emph{Proc. USENIX FAST}, 2005.
 \bibitem{presto} M.~Li, D.~Ganesan, and P.~Shenoy, ``PRESTO: Feedback-driven data management in sensor networks,'' in \emph{Proc. USENIX NSDI}, 2006.
-\bibitem{du2004} W.~Du, J.~Jia, M.~Mangal, and M.~Murugesan, ``Uncheatable grid computing,'' in \emph{Proc. IEEE ICDCS}, 2004, doi: 10.1109/ICDCS.2004.1281562.
+\bibitem{biscuit} B.~Gu \emph{et~al.}, ``Biscuit: A framework for near-data processing of big data workloads,'' in \emph{Proc. ACM/IEEE ISCA}, 2016, pp. 153--165.
+\bibitem{yoursql} I.~Jo \emph{et~al.}, ``YourSQL: A high-performance database system leveraging in-storage computing,'' \emph{Proc. VLDB Endow.}, vol.~9, no.~12, pp. 924--935, 2016.
+\bibitem{tscsd} K.~Zhang, T.~Wang, and Z.~Shao, ``Optimizing AI-based timeseries anomaly detection with in-storage computing,'' in \emph{Proc. IEEE NVMSA}, 2025, pp. 69--74.
+\bibitem{sbits} S.~Fazackerley, N.~Ould-Khessal, and R.~Lawrence, ``Efficient flash indexing for time series data on memory-constrained embedded sensor devices,'' in \emph{Proc. SENSORNETS}, 2021, pp. 92--99.
+\bibitem{embeddb} J.~Schoenit, S.~Akins, and R.~Lawrence, ``EmbedDB: A high-performance time series database for embedded systems,'' in \emph{Proc. ICEIS}, 2024, pp. 240--249.
+\bibitem{tekeste} T.~Tekeste \emph{et~al.}, ``A nanowatt real-time cardiac autonomic neuropathy detector,'' \emph{IEEE Trans. Biomed. Circuits Syst.}, vol.~12, no.~4, pp. 739--750, 2018.
 \bibitem{issd} S.~Cho, C.~Park, H.~Oh, S.~Kim, Y.~Yi, and G.~R.~Ganger, ``Active disk meets flash: A case for intelligent SSDs,'' in \emph{Proc. ACM ICS}, 2013.
 \bibitem{pt} J.~Pan and W.~J.~Tompkins, ``A real-time QRS detection algorithm,'' \emph{IEEE Trans. Biomed. Eng.}, vol.~BME-32, no.~3, pp. 230--236, 1985.
 \bibitem{mitbih} G.~B.~Moody and R.~G.~Mark, ``The impact of the MIT-BIH arrhythmia database,'' \emph{IEEE Eng. Med. Biol. Mag.}, vol.~20, no.~3, pp. 45--50, 2001.
