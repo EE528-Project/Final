@@ -29,6 +29,8 @@ GROUPS = [
         ("PAGE_BUFFER",        1,          "dec", "1: accelerator keeps the last DMA-fed page; later passes replay it (one flash read per page, v3)"),
         ("PAGE_SCOPED_EVENTS", 1,          "dec", "1: an open event is closed at every page end (v3); 0: carried to the next page (v2.1)"),
         ("K_FRAC_BITS",        8,          "dec", "K is Q8.8"),
+        ("RM_FRAC_BITS",       16,         "dec", "RUNNING: baseline and scale state in Q.16 (02-algorithm 3.6, v3)"),
+        ("RM_SHIFT_MAX",       15,         "dec", "RUNNING: largest time-constant shift (sb, ss)"),
         ("EVENT_BYTES",        8,          "dec", "event record (pos u32, peak i32)"),
         ("FILTER_DELAY",       15,         "dec", "pulse start -> filter peak (NTAPS - 1)"),
         ("MATCH_TOL",          8,          "dec", "position tolerance in evaluation"),
@@ -81,6 +83,7 @@ GROUPS = [
         ("MODE_FIXED",         0, "dec", ""),
         ("MODE_ADAPTIVE",      1, "dec", ""),
         ("MODE_ROBUST",        2, "dec", "V9 (02-algorithm 3.5)"),
+        ("MODE_RUNNING",       3, "dec", "v3 page-restarted running mean (02-algorithm 3.6); DETECT tau field = sb | ss << 8"),
         ("DETECT_PAYLOAD_BYTES", 12, "dec", ""),
         ("DETECT_FLAG_HISTORY", 0x80, "hex", "mode byte bit 7: start the filter from the 15 samples before start_page (exact one-page answers, v3)"),
         ("END_PAYLOAD_BYTES",  20, "dec", ""),
@@ -99,6 +102,13 @@ GROUPS = [
         ("ACCEL_EV_PEAK",      0x18, "hex", "R: FIFO head peak"),
         ("ACCEL_DROP",         0x1C, "hex", "R: dropped since RESET"),
         ("ACCEL_NSAMP",        0x20, "hex", "R: committed sample count"),
+        ("ACCEL_RM_CTL",       0x24, "hex", "R/W: RUNNING control: bit0 EN, bits[7:4] sb, bits[11:8] ss (RESET 0, v3)"),
+        ("ACCEL_RM_K",         0x28, "hex", "R/W: RUNNING K, Q8.8 (RESET 0, v3)"),
+        ("ACCEL_RM_B0",        0x2C, "hex", "R/W: RUNNING baseline state at ARM, int32 Q.16 (RESET 0, v3)"),
+        ("ACCEL_RM_S0",        0x30, "hex", "R/W: RUNNING scale state at ARM, uint32 Q.16 (RESET 0, v3)"),
+        ("ACCEL_RM_EN",        0x1,  "hex", "RM_CTL bit0"),
+        ("ACCEL_RM_SB_LSB",    4,    "dec", "RM_CTL sb field LSB (4 bits)"),
+        ("ACCEL_RM_SS_LSB",    8,    "dec", "RM_CTL ss field LSB (4 bits)"),
         ("ACCEL_COEF0",        0x40, "hex", "R/W: COEF[i] at 0x40 + 4i"),
         ("ACCEL_BSUM0",        0x80, "hex", "R: BSUM[b] at 0x80 + 4b, b = 0..15"),
         ("ACCEL_LSUM0",        0xC0, "hex", "R: LSUM[c] at 0xC0 + 4c, c = 0..4"),
@@ -148,6 +158,8 @@ assert ACCEL_LOC_IDX >= ACCEL_LSUM0 + 4 * V9_NCAND               # noqa: F821
 assert ACCEL_LOC_SEL < (1 << WIDTH_M2)                           # noqa: F821
 assert ACCEL_HIST0 > ACCEL_LOC_SEL and ACCEL_HIST0 + 4 * ACCEL_HIST_WORDS <= (1 << WIDTH_M2)   # noqa: F821
 assert 2 * ACCEL_HIST_WORDS >= NTAPS - 1                         # noqa: F821
+assert ACCEL_NSAMP < ACCEL_RM_CTL < ACCEL_RM_K < ACCEL_RM_B0 < ACCEL_RM_S0 < ACCEL_COEF0   # noqa: F821
+assert RM_SHIFT_MAX < (1 << (ACCEL_RM_SS_LSB - ACCEL_RM_SB_LSB)) and RM_FRAC_BITS > PAGE_SAMPLES_LOG2   # noqa: F821
 
 ROOT = Path(__file__).resolve().parents[2]
 RTL_DIR = ROOT / "hw/EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src"

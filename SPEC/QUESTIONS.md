@@ -346,3 +346,10 @@
 - 배경: 논문의 주장 "page 하나만 읽어도 전체 log와 같은 답"은 page 앞 15 sample (read model의 H)이 있어야 성립한다. 지금까지 RTL은 요청 시작에서 filter history를 0으로 두어, page j 하나만 요청하면 history 없는 답이 나왔다 (X6b: 17.8 % page가 다름). 13,318 / 13,318 일치 (X19)는 기준 model에서 확인한 것이었다
 - 바꾼 것 (tmp): `ACCEL_HIST[0..7]` CSR (0xE0–0xFC, RESET 0, BUSY 중 쓰기 무시), DETECT mode byte bit 7 = `DETECT_FLAG_HISTORY` (flag 없으면 동작 그대로), firmware `hw_read_history` / `hw_set_history`, SW 경로 (`sw_carry`로 history 칸), golden `history=True`, 새 test (host 63 PASS), SoC program `hw/sw/page_agree.c` (8 page: HW / SW 한 page + history = 전체 요청 8 / 8, history 없으면 4 / 7 다름). accel tb 56 / 56, DMAC tb 22 / 22, SoC 전체 PASS
 - 내 안: main에 넣는다 (기존 요청과 호환, LUT 소폭 증가). 지환님 확인 필요: CSR 주소 배치와 flag 위치
+
+## Q28. accelerator에 RUNNING mode (page-restarted running mean)를 넣을까? (2026-11-30, HJJ, P1/P3/P5, branch `tmp`)
+
+- 배경: 새 리뷰어 2명이 "board에서 검증한 datapath가 PACT를 구현하지만, 논문의 결과는 더 단순한 page-restarted running mean이 같거나 낫다"고 지적. 사용자가 HW에 추가하기로 결정
+- 바꾼 것 (tmp): `02` 3.6 (정의), I1 mode 3 (tau 칸 = sb | ss << 8), I2 `RM_CTL` / `RM_K` / `RM_B0` / `RM_S0` (0x24–0x30, RESET 0), RTL 3 stage 추가 (DONE latency 4 → 7, 한도 32 안), firmware `hw_detect_page` RUNNING 경로 (통계는 BSUM / LSUM / LOC table 재사용). SW_ISP는 RUNNING을 받지 않는다 (BAD_PARAM)
+- 내 안: main에 넣는다 (다른 mode는 RESET이 RM_CTL = 0으로 만들어 그대로). 지환님 확인 필요: CSR 주소, tau 칸 재사용
+- 결정: (LJH 확인 후)

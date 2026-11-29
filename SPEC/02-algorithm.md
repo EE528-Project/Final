@@ -41,6 +41,7 @@
 | `FIXED` (0) | τ (int32) | τ_j = τ, 모든 j |
 | `ADAPTIVE` (1) | K (uint16) | τ_j = `tau_from_sum(SUM_j, K)` |
 | `ROBUST` (2) | K (uint16) | τ_j = `tau_from_sum(S_c*, K)`, 비교는 d[n] (3.5). V9 (Q10, Q13) |
+| `RUNNING` (3) | K (uint16), sb, ss | sample마다 τ[n], 비교는 d[n] (3.6). v3, 2026-11-30, Q28 |
 
 ### 3.2 Page 통계
 
@@ -98,6 +99,31 @@ page마다 잡음의 위치 (기저선)를 후보 5개 중 잔차가 가장 작�
 - 범위: 2절의 \|acc\| ≤ 32767 · 32768에서 \|y\| ≤ 32767 (1절의 32768은 느슨한 상한) → \|M\|, \|L\| ≤ 32767 → \|d\| ≤ 65534 → S_c ≤ 2048 · 65534 < 2^27
 - 후보 규칙은 Firmware와 Golden에만 있다. Accel은 table을 받아 합과 비교만 하므로 후보를 바꿔도 RTL은 그대로다
 
+### 3.6 RUNNING (v3): page-restarted running mean
+
+page마다 기저선 (running mean)과 scale (running mean absolute deviation)을 page 전체 통계에서 다시 시작해 sample마다 갱신하고, 잔차 d[n]을 sample마다의 τ[n]과 비교한다. 평가의 page-restarted running mean (`host/exp2/dets.py` `d2_running_pageinit`, 논문의 R2w)을 고정소수점으로 옮긴 것이다. 통계 계산은 Firmware (I2 `BSUM`, `LSUM`, `LOC_*`를 그대로 씀), 갱신과 비교는 Accel (I2 `RM_*`).
+
+```
+  F       = RM_FRAC_BITS = 16                         state fraction bits
+  Sy      = sum_{b} B[b]  (= sum_{n in P(j)} y[n])    int32, B from 3.5 (|Sy| <= 2048 * 32767 < 2^26)
+  m       = Sy >> 11                                  page mean, floor
+  S1      = sum_{n in P(j)} | y[n] - m |              uint32 (< 2^27): LSUM[1] with L_1[b] = m for all b
+  Bm      = Sy << (F - 11)                            baseline state at the page start (int32, Q.16)
+  Sd      = S1 << (F - 11)                            scale state at the page start (uint32, Q.16)
+  for n in P(j), in order:
+      Bm    = Bm + (((y[n] << F) - Bm) >> sb)         baseline update (sb = log2 Tb)
+      d[n]  = y[n] - (Bm >> F)                        residual (|d| <= 65535)
+      Sd    = Sd + (((|d[n]| << F) - Sd) >> ss)       scale update (ss = log2 Ts)
+      tau[n]= (K * (Sd >> F)) >> 8                    uint32 multiply (K <= 65535, Sd >> F <= 65535)
+      event rule (4.1) with d[n] in place of y and tau[n] in place of tau_j
+```
+
+- 기호: F = 상태의 소수 bit 수, Sy = page의 y 합, m = page 평균 (floor), S1 = 평균에서의 절대 편차 합, Bm = 기저선 상태 (Q.16), Sd = scale 상태 (Q.16, 평균 절대 편차), sb / ss = 기저선 / scale 시간 상수의 log2 (0 … 15), K = Q8.8 knob, d[n] = 잔차, tau[n] = sample n의 threshold
+- 모든 `>>`는 arithmetic (floor). 중간값 ((y << F) − Bm), ((\|d\| << F) − Sd)는 34 bit signed로 계산한다 (overflow 없음). Bm은 int32, Sd는 uint32 범위 안에 머문다 (EMA는 입력과 시작값 사이에 있고 floor는 입력 쪽으로만 내림)
+- 순서는 평가의 R2w와 같다: 갱신 뒤 비교 (기저선과 scale이 현재 sample을 포함). R2w의 C = √(π/2)는 K에 넣는다 (3.4와 같은 변환: K = round_half_up(k · √(π/2) · 256)). R2w의 EPS는 없다 (Sd >> F = 0이면 tau = 0)
+- page마다 다시 시작하므로 답은 그 page와 앞 15 sample (filter history)에만 의존한다 (page-local). PAGE_SCOPED_EVENTS = 1에서만 정의한다
+- 요청: DETECT의 tau 칸 = sb | (ss << 8) (I1 3), K 칸 = K
+
 ## 4. Event
 
 ### 4.1 정의
@@ -145,6 +171,8 @@ page마다 잡음의 위치 (기저선)를 후보 5개 중 잔차가 가장 작�
       elif mode == ROBUST:
           B, L_0 .. L_4, S_0 .. S_4 over P(j) (3.5)   # same y, from hist at start of page j
           c = smallest c with min S ; L = L_c ; tau = tau_from_sum(S_c, K)
+      elif mode == RUNNING:
+          Sy, m, S1 over P(j) ; Bm, Sd at the page start (3.6)   # same y; d[n], tau[n] per sample below
       else:
           tau = TAU
       events_j = []

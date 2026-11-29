@@ -21,6 +21,10 @@
 | 0x18 | `EV_PEAK` | R | FIFO 맨 앞 event의 peak (EVCNT = 0이면 0) |
 | 0x1C | `DROP` | R | RESET 이후 버린 event 수 |
 | 0x20 | `NSAMP` | R | 확정된 sample 수 = 다음 확정 sample의 n (debug) |
+| 0x24 | `RM_CTL` | R/W | **v3 RUNNING (2026-11-30, Q28).** bit0 `EN`, bits[7:4] sb, bits[11:8] ss (`02` 3.6). EN = 1이면 DETECT가 d[n]과 τ[n]을 RUNNING으로 만든다 (LOC_SEL, TAU 대신). RESET이 0으로. BUSY 중 쓰기 무시 |
+| 0x28 | `RM_K` | R/W | v3. RUNNING K (bits[15:0], Q8.8). RESET 0. BUSY 중 쓰기 무시 |
+| 0x2C | `RM_B0` | R/W | v3. ARM 때 기저선 상태 Bm에 넣는 값 (int32, Q.16). RESET 0. BUSY 중 쓰기 무시 |
+| 0x30 | `RM_S0` | R/W | v3. ARM 때 scale 상태 Sd에 넣는 값 (uint32, Q.16). RESET 0. BUSY 중 쓰기 무시 |
 | 0x40 + 4i | `COEF[i]`, i = 0..15 | R/W | bits[15:0] = h[i] (int16). 읽으면 sign-extend. BUSY 중 쓰기 무시 |
 | 0x80 + 4b | `BSUM[b]`, b = 0..15 | R | 마지막으로 끝난 pass의 block 합 B[b] (int32, `02` 3.5). ARM에서 0, block의 마지막 word에서 씀 |
 | 0xC0 + 4c | `LSUM[c]`, c = 0..4 | R | 마지막으로 끝난 pass의 S_c = Σ\|y − L_c[b]\| (uint32). `LSUM[0]` = `SUM` (L_0 = 0) |
@@ -39,7 +43,7 @@ reset 값: 모두 0 (LOC table 포함).
 
 | bit | 이름 | 동작 |
 |---|---|---|
-| 0 | `RESET` | 언제든. BUSY 중이면 pass 중단. 확정 상태 (filter 15 sample, open event, NSAMP), FIFO, DROP, SUM, DONE, BUSY, `BSUM`, `LSUM`, `LOC_IDX`, `LOC_SEL`을 0으로. **TAU, COEF, LOC table은 유지** |
+| 0 | `RESET` | 언제든. BUSY 중이면 pass 중단. 확정 상태 (filter 15 sample, open event, NSAMP), FIFO, DROP, SUM, DONE, BUSY, `BSUM`, `LSUM`, `LOC_IDX`, `LOC_SEL`, `RM_*` (v3)을 0으로. **TAU, COEF, LOC table은 유지** |
 | 1 | `ARM_STATS` | BUSY면 무시. pass 1 시작 (3절) |
 | 2 | `ARM_DETECT` | BUSY이거나 **EVCNT ≠ 0이면 무시.** pass 2 시작 (3절) |
 | 3 | `FLUSH` | BUSY이거나 **EVCNT ≠ 0이면 무시.** open event가 있으면 FIFO에 넣고 닫는다 (FIFO가 비어 있으므로 버려지지 않는다) |
@@ -57,8 +61,10 @@ reset 값: 모두 0 (LOC table 포함).
                  every pass (02-algorithm 3.5, b = block of n in the pass):
                               BSUM[b] = sum of y over block b
                               LSUM[c] += |y[n] - L_c[b]|, c = 1..4 (L from the LOC table)
+                 every pass (v3): Bm <- RM_B0, Sd <- RM_S0 at ARM; if RM_CTL.EN, Bm, Sd per 02-algorithm 3.6
                  DETECT only: d[n] = y[n] - L_LOC_SEL[b]  (LOC_SEL = 0: d = y),
-                              compare d with TAU, event open/update/close (peak = d),
+                              RM_CTL.EN = 1 (v3): d[n], tau[n] per 02-algorithm 3.6,
+                              compare d with TAU (EN: tau[n]), event open/update/close (peak = d),
                               closed_count += 1 for each closed event;
                               if closed_count <= 64: push to FIFO
                               else: DROP++ (event lost)
@@ -71,7 +77,7 @@ reset 값: 모두 0 (LOC table 포함).
 ```
 
 - **처리량:** 매 clock word 하나 (2 sample)를 받을 수 있어야 한다 (I5에 멈춤 신호 없음). word 사이에 빈 clock이 있어도 된다 (I5 2절)
-- **latency:** 마지막 word를 받은 뒤 32 cycle 안에 DONE
+- **latency:** 마지막 word를 받은 뒤 32 cycle 안에 DONE (v3 RUNNING의 3 stage를 넣어 7 cycle)
 - BUSY가 아닐 때 I5로 들어온 word는 무시
 - event pos는 NSAMP 기준의 전체 n (요청 시작부터)
 - TAU, LOC table, LOC_SEL은 ARM 시점의 값을 pass 끝까지 쓴다 (BUSY 중 쓰기 무시)
@@ -88,6 +94,10 @@ reset 값: 모두 0 (LOC table 포함).
   [ROBUST]   CTRL = ARM_STATS ; start DMA ; wait DMA idle ; wait STATUS.DONE
   [ROBUST]   read LSUM[0..4] ; c* = smallest c with min LSUM
   [ROBUST]   tau = tau_from_sum(LSUM[c*], K) ; LOC_SEL = c*
+  [RUNNING]  CTRL = ARM_STATS ; start DMA ; wait ; read BSUM[0..15] ; Sy, m (02-algorithm 3.6)
+  [RUNNING]  LOC_IDX = 0 ; LOC_DATA x 16 = m (L_1)
+  [RUNNING]  CTRL = REPLAY_STATS ; wait ; S1 = LSUM[1]
+  [RUNNING]  RM_B0 = Sy << 5 ; RM_S0 = S1 << 5 ; RM_K = K ; RM_CTL = EN | sb << 4 | ss << 8
   [FIXED]    tau = TAU from request
   TAU = tau                                   (every page, all modes)
   CTRL = ARM_DETECT ; start DMA ; wait DMA idle ; wait STATUS.DONE

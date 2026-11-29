@@ -437,6 +437,14 @@
 - **미리 정한 검정 (원래 1.2절, 보고 안 했던 것):** per-signal knob의 recall ≥ 0.95 운영점에서 group 단위 log byte 비 (baseline / PACT) Wilcoxon, 6 baseline에 Holm. 함께: signal을 단위로 한 구간 (7 signal의 signal 평균 차이를 signal 단위로 bootstrap), 예산별 (ρ ≤ 1 … 4) page-locality 비용 (X22 곡선)
 - **판정:** 없음 (보고만). 논문의 정확도 문장은 이 값들을 조건과 함께 쓴다
 
+### X28. 하드웨어 RUNNING mode (2026-11-30, 결과 전에 고정)
+
+- **배경:** 새 리뷰어 2명: datapath가 구현한 PACT는 평가가 추천하는 estimator가 아니다 (page-restarted running mean이 같거나 낫다). 사용자 결정: HW에 page-restarted running mean mode (`02` 3.6)를 넣는다
+- **(a) 정확도:** `02` 3.6의 정수 판 (R2h, K = round(k·√(π/2)·256))을 X2 주 seed (variant `x28`, 7 signal, PACT / R2w와 같은 run)와 X26 Ridgecrest 1–9 Hz (6 station)에서 평가. 보고: held-out recall at ρ ≤ 2 (knob per signal / shared), R2w와의 짝 차이. **판정:** 7-signal 평균 |R2h − R2w| ≤ 0.01이면 "HW mode가 평가한 검출기를 구현한다"고 쓴다. 아니면 R2h 값을 그대로 쓰고 차이를 적는다
+- **(b) bit-exact:** golden `detect_slow` = `detect_fast` (host test); accel tb (RUNNING 항목); SoC sim에서 HW RUNNING 요청 = golden (평가 trial 일부); board에서 HW RUNNING 요청 = golden, 한 page + history = 전체 요청 (X25와 같은 trial). **판정:** 모두 100 %
+- **(c) 비용:** Vivado post-route LUT / FF / DSP / BRAM, 50 MHz timing, 추가분을 따로 보고
+- 일정이 모자라면 (b)의 board를 빼고 sim까지로 쓰고, 그렇게 적는다
+
 ## 3. 일정 요약
 
 ```

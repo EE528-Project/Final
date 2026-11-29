@@ -19,6 +19,8 @@
 #define ISP_PAGE_BUFFER              1  /* 1: accelerator keeps the last DMA-fed page; later passes replay it (one flash read per page, v3) */
 #define ISP_PAGE_SCOPED_EVENTS       1  /* 1: an open event is closed at every page end (v3); 0: carried to the next page (v2.1) */
 #define ISP_K_FRAC_BITS              8  /* K is Q8.8 */
+#define ISP_RM_FRAC_BITS             16  /* RUNNING: baseline and scale state in Q.16 (02-algorithm 3.6, v3) */
+#define ISP_RM_SHIFT_MAX             15  /* RUNNING: largest time-constant shift (sb, ss) */
 #define ISP_EVENT_BYTES              8  /* event record (pos u32, peak i32) */
 #define ISP_FILTER_DELAY             15  /* pulse start -> filter peak (NTAPS - 1) */
 #define ISP_MATCH_TOL                8  /* position tolerance in evaluation */
@@ -71,6 +73,7 @@
 #define ISP_MODE_FIXED               0
 #define ISP_MODE_ADAPTIVE            1
 #define ISP_MODE_ROBUST              2  /* V9 (02-algorithm 3.5) */
+#define ISP_MODE_RUNNING             3  /* v3 page-restarted running mean (02-algorithm 3.6); DETECT tau field = sb | ss << 8 */
 #define ISP_DETECT_PAYLOAD_BYTES     12
 #define ISP_DETECT_FLAG_HISTORY      0x00000080u  /* mode byte bit 7: start the filter from the 15 samples before start_page (exact one-page answers, v3) */
 #define ISP_END_PAYLOAD_BYTES        20
@@ -89,6 +92,13 @@
 #define ISP_ACCEL_EV_PEAK            0x00000018u  /* R: FIFO head peak */
 #define ISP_ACCEL_DROP               0x0000001Cu  /* R: dropped since RESET */
 #define ISP_ACCEL_NSAMP              0x00000020u  /* R: committed sample count */
+#define ISP_ACCEL_RM_CTL             0x00000024u  /* R/W: RUNNING control: bit0 EN, bits[7:4] sb, bits[11:8] ss (RESET 0, v3) */
+#define ISP_ACCEL_RM_K               0x00000028u  /* R/W: RUNNING K, Q8.8 (RESET 0, v3) */
+#define ISP_ACCEL_RM_B0              0x0000002Cu  /* R/W: RUNNING baseline state at ARM, int32 Q.16 (RESET 0, v3) */
+#define ISP_ACCEL_RM_S0              0x00000030u  /* R/W: RUNNING scale state at ARM, uint32 Q.16 (RESET 0, v3) */
+#define ISP_ACCEL_RM_EN              0x00000001u  /* RM_CTL bit0 */
+#define ISP_ACCEL_RM_SB_LSB          4  /* RM_CTL sb field LSB (4 bits) */
+#define ISP_ACCEL_RM_SS_LSB          8  /* RM_CTL ss field LSB (4 bits) */
 #define ISP_ACCEL_COEF0              0x00000040u  /* R/W: COEF[i] at 0x40 + 4i */
 #define ISP_ACCEL_BSUM0              0x00000080u  /* R: BSUM[b] at 0x80 + 4b, b = 0..15 */
 #define ISP_ACCEL_LSUM0              0x000000C0u  /* R: LSUM[c] at 0xC0 + 4c, c = 0..4 */
