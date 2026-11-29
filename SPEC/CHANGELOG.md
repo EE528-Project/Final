@@ -2,6 +2,15 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## board, RTL, 자연 event 결과 — 2026-11-30 (HJJ, branch `tmp`)
+
+- **Vivado 2024.2 (이 PC, /tools/Xilinx):** page-local datapath accelerator 2,703 LUT / 2,954 FF / 36 DSP / 1 RAMB36, 50 MHz WNS 0.864 ns, vectorless 35 mW (chip 0.372 W). `hw/vivado/reports/`. build는 공백 / 한글 경로를 피해 ~/pact_build 복사본에서
+- **board (Arty A7-100T, openFPGALoader):** page_agree 8 / 8, E11 64 / 64 (STAT, NONSTAT, HW / SW), E3 768 / 768 bit-exact, E10 compute 2,975 / awake 8,547 cycle / page (sim 1 % 안), X25 평가 trial 74개 bit-exact + 4,678 / 4,678 page 일치. `results/board_v3/`. board는 USB hub를 거치면 FTDI가 끊긴다 (뒷면 포트 직결)
+- **X24 (RTL):** 평가 trial 209개, 13,111 / 13,111 page 일치 (history 없으면 27 % 다름). tb_soc_console `+FLASH=` backdoor, `hw/sw/page_agree_flash.c`
+- **X26 / X26b (자연 지진 P파, 6 관측소, 9,891 pick):** page-restarted running mean 0.321 vs running mean 0.316 (ρ ≤ 2, 1–9 Hz), PACT 0.271 vs STA/LTA 0.330 → 규칙대로 "PACT 0.06 낮음"; ρ ≤ 3에서 STA/LTA 0.502. 2–9 / 3–9 Hz에서 PACT와 centred MAD는 k ≤ 6 안에서 ρ ≤ 2를 못 맞춤
+- **X26c (X26을 본 뒤 추가, 규칙 먼저):** page-reset STA/LTA 0.490 vs STA/LTA 0.502 (ρ ≤ 3) → "STA/LTA도 page-local 비용이 작다" (판정 기준 −0.02 안)
+- 논문: 기여와 초록을 "page-locality 자체의 비용은 작고 (설계 signal ≤ 0.007, 자연 지진 ≤ 0.012), 나머지는 추정기가 정한다"로
+
 ## v3: 요청 시작 filter history (`ACCEL_HIST`, `DETECT_FLAG_HISTORY`) — 2026-11-30 (HJJ, branch `tmp`, LJH 합의 전: Q27)
 
 - **왜:** 2차 리뷰 (R-emb N3)와 자체 점검에서, RTL이 요청 시작마다 filter history를 0으로 두어 page 하나만 요청한 답이 history 없는 답 (전체 log와 17.8 % page 다름)이었다. 논문의 exactness 주장을 RTL에서 성립시키려면 H read가 HW에 있어야 한다

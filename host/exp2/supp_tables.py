@@ -110,6 +110,10 @@ def main():
         ("X15d_posthoc.md", "## 5.", "Long scans: detection energy relative to the flash read of a page"),
         ("X24_rtl_pages.md", "| signal |", "Full-SoC RTL simulation: one-page request with the history read vs the whole request, evaluation trials"),
         ("board_v3/X25_board_pages.md", "| signal |", "FPGA board: whole-request bit-exactness and one-page vs whole request, one trial per group"),
+        ("X26c_report.md", "## Byte budget rho <= 2, 6 stations",
+         "Natural seismic events (Ridgecrest, 6 stations, 9,891 analyst P picks): held-out recall at the byte budget (per station), bytes % of raw"),
+        ("X26c_report.md", "## Held-out recall vs held-out bytes",
+         "Natural seismic events: held-out recall versus held-out bytes across budgets (mean of stations)"),
         ("X2_nonstat.md", "# X2 step FA", "Step false alarms on the non-stationary synthetic set at the pre-registered operating point (not used in the letter)"),
     ]
     parts = []
