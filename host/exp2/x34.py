@@ -53,6 +53,13 @@ def main():
         gm = lambda v: float(np.exp(np.log(v).mean()))
         L.append(f"| {lab} | {lw} | {gm(a):.2f} | {gm(b):.2f} | {np.exp(lr.mean()):.3f} ({np.exp(lr.mean() - hw):.2f}-{np.exp(lr.mean() + hw):.2f}) | "
                  f"{gm(sb / sa):.3f} | {ra:.3f} | {rb:.3f} |")
+    lg0 = pd.read_csv(ROOT / "results" / "X2_logo_paged_R95.csv", dtype={"group": str})
+    L += ["", "## Selection counts of the stateful running mean by time constant (X2 per-signal LOGO, 74 folds)", "",
+          "| mode | Ts = 512 | Ts = 2,048 | Ts = 8,192 |", "|---|---|---|---|"]
+    for mode, lab in (("rho2", "byte budget rho <= 2"), ("R", "recall >= 0.95")):
+        d = lg0[(lg0["mode"] == mode) & lg0.feasible.astype(bool) & (lg0.det == "D2")]
+        ts = d.struct.str.extract(r"Ts=(\d+)")[0].astype(int)
+        L.append(f"| {lab} | {int((ts == 512).sum())} | {int((ts == 2048).sum())} | {int((ts == 8192).sum())} |")
     txt = "\n".join(L) + "\n"
     (ROOT / "results" / "X34_frontier.md").write_text(txt)
     print(txt)

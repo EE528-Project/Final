@@ -2,6 +2,11 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 리뷰 K와 마지막 수정 — 2026-11-30 07:20 (HJJ, branch `tmp`)
+
+- **리뷰 K (frontier 반영본 5e4c453):** 1/6/40/53, 1/6/40/53 → 자동 revision loop 종료 (plateau). 공통: 비용 구간이 0을 포함, 에너지 실측 없음, 고정 warm-up 비교 없음, significance
+- **수정:** 지진 문장의 부호 (다시 시작하면 recall이 최대 0.002 낮고 최대 0.019 높음), 결론에 구간이 0을 포함함을 명시, warm-up 선택 수 (byte budget 31 / 74, recall 0.95 65 / 74 중 55가 Ts 2,048) → X34 결과 파일과 Table S43, Table II core energy를 active / polling 둘 다, batch는 기록 page의 63 %, "같은 검출기 계열 순위", Table S1 참조
+
 ## X32–X34와 리뷰 I, J — 2026-11-30 (HJJ, branch `tmp`)
 
 - **리뷰 I:** 1/6/38/55, 1/6/43/50; **리뷰 J (X32 반영본):** 2/8/40/50, 1/7/40/52 → 정체, 공통 요구는 re-framing (정확도와 warm-up의 trade-off, 고정 warm-up 비교, characterization 표현)
