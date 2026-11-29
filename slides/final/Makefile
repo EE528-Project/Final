@@ -20,7 +20,7 @@ ifeq ($(FULL),1)
 endif
 
 figures: results
-	cd "$(ROOT)/host" && $(PY) exp2/fig_x6b.py && $(PY) exp2/fig_x15.py && $(PY) exp2/fig_x2.py
+	cd "$(ROOT)/host" && $(PY) exp2/fig_x6b.py && $(PY) exp2/fig_x15.py && $(PY) exp2/fig_x2.py && $(PY) exp2/fig_t4.py && $(PY) exp2/fig_paper.py
 
 deck: figures
 	$(PY) build_final.py

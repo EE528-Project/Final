@@ -1,6 +1,6 @@
-% paper.tex (ESL v3 draft, HJJ, 2026-11-29, branch hjj-final). Claim C-A: page-local detection answers any
-% page of an on-node archive exactly with no extra flash reads, even after the host changes the filter.
-% Built by slides/final/Makefile (target paper). Numbers come from results/ (X2, X5, X6b, X15, E10).
+% paper.tex (ESL v3 draft, HJJ, 2026-11-29, branch tmp; autorun T5). Claim: page-local detection answers any page of an
+% on-node archive exactly with no warm-up reads, even after the host changes the filter; v3 hardware reads each page once.
+% Built by slides/final/Makefile (target paper). Numbers: results/ X2, X3, X5, X6b, X15c, T1, T2, E10.
 % LJH's draft stays in paper/esl_paper_overleaf/ (not modified).
 \documentclass[journal]{IEEEtran}
 \usepackage{cite}
@@ -12,6 +12,7 @@
 \graphicspath{{../../results/}}
 \renewcommand{\arraystretch}{1.05}
 \hyphenation{base-line thresh-old page-local}
+\newcommand{\y}{\checkmark}
 
 \begin{document}
 
@@ -25,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-Battery sensor nodes that keep their raw samples in NAND flash can answer later host queries such as ``which events occurred in this time range?'' with a small detector on the flash read path. A stateful detector, however, gives an answer for a page that depends on the pages read before it: exact answers need warm-up reads, and state stored at recording time becomes invalid once the host changes the detection filter. We show that a detector whose output for each flash page is a function of that page alone removes these extra reads. We model the reads of an exact query as $q+L+M+H$ (query pages, state warm-up, misalignment, filter history), implement a page-local detector (PACT) on a RISC-V SoC prototype that is bit-exact with its golden model over more than 600 board runs (2,432 LUT, no BRAM), and evaluate it on seven sensor signals. With events scoped to pages, one-page queries match the whole-log answer on all 13,318 pages without warm-up, whereas a running-mean detector needs two warm-up pages. Accuracy is on par with tuned generic first-stage detectors. With datasheet energy values and one read per page, an exact one-page query saves 56\,\% of node energy when no radio is involved and 17\,\% with BLE; the saving vanishes for queries longer than 4--16 pages, and our current three-pass design needs a page register that holds the whole window to keep it.
+Battery sensor nodes that keep raw samples in NAND flash can answer later host queries such as ``which events occurred in this time range?'' with a detector on the flash read path. A stateful detector, however, gives an answer for a page that depends on the pages read before it, and state stored at recording time becomes invalid once the host changes the detection filter. We show that a detector whose output for each flash page depends on that page alone removes these extra reads. We model the reads of an exact query as $q+L+M+H$ (query pages, state warm-up, misalignment, filter history) and build a page-local detector (PACT) on a RISC-V SoC that reads each page once into a 4\,KB buffer. On seven sensor signals, one-page queries match the whole-log answer on all 13,318 pages without warm-up, while a running mean needs two warm-up pages; accuracy is on par with tuned generic detectors. In full-SoC simulation, which reproduces earlier board measurements within 1\,\%, the accelerator cuts core work per page from 364\,k to 3.0\,k cycles. With datasheet energy values, an exact one-page query uses 56\,\% (no radio) or 17\,\% (BLE) less energy than a running mean with warm-up; the saving vanishes beyond 4--16-page queries.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -33,108 +34,146 @@ Sensor nodes, in-storage processing, NAND flash, event detection, embedded hardw
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{A}{rchival} sensor networks keep raw data on the node and let a proxy or base station query it after the fact~\cite{tsar,stonesdb}; a volcano monitoring network, for example, fetched 60\,s windows from node flash after detecting activity~\cite{volcano}. When the host asks for \emph{events} rather than raw samples, a first-stage detector on the node can shrink the answer to an event list. Placing that detector on the flash read path raises a question that streaming detectors never face: \emph{does the answer for a page depend on which pages were read before it?}
+\IEEEPARstart{A}{rchival} sensor networks keep raw data on the node and let a proxy or base station query it after the fact~\cite{tsar,stonesdb}; a volcano monitoring network, for example, fetched 60\,s windows from node flash after detecting activity~\cite{volcano}. When the host asks for \emph{events} rather than raw samples, a first-stage detector on the node shrinks the answer to an event list. Placing that detector on the flash read path raises a question that streaming detectors never face: \emph{does the answer for a page depend on which pages were read before it?}
 
-For a stateful detector (running mean, STA/LTA, sliding-window CFAR) it does. Reading only the queried page, a running mean disagrees with the whole-log answer on 19.9\,\% of pages and STA/LTA on 80.4\,\% (Section~\ref{sec:eval}). Exact answers require $L$ warm-up pages. Storing the detector state with each page does not remove the problem: the state is a statistic of the filter output, so it is invalid as soon as the host re-tasks the node with a new filter or template.
+For a stateful detector (running mean, STA/LTA, sliding-window CFAR) it does. Reading only the queried page, a running mean disagrees with the whole-log answer on 19.9\,\% of pages and STA/LTA on 80.4\,\% (Section~\ref{sec:eval}). Exact answers require $L$ warm-up pages. Storing the detector state with each page does not remove the problem: the state is a statistic of the filter output, so it is invalid once the host re-tasks the node with a new filter or template.
 
-This letter makes three contributions. (i) A read model, $q+L+M+H$, for exact range queries over an on-node archive, which separates the cost of detector state ($L$), window misalignment ($M$) and filter history ($H$). (ii) A page-local detector on the NAND read path, implemented on an FPGA SoC and bit-exact with its golden model, that sets $L=M=0$. (iii) An evaluation of exactness, accuracy and node energy, including where the benefit ends. Table~\ref{tab:prior} positions the work.
+This letter makes three contributions: (i) a read model, $q+L+M+H$, for exact range queries over an on-node archive; (ii) a page-local detector on the NAND read path that sets $L=M=0$, implemented on an FPGA SoC and bit-exact with its golden model; (iii) an evaluation of exactness, accuracy, core work and energy, including where the benefit ends. Table~\ref{tab:prior} positions the work; sampling-based verification of outsourced computation~\cite{du2004} relies on the same independence of inputs that page-locality provides.
 
 \begin{table}[t]
-\caption{Prior work and what this letter adds}
+\caption{Prior Work and This Letter}
 \label{tab:prior}
 \centering
-\footnotesize
-\begin{tabular}{@{}p{0.29\columnwidth}p{0.64\columnwidth}@{}}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-Work & Relation \\
+Work & On-node & Time-range & Event detec- & Filter chosen & Exact from \\
+     & archive & query      & tion on read & after record  & any page \\
 \midrule
-TSAR, Capsule, StonesDB~\cite{tsar,capsule,stonesdb} & Archive stays on node; queries by time range; summaries or indexes are built at write time and do not cover a filter chosen later. \\
-Volcano~\cite{volcano} & Real deployment; host fetches raw windows; on-node detector is stateful. \\
-Sampling verification~\cite{du2004} & Recompute $f$ on sampled inputs; assumes independent inputs, which page-locality provides. \\
-In-storage computing~\cite{issd} & Parallel scans inside SSDs; not exact range queries on sensor nodes. \\
-\textbf{This letter} & Exact event answers from any page with zero warm-up; read model $q+L+M+H$; bit-exact SoC. \\
+TSAR~\cite{tsar}         & \y & \y & -- & -- & -- \\
+Capsule~\cite{capsule}   & \y & \y & -- & -- & -- \\
+StonesDB~\cite{stonesdb} & \y & \y & \y & -- & -- \\
+Volcano~\cite{volcano}   & \y & \y & -- & -- & -- \\
+iSSD~\cite{issd}         & -- & -- & \y & \y & -- \\
+\textbf{This letter}     & \y & \y & \y & \y & \y \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Page-Local Detection}
 \subsection{Read Model}
-Let a query cover $q$ logical pages (4\,KB, 2,048 int16 samples). The pages read for an \emph{exact} answer, i.e., the same events as processing the whole log, are
+Let a query cover $q$ logical pages (4\,KB, 2,048 int16 samples). The pages read for an \emph{exact} answer, i.e., the events of processing the whole log, are
 \begin{equation}
 R = q + L + M + H,
 \label{eq:reads}
 \end{equation}
-where $L$ is the number of warm-up pages needed to rebuild the detector state, $M\in\{0,1\}$ is one extra page when the detection window is not aligned to the flash page, and $H\in\{0,1\}$ is one extra array read for the history of the front-end filter (15 samples for a 16-tap FIR). A page-local detector has $L=0$; aligning its window to the flash page gives $M=0$; storing the previous page's last 15 raw samples with each page (0.7\,\% of storage) gives $H=0$. Raw samples, unlike detector state, remain valid for any new filter.
-
-\subsection{PACT}
-PACT processes each page independently in three passes over the NAND page register after one array read. Let $y$ be the output of the host-set 16-tap Q1.15 FIR. Pass~1 sums 16 blocks of 128 samples. Pass~2 evaluates five baseline candidates (zero, the page median of block means, and guarded medians over 512/256/128-sample groups) and keeps the one with the smallest residual, giving a baseline $\ell$ and a noise scale $\hat\sigma$ from that page alone. Pass~3 reports events where $y-\ell>\tau=k\hat\sigma$, with $k$ set by the host. No state crosses page boundaries.
-
-\subsection{Hardware}
-The detector sits beside a flash emulator on an AHB-Lite RISC-V SoC with DMA (Arty A7-100T). Table~\ref{tab:hw} lists its cost. Over more than 600 board runs its event lists are bit-identical to the Python golden model. Measured at 50\,MHz on 64 pages, compute drops from 361\,k to 3.0\,k cycles per page compared with the same algorithm in firmware (119$\times$); the host UART dominates the remaining time.
-
-\begin{table}[t]
-\caption{Detector cost on Artix-7 (measured)}
-\label{tab:hw}
-\centering
-\footnotesize
-\begin{tabular}{@{}lr@{}}
-\toprule
-LUT / FF & 2,432 / 2,939 \\
-DSP / BRAM & 36 / 0 \\
-Compute per page (firmware $\rightarrow$ HW) & 361\,k $\rightarrow$ 3.0\,k cycles \\
-Bit-exact board runs & $>$600 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Evaluation}
-\label{sec:eval}
-All experiments fixed their data, baselines, knob selection and pass criteria before results were seen. Seven signals (two ECG databases, EEG, seismic, audio, vibration and noise with injected events) are processed by seven detectors that share the same 16-tap front-end.
-
-\subsection{Exactness}
-For each page we compare a one-page query with the whole-log answer, extracting events within each page on both sides (page-scoped events). Fig.~\ref{fig:exact} shows the fraction of pages that differ versus warm-up pages. PACT differs on 0 of 13,318 pages without warm-up, as does the page-median-plus-MAD detector, which is also page-local. The running mean reaches zero only with two warm-up pages ($L=2$); STA/LTA still differs on 100 pages with two; centred-window detectors (OS-CFAR, sliding MAD) plateau near 4\,\% because they also need the following page. Our earlier firmware carried an event still open at a page end into the next page, which gave 98.8\,\% agreement (events straddling a page boundary). The current firmware closes open events at each page end with the accelerator's existing flush command; this needs no RTL change and passes the accelerator, DMA and full SoC testbenches against the updated golden model.
+where $L$ is the number of warm-up pages needed to rebuild detector state, $M\in\{0,1\}$ is one extra page when the detection window is not aligned to the flash page, and $H\in\{0,1\}$ is one extra array read for the 15-sample history of the 16-tap front-end filter. A page-local detector has $L=0$, and a window aligned to the flash page gives $M=0$ (Fig.~\ref{fig:overview}). Storing the previous page's last 15 raw samples with each page (0.7\,\% of storage) would give $H=0$; raw samples, unlike detector state, stay valid for any new filter.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_X6b.png}
-\caption{Pages whose one-page answer differs from the whole-log answer, versus warm-up pages read before the query (same front-end for all detectors).}
+\includegraphics[width=\columnwidth]{fig_p_overview.pdf}
+\caption{Read path. Each page is read once into a 4\,KB buffer; three passes compute page statistics and events without state from other pages.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{PACT}
+Let $y$ be the output of the host-set 16-tap Q1.15 FIR. Pass~1 sums 16 blocks of 128 samples. Pass~2 evaluates five baseline candidates (zero, the page median of block means, and guarded medians over 512/256/128-sample groups) and keeps the one with the smallest residual, giving a baseline $\ell$ and a noise scale $\hat\sigma$ from that page alone. Pass~3 reports events where $y-\ell>\tau=k\hat\sigma$, with $k$ set by the host. An event still open at the page end is closed there, so the events of a page depend on that page and its 15-sample filter history only.
+
+\subsection{Hardware and Why It Is Needed}
+The detector sits beside a flash emulator on an AHB-Lite RISC-V (RV32IM) SoC with DMA. The first pass of a page arrives by DMA and is also written to a 4\,KB buffer (one RAMB36); passes 2 and 3 replay the buffer, so each page is read from flash once. Table~\ref{tab:hw} lists its cost and the core work per page. In firmware on the same core, the 16-tap front-end dominates: PACT costs 363,776 cycles per page and a running mean with the same filter 465,782, i.e., 57--73\,\textmu J of core energy, as much as sending the page's events by BLE (83\,\textmu J). The accelerator leaves the core 2,998 cycles (0.47\,\textmu J). Firmware also holds the node's only core for 7.3\,ms per page, 17\,\% of the time of a 48\,kHz acoustic node, and 0.1\,\% for 360\,Hz ECG.
+
+\begin{table*}[t]
+\caption{Detector Cost on Artix-7 XC7A100T at 50\,MHz and Core Work per 4\,KB Page}
+\label{tab:hw}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccccrr@{}}
+\toprule
+Design & LUT (\%) & FF (\%) & DSP (\%) & BRAM36 & Core cycles/page & Core energy/page (\textmu J) \\
+\midrule
+PACT in firmware (no accelerator) & -- & -- & -- & -- & 363,776 & 56.7 \\
+Running mean in firmware (same filter) & -- & -- & -- & -- & 465,782 & 72.7 \\
+PACT v2.1, 3 passes from flash (Vivado, board) & 2,432 (3.8) & 2,939 (2.3) & 36 (15.0) & 0 & 3,040 & 0.47 \\
+PACT v3, page buffer (synthesis estimate) & $\approx$2,480 (3.9) & $\approx$2,950 (2.3) & 36 (15.0) & 1 & 2,998 & 0.47 \\
+\bottomrule
+\multicolumn{7}{@{}p{0.95\textwidth}@{}}{\scriptsize Cycles: full-SoC Verilator simulation of the same pages (v2.1 board value 3,040 from 64-page runs); simulation and board agree within 1\,\%. Core energy = cycles $\times$ 156\,pJ (datasheet model); accelerator dynamic energy not included. v3 resources: v2.1 Vivado values plus the difference reported by Yosys synth\_xilinx (+44 LUT, +13 FF, +1 RAMB36).}
+\end{tabular}
+\end{table*}
+
+\section{Evaluation}
+\label{sec:eval}
+Seven signals (two ECG databases, EEG, seismic, audio, vibration and noise with injected events) are processed by seven detectors that share the same 16-tap front-end. Each experiment fixed its data, baselines, knob selection and pass criteria before results were seen, with two disclosed deviations: page-scoped events (Section~II-B) were adopted after the consistency test, which gave 98.8\,\% agreement with events carried across pages; the page buffer was added after the energy test, although an earlier datasheet analysis had already priced three passes from a 2\,KB page register (33.9\,\textmu J per page) above one pass with a buffer (11.3\,\textmu J). Both changes are verified in RTL testbenches and full-SoC simulation against the golden model; the earlier v2.1 design matched it bit for bit in more than 600 board runs.
+
+\subsection{Exactness}
+We measure the \emph{page disagreement rate}: the fraction of pages whose one-page answer differs from the whole-log answer, as a function of the warm-up pages $L$ read before the query. It is the exactness counterpart of the false-hit fraction of TSAR~\cite{tsar}, with the extra pages counted as pages read per query in MicroHash~\cite{microhash}. PACT differs on 0 of 13,318 pages without warm-up (95\,\% upper bound 0.023\,\%), as does a page-median-plus-MAD detector, which is also page-local (Fig.~\ref{fig:exact}). The running mean reaches zero only with two warm-up pages; STA/LTA still differs on 100 pages with two; centred-window detectors plateau near 4\,\% because they also need the following page. Exactness follows from the construction; what the experiment shows is that it costs nothing in accuracy, as the next subsection tests.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_p_exact.pdf}
+\caption{Page disagreement rate versus warm-up pages, same front-end for all detectors. Page-local detectors need no warm-up; stateful ones need $L\ge2$ or never converge.}
 \label{fig:exact}
 \end{figure}
 
 \subsection{Accuracy}
-At the same byte budget (at most twice the bytes of the true events) and on held-out groups, PACT's recall is 0.874 with one knob shared across signals, against 0.873 for a running mean and 0.812--0.814 for CFAR; with knobs tuned per signal all detectors reach 0.89--0.96 and PACT 0.944. On 43 MIT-BIH records its event list alone gives 99.69\,\% sensitivity and 99.34\,\% positive predictivity, against 99.37\,\% and 99.70\,\% for Pan--Tompkins~\cite{pt}. PACT is therefore on par with, not better than, standard first-stage detectors (Fig.~\ref{fig:acc}); its distinguishing property is exactness.
+We report held-out recall at a fixed output budget (at most twice the bytes of the true events), the byte analogue of detection probability at a fixed false-alarm rate; bytes are fixed because radio energy is per byte~\cite{capsule}. With one knob shared across signals, PACT reaches 0.874 against 0.873 for a running mean and 0.812--0.814 for CFAR; with knobs tuned per signal all detectors reach 0.89--0.96 and PACT 0.944 (Fig.~\ref{fig:acc}). Per signal, PACT is the best detector only on vibration but stays close on the others. On 43 MIT-BIH records~\cite{mitbih} (paced records and record 114 excluded, scored from minute 5 with a $\pm$150\,ms window, gross statistics as in ANSI/AAMI EC57~\cite{ec57}), its event list gives 99.69\,\% sensitivity and 99.34\,\% positive predictivity, against 99.37\,\% and 99.70\,\% for Pan--Tompkins~\cite{pt}. Page-locality therefore costs no accuracy, but PACT is not more accurate than standard first-stage detectors.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_X2_parity.png}
-\caption{Held-out recall at the same byte budget, mean of seven signals, same front-end for all detectors.}
+\includegraphics[width=\columnwidth]{fig_p_acc.pdf}
+\caption{Held-out recall at a fixed byte budget (dot: mean of seven signals; line: range over signals). PACT is on par with tuned generic detectors and the most consistent with one shared knob.}
 \label{fig:acc}
 \end{figure}
 
-\subsection{Node Energy}
-We price the reads of (\ref{eq:reads}) with SPI NAND datasheet values (array read 3.7\,\textmu J, output 0.95\,nJ/B, page program 20.6\,\textmu J~\cite{w25n}), BLE at 14.4\,nJ/bit for the event bytes, and the measured detector compute. The exact alternatives are a running mean with two warm-up pages, a re-scan with per-page checkpoints after each filter change, and a replay from the first page. Fig.~\ref{fig:energy} shows the result for a 4,096-page archive and 64 queries per filter change. Reading each page once, an exact one-page query reads 15.0\,\textmu J of flash versus 33.9\,\textmu J for the running mean (11.3\,\textmu J with self-contained pages, 22.6\,\textmu J when misaligned). This saves 56\,\% of node energy without radio and 17\,\% with BLE. Our current design instead makes three passes over the page register; on this 2\,KB-register chip it must reload the array and reads 37.6\,\textmu J, slightly more than the running mean, whereas on chips whose register holds the 4\,KB window (two-plane ONFI) it saves 12\,\% without radio. A 4\,KB buffer restores the one-read case. The saving falls below 5\,\% beyond 16 pages without radio and beyond 4 pages with BLE, because the extra reads are a fixed cost.
+\subsection{Alignment and Energy}
+Following the per-operation energy accounting of Capsule~\cite{capsule} and PRESTO~\cite{presto}, we price the pages an exact query must read with SPI NAND datasheet values (array read 3.7\,\textmu J, output 0.95\,nJ/B, page program 20.6\,\textmu J~\cite{w25n}). Fig.~\ref{fig:window} sweeps the detection window: aligned and read once, flash energy is flat from 1 to 16\,KB, while detection recall stays within 0.934--0.946 for every window and offset; a misaligned window adds a page, and three passes pay only while the window fits the page register. Table~\ref{tab:energy} adds BLE for the event bytes and the measured compute. A one-page query saves 56\,\% of query energy without radio and 17\,\% with BLE against a running mean with two warm-up pages (the exact baseline), and 34\,\% and 8\,\% against one warm-up page, which still differs on 0.6\,\% of pages. The saving falls below 5\,\% beyond 4 pages with BLE and 16 pages without radio, because the extra reads are a fixed cost.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.82\textwidth]{fig_X15.png}
-\caption{Left: flash read energy of an exact one-page query. Right: node energy saved by page-local detection with one read per page versus the cheapest exact alternative (datasheet estimates).}
-\label{fig:energy}
-\end{figure*}
+\includegraphics[width=\columnwidth]{fig_p_window.pdf}
+\caption{Flash energy of an exact 16\,KB query versus detection window (datasheet model). Read once and aligned, energy does not depend on the window; three passes jump once the window exceeds the page register.}
+\label{fig:window}
+\end{figure}
+
+\begin{table}[t]
+\caption{Energy per Exact Query (\textmu J) and Saving of PACT v3}
+\label{tab:energy}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+$q$ & Radio & PACT v3 & RM, $L{=}2$ & RM, $L{=}1$ & vs $L{=}2$ & vs $L{=}1$ \\
+\midrule
+1 & none & 15.5 & 35.3 & 23.5 & 56\,\% & 34\,\% \\
+1 & BLE & 98.5 & 118.3 & 106.6 & 17\,\% & 8\,\% \\
+4 & none & 50.8 & 70.5 & 58.8 & 28\,\% & 14\,\% \\
+4 & BLE & 382.9 & 402.6 & 390.9 & 5\,\% & 2\,\% \\
+16 & none & 192.2 & 211.8 & 200.0 & 9\,\% & 4\,\% \\
+16 & BLE & 1520.6 & 1540.1 & 1528.3 & 1\,\% & 1\,\% \\
+\bottomrule
+\multicolumn{7}{@{}p{0.95\columnwidth}@{}}{\scriptsize $q$: query pages; RM: running mean with $L$ warm-up pages. SPI-2KB NAND, 4,096-page archive, 64 queries per filter change.}
+\end{tabular}
+\end{table}
 
 \section{Limitations}
-The energy results are datasheet estimates; the SoC was not compared with an MCU in measured energy. Re-reading the page register three times costs more than one pass with a 4\,KB SRAM buffer on external flash unless output energy falls below 1.88\,pJ/B, so the three-pass structure saves area, not energy. The benefit requires short queries and a filter that changes after recording; the archival storage literature defines this query model but does not report measured query workloads. A template re-search case on seismic data did not survive a baseline with the same band-pass filter (band-passed STA/LTA recall 0.77 versus 0.52), and we do not claim it.
+The v3 hardware has been verified in simulation, not yet on the board; its resources are synthesis estimates. Energies are datasheet estimates, and the accelerator's own dynamic energy is not included. The firmware cost is that of an RV32IM core with a multi-cycle multiplier; a core with single-cycle multiply-accumulate would narrow the firmware gap. The benefit requires short queries and a filter that changes after recording; the archival storage literature defines this query model but does not report measured query workloads. A template re-search case on seismic data did not survive a baseline with the same band-pass filter (band-passed STA/LTA recall 0.77 versus 0.52), and we do not claim it.
 
 \section{Conclusion}
-A detector whose output for each flash page depends on that page alone answers any range of an on-node archive exactly with no warm-up reads, even after the host changes the filter, at 2.4\,k LUT and no BRAM. The read model $q+L+M+H$ shows where this matters: for short queries, where it saves up to 56\,\% of node energy, and not for long scans.
+A detector whose output for each flash page depends on that page alone answers any range of an on-node archive exactly with no warm-up reads, even after the host changes the filter. Implemented with one flash read per page, it leaves the core 3.0\,k cycles per page instead of 364\,k in firmware, and the read model $q+L+M+H$ shows where it saves energy: for short queries, up to 56\,\% of query energy, and not for long scans.
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{12}
 \bibitem{tsar} P.~Desnoyers, D.~Ganesan, and P.~Shenoy, ``TSAR: A two tier sensor storage architecture using interval skip graphs,'' in \emph{Proc. ACM SenSys}, 2005.
 \bibitem{stonesdb} Y.~Diao, D.~Ganesan, G.~Mathur, and P.~Shenoy, ``Rethinking data management for storage-centric sensor networks,'' in \emph{Proc. CIDR}, 2007.
 \bibitem{capsule} G.~Mathur, P.~Desnoyers, P.~Chukiu, D.~Ganesan, and P.~Shenoy, ``Ultra-low power data storage for sensor networks,'' \emph{ACM Trans. Sensor Netw.}, vol.~5, no.~4, 2009.
 \bibitem{volcano} G.~Werner-Allen, K.~Lorincz, J.~Johnson, J.~Lees, and M.~Welsh, ``Fidelity and yield in a volcano monitoring sensor network,'' in \emph{Proc. USENIX OSDI}, 2006.
+\bibitem{microhash} D.~Zeinalipour-Yazti, S.~Lin, V.~Kalogeraki, D.~Gunopulos, and W.~A.~Najjar, ``MicroHash: An efficient index structure for flash-based sensor devices,'' in \emph{Proc. USENIX FAST}, 2005.
+\bibitem{presto} M.~Li, D.~Ganesan, and P.~Shenoy, ``PRESTO: Feedback-driven data management in sensor networks,'' in \emph{Proc. USENIX NSDI}, 2006.
 \bibitem{du2004} W.~Du, J.~Jia, M.~Mangal, and M.~Murugesan, ``Uncheatable grid computing,'' in \emph{Proc. IEEE ICDCS}, 2004, doi: 10.1109/ICDCS.2004.1281562.
 \bibitem{issd} S.~Cho, C.~Park, H.~Oh, S.~Kim, Y.~Yi, and G.~R.~Ganger, ``Active disk meets flash: A case for intelligent SSDs,'' in \emph{Proc. ACM ICS}, 2013.
 \bibitem{pt} J.~Pan and W.~J.~Tompkins, ``A real-time QRS detection algorithm,'' \emph{IEEE Trans. Biomed. Eng.}, vol.~BME-32, no.~3, pp. 230--236, 1985.
+\bibitem{mitbih} G.~B.~Moody and R.~G.~Mark, ``The impact of the MIT-BIH arrhythmia database,'' \emph{IEEE Eng. Med. Biol. Mag.}, vol.~20, no.~3, pp. 45--50, 2001.
+\bibitem{ec57} \emph{Testing and Reporting Performance Results of Cardiac Rhythm and ST Segment Measurement Algorithms}, ANSI/AAMI EC57, 2012.
 \bibitem{w25n} Winbond Electronics, ``W25N01GV 3V 1G-bit serial SLC NAND flash memory,'' datasheet, Rev.~R, 2023.
 \end{thebibliography}
 

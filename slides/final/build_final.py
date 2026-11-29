@@ -69,8 +69,10 @@ def text(slide, x, y, w, h, lines, size=20, bold=False, color=INK, align=PP_ALIG
     return tb
 
 
-def box(slide, x, y, w, h, lines, fill=LBLUE, line=NAVY, size=20, bold=False, color=INK, shape=MSO_SHAPE.ROUNDED_RECTANGLE,
-        align=PP_ALIGN.CENTER):
+def box(slide, x, y, w, h, lines, fill=WHITE, line=GRAY, size=20, bold=False, color=INK, shape=MSO_SHAPE.RECTANGLE,
+        align=PP_ALIGN.CENTER, lw=1.0):
+    """Plain rectangle. Style rule: components = white + grey line; the one emphasised block per figure = light blue
+    + thick navy line + bold navy text (no saturated fills, no rounded corners)."""
     sh = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
     sh.shadow.inherit = False
     if fill is None:
@@ -82,7 +84,7 @@ def box(slide, x, y, w, h, lines, fill=LBLUE, line=NAVY, size=20, bold=False, co
         sh.line.fill.background()
     else:
         sh.line.color.rgb = line
-        sh.line.width = Pt(1.5)
+        sh.line.width = Pt(lw)
     tf = sh.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
@@ -98,6 +100,10 @@ def box(slide, x, y, w, h, lines, fill=LBLUE, line=NAVY, size=20, bold=False, co
         r.text = s
         _font(r, o.get("size", size), o.get("bold", bold), o.get("color", color), o.get("italic", False))
     return sh
+
+
+def emph(slide, x, y, w, h, lines, size=20, align=PP_ALIGN.CENTER):
+    return box(slide, x, y, w, h, lines, fill=LBLUE, line=NAVY, lw=2.25, size=size, bold=True, color=NAVY, align=align)
 
 
 def arrow(slide, x1, y1, x2, y2, color=NAVY, width=2.25):
@@ -271,12 +277,11 @@ def s01(prs):
 def s02(prs):
     s = frame(prs, 2, "Setting: The Archive Stays on the Node",
               "A battery sensor node keeps raw data in flash; the host later asks for the events in a time range.")
-    box(s, 0.5, 2.0, 7.6, 3.4, "", fill=WHITE, line=NAVY)
+    box(s, 0.5, 2.0, 7.6, 3.4, "", fill=None, line=GRAY)
     text(s, 0.65, 2.05, 4.0, 0.5, "Sensor node (battery)", size=20, bold=True, color=NAVY)
     xs = [(0.75, "Sensor"), (2.55, "NAND flash\n(raw archive)"), (4.55, "Read-path\ndetector"), (6.45, "Radio")]
     for i, (x, lab) in enumerate(xs):
-        box(s, x, 3.0, 1.5 if i != 1 else 1.75, 1.4, lab.split("\n"), fill=LBLUE if i != 2 else BLUE,
-            color=INK if i != 2 else WHITE, bold=(i == 2))
+        (emph if i == 2 else box)(s, x, 3.0, 1.5 if i != 1 else 1.75, 1.4, lab.split("\n"))
     for a, b in ((2.25, 2.55), (4.3, 4.55), (6.05, 6.45)):
         arrow(s, a, 3.7, b, 3.7)
     box(s, 10.0, 2.8, 2.7, 1.8, ["Host", ("(proxy / base", {"size": 20}), ("station)", {"size": 20})], fill=LGRAY, line=GRAY,
@@ -302,8 +307,10 @@ def s03(prs):
             x = 3.9 + i * 1.75
             q = i == 2
             w = (2 - warm) <= i < 2
-            box(s, x, y, 1.6, 0.95, lab, fill=BLUE if q else (LBLUE if w else WHITE), color=WHITE if q else INK,
-                line=NAVY if (q or w) else GRAY, bold=q, shape=MSO_SHAPE.RECTANGLE)
+            if q:
+                emph(s, x, y, 1.6, 0.95, lab)
+            else:
+                box(s, x, y, 1.6, 0.95, lab, fill=LGRAY if w else WHITE)
         text(s, 10.95, y + 0.15, 2.3, 0.7, "reads 3 pages" if warm else "reads 1 page", size=20, bold=True,
              color=INK if warm else BLUE)
     text(s, 3.9, 3.25, 3.4, 0.45, "warm-up: L = 2 pages", size=20, color=NAVY, align=PP_ALIGN.CENTER)
@@ -343,19 +350,19 @@ def s05(prs):
              ("Pass 3", "events where y - L > τ = k·σ̂")]
     for i, (a, b) in enumerate(steps):
         y = 1.95 + i * 1.2
-        box(s, 0.4, y, 1.3, 0.95, a, fill=NAVY, color=WHITE, bold=True, line=None)
-        box(s, 1.8, y, 4.95, 0.95, b, fill=LBLUE, line=None, align=PP_ALIGN.LEFT)
+        box(s, 0.4, y, 1.3, 0.95, a, bold=True, color=NAVY, line=NAVY)
+        box(s, 1.8, y, 4.95, 0.95, b, align=PP_ALIGN.LEFT)
         if i < 2:
             arrow(s, 1.05, y + 0.95, 1.05, y + 1.2)
     text(s, 0.4, 5.6, 6.3, 1.2, ["τ: threshold · k: knob set by the host", "σ̂: noise from this page's residual · one flash "
                                 "read, 3 passes over a 4 KB buffer"], size=20)
     # SoC
-    box(s, 6.9, 1.95, 6.2, 2.25, "", fill=WHITE, line=GRAY)
+    box(s, 6.9, 1.95, 6.2, 2.25, "", fill=None, line=GRAY)
     box(s, 7.05, 2.1, 1.75, 0.8, "RISC-V core", size=20)
     box(s, 9.0, 2.1, 1.3, 0.8, "DMA", size=20)
     box(s, 10.5, 2.1, 2.45, 0.8, "UART (host link)", size=20)
     box(s, 7.05, 3.25, 2.6, 0.8, "Flash emulator", size=20)
-    box(s, 9.85, 3.25, 3.1, 0.8, "PACT detector", size=20, fill=BLUE, color=WHITE, bold=True)
+    emph(s, 9.85, 3.25, 3.1, 0.8, "PACT detector")
     arrow(s, 9.65, 3.65, 9.85, 3.65)
     text(s, 7.05, 2.9, 5.9, 0.4, "AHB-Lite", size=20, color=GRAY, align=PP_ALIGN.CENTER)
     rows = [["Artix-7", "v2.1 → v3 (buffer)"], ["LUT / FF", "2,432 / 2,939 → +44 / +13"], ["DSP / BRAM", "36 / 0 → 36 / 1"],
@@ -449,7 +456,7 @@ def s10(prs):
              ("4", "Aligned, read-once pages save 56 % (no radio) / 17 % (BLE) on 1-page queries, none beyond 4–16 pages.")]
     for i, (n, t) in enumerate(items):
         y = 1.3 + i * 1.35
-        box(s, 0.6, y, 0.9, 0.9, n, fill=NAVY, color=WHITE, bold=True, line=None, shape=MSO_SHAPE.OVAL, size=28)
+        text(s, 0.6, y - 0.05, 0.9, 0.9, n, size=32, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
         text(s, 1.8, y, 11.0, 1.2, t, size=24)
     script(s, "S10")
 
