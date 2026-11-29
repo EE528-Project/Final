@@ -88,7 +88,7 @@
 - 핵심 메시지 (초안): "PACT matches the whole-log answer on 13,318 of 13,318 pages; a running mean needs 2 warm-up pages, STA/LTA more, and centred-window detectors never get there from earlier pages."
 - 보여줄 것: 선 그림, x = warm-up pages (0, 1, 2), y = 불일치 page 수 (log). PACT, page median+MAD는 0에 붙어 있음. running mean 2,645 → 81 → 0, STA/LTA 10,706 → 6,448 → 100, CFAR류 약 500에서 멈춤
 - 말할 것: page median+MAD도 page-local이라 0이다. 성질은 PACT 하나가 아니라 page-local 설계의 성질이고, PACT는 그중 정확도가 범용 수준인 것 (S07)
-- 재료: `results/X6b_consistency.csv`
+- 재료: `results/X6b_consistency.csv`, 그림 `results/fig_X6b.png` (`host/exp2/fig_x6b.py`, 11/29)
 - Done when: "same front-end for all detectors", "page-scoped events" 조건이 그림 아래 적혀 있다
 
 ### S07 Result 2: Accuracy on Par with Standard Detectors — LJH, 0:30
@@ -99,11 +99,11 @@
 - Done when: 비교 조건 (same front-end, same bytes, knob shared)이 label에 있다
 
 ### S08 Result 3: Memory Alignment — HJJ, 0:40
-- 핵심 메시지 (초안): "Alignment removes the M term: a 1-page query reads 3× less flash than a running mean and 2× less than a misaligned window; the gain shrinks as queries grow."
-- 보여줄 것: 왼쪽 막대 (1-page query 읽기 energy, SPI-2KB NAND datasheet 값): running mean 33.9 µJ, page-local 어긋남 22.6 µJ, page-local 정렬 (지금 HW, H = 1) 약 15.0 µJ*, 정렬 + 자기완결 page 11.3 µJ. 오른쪽 선: 절감 비율 L / (q + L) = 67 % (q = 1), 33 % (4), 11 % (16), 3 % (64). 아래 한 줄: 창 크기 1K–8K, 정렬 여부에 정확도 차이 없음 (X3)
-- 말할 것: 교수님 질문 (3)의 답. 정렬은 정확도를 잃지 않고 M을 0으로 만든다. 이득은 짧은 query에서 크고 긴 query에서 사라진다
-- 재료: `results/X3_energy.md` (33.9, 22.6, 11.3, 창 크기 표), *15.0은 X3 값 + tR 1회 계산 (X3 `simulate()`는 H를 세지 않았음) → X15에서 확정 후 교체
-- Done when: datasheet 추정인지 측정인지 표시, * 표시 해소
+- 핵심 메시지 (X15 반영): "Alignment and page-locality remove the extra reads: an exact 1-page query reads 15 µJ of flash instead of 34 µJ — a 56 % node-energy saving without radio, 17 % with BLE, and no gain beyond 4–16-page queries."
+- 보여줄 것: `results/fig_X15.png`. 왼쪽 막대 (exact 1-page query 읽기 energy): running mean + warm-up 2 = 33.9 µJ, page-local 어긋남 22.6, page-local 정렬 (지금 HW, H = 1) 15.0, 정렬 + 자기완결 page 11.3. 오른쪽 선: 지금 HW의 node energy 절감 vs 가장 싼 정확한 대안 — local 56 / 28 / 9 / 2 %, BLE 17 / 5 / 1 / 0 % (q = 1 / 4 / 16 / 64 page). 아래 한 줄: 창 크기 1K–8K, 정렬 여부에 정확도 차이 없음 (X3)
+- 말할 것: 교수님 질문 (3)의 답. 정렬은 정확도를 잃지 않고 M을 0으로 만든다. 이득은 짧은 query에서만 있고, radio를 쓰면 4 page부터 사라진다. 이 경계를 그대로 보인다
+- 재료: `results/X15_report.md`, `results/X15_energy.csv`, 그림 `host/exp2/fig_x15.py`. datasheet 추정 (측정 아님) 표시. 조건: archive 4,096 page, filter 변경 1회당 query 64개
+- Done when: datasheet 추정 표시, 숫자가 X15 결과와 같다
 
 ### S09 Limits: What PACT Does Not Buy — HJJ, 0:30
 - 핵심 메시지 (초안): "PACT's unique property is exactness, not efficiency: energy savings belong to any first stage, three passes cost more than a buffer on external flash, and the gain is limited to short queries."
@@ -133,7 +133,7 @@
 ## 4. 남은 일
 
 - [ ] LJH와 담당 / 핵심 메시지 합의 (카톡 초안 필요)
-- [ ] S06 그림 (X6b), S08 그림 (X3 + H 계산) 만들기 (HJJ)
-- [ ] S08의 15.0 µJ 확정 (X15 또는 X3에 H 추가)
+- [x] S06 그림 `results/fig_X6b.png`, S08 그림 `results/fig_X15.png` (HJJ, 11/29)
+- [x] S08의 15.0 µJ 확정 (X15)
 - [ ] S05, S07 그림과 숫자 확인 (LJH)
 - [ ] 영어 script, 리허설 5:00
