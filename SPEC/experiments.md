@@ -358,6 +358,37 @@
 - **방법:** X2 main을 그대로 다시 돌리되 page-local 검출기 (P, A1)만 event를 page마다 추출 (run과 merge는 page 안에서만). 나머지 검출기는 그대로. X5의 "PACT only" 행도 page 단위 추출. 출력 `X2_curves_paged.csv.gz`, `X2_report_paged.md`, `X5_report_paged.md`
 - **판정 (미리 적음):** PACT shared-knob recall (ρ ≤ 2) 차이 |Δ| ≤ 0.01이면 "규칙 변경의 영향 없음"으로 논문에 한 줄. 넘으면 논문 / slide의 정확도 숫자를 X17 값으로 바꾼다
 
+### X18. page마다 상태를 초기화한 baseline (수정 round 1, R-meth W3, 2026-11-29, 결과 전에 고정)
+
+> 배경: 상태를 page 시작마다 초기화하거나 창을 page 안으로 접는 검출기도 page-local이다. "왜 PACT인가"는 이런 변형과 비교해야 답할 수 있다
+
+- **검출기:** D2 (running mean, page 첫 128 sample로 초기화), D3 (STA/LTA), D4 (centred MAD, 창을 page 안으로 접음), D5 (CA-CFAR), D6 (OS-CFAR)를 page마다 따로 계산 (`dets.per_page`), 이름 R2–R6. 구조 grid는 X2와 같다 (D4 Wm = 8,192는 page 안에서 2,048과 같으므로 뺀다). 앞 15 sample의 filter history는 PACT와 같이 쓴다. event는 page 단위 추출 (X17 규칙). 같은 run에 P, A1을 같이 계산
+- **평가:** X2와 같은 trial, 같은 선택 규칙 (LOGO / LOSO, ρ ≤ 2, bytes@R95). 출력 `X2_curves_pagereset.csv.gz`, `X2_report_pagereset.md`
+- **판정 (미리 적음, shared knob ρ ≤ 2의 7 signal 평균 held-out recall):**
+  - 가장 좋은 R 검출기 ≥ PACT − 0.01: 논문에 "exactness는 page-locality에서 나오고, 이 정확도의 page-reset 검출기면 누구나 된다. PACT는 그중 작은 datapath의 한 설계"로 쓰고, 기여를 system characterization (read model, page-locality의 정확도 비용, energy 이득의 경계)으로 다시 잡는다
+  - PACT ≥ 가장 좋은 R 검출기 + 0.02: "기저선 후보가 page 안의 수준 변화를 warm-up 없이 따라간다"를 PACT 추정기의 근거로 쓴다
+  - 그 사이: "비슷하다"로 쓴다
+  - per-signal knob 평균과 bytes@R95 기하평균도 같이 보고한다
+
+### X19. bit-exact 기준 model로 page 일치 재확인 (R-meth W4 [now], 2026-11-29)
+
+- X6b의 13,318 page를 `host/isp/golden.py` (bit-exact, `PAGE_SCOPED_EVENTS` = 1, FIFO cap 포함)로 다시 계산: page 하나만 요청한 답 (앞 15 sample 포함) = 전체 log 답. 판정: 불일치 0이면 논문의 Fig. 2 설명을 "bit-exact 기준 model"로 바꾼다. 하나라도 있으면 원인을 보고한다
+
+### X20. MIT-BIH 44 record (R-meth W8, 2026-11-29, 결과 전에 고정)
+
+- 사전 규칙의 44 record (paced 102, 104, 107, 217 제외)로 다시: record 114는 MLII가 channel 1이므로 channel 1을 쓴다. 미리 정한 k = 4를 주 결과로, k = 2.5는 "같은 record에서 고른 값"으로 같이. 출력 bytes (% of raw)도 같이 보고 (R-emb W8). 출력 `X5_report_paged44.md`
+- post hoc (표시함): page 경계에서 나뉜 박동을 host가 합치면 양성 예측도가 얼마나 돌아오는지 (merge는 query 범위 안에서만 가능함을 같이 적는다)
+
+### X21. 미리 정했지만 보고하지 않은 분석 (R-meth W1, W6, W7, 2026-11-29)
+
+기존 결과 파일만 쓰고 새 run은 없다. 출력 `results/X21_reanalysis.md`
+- bytes@R95 (사전 규칙의 주 지표): 검출기별 7 signal 기하평균 (per-signal knob, shared knob)
+- 감도 run (SNR 3 / 4 / 6 / 8, seed 1 / 2, 32-sample pulse; v2.1 event 규칙): PACT vs running mean 차이와 Holm p 요약
+- signal을 같은 무게로: 7 signal 평균의 차이 (baseline − PACT), group을 signal 안에서 다시 뽑는 cluster bootstrap 2,000번 95 % CI, 동등성 검정 (TOST, 여유 ±0.02: 90 % CI가 ±0.02 안이면 "동등")
+- held-out에서 실제 ρ (선택 제약 ρ ≤ 2가 held-out에서 얼마나 넘는지)
+- ECG 2개를 뺀 5 signal 평균
+- page 일치를 group 평균으로 (trial → group → signal), pooled와 같이
+
 ## 3. 일정 요약
 
 ```
