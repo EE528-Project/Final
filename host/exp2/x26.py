@@ -43,8 +43,12 @@ X26C = os.environ.get("X26C") == "1"                     # X26c: page-local STA/
 X28 = os.environ.get("X28") == "1"                       # X28: the accelerator's RUNNING mode (R2h), 1-9 Hz only
 X29 = os.environ.get("X29") == "1"                       # X29a: gain for ~64 counts of page noise, all detectors + HW
 X29B = os.environ.get("X29B") == "1"                     # X29b: hardware PACT on the original scaling
-if X28 or X29 or X29B:
+X33 = os.environ.get("X33") == "1"                       # X33a: tolerance +-64 samples, empty segments excluded
+X33B = os.environ.get("X33B") == "1"                     # X33b: X26 / X26c curves (+-20) with empty segments excluded
+if X28 or X29 or X29B or X33 or X33B:
     BANDS = [(1, 9)]
+if X33:
+    TOL = 64
 GAIN = {}                                                # X29a: station -> extra gain (log2), clip rate
 BUDGETS = [1.0, 1.5, 2.0, 3.0, 4.0]
 NAMES = {"R3": "page-reset STA/LTA", "R3w": "page-restarted STA/LTA", "D2": "running mean", "D3": "STA/LTA", "D4": "centred MAD", "D5": "CA-CFAR", "D6": "OS-CFAR", "P": "PACT",
@@ -70,6 +74,10 @@ def grid():
         return [x for x in D.grid_x28() if x[0] == "R2h"]
     if X29B:
         return [("PH", D.pact_hw, {})]
+    if X33:
+        g = [x for x in D.grid() if x[0] in ("D2", "D3", "D4", "D5", "D6", "P")]
+        g += [x for x in D.grid_x23() if x[0] in ("C1", "R2w")]
+        return g + D.grid_x26c()
     if X29:
         g = [x for x in D.grid() if x[0] in ("D2", "D3", "D4", "D5", "D6", "P")]
         g += [x for x in D.grid_x23() if x[0] in ("C1", "R2w")]
@@ -157,8 +165,11 @@ def table(ho, stations, B=2.0):
 
 def main():
     cols = ["signal", "trial", "group", "curve_only", "det", "struct", "knob", "n_truth", "M", "tp", "bytes", "ideal", "n"]
-    sfx = "c" if X26C else ("x28" if X28 else ("x29" if X29 else ("x29b" if X29B else "")))
-    if os.environ.get("REPORT_ONLY") == "1":                 # rebuild the report from the saved curves
+    sfx = "c" if X26C else ("x28" if X28 else ("x29" if X29 else ("x29b" if X29B else ("x33" if X33 else ("x33b" if X33B else "")))))
+    if X33B:                                                 # X26 / X26c curves (+-20), 1-9 Hz
+        df = pd.concat([pd.read_csv(ROOT / "results" / f"X26{s_}_curves.csv.gz") for s_ in ("", "c")], ignore_index=True)
+        df = df[df.signal == "Ridgecrest 1-9 Hz"]
+    elif os.environ.get("REPORT_ONLY") == "1":               # rebuild the report from the saved curves
         df = pd.read_csv(ROOT / "results" / f"X26{sfx}_curves.csv.gz")
     else:
         jobs = [(s, b) for b in BANDS for s in STATIONS]
@@ -176,6 +187,8 @@ def main():
         if X28 or X29B:
             base = base[base.signal == "Ridgecrest 1-9 Hz"]
         df = pd.concat([df, base], ignore_index=True)
+    if X33 or X33B:                                          # segments without picks (no data) do not count
+        df = df[df.n_truth > 0]
     df["recall"] = df.tp / df.n_truth.clip(lower=1)
     df["prec"] = np.where(df.M > 0, df.tp / df.M.clip(lower=1), 1.0)
     df["pct"] = 100 * df.bytes / (2 * df.n)

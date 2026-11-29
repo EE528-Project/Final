@@ -478,6 +478,13 @@
 - **방법:** X6b와 같은 비교 (page 단위 event, 15-sample FIR history, 기준 = trial의 앞 64 page 전체에 대한 답). trial은 (signal, group)마다 하나 (74개), 앞 min(64, page) page. running mean grid 9개 구조 (Tb 32/128/512 × Ts 512/2048/8192), knob은 per-signal ρ ≤ 2 선택에서 가장 많이 고른 값. warm-up w = 2, 4, 8, 16, 32 page
 - **보고:** 구조마다 page 일치 비율 (trial → group → signal 평균), 99 % / 100 %에 필요한 최소 w, 그 구조가 per-signal 선택에서 고른 fold 수. 이 L로 one-page query의 read와 에너지를 다시 계산 (X15d 8절). 판정 없음
 
+### X33. 지진 채점 민감도 (2026-11-30, 리뷰 I-meth W1 뒤, 결과 전에 고정)
+
+- **배경:** X26의 채점은 pick ±1 s (±20 sample) 안의 검출만 맞음으로 센다 (X13 규칙). 1.2절의 보조 허용 "모든 종 ±64 (= W2/2)"는 지진에서 계산한 적이 없다. 또 pick이 없는 6-h 구간 (CLC 3개)이 recall 0으로 평균에 들어간다 (`tp / max(n_truth, 1)`)
+- **X33a:** 1–9 Hz, 6 station, X26 / X26c의 모든 검출기 (원래 척도), 허용 ±64 sample, pick 없는 구간 제외. selection과 지표는 X26과 같음
+- **X33b:** X26 / X26c의 저장된 곡선 (±20)에서 pick 없는 구간만 제외해 다시 보고
+- **보고:** 검출기별 held-out recall (ρ ≤ 2, 3), page-locality 짝 차이 (running mean − page-restarted, STA/LTA − page-reset / page-restarted), 원래 X26과의 차이. 판정 없음. 논문은 원래 (±1 s)를 주로 쓰고 민감도를 함께 적는다
+
 ## 3. 일정 요약
 
 ```
