@@ -16,6 +16,7 @@
 #define ISP_FLASH_WORD_AW            16  /* flash word address width (64K words) */
 #define ISP_TR_CYCLES                2500  /* page open latency (50 us @ 50 MHz) */
 #define ISP_FIFO_DEPTH               64  /* accelerator event FIFO */
+#define ISP_PAGE_SCOPED_EVENTS       1  /* 1: an open event is closed at every page end (v3); 0: carried to the next page (v2.1) */
 #define ISP_K_FRAC_BITS              8  /* K is Q8.8 */
 #define ISP_EVENT_BYTES              8  /* event record (pos u32, peak i32) */
 #define ISP_FILTER_DELAY             15  /* pulse start -> filter peak (NTAPS - 1) */

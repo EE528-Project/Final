@@ -158,7 +158,7 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
     if (dma_page(flash_page))                               /* page register: no tR */
         return -1;
     pop_all(c);
-    if (last) {
+    if (last || ISP_PAGE_SCOPED_EVENTS) {                   /* page-scoped events: flush every page */
         ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_FLUSH;
         pop_all(c);
     }

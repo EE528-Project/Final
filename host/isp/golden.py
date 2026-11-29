@@ -170,7 +170,7 @@ def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64):
                 is_open = False
         drop = max(0, len(ev) - defs.FIFO_DEPTH)
         ev = ev[:defs.FIFO_DEPTH]
-        if j == npages - 1 and is_open:       # flush: after the limit, never dropped
+        if (defs.PAGE_SCOPED_EVENTS or j == npages - 1) and is_open:   # flush: after the limit, never dropped
             ev.append((pos, peak))
             is_open = False
         res.events += [(j, p, k) for p, k in ev]
@@ -224,29 +224,33 @@ def detect_fast(x, h, mode, K=None, tau=None, start_page=0, npages=64):
         taus = [tau] * npages
     above = y > np.repeat(np.array(taus, dtype=np.int64), P)
 
-    # runs of consecutive "above" samples: [start, end) ; end == len -> flush
-    d = np.diff(np.concatenate(([0], above.astype(np.int8), [0])))
-    starts = np.flatnonzero(d == 1)
-    ends = np.flatnonzero(d == -1)
-    L = len(y)
+    # runs of consecutive "above" samples: [start, end) ; end == segment end -> flush.
+    # PAGE_SCOPED_EVENTS: every page is its own segment (an open event closes at the page end);
+    # otherwise the whole request is one segment (only the last page flushes).
+    seg_len = P if defs.PAGE_SCOPED_EVENTS else len(y)
     per_page = [[] for _ in range(npages)]
-    flush = None
-    for s, e in zip(starts, ends):
-        seg = y[s:e]
-        p = int(s + np.argmax(seg))              # argmax = first max
-        rec = (p, int(y[p]))
-        if e == L:
-            flush = rec
-        else:
-            per_page[e // P].append(rec)         # closes at sample e, in page e // P
+    flushes = [None] * npages
+    for a0 in range(0, len(y), seg_len):
+        ab = above[a0:a0 + seg_len]
+        d = np.diff(np.concatenate(([0], ab.astype(np.int8), [0])))
+        starts = np.flatnonzero(d == 1) + a0
+        ends = np.flatnonzero(d == -1) + a0
+        for s, e in zip(starts, ends):
+            seg = y[s:e]
+            p = int(s + np.argmax(seg))          # argmax = first max
+            rec = (p, int(y[p]))
+            if e == a0 + len(ab):
+                flushes[(e - 1) // P] = rec      # flushed at the end of the segment's last page
+            else:
+                per_page[e // P].append(rec)     # closes at sample e, in page e // P
 
     res = Result(blocks=blocks)
     for j in range(npages):
         ev = per_page[j]
         drop = max(0, len(ev) - defs.FIFO_DEPTH)
         ev = ev[:defs.FIFO_DEPTH]
-        if j == npages - 1 and flush is not None:
-            ev = ev + [flush]
+        if flushes[j] is not None:
+            ev = ev + [flushes[j]]
         res.events += [(j, p, k) for p, k in ev]
         res.pages.append(dict(page=j, sum=sums[j], tau=int(taus[j]),
                               n_events=len(ev), drop=drop, **extras[j]))

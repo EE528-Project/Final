@@ -12,7 +12,7 @@
 //               table (testbench copy of the rules) -> LOC_IDX = 0, 64 x LOC_DATA ->
 //               ARM_STATS, DMA again, LSUM[5] -> c*, tau_from_sum(S_c*, K), LOC_SEL
 //               TAU, ARM_DETECT, DMA page again, wait, pop all events
-//   last page:  FLUSH, pop
+//   last page (every page if ISP_PAGE_SCOPED_EVENTS):  FLUSH, pop
 // and checks
 //   * the first transfer of every page starts exactly TR_CYCLES late
 //     (first I5 word TR_CYCLES + 1 clocks after the start, I4 2)
@@ -462,7 +462,7 @@ module tb_dmac_isp;
                 if (r3 < min_r2) min_r2 = r3;
             end
             pop_all(j);
-            if (j == npages - 1) begin
+            if (j == npages - 1 || `ISP_PAGE_SCOPED_EVENTS) begin   // v3: flush every page
                 acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_FLUSH);
                 pop_all(j);
             end

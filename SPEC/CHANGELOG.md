@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v3: page 단위 event (`PAGE_SCOPED_EVENTS`) — 2026-11-29 (HJJ, branch `tmp`, LJH 합의 전: Q25)
+
+- **무엇:** 공통 상수 `PAGE_SCOPED_EVENTS` = 1 추가 (`host/isp/defs.py` → `isp_defs.vh`, `isp_defs.h` 재생성). page 끝에 열린 event를 매 page flush한다. `02-algorithm.md` page 경계 규칙과 5절 pseudo-code 변경
+- **바뀐 곳:** golden (`detect_slow`, `detect_fast`), firmware (`isp_sw.c`, `isp_hw.c`: 매 page `CTRL = FLUSH`), testbench (`tb_isp_accel.v`, `tb_dmac_isp.v`). **RTL (`isp_accel.v`)은 바뀌지 않았다** (기존 FLUSH 명령을 page마다 쓴다)
+- **왜:** ESL 주장 "page 하나만 읽어도 전체 log와 같은 답"을 HW에서 성립시킨다. v2.1 규칙에서는 page 경계에 걸친 event 때문에 98.8 % (X6), v3에서 100 % (X6b)
+- **검증 (board 없음):** host test 62 PASS (새 test: page j = 한 page 요청), golden slow = fast (두 규칙 모두), `run_tb_isp_accel.sh` 56 / 56, `run_tb_dmac_isp.sh` 22 / 22, `hw/sim/verilator/run.sh` ALL SoC-LEVEL TESTS PASSED. 음성 대조: v2.1 기대값으로는 tb FAIL (586 errors)
+- **영향:** page당 event 최대 FIFO_DEPTH + 1. 기존 board 결과 (E3, S1, 600회 이상 bit-exact)는 v2.1 규칙에서 잰 것이다. `PAGE_SCOPED_EVENTS` = 0이면 v2.1과 같다
+
 ## X15 추가 — 2026-11-29 (HJJ, 결과 전)
 
 - 지진 방향 기각 (X14 ablation: bandpass STA/LTA가 template보다 좋음) 뒤, 주장을 "page-local 검출은 front-end를 바꾼 뒤에도 아무 page에서 추가 읽기 없이 정확"으로 바꿈. X6b에서 event를 page 단위로 정의 (HW와 같음)하자 PACT 100 % 일치. 추가 읽기 model q + L + M + H로 node energy 이득의 크기를 계산하는 X15 규칙과 ESL 중단 기준 고정. program energy는 W25N01GV datasheet (ICC3, tPP typ)

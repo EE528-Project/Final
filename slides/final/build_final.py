@@ -310,18 +310,18 @@ def s05(prs):
 
 def s06(prs):
     s = frame(prs, 6, "Result 1: Exact from Any Page (L = 0)",
-              "With page-scoped events, PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up.")
+              "PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up; a running mean needs 2 pages.")
     pic(s, RES / "fig_X6b.png", 0.3, 1.85, h=5.0)
-    box(s, 9.7, 2.3, 3.4, 3.6, [("Current RTL", {"bold": True, "color": NAVY}),
-                                ("carries an open event into the next page:", {}),
-                                ("98.8 % match", {"bold": True}),
-                                ("Close events at each page end: 100 %", {"bold": True, "color": BLUE})],
+    box(s, 9.7, 2.3, 3.4, 3.6, [("v3: close events at each page end", {"bold": True, "color": NAVY}),
+                                ("100 %, verified in RTL and SoC simulation", {"bold": True, "color": BLUE}),
+                                ("v2.1 (board runs) carried open events across pages: 98.8 %", {})],
         fill=LGRAY, line=None, align=PP_ALIGN.LEFT)
     notes(s, "S06", "Result one. We query one page and compare with the whole-log answer, using the same front-end for all "
                     "detectors. PACT agrees on all 13,318 pages with no warm-up. The running mean needs two warm-up pages, "
                     "STA/LTA more, and centred-window detectors like OS-CFAR never get there from earlier pages because "
-                    "they also need the next page. One honest note: our current RTL carries an event that is still open at "
-                    "a page end into the next page, which gives 98.8 percent; closing events at each page end makes it exact.")
+                    "they also need the next page. Our first board runs carried an event that was still open at a page end into the "
+                    "next page, which gave 98.8 percent; the new firmware closes events at each page end, verified in RTL and "
+                    "full SoC simulation, and that makes it exact.")
 
 
 def s07(prs):

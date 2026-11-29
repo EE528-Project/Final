@@ -325,3 +325,11 @@
 - 질문: 논문의 중심을 "닫힌 고리: host의 SOTA 2단이 짧은 probe로 1단 (template 16개, k)을 맞추고 flash에 저장된 과거 log를 다시 묻는다"로 옮겨도 되는가? HW는 바꾸지 않는다 (SETCOEF / K 경로 그대로)
 - 제안: X8로 시험 (판정 기준 미리 고정). 통과하면 논문과 final을 이 framing으로, 실패하면 지금 확인된 결과로 정직하게 줄인 판으로. PACT-1P (구조 변경)는 보류
 - 결정:
+
+
+## Q25. page 단위 event (v3)를 main 규칙으로 할까? (2026-11-29, HJJ, P1/P3/P5, branch `tmp`)
+
+- **질문:** page 끝에 열린 event를 매 page 닫는 규칙 (`PAGE_SCOPED_EVENTS` = 1)을 main에 넣어도 되나? LJH PhD 마감 (12/6) 중이라 `tmp`에 먼저 구현했다
+- **바뀐 것:** `SPEC/CHANGELOG.md` v3 항목. RTL은 그대로, firmware가 page마다 FLUSH. golden / tb / SoC sim 모두 PASS
+- **내 안:** 넣는다. 논문의 첫 결과 (exact from any page)가 구현으로 성립한다. board 재확인 (S1 몇 run)만 board가 생기면 한다
+- **결정:** (LJH 확인 후)

@@ -110,7 +110,7 @@ page마다 잡음의 위치 (기저선)를 후보 5개 중 잔차가 가장 작�
 | 끝 | 열린 event가 있고 y[n] ≤ τ_j → n에서 닫힘 (n은 포함 안 됨) |
 | pos | 구간 안에서 y가 최대인 n. 최대가 여럿이면 **가장 작은 n** (갱신 조건: `y[n] > peak`) |
 | peak | 그 최대 y |
-| page 경계 | 열린 event는 다음 page로 이어진다. 다음 page의 sample은 다음 page의 τ로 비교 |
+| page 경계 | **v3 (`PAGE_SCOPED_EVENTS` = 1, 2026-11-29):** page 끝에 열린 event는 그 page에서 닫는다 (flush, FIFO 제한 밖). 그래서 page j의 event는 page j와 그 앞 15 sample만의 함수다. v2.1 (= 0): 열린 event는 다음 page로 이어진다 |
 | 요청 끝 | 마지막 sample 처리 후 열린 event가 있으면 닫는다 |
 | 보고 page | event는 **닫힌 page**에 속한다 (요청 끝에서 닫힌 것은 마지막 page) |
 | 순서 | 보고 순서 = 닫힌 순서 = pos 순서 |
@@ -155,7 +155,7 @@ page마다 잡음의 위치 (기저선)를 후보 5개 중 잔차가 가장 작�
           elif open:
               emit (pos, peak) to events_j ; open = false
       apply FIFO limit (64) to events_j -> drop_j
-      if j == npages-1 and open:              # flush: after the limit, never dropped
+      if (PAGE_SCOPED_EVENTS or j == npages-1) and open:   # flush: after the limit, never dropped
           append (pos, peak) to events_j ; open = false
       report events_j
 ```

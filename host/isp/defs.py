@@ -26,6 +26,7 @@ GROUPS = [
         ("FLASH_WORD_AW",      16,         "dec", "flash word address width (64K words)"),
         ("TR_CYCLES",          2500,       "dec", "page open latency (50 us @ 50 MHz)"),
         ("FIFO_DEPTH",         64,         "dec", "accelerator event FIFO"),
+        ("PAGE_SCOPED_EVENTS", 1,          "dec", "1: an open event is closed at every page end (v3); 0: carried to the next page (v2.1)"),
         ("K_FRAC_BITS",        8,          "dec", "K is Q8.8"),
         ("EVENT_BYTES",        8,          "dec", "event record (pos u32, peak i32)"),
         ("FILTER_DELAY",       15,         "dec", "pulse start -> filter peak (NTAPS - 1)"),

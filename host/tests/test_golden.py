@@ -34,10 +34,26 @@ def test_fifo_limit_and_flush(vdir, mode, K, tau):
     x, h, _, _ = gen.load_set("STAT", vdir)
     r = golden.detect_slow(x, h, mode, K=K, tau=tau, npages=4)
     assert r.drop > 0
+    flush_every_page = 1 if defs.PAGE_SCOPED_EVENTS else 0     # v3: every page flushes its open event
     for p in r.pages[:-1]:
-        assert p["n_events"] <= defs.FIFO_DEPTH
+        assert p["n_events"] <= defs.FIFO_DEPTH + flush_every_page
     assert r.pages[-1]["n_events"] <= defs.FIFO_DEPTH + 1       # + flush
 
+
+def test_page_scoped_events_match_one_page_queries(vdir):
+    """v3 rule: with page-scoped events, page j of a long request equals a one-page request at page j
+    that reads the same 15-sample filter history (here: started one page earlier), for every mode."""
+    if not defs.PAGE_SCOPED_EVENTS:
+        pytest.skip("v2.1 rule")
+    P = defs.PAGE_SAMPLES
+    x, h, _, _ = gen.load_set("NONSTAT", vdir)
+    for mode, K, tau in ((defs.MODE_ADAPTIVE, 1283, None), (defs.MODE_ROBUST, 1283, None), (defs.MODE_FIXED, None, 1109)):
+        full = golden.detect_fast(x, h, mode, K=K, tau=tau, npages=8)
+        for j in range(1, 8):
+            one = golden.detect_fast(x, h, mode, K=K, tau=tau, start_page=j - 1, npages=2)
+            got = [(p + (j - 1) * P, k) for jj, p, k in one.events if jj == 1]
+            exp = [(p, k) for jj, p, k in full.events if jj == j]
+            assert got == exp, (mode, j)
 
 def test_tau_from_sum_and_K():
     assert golden.k_to_K(4.0) == 1283

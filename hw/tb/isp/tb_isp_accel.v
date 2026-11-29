@@ -518,7 +518,14 @@ module tb_isp_accel;
                     check(v, exp_s[NC*j], "SUM pass 1");
                     if (mode == `ISP_MODE_ROBUST) robust_mid(j, tau);         // passes 1b, 2
                     else tau = (pval * (v >> `ISP_PAGE_SAMPLES_LOG2)) >> `ISP_K_FRAC_BITS;
-                    if (deferred >= 0) begin pop_all(deferred); deferred = -1; end
+                    if (deferred >= 0) begin
+                        pop_all(deferred);
+                        if (`ISP_PAGE_SCOPED_EVENTS) begin
+                            bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_FLUSH);
+                            pop_all(deferred);
+                        end
+                        deferred = -1;
+                    end
                 end else begin
                     tau = pval;
                 end
@@ -565,7 +572,7 @@ module tb_isp_accel;
                 if (misc && mode != `ISP_MODE_FIXED && j != lastj) deferred = j;
                 else pop_all(j);
 
-                if (j == lastj) begin
+                if (deferred != j && (j == lastj || `ISP_PAGE_SCOPED_EVENTS)) begin
                     bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_FLUSH);
                     pop_all(j);
                     bus_read(`ISP_ACCEL_STATUS, st);

@@ -188,7 +188,7 @@ void sw_detect_page(const int16_t *x, uint32_t j, sw_ctx_t *c, int last)
         tau = (c->mode == ISP_MODE_ADAPTIVE) ? (int32_t)tau_from_sum(sum, c->K) : c->tau;
         scan(y, n, ISP_PAGE_SAMPLES, 0, tau, &s, c->ev);
     }
-    if (last && s.open) {                                   /* flush: never dropped */
+    if ((last || ISP_PAGE_SCOPED_EVENTS) && s.open) {      /* flush: never dropped */
         c->ev[s.nev].pos = s.pos;
         c->ev[s.nev].peak = s.peak;
         s.nev++;
