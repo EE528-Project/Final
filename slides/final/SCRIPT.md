@@ -121,6 +121,10 @@ Board backup.
 
 Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % / 8 %).
 
+## B8 (backup)
+
+Signal-specific detectors backup (rules fixed before results).
+
 ## R (backup)
 
 References.

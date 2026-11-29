@@ -258,7 +258,7 @@ def main():
         e = envelope(S, det)
         if not len(e):
             continue
-        c, ls, lw = sty.get(det, (cols[i], "-", 1.0))
+        c, ls, lw = sty.get(det, (cols[i % len(cols)], "-", 1.0))
         ax.plot(e[:, 0], e[:, 1], color=c, ls=ls, lw=lw, label=NAMES[det])
     ax.set_xscale("log")
     ax.set_xlabel("bytes / bytes of true events (geo. mean)", fontsize=7)

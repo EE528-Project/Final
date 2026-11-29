@@ -482,6 +482,7 @@ def backup(prs):
                                  "B5  Node energy per query: the radio dominates",
                                  "B6  Board measurement and firmware comparison",
                                  "B7  Node energy vs query length",
+                                 "B8  Signal-specific detectors",
                                  "R   References"], size=24)
     NOTES["B0"] = "Backup list."
 
@@ -544,6 +545,18 @@ def backup(prs):
               "Reading each page once, an exact 1-page query reads 15 µJ of flash instead of 34 µJ: 56 % node saving without radio, 17 % with BLE.")
     pic(s, RES / "fig_X15.png", 0.87, 1.85, h=4.95)
     NOTES["B7"] = "Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % / 8 %)."
+
+    s = frame(prs, 0, "B8  Signal-Specific Detectors",
+              "On their home signals, standard signal-specific detectors do not beat PACT at the same front-end and byte budget.")
+    rows = [["Home signal", "Detector", "Recall", "PACT", "Best generic"],
+            ["EEG", "Line-length", "0.649", "0.731", "0.933"],
+            ["Audio", "Short-time energy", "0.049", "0.946", "0.978"],
+            ["Vibration", "Kurtosis", "0.660", "0.985", "0.983"]]
+    table(s, rows, 0.9, 2.0, 11.5, col_w=[2.2, 3.3, 1.9, 1.9, 2.2], size=20, row_h=0.62)
+    text(s, 0.9, 4.75, 11.6, 1.9, ["Held-out recall, knob tuned per signal, bytes ≤ 2× the true events.",
+                                  "Events are injected pulses, not the native events these detectors target.",
+                                  "The energy detector's noise floor follows noise minima, so it fails here."], size=20)
+    NOTES["B8"] = "Signal-specific detectors backup (rules fixed before results)."
 
     s = frame(prs, 18, "References")
     text(s, 0.5, 1.2, 12.4, 5.6, [
