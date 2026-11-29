@@ -517,7 +517,7 @@ def s02(prs):
 def s03(prs):
     s = frame(prs, "Problem: Answers That Depend on History",
               "A stateful detector needs the pages before the query to answer exactly, and stored state breaks when the filter changes.")
-    note = [("Read only the queried page: the running mean differs on 15.3 % of pages, STA/LTA on 71.8 %.", {}),
+    note = [("Queried page only (+15 samples): running mean differs on 15.3 % of pages, STA/LTA on 71.8 %.", {}),
             ("Store the state per page? It belongs to the filter used at recording time.", {"bold": True})]
     rh, h_warm, h_note = 1.0, text_h("warm-up: 2 pages", 3.35), box_h(note, CW, pad=0.2)
     y1, yw, y2, yn = stack([rh, h_warm, rh, h_note], gaps=[0.05, 0.3, GAP])
