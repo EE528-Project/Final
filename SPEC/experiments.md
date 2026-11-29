@@ -409,6 +409,15 @@
 - group마다 첫 trial 1개 (74 trial)를 board flash에 UART로 쓰고 (앞 min(64, page 수) page, trial의 filter), HW_ISP ROBUST k = 4로 (1) 전체 요청의 event가 기준 model (`golden.detect_fast`)과 같은지, (2) page마다 한 page 요청 + history = 전체 요청의 그 page인지 본다
 - 판정: 불일치 0이면 논문에 "board에서 평가 signal의 N page"로 쓴다. 하나라도 있으면 원인을 찾기 전에는 board exactness를 주장하지 않는다
 
+### X26. 자연 event: 지진 P파 (사용자 요청 "실제 data", 2026-11-30, 결과 전에 고정)
+
+> 배경: 정확도 근거의 비ECG signal은 모두 주입 pulse였다. 무선 지진 관측 node가 기록하는 자연 event (분석가 P pick)로 같은 비교를 한다
+- **data:** SCEDC Ridgecrest 2019-07-10 00:00부터 48 h, 관측소 CLC (5 km), JRC2 (30 km), TEH (92 km), HHZ를 20 Hz로 (X13 loader 그대로: median 제거, 2의 거듭제곱 배 int16, data가 있는 pick만). 정답 = event마다 그 관측소의 첫 P pick (catalog). 허용 ±20 sample (1 s), merge 20 sample. 이 data는 X13 / X14 (template 재검색, 기각된 방향)에서 본 적이 있고 PACT 설계에는 쓰지 않았다
+- **공통 front-end:** 16-tap FIR band-pass (firwin, Q1.15, sum|h| = 32767), 대역 1–9, 2–9, 3–9 Hz 셋 모두 보고 (결과를 보고 대역을 고르지 않는다)
+- **검출기:** X2 grid의 running mean, STA/LTA, centred MAD, CA-CFAR, OS-CFAR (stateful), PACT, page-restarted running mean (R2w), PACT one candidate (C1). page-local 검출기는 page 단위 event
+- **선택:** 관측소 = group. 대역마다 leave-one-station-out으로 구조와 knob를 고르고 남긴 관측소에서 보고 (byte 예산 ρ ≤ 2, 그리고 예산을 바꾼 held-out recall–bytes 곡선). group이 3개라 CI 대신 관측소별 값을 보인다
+- **판정 (미리 적음):** 대역마다 PACT의 held-out recall (ρ ≤ 2, 관측소 평균)이 가장 좋은 다른 검출기 − 0.01 이상이면 "자연 지진 event에서 같은 수준", 아니면 "그 대역에서 X만큼 낮다"로 쓰고 어떤 검출기가 좋은지 적는다. 세 대역 결과가 다르면 모두 적는다. 논문 초록의 정확도 문장에 이 결과를 넣는다
+
 ## 3. 일정 요약
 
 ```
