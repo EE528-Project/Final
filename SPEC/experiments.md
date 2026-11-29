@@ -399,6 +399,11 @@
   - R2w shared-knob 평균 recall ≥ PACT − 0.01: "PACT만 한 knob으로 유지한다"를 지우고 "page 전체 통계로 초기화한 page-local 검출기도 유지한다"로 쓴다
   - unseen data의 운영점 (ii)에서 PACT가 가장 좋은 page-local 검출기보다 0.01 넘게 낮으면 논문에 그대로 적는다 (어떤 검출기가 더 좋은지)
 
+### X24. RTL에서 평가 trial의 page 일치 (3차 리뷰 R-emb N3 / R-meth N12, 2026-11-30, 결과 전에 고정)
+
+- 평가 trial (X6b / X19와 같은 209개)의 앞 min(63, page 수) page를 flash에 넣고 full-SoC RTL simulation (`hw/sw/page_agree_flash.c`)으로 page마다 "한 page 요청 + history read" = "전체 요청의 그 page" (accelerator, ROBUST, k = 4)를 비교. 대조: history 없는 한 page 요청
+- 판정: 불일치 0이면 논문의 RTL 문장을 "평가 trial의 N page 전부"로 바꾼다. 하나라도 있으면 원인을 찾기 전에는 RTL exactness를 주장하지 않는다
+
 ## 3. 일정 요약
 
 ```
