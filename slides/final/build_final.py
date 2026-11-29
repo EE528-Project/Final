@@ -299,8 +299,8 @@ TALK = {
                 look="Left, the read model: q pages, plus L for detector state, M for misalignment, H for filter history. Right, a one-page query: running mean three pages, misaligned two, PACT one plus one array read.",
                 point="Page-locality makes L zero; alignment makes M zero."),
     "S05": dict(time="0:30", link="Now, how PACT works.",
-                say="Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; one flash read into a 4-kilobyte buffer, bit-exact in simulation.",
-                look="Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, and the earlier version ran bit-exact 600 times on the board.",
+                say="Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; one flash read into a 4-kilobyte buffer, bit-exact on the board.",
+                look="Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, and the design runs bit-exact on the board, 768 of 768 runs.",
                 point="Nothing is carried from one page to the next."),
     "S05b": dict(time="0:30", link="Why hardware, not firmware?",
                  say="In firmware the 16-tap front-end alone costs 57 to 73 microjoules per page, as much as sending the "
@@ -308,7 +308,7 @@ TALK = {
                  look="Rose: firmware, running mean 72.7, PACT 56.7. Black: accelerator, 0.5. Light blue: BLE for the events, 83. Firmware also holds the only core 7 milliseconds per page, 17 percent of an audio node.",
                  point="Hardware makes exactness nearly free."),
     "S06": dict(time="0:30", link="Result one:",
-                look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: the new firmware closes events at each page end.",
+                look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: on the FPGA board, one page plus the history read gives the same answer on every page we tested.",
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but what does it cost in accuracy? Result two:",
                 look="Left: held-out recall against bytes; black, PACT; rose, the running mean, slightly above; dashed, page-reset detectors, below. Right: one shared knob, PACT 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.",
@@ -461,7 +461,7 @@ def s04(prs):
 
 def s05(prs):
     s = frame(prs, "How PACT Works and Its Hardware",
-              "Per page: block sums, the baseline with the smallest residual, then τ = k·σ̂; the page is read once into a 4 KB buffer, bit-exact in RTL / SoC simulation.")
+              "Per page: block sums, the baseline with the smallest residual, then τ = k·σ̂; the page is read once into a 4 KB buffer, bit-exact on the FPGA board.")
     steps = [("Pass 1", "16 block sums of filter output y"),
              ("Pass 2", "5 baselines; smallest residual → L, σ̂"),
              ("Pass 3", "events where y − L > τ = k·σ̂")]
@@ -472,7 +472,7 @@ def s05(prs):
     legend = ["τ: threshold · k: host knob · σ̂: this page's noise", "One flash read; 3 passes over the 4 KB buffer"]
     hl = text_h(legend, xm - LX)
     rows = [["Artix-7", "Prototype", "Buffered"], ["LUT / FF", "2,432 / 2,939", "+44 / +13"], ["DSP / BRAM", "36 / 0", "36 / 1"],
-            ["Bit-exact", "600+ board runs", "Simulation"]]
+            ["Bit-exact", "600+ runs", "768 runs"]]
     soc_h, trh = 2.05, 0.48
     left_h, right_h = 3 * rh + 0.25 + hl, soc_h + GAP + 4 * trh
     (y0,) = stack([max(left_h, right_h)])
@@ -519,9 +519,9 @@ def s06(prs):
     s = frame(prs, "Result 1: Exact from Any Page (L = 0)",
               "PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up; a running mean needs 2 pages.")
     f, fw = RES / "fig_X6b.png", 8.9
-    panel = [("Page-scoped events", {"bold": True, "color": NAVY}),
-             ("100 %, verified in RTL and SoC simulation", {"bold": True, "color": BLUE}),
-             "Prototype board runs carried events across pages: 98.8 %"]
+    panel = [("On the FPGA board", {"bold": True, "color": NAVY}),
+             ("One page + history read = whole request: 128 / 128 pages", {"bold": True, "color": BLUE}),
+             "Without the history read: 6 of 126 differ"]
     xp = 9.4
     hf, hp = pic_h(f, fw), box_h(panel, RX - xp, pad=0.2)
     (y0,) = stack([max(hf, hp)])
@@ -593,8 +593,8 @@ def s09(prs):
             ["One knob transfers to unseen signals", "No — held-out test failed (all detectors)"],
             ["Energy saved for any query length", "No — ≤ 5 % from 4 pages with BLE"],
             ["Rules fixed before every result", "Two design changes after results (disclosed)"]]
-    note = ("Page-scoped events, the page buffer and the history read were added after early results; they are verified "
-            "in RTL / SoC simulation, the board run is next.")
+    note = ("Page-scoped events, the page buffer and the history read were added after early results; all three now run "
+            "bit-exact on the FPGA board.")
     trh = 0.66
     y0, y1 = stack([trh * len(rows), text_h(note, CW, bold=True)])
     table(s, rows, LX, y0, CW, col_w=[5.9, CW - 5.9], row_h=trh)

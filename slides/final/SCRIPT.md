@@ -2,16 +2,16 @@
 
 Each slide: **[HEAD]** read the key message under the title (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 604 (about 4.3 min at 140 wpm; budget 4:40).
+Words on S02–S09: 616 (about 4.4 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
 | S02 | 0:30 | 58 | 70 |
 | S03 | 0:40 | 89 | 93 |
 | S04 | 0:30 | 67 | 70 |
-| S05 | 0:30 | 64 | 70 |
+| S05 | 0:30 | 66 | 70 |
 | S05b | 0:30 | 74 | 70 |
-| S06 | 0:30 | 61 | 70 |
+| S06 | 0:30 | 71 | 70 |
 | S07 | 0:30 | 67 | 70 |
 | S08 | 0:40 | 70 | 93 |
 | S09 | 0:20 | 54 | 47 |
@@ -44,8 +44,8 @@ Words on S02–S09: 604 (about 4.3 min at 140 wpm; budget 4:40).
 
 ## S05 · How PACT Works and Its Hardware · 0:30
 
-- **[HEAD]** Now, how PACT works. Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; one flash read into a 4-kilobyte buffer, bit-exact in simulation.
-- **[LOOK]** Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, and the earlier version ran bit-exact 600 times on the board.
+- **[HEAD]** Now, how PACT works. Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; one flash read into a 4-kilobyte buffer, bit-exact on the board.
+- **[LOOK]** Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, and the design runs bit-exact on the board, 768 of 768 runs.
 - **[POINT]** Nothing is carried from one page to the next.
 - **[NEXT]** click, then "Why hardware, not firmware?"
 
@@ -59,7 +59,7 @@ Words on S02–S09: 604 (about 4.3 min at 140 wpm; budget 4:40).
 ## S06 · Result 1: Exact from Any Page (L = 0) · 0:30
 
 - **[HEAD]** Result one: PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up; a running mean needs 2 pages.
-- **[LOOK]** X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: the new firmware closes events at each page end.
+- **[LOOK]** X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: on the FPGA board, one page plus the history read gives the same answer on every page we tested.
 - **[POINT]** Any page, no warm-up, the same answer.
 - **[NEXT]** click, then "Exact, but what does it cost in accuracy? Result two:"
 
