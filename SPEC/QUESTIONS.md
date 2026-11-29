@@ -333,3 +333,10 @@
 - **바뀐 것:** `SPEC/CHANGELOG.md` v3 항목. RTL은 그대로, firmware가 page마다 FLUSH. golden / tb / SoC sim 모두 PASS
 - **내 안:** 넣는다. 논문의 첫 결과 (exact from any page)가 구현으로 성립한다. board 재확인 (S1 몇 run)만 board가 생기면 한다
 - **결정:** (LJH 확인 후)
+
+## Q26. page buffer (1 RAMB36)로 page당 flash를 한 번만 읽을까? (2026-11-29, HJJ, P1/P3/P5, branch `tmp`)
+
+- **질문:** accelerator에 4 KB page buffer와 REPLAY 명령을 넣어 page당 DMA를 1번으로 줄인 v3를 main에 넣어도 되나? ("BRAM 0" 장점은 사라짐)
+- **근거:** X15b, gate D1 (리뷰어 2명 A안). CHANGELOG v3 page buffer 항목
+- **내 안:** 넣는다. energy 주장 (page 한 번 읽기)과 HW가 일치한다. board 확인은 board가 생기면
+- **결정:** (LJH 확인 후)

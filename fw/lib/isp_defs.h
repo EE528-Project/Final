@@ -16,6 +16,7 @@
 #define ISP_FLASH_WORD_AW            16  /* flash word address width (64K words) */
 #define ISP_TR_CYCLES                2500  /* page open latency (50 us @ 50 MHz) */
 #define ISP_FIFO_DEPTH               64  /* accelerator event FIFO */
+#define ISP_PAGE_BUFFER              1  /* 1: accelerator keeps the last DMA-fed page; later passes replay it (one flash read per page, v3) */
 #define ISP_PAGE_SCOPED_EVENTS       1  /* 1: an open event is closed at every page end (v3); 0: carried to the next page (v2.1) */
 #define ISP_K_FRAC_BITS              8  /* K is Q8.8 */
 #define ISP_EVENT_BYTES              8  /* event record (pos u32, peak i32) */
@@ -98,6 +99,8 @@
 #define ISP_ACCEL_CTRL_ARM_DETECT    0x00000004u  /* CTRL bit2 */
 #define ISP_ACCEL_CTRL_FLUSH         0x00000008u  /* CTRL bit3 */
 #define ISP_ACCEL_CTRL_POP           0x00000010u  /* CTRL bit4 */
+#define ISP_ACCEL_CTRL_REPLAY_STATS  0x00000020u  /* CTRL bit5: ARM_STATS fed from the page buffer (v3) */
+#define ISP_ACCEL_CTRL_REPLAY_DETECT 0x00000040u  /* CTRL bit6: ARM_DETECT fed from the page buffer (v3) */
 #define ISP_ACCEL_ST_BUSY            0x00000001u  /* STATUS bit0 */
 #define ISP_ACCEL_ST_DONE            0x00000002u  /* STATUS bit1 */
 #define ISP_ACCEL_ST_DROPPED         0x00000004u  /* STATUS bit2 */

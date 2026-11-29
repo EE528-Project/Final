@@ -43,6 +43,8 @@ reset 값: 모두 0 (LOC table 포함).
 | 2 | `ARM_DETECT` | BUSY이거나 **EVCNT ≠ 0이면 무시.** pass 2 시작 (3절) |
 | 3 | `FLUSH` | BUSY이거나 **EVCNT ≠ 0이면 무시.** open event가 있으면 FIFO에 넣고 닫는다 (FIFO가 비어 있으므로 버려지지 않는다) |
 | 4 | `POP` | **BUSY면 무시.** EVCNT > 0이면 맨 앞 event를 지운다 |
+| 5 | `REPLAY_STATS` | **v3 (`PAGE_BUFFER` = 1, 2026-11-29, branch `tmp`, Q26).** `ARM_STATS`와 같지만 word를 I5 stream 대신 **page buffer**에서 1 word / clock으로 받는다. page buffer = 마지막 stream pass가 받은 `PAGE_WORDS`개 word (stream에서 받은 word는 늘 buffer에도 쓴다). BUSY면 무시 |
+| 6 | `REPLAY_DETECT` | v3. `ARM_DETECT`와 같지만 page buffer에서 받는다. BUSY이거나 EVCNT ≠ 0이면 무시 |
 
 ## 3. Pass 동작
 
@@ -90,6 +92,11 @@ reset 값: 모두 0 (LOC table 포함).
   CTRL = ARM_DETECT ; start DMA ; wait DMA idle ; wait STATUS.DONE
   while EVCNT > 0: read EV_POS, EV_PEAK ; CTRL = POP
   [last page] CTRL = FLUSH ; while EVCNT > 0: read, POP
+
+  v3 (PAGE_BUFFER = 1, PAGE_SCOPED_EVENTS = 1): only the first pass of a page uses DMA.
+  ROBUST pass 2 and the DETECT pass of ADAPTIVE / ROBUST use CTRL = REPLAY_STATS /
+  REPLAY_DETECT and wait STATUS.DONE (no DMA). FIXED keeps ARM_DETECT + DMA (single pass).
+  FLUSH + pop after every page (page-scoped events).
 ```
 
 - 요청 시작의 `CTRL = RESET`이 `LOC_SEL = 0`으로 만들므로 FIXED / ADAPTIVE는 `LOC_*`를 쓰지 않아도 L = 0이다

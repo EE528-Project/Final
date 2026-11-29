@@ -184,7 +184,10 @@ module isp_accel (
     wire cmd_detect = wr_ctrl && (HWDATA == `ISP_ACCEL_CTRL_ARM_DETECT) && !busy && (f_cnt == 0);
     wire cmd_flush  = wr_ctrl && (HWDATA == `ISP_ACCEL_CTRL_FLUSH)      && !busy && (f_cnt == 0);
     wire cmd_pop    = wr_ctrl && (HWDATA == `ISP_ACCEL_CTRL_POP)        && !busy && (f_cnt != 0);
-    wire cmd_arm    = cmd_stats || cmd_detect;
+    // v3 page buffer: the same passes, fed from the page captured by the last DMA-fed pass
+    wire cmd_rstats  = wr_ctrl && (HWDATA == `ISP_ACCEL_CTRL_REPLAY_STATS)  && !busy;
+    wire cmd_rdetect = wr_ctrl && (HWDATA == `ISP_ACCEL_CTRL_REPLAY_DETECT) && !busy && (f_cnt == 0);
+    wire cmd_arm    = cmd_stats || cmd_detect || cmd_rstats || cmd_rdetect;
 
     always @(posedge clk) begin
         if (rst) begin
@@ -223,9 +226,36 @@ module isp_accel (
     //--------------------------------------------------------------------------
     // S0: take a word, build the 17-sample window, advance working history
     //--------------------------------------------------------------------------
-    wire take = busy && s_en && (s_wea != 4'd0) && (wcnt != WC_FULL);
-    wire signed [15:0] x0 = s_din[15:0];      // smaller n
-    wire signed [15:0] x1 = s_din[31:16];
+    // v3: words come from the stream (DMA) or, in a REPLAY pass, from the page buffer.
+    // Every stream word taken is also written to the buffer (1 RAMB36 for 1,024 x 32).
+    reg               replay;                 // this pass replays the buffer
+    reg     [WCW-1:0] rptr;                   // next buffer word to read
+    reg               r_v;                    // r_din valid this clock
+    reg        [31:0] r_din;
+    reg        [31:0] pbuf [0:NW-1];
+    wire take_ext = busy && !replay && s_en && (s_wea != 4'd0) && (wcnt != WC_FULL);
+    wire take_int = busy &&  replay && r_v && (wcnt != WC_FULL);
+    wire take     = take_ext || take_int;
+    wire rd_en    = busy && replay && (rptr != WC_FULL);
+    wire [31:0] din = replay ? r_din : s_din;
+    wire signed [15:0] x0 = din[15:0];        // smaller n
+    wire signed [15:0] x1 = din[31:16];
+
+    always @(posedge clk) begin               // buffer write port (no reset: BRAM)
+        if (take_ext) pbuf[wcnt[WCW-2:0]] <= s_din;
+    end
+    always @(posedge clk) begin               // buffer read port (no reset: BRAM)
+        if (rd_en) r_din <= pbuf[rptr[WCW-2:0]];
+    end
+    always @(posedge clk) begin
+        if (rst || cmd_reset || cmd_arm) begin
+            rptr <= {WCW{1'b0}};
+            r_v  <= 1'b0;
+        end else begin
+            r_v <= rd_en;
+            if (rd_en) rptr <= rptr + 1'b1;
+        end
+    end
 
     reg               a_v, a_last;
     reg signed [15:0] win [0:NWIN-1];         // win[0]=x1, win[1]=x0, win[2+k]=hist[k]
@@ -459,6 +489,7 @@ module isp_accel (
             busy      <= 1'b0;
             done      <= 1'b0;
             is_detect <= 1'b0;
+            replay    <= 1'b0;
             wcnt      <= {WCW{1'b0}};
             sum       <= 32'd0;
             drop      <= 32'd0;
@@ -474,7 +505,8 @@ module isp_accel (
         end else if (cmd_arm) begin
             busy      <= 1'b1;
             done      <= 1'b0;
-            is_detect <= cmd_detect;
+            is_detect <= cmd_detect || cmd_rdetect;
+            replay    <= cmd_rstats || cmd_rdetect;
             wcnt      <= {WCW{1'b0}};
             sum       <= 32'd0;
             w_open    <= c_open;

@@ -98,6 +98,8 @@ module tb_isp_accel;
     integer errors = 0;
     integer ei = 0;                             // next expected event
     integer lastcyc = 0;                        // posedge that took the last word
+    // v3 page buffer: in a REPLAY pass the words come from inside the DUT
+    always @(posedge clk) if (dut.take_int) lastcyc <= cyc + 1;
     integer max_lat = 0;
 
     task fail;
@@ -471,9 +473,14 @@ module tb_isp_accel;
             check(v, 0, "LOC_IDX after 64 writes (wraps)");
             bus_read(`ISP_ACCEL_NSAMP, ns0);
             bus_read(`ISP_ACCEL_STATUS, st0);
-            bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_STATS);
-            if (misc) fork stream_words(j, 0, NW); busy_pokes(1); join
-            else stream_words(j, 0, NW);
+            if (`ISP_PAGE_BUFFER) begin                       // v3: pass 2 replays the page buffer
+                bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_REPLAY_STATS);
+                if (misc) busy_pokes(1);
+            end else begin
+                bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_STATS);
+                if (misc) fork stream_words(j, 0, NW); busy_pokes(1); join
+                else stream_words(j, 0, NW);
+            end
             poll_done;
             bus_read(`ISP_ACCEL_NSAMP, v);
             check(v, ns0, "NSAMP changed by STATS 2");
@@ -533,9 +540,14 @@ module tb_isp_accel;
 
                 // ---- pass 2
                 bus_write(`ISP_ACCEL_TAU, tau);
-                bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_DETECT);
-                if (misc) fork stream_words(j, 0, NW); busy_pokes(0); join
-                else stream_words(j, 0, NW);
+                if (`ISP_PAGE_BUFFER && mode != `ISP_MODE_FIXED) begin   // v3: detect replays the buffer
+                    bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_REPLAY_DETECT);
+                    if (misc) busy_pokes(0);
+                end else begin
+                    bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_DETECT);
+                    if (misc) fork stream_words(j, 0, NW); busy_pokes(0); join
+                    else stream_words(j, 0, NW);
+                end
                 poll_done;
                 bus_read(`ISP_ACCEL_SUM, v);
                 check(v, exp_s[NC*j], "SUM pass 2");
@@ -640,7 +652,7 @@ module tb_isp_accel;
             check(v, 32'hDEADBEEF, "TAU sw->lw");
             bus_wr_rd(`ISP_ACCEL_COEF0 + 20, 32'h0001_8001, `ISP_ACCEL_COEF0 + 20, v);
             check(v, 32'hFFFF_8001, "COEF sign-extend sw->lw");
-            bus_wr_rd(`ISP_ACCEL_CTRL, 32'h0000_0020, `ISP_ACCEL_CTRL, v);
+            bus_wr_rd(`ISP_ACCEL_CTRL, 32'h0000_0080, `ISP_ACCEL_CTRL, v);   // undefined bit (0x20 / 0x40 = REPLAY in v3)
             check(v, 0, "CTRL reads 0");
             program_coef;
 

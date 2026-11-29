@@ -319,13 +319,16 @@ module tb_dmac_isp;
         end
     end
 
+    integer nreplay = 0;                         // v3: passes fed from the page buffer
+    integer ndma = 0;                            // DMA transfers to the accelerator
+
     // DMA one page to the accelerator, PSEL = 1 (I3 2). Returns the delay of
     // the first word and the longest 1 word/clock run.
     task dma_page(input integer page, output integer delay, output integer longest);
         reg [31:0] rd;
         integer t_end;
         begin
-            nwords = 0; run = 0; max_run = 0; armed_mon = 1;
+            nwords = 0; run = 0; max_run = 0; armed_mon = 1; ndma = ndma + 1;
             dma_wr(R_LEN, NW);
             dma_wr(R_SRC, `ISP_ADDR_FLASH + page * `ISP_PAGE_BYTES);
             dma_wr(R_DST, 0);
@@ -419,8 +422,13 @@ module tb_dmac_isp;
                 acc_wr(`ISP_ACCEL_LOC_IDX, 0);
                 for (c = 1; c < NC; c = c + 1)
                     for (b = 0; b < NB; b = b + 1) acc_wr(`ISP_ACCEL_LOC_DATA, Lt[NB*c + b]);
-                acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_STATS);     // pass 2: LSUM
-                dma_page(j, d3, r3);                                    // same page: open
+                if (`ISP_PAGE_BUFFER) begin                             // v3: replay, no DMA
+                    acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_REPLAY_STATS);
+                    nreplay = nreplay + 1;
+                end else begin
+                    acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_STATS); // pass 2: LSUM
+                    dma_page(j, d3, r3);                                // same page: open
+                end
                 wait_done;
                 cs = 0;
                 for (c = 0; c < NC; c = c + 1) begin
@@ -437,10 +445,14 @@ module tb_dmac_isp;
             end
             check(tau, exp_tau[j], "page tau");
             acc_wr(`ISP_ACCEL_TAU, tau);
-            acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_DETECT);
-            if (mode != `ISP_MODE_FIXED) begin
+            if (mode != `ISP_MODE_FIXED && `ISP_PAGE_BUFFER) begin
+                acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_REPLAY_DETECT);   // v3: replay, no DMA
+                nreplay = nreplay + 1;
+            end else if (mode != `ISP_MODE_FIXED) begin
+                acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_DETECT);
                 dma_page(j, d2, r2);                            // same page: open
             end else begin
+                acc_wr(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_DETECT);
                 dma_page(j, d1, r1);                            // FIXED: first and only pass
                 d2 = -1; r2 = NW;
             end
@@ -453,7 +465,7 @@ module tb_dmac_isp;
             // after the EN write (write edge -> first request clock -> TR clocks)
             check(d1, TR + 2, "first word delay (new page)");
             if (d1 > max_d1) max_d1 = d1;
-            if (mode != `ISP_MODE_FIXED) begin
+            if (mode != `ISP_MODE_FIXED && !`ISP_PAGE_BUFFER) begin
                 check(d2, 2, "first word delay (open page)");
                 check(r2, NW, "second pass: 1 word / clock");
                 check(d3, 2, "first word delay (open page, ROBUST pass 2)");
@@ -468,6 +480,7 @@ module tb_dmac_isp;
             end
         end
         check(ei, n_exp, "event count");
+        if (`ISP_PAGE_BUFFER) check(ndma, npages, "one flash read (DMA) per page");
         acc_rd(`ISP_ACCEL_DROP, rdv);
         ndrop = 0;
         for (j = 0; j < npages; j = j + 1) ndrop = ndrop + exp_drop[j];

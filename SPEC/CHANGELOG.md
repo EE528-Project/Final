@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v3: page buffer (`PAGE_BUFFER`, one flash read per page) — 2026-11-29 (HJJ, branch `tmp`, gate D1 = A, LJH 합의 전: Q26)
+
+- **무엇:** accelerator에 page buffer (1,024 × 32 bit, 1 RAMB36). stream (DMA)에서 받은 word는 늘 buffer에도 쓴다. 새 CTRL 명령 `REPLAY_STATS` (bit 5), `REPLAY_DETECT` (bit 6): 같은 pass를 buffer에서 1 word / clock으로. 공통 상수 `PAGE_BUFFER`, `ACCEL_CTRL_REPLAY_*` 추가. I2 문서 갱신. firmware: page의 첫 pass만 DMA, 나머지는 REPLAY (FIXED는 그대로)
+- **왜:** X15b: 3-pass가 2 KB register SPI NAND에서 array를 다시 읽어 running mean + warm-up보다 비쌌다 (37.6 vs 33.9 µJ). X3 (11/26)가 이미 1 pass + buffer가 싸다고 보였다. gate D1에서 리뷰어 2명 모두 A안 (`tmp/me/paper/1129-gate-D1*.md`). **결과 (X15)를 본 뒤의 설계 변경이다** — 논문에 deviation으로 공개
+- **검증 (board 없음):** `run_tb_isp_accel.sh` 56 / 56 (ROBUST pass 2, ADAPTIVE / ROBUST DETECT가 replay), `run_tb_dmac_isp.sh` 22 / 22 (+ 새 검사: page당 DMA 정확히 1번), `hw/sim/verilator/run.sh` ALL SoC-LEVEL TESTS PASSED, `bench_page` 8,601 cycle / page (core active 2,998). misc 검사의 "정의 안 된 CTRL 값" 예를 0x20 → 0x80으로 (0x20이 REPLAY_STATS가 됨)
+- **자원 (yosys `synth_xilinx`, Vivado 아님):** +1 RAMB36, LUT +44 (+1.5 %), FF +13, DSP 동일. 같은 도구로 이전 설계 = LUT 2,929 / FF 2,966 / DSP 32 (Vivado 2,432 / 2,939 / 36)
+- `PAGE_BUFFER` = 0이면 이전 3-pass 동작 (firmware, tb)
+
 ## X15 정정 (post-hoc) — 2026-11-29 (HJJ, branch `tmp`)
 
 - X15 규칙의 PL1 이름 "지금 HW"는 틀렸다. 규칙의 비용 model (logical page 1개 = tR 2번 + 4,096 B 출력)은 page를 **한 번** 읽는 설계 (1 pass + 4 KB buffer)다. 지금 PACT는 page register를 3번 지나가고, register가 4 KB 창보다 작은 SPI-2KB에서는 array를 다시 읽는다

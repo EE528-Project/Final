@@ -81,6 +81,10 @@ static int wait_accel_done(void)
     return 0;
 }
 
+/* v3 (ISP_PAGE_BUFFER): a later pass of the same page replays the accelerator's page
+   buffer instead of reading the flash again. cmd = the pass's ARM command. */
+static int pass_again(uint32_t flash_page, uint32_t cmd);
+
 /* one page from the flash to the accelerator stream (I3 2), then wait */
 static int dma_page(uint32_t flash_page)
 {
@@ -91,6 +95,19 @@ static int dma_page(uint32_t flash_page)
     if (wait_dma_idle())
         return -1;
     return wait_accel_done();                               /* pipeline latency */
+}
+
+static int pass_again(uint32_t flash_page, uint32_t cmd)
+{
+#if ISP_PAGE_BUFFER
+    (void)flash_page;
+    ACC(ISP_ACCEL_CTRL) = (cmd == ISP_ACCEL_CTRL_ARM_STATS) ? ISP_ACCEL_CTRL_REPLAY_STATS
+                                                            : ISP_ACCEL_CTRL_REPLAY_DETECT;
+    return wait_accel_done();
+#else
+    ACC(ISP_ACCEL_CTRL) = cmd;
+    return dma_page(flash_page);                            /* page register: no tR */
+#endif
 }
 
 static void pop_all(hw_ctx_t *c)
@@ -130,8 +147,7 @@ static int robust_passes(uint32_t flash_page, hw_ctx_t *c)
         ACC(ISP_ACCEL_LOC_DATA) = (uint32_t)o.l2[b >> 1];
     for (b = 0; b < ISP_V9_NBLK; b++)
         ACC(ISP_ACCEL_LOC_DATA) = (uint32_t)o.l1[b];
-    ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_STATS;         /* pass 2: residual sums */
-    if (dma_page(flash_page))                               /* page register: no tR */
+    if (pass_again(flash_page, ISP_ACCEL_CTRL_ARM_STATS))  /* pass 2: residual sums */
         return -1;
     for (k = 0; k < ISP_V9_NCAND; k++)
         S[k] = ACC(ISP_ACCEL_LSUM0 + 4u * k);
@@ -163,8 +179,11 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
     }
     c->tau_used = tau;
     ACC(ISP_ACCEL_TAU) = tau;                               /* every page, both modes */
-    ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_DETECT;        /* pass 2: detection */
-    if (dma_page(flash_page))                               /* page register: no tR */
+    if (c->mode == ISP_MODE_FIXED) {                        /* single pass: from the flash */
+        ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_DETECT;
+        if (dma_page(flash_page))
+            return -1;
+    } else if (pass_again(flash_page, ISP_ACCEL_CTRL_ARM_DETECT))   /* detection */
         return -1;
     pop_all(c);
     if (last || ISP_PAGE_SCOPED_EVENTS) {                   /* page-scoped events: flush every page */
