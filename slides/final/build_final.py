@@ -634,12 +634,13 @@ def s09(prs):
     s = frame(prs, "Limits: What PACT Does Not Buy", "PACT's unique property is exactness, not efficiency.")
     rows = [["Claim we tested", "Result"],
             ["Fewer bytes than other detectors", "No — 19 % more than a running mean"],
+            ["Best estimator on natural seismic events", "No — STA/LTA 0.33 vs PACT 0.27"],
             ["One knob transfers to unseen signals", "No — held-out test failed (all detectors)"],
             ["Energy saved for any query length", "No — ≤ 5 % from 4 pages with BLE"],
             ["Rules fixed before every result", "Two design changes after results (disclosed)"]]
     note = ("Page-scoped events, the page buffer and the history read were added after early results; all three now run "
             "bit-exact on the FPGA board.")
-    trh = 0.66
+    trh = 0.56
     y0, y1 = stack([trh * len(rows), text_h(note, CW, bold=True)])
     table(s, rows, LX, y0, CW, col_w=[5.9, CW - 5.9], row_h=trh)
     text(s, LX, y1, CW, note, bold=True, color=NAVY)
@@ -668,7 +669,7 @@ def badge(slide, x, y, n, d=0.55):
 def s10(prs):
     s = frame(prs, "Summary")
     items = [["Exact answers from any page:", "0 of 13,318 pages differ, in RTL and on the FPGA board."],
-             ["Accuracy: page-locality costs at most 0.007 recall;", "PACT trails a running mean by 0.014."],
+             ["Accuracy: page-locality costs ≤ 0.012 recall, also on real seismic events;", "the estimator decides the rest."],
              ["Short queries: one read instead of three", "saves 56 % (no radio) / 17 % (BLE)."],
              ["Long scans: the accelerator makes detection", "a few percent of the flash read."]]
     xt = LX + 0.85
@@ -685,9 +686,10 @@ def backup(prs):
              "B3  Why not store detector state per page?", "B4  Seismic: the gain was the band-pass",
              "B5  Node energy per query: the radio dominates", "B6  Board measurement and firmware comparison",
              "B7  Node energy vs query length", "B8  Signal-specific detectors", "B9  Memory alignment and the page register",
+             "B10 Natural seismic events (Ridgecrest)",
              "R   References"]
-    (y0,) = stack([text_h(items, CW, size=24)])
-    text(s, LX, y0, CW, items, size=24)
+    (y0,) = stack([text_h(items, CW, size=22, spacing=1.1)])
+    text(s, LX, y0, CW, items, size=22, spacing=1.1)
     NOTES["B0"] = "Backup list."
 
     def text_slide(title, msg, lines, size=22):
@@ -781,6 +783,17 @@ def backup(prs):
     (y0,) = stack([pic_h(f, CW)])
     pic(s, f, LX, y0, w=CW)
     NOTES["B9"] = "Alignment backup (former result 3)."
+
+    table_slide("B10  Natural Seismic Events (Ridgecrest 2019)",
+                "On 9,891 analyst P picks at six stations, page-locality costs ≤ 0.012 recall; STA/LTA, not PACT, is the estimator to use.",
+                [["Detector (1–9 Hz front-end)", "Recall, ρ ≤ 2", "Recall, ρ ≤ 3"],
+                 ["STA/LTA", "0.330", "0.502"], ["Page-reset STA/LTA", "0.337", "0.490"],
+                 ["Running mean", "0.316", "0.351"], ["Page-restarted running mean", "0.321", "0.361"],
+                 ["PACT", "0.271", "0.330"]],
+                [6.27, 3.3, 3.3],
+                note=["Held-out: knob chosen on the other five stations; 48 h at 20 Hz per station.",
+                      "Seen before in a rejected template study; page-local STA/LTA added after the first result."], trh=0.46)
+    NOTES["B10"] = "Natural seismic events backup."
 
     refs = ["[1] P. Desnoyers, D. Ganesan, P. Shenoy, \"TSAR: A two tier sensor storage architecture using interval skip graphs,\" ACM SenSys, 2005.",
             "[2] Y. Diao, D. Ganesan, G. Mathur, P. Shenoy, \"Rethinking data management for storage-centric sensor networks,\" CIDR, 2007.",

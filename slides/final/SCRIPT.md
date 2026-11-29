@@ -129,6 +129,10 @@ Signal-specific detectors backup (rules fixed before results).
 
 Alignment backup (former result 3).
 
+## B10 (backup)
+
+Natural seismic events backup.
+
 ## R (backup)
 
 References.
