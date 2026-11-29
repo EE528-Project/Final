@@ -80,7 +80,7 @@ Words on S02–S09: 610 (about 4.4 min at 140 wpm; budget 4:40).
 ## S09 · Limits: What PACT Does Not Buy · 0:20
 
 - **[HEAD]** Finally, the limits: PACT's unique property is exactness, not efficiency.
-- **[LOOK]** Fewer bytes: no, on par. Savings for long queries: none beyond 4 to 16 pages. Seismic re-search: no, a band-passed STA/LTA wins. Two design changes came after results, and we say so.
+- **[LOOK]** Fewer bytes: no, on par. A shared knob on unseen signals: no, our held-out test failed. Savings: five percent or less from four pages with BLE. Two design changes came after results.
 - **[POINT]** Exactness is the claim; efficiency is conditional.
 - **[NEXT]** click
 

@@ -223,8 +223,8 @@ TALK = {
                 point="Align to the page and read it once; a one-page query then saves 56 percent without radio, 17 with "
                       "BLE."),
     "S09": dict(time="0:20", link="Finally, the limits:",
-                look="Fewer bytes: no, on par. Savings for long queries: none beyond 4 to 16 pages. Seismic re-search: no, "
-                     "a band-passed STA/LTA wins. Two design changes came after results, and we say so.",
+                look="Fewer bytes: no, on par. A shared knob on unseen signals: no, our held-out test failed. Savings: "
+                     "five percent or less from four pages with BLE. Two design changes came after results.",
                 point="Exactness is the claim; efficiency is conditional."),
     "S10": dict(time="Q&A", head="To sum up: exact answers from any page, accuracy on par, nearly free in hardware, and "
                                  "alignment that pays for short queries.", point="Thank you; we are happy to take questions."),
@@ -451,8 +451,8 @@ def s09(prs):
               "PACT's unique property is exactness, not efficiency.")
     rows = [["Claim we tested", "Result", "Data"],
             ["Fewer bytes than other detectors", "No — on par", "X2"],
-            ["Energy saved for any query length", "No — none beyond 4–16 pages", "X15"],
-            ["Template re-search helps remote seismic nodes", "No — band-passed STA/LTA: 0.77 vs 0.52", "X14"],
+            ["One knob transfers to unseen signals", "No — held-out test failed (all detectors)", "X1b"],
+            ["Energy saved for any query length", "No — ≤ 5 % from 4 pages with BLE", "X15"],
             ["Rules fixed before every result", "Two design changes after results (disclosed)", "v3"]]
     table(s, rows, 0.4, 1.9, 12.5, col_w=[5.4, 5.9, 1.2], size=20, row_h=0.72)
     text(s, 0.4, 5.75, 12.5, 1.0, "Page-scoped events and the page buffer were added after X6 and X15; both are verified in "
@@ -465,7 +465,7 @@ def s10(prs):
     items = [("1", "Page-local detection with page-scoped events answers any page exactly — 0 of 13,318 pages differ."),
              ("2", "Accuracy is on par with standard detectors under the same front-end and bytes."),
              ("3", "The accelerator makes it nearly free: 0.5 µJ per page versus 57 µJ in firmware."),
-             ("4", "Aligned, read-once pages save 56 % (no radio) / 17 % (BLE) on 1-page queries, none beyond 4–16 pages.")]
+             ("4", "Aligned, read-once pages save 56 % (no radio) / 17 % (BLE) on 1-page queries; ≤ 5 % from 4 pages (BLE).")]
     for i, (n, t) in enumerate(items):
         y = 1.3 + i * 1.35
         text(s, 0.6, y - 0.05, 0.9, 0.9, n, size=32, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
