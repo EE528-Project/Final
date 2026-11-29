@@ -116,6 +116,13 @@ def arrow(slide, x1, y1, x2, y2, color=NAVY, width=2.25):
     return c
 
 
+def line(slide, x1, y1, x2, y2, color=GRAY, width=1.5):
+    c = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    c.line.color.rgb = color
+    c.line.width = Pt(width)
+    return c
+
+
 def rule(slide, y, width_pt=6):
     c = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(0.23), Inches(y), Inches(13.1), Inches(y))
     c.line.color.rgb = NAVY
@@ -277,20 +284,22 @@ def s01(prs):
 def s02(prs):
     s = frame(prs, 2, "Setting: The Archive Stays on the Node",
               "A battery sensor node keeps raw data in flash; the host later asks for the events in a time range.")
-    box(s, 0.5, 2.0, 7.6, 3.4, "", fill=None, line=GRAY)
-    text(s, 0.65, 2.05, 4.0, 0.5, "Sensor node (battery)", size=20, bold=True, color=NAVY)
-    xs = [(0.75, "Sensor"), (2.55, "NAND flash\n(raw archive)"), (4.55, "Read-path\ndetector"), (6.45, "Radio")]
-    for i, (x, lab) in enumerate(xs):
-        (emph if i == 2 else box)(s, x, 3.0, 1.5 if i != 1 else 1.75, 1.4, lab.split("\n"))
-    for a, b in ((2.25, 2.55), (4.3, 4.55), (6.05, 6.45)):
-        arrow(s, a, 3.7, b, 3.7)
-    box(s, 10.0, 2.8, 2.7, 1.8, ["Host", ("(proxy / base", {"size": 20}), ("station)", {"size": 20})], fill=LGRAY, line=GRAY,
-        bold=True)
-    arrow(s, 10.0, 3.25, 8.15, 3.25)
-    text(s, 8.15, 2.25, 1.85, 0.95, ["events in", "[a, b)?"], size=20, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
-    arrow(s, 8.15, 4.15, 10.0, 4.15, color=BLUE)
-    text(s, 8.2, 4.25, 1.9, 0.6, "event list", size=20, bold=True, color=BLUE, align=PP_ALIGN.CENTER)
-    text(s, 0.5, 5.6, 12.4, 1.2, ["Scene: an ECG patch records for days; later a clinician asks for the beats around a symptom.",
+    # Visio style: one row, equal heights, straight connectors, labels on their lines, no group frame
+    y0, h = 2.75, 1.3
+    yc = y0 + h / 2
+    text(s, 0.5, 2.05, 8.2, 0.5, "Battery sensor node", size=20, bold=True)
+    box(s, 0.5, y0, 1.45, h, "Sensor")
+    box(s, 2.45, y0, 2.0, h, ["NAND flash", "(raw archive)"], fill=LGRAY)
+    emph(s, 4.95, y0, 2.0, h, ["Read-path", "detector"])
+    box(s, 7.45, y0, 1.3, h, "Radio")
+    box(s, 11.1, y0, 1.8, h, "Host", fill=LGRAY)
+    for a_, b_ in ((1.95, 2.45), (4.45, 4.95), (6.95, 7.45)):
+        arrow(s, a_, yc, b_, yc, color=GRAY)
+    arrow(s, 11.1, yc - 0.3, 8.75, yc - 0.3, color=GRAY)
+    text(s, 8.75, yc - 0.95, 2.35, 0.55, "events in [a, b)?", size=20, align=PP_ALIGN.CENTER)
+    arrow(s, 8.75, yc + 0.3, 11.1, yc + 0.3, color=GRAY)
+    text(s, 8.75, yc + 0.4, 2.35, 0.55, "event list", size=20, align=PP_ALIGN.CENTER)
+    text(s, 0.5, 4.75, 12.4, 1.2, ["Scene: an ECG patch records for days; later a clinician asks for the beats around a symptom.",
                                  "Model: archival sensor storage [1, 2]; a volcano network fetched 60 s windows after the fact [3]."],
          size=20)
     script(s, "S02")
@@ -348,23 +357,26 @@ def s05(prs):
     steps = [("Pass 1", "16 block sums of filter output y"),
              ("Pass 2", "5 baseline candidates; smallest residual wins → L, σ̂"),
              ("Pass 3", "events where y - L > τ = k·σ̂")]
-    for i, (a, b) in enumerate(steps):
-        y = 1.95 + i * 1.2
-        box(s, 0.4, y, 1.3, 0.95, a, bold=True, color=NAVY, line=NAVY)
-        box(s, 1.8, y, 4.95, 0.95, b, align=PP_ALIGN.LEFT)
-        if i < 2:
-            arrow(s, 1.05, y + 0.95, 1.05, y + 1.2)
-    text(s, 0.4, 5.6, 6.3, 1.2, ["τ: threshold · k: knob set by the host", "σ̂: noise from this page's residual · one flash "
+    for i, (a, b) in enumerate(steps):              # one compartmented block: all three passes read the buffer
+        y = 1.95 + i * 0.95
+        box(s, 0.4, y, 1.3, 0.95, a, bold=True, color=NAVY, fill=LBLUE)
+        box(s, 1.7, y, 5.05, 0.95, b, align=PP_ALIGN.LEFT)
+    text(s, 0.4, 5.0, 6.3, 1.2, ["τ: threshold · k: knob set by the host", "σ̂: noise from this page's residual · one flash "
                                 "read, 3 passes over a 4 KB buffer"], size=20)
-    # SoC
-    box(s, 6.9, 1.95, 6.2, 2.25, "", fill=None, line=GRAY)
-    box(s, 7.05, 2.1, 1.75, 0.8, "RISC-V core", size=20)
-    box(s, 9.0, 2.1, 1.3, 0.8, "DMA", size=20)
-    box(s, 10.5, 2.1, 2.45, 0.8, "UART (host link)", size=20)
-    box(s, 7.05, 3.25, 2.6, 0.8, "Flash emulator", size=20)
-    emph(s, 9.85, 3.25, 3.1, 0.8, "PACT detector")
-    arrow(s, 9.65, 3.65, 9.85, 3.65)
-    text(s, 7.05, 2.9, 5.9, 0.4, "AHB-Lite", size=20, color=GRAY, align=PP_ALIGN.CENTER)
+    # SoC, Visio style: AHB-Lite bus as one line with short taps; data path (flash -> DMA -> PACT) on one row
+    ybus = 3.0
+    box(s, 7.0, 1.95, 1.9, 0.6, "RISC-V core")
+    box(s, 10.55, 1.95, 2.35, 0.6, "UART (host link)")
+    line(s, 7.0, ybus, 12.9, ybus, color=INK, width=2.25)
+    text(s, 8.95, 2.42, 1.55, 0.5, "AHB-Lite", size=20, color=INK, align=PP_ALIGN.CENTER)
+    box(s, 7.0, 3.4, 1.9, 0.6, "Flash emu.", fill=LGRAY)
+    box(s, 9.25, 3.4, 1.0, 0.6, "DMA")
+    emph(s, 10.6, 3.4, 2.3, 0.6, "PACT")
+    for xc, top, bot in ((7.95, 2.55, ybus), (11.725, 2.55, ybus), (7.95, ybus, 3.4), (9.75, ybus, 3.4),
+                         (11.75, ybus, 3.4)):
+        line(s, xc, top, xc, bot, color=GRAY)
+    arrow(s, 8.9, 3.7, 9.25, 3.7, color=GRAY)
+    arrow(s, 10.25, 3.7, 10.6, 3.7, color=GRAY)
     rows = [["Artix-7", "v2.1 → v3 (buffer)"], ["LUT / FF", "2,432 / 2,939 → +44 / +13"], ["DSP / BRAM", "36 / 0 → 36 / 1"],
             ["Bit-exact", "600+ board runs → RTL, SoC sim"], ["Core work", "119× less than firmware"]]
     table(s, rows, 6.9, 4.35, 6.2, col_w=[1.75, 4.45], size=20, row_h=0.48)
