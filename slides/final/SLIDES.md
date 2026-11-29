@@ -1,7 +1,7 @@
 # Final slide spec (12/16, 5분, 영어)
 
 > 작업 규칙과 제출 전 확인은 proposal과 같다 (`slides/proposal/README.md` 1–3절: CAMEL template, 맑은 고딕 20pt 이상, slide 하나 = 메시지 하나, 담당 표시 shape, `[slides]` commit).
-> 이 문서는 **HJJ 초안 (2026-11-29)**. 담당 나누기와 모든 핵심 메시지는 LJH와 합의 전이다.
+> 이 문서는 **HJJ 초안 (2026-11-29)**. LJH PhD 마감으로 branch `hjj-final`에서 HJJ가 S05, S07까지 모두 만들었다 (`README.md`). 생성: `build_final.py`, 점검: `check_final.py`
 > 이야기의 근거: `tmp/me/paper/1129-esl-claim-outline.md` (C-A), 숫자는 `results/`. ESL 논문과 같은 framing을 쓴다.
 
 ## 0. 이야기 한 줄
