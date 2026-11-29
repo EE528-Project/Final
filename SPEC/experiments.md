@@ -460,6 +460,13 @@
 - **보고:** station별 held-out recall (ρ ≤ 2, 3), page-locality 짝 차이 (running mean − page-restarted, STA/LTA − page-restarted STA/LTA), 추정기 순위, 원래 척도와의 차이, PH − PACT, R2h − R2w
 - **판정:** 없음 (보고). 논문의 자연 event 문장은 두 척도의 결과를 함께 쓴다
 
+### X30. 실제 pick 시각으로 만든 batch query workload (2026-11-30, 사용자 질문 "host request가 batch로 오면?", 계산 전에 고정)
+
+- **workload:** Ridgecrest 6 station (X26)의 analyst P pick마다 host가 그 pick이 든 page의 event를 묻는다. batch = station의 48 h 전체, 그리고 1시간 단위 batch (1시간 안의 pick을 한 번에). device는 요청 page를 정렬해 연속 run으로 묶는다
+- **read 수 (02 read model, run마다 L + M + H):** stateful (running mean, L = 2): run마다 앞 2 page까지 읽음, run 사이 간격 ≤ 2면 이어 읽음 (읽은 page는 다시 안 읽음, 구간 합집합). page-local + history read: 요청 page + run마다 history array read 1회 (앞 page가 요청에 없을 때). page-local H = 0: 요청 page만
+- **에너지 (X15 datasheet model):** 4 KB page read 11.35 µJ (array 2 × 3.7 + output 3.9), history read 3.7 µJ, accelerator core 0.47 µJ / 처리한 page. radio와 연결 비용은 따로 (batch당 100 µJ)
+- **보고:** station별, 전체: 요청 page, run 수, read 수 (세 방식), flash + 처리 에너지, page-local이 아끼는 비율. 판정 없음 (보고)
+
 ## 3. 일정 요약
 
 ```
