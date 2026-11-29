@@ -273,8 +273,11 @@ def test_e3_plan_covers_all_expected_settings():
         run.run_plan = orig
     plan = plans[0]
     meta = vec("STAT")[3]
-    n_settings = len(golden.standard_settings(meta) + golden.EXTRA_SETTINGS)
-    assert len(plan) == 2 * 2 * n_settings                    # 2 sets x 2 execs
+    settings = golden.standard_settings(meta) + golden.EXTRA_SETTINGS
+    n_rm = sum(1 for st in settings if st[0] == defs.MODE_RUNNING)       # v3 RUNNING: HW_ISP only (I1 3)
+    assert n_rm == 4
+    assert len(plan) == 2 * (2 * (len(settings) - n_rm) + n_rm)          # 2 sets x 2 execs (RUNNING: 1)
+    assert all(p["exec"] == "HW" and "tau" in p for p in plan if p["mode"] == "RUNNING")
     assert sum(1 for p in plan if p["mode"] == "ROBUST") == 2 * 2 * (7 * 4 + 2)
     assert {"set": "STAT", "exec": "HW", "mode": "ROBUST", "start": 0, "npages": 1,
             "K": 1} in plan

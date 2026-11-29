@@ -37,12 +37,15 @@ BANDS = [(1, 9), (2, 9), (3, 9)]
 STATIONS3 = ["CLC", "JRC2", "TEH"]                       # X26 rule
 _x26b = x13.RD / "stations_x26b.csv"                     # X26b: three more stations (rule fixed before results)
 STATIONS = STATIONS3 + ([r["sta"] for r in csv.DictReader(open(_x26b))] if _x26b.exists() else [])
-PAGED = {"P", "C1", "R2w", "A1", "R3", "R3w"}
+PAGED = {"P", "C1", "R2w", "A1", "R3", "R3w", "R2h"}
 import os
 X26C = os.environ.get("X26C") == "1"                     # X26c: page-local STA/LTA only (merged with X26 for the report)
+X28 = os.environ.get("X28") == "1"                       # X28: the accelerator's RUNNING mode (R2h), 1-9 Hz only
+if X28:
+    BANDS = [(1, 9)]
 BUDGETS = [1.0, 1.5, 2.0, 3.0, 4.0]
 NAMES = {"R3": "page-reset STA/LTA", "R3w": "page-restarted STA/LTA", "D2": "running mean", "D3": "STA/LTA", "D4": "centred MAD", "D5": "CA-CFAR", "D6": "OS-CFAR", "P": "PACT",
-         "R2w": "page-restarted running mean", "C1": "PACT, one candidate"}
+         "R2w": "page-restarted running mean", "C1": "PACT, one candidate", "R2h": "page-restarted running mean (HW fixed point)"}
 
 
 def q15(h):
@@ -53,6 +56,8 @@ def q15(h):
 def grid():
     if X26C:
         return D.grid_x26c()
+    if X28:
+        return [x for x in D.grid_x28() if x[0] == "R2h"]
     g = [x for x in D.grid() if x[0] in ("D2", "D3", "D4", "D5", "D6", "P")]
     g += [x for x in D.grid_x23() if x[0] in ("C1", "R2w")]
     return g
@@ -105,7 +110,7 @@ def held_out(df, budgets):
 
 
 def table(ho, stations, B=2.0):
-    dets = [d for d in ["P", "R2w", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
+    dets = [d for d in ["P", "R2w", "R2h", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
     L = [f"| detector | " + " | ".join(sorted(ho.signal.unique())) + " |", "|---" * (1 + ho.signal.nunique()) + "|"]
     for det in dets:
         cells = []
@@ -124,16 +129,19 @@ def main():
     with Pool(JOBS) as pool:
         out = pool.map(run, jobs, chunksize=1)
     cols = ["signal", "trial", "group", "curve_only", "det", "struct", "knob", "n_truth", "M", "tp", "bytes", "ideal", "n"]
-    sfx = "c" if X26C else ""
+    sfx = "c" if X26C else ("x28" if X28 else "")
     with gzip.open(ROOT / "results" / f"X26{sfx}_curves.csv.gz", "wt", newline="") as f:
         w = csv.writer(f)
         w.writerow(cols)
         for r in out:
             w.writerows(r)
     df = pd.DataFrame([r for o in out for r in o], columns=cols)
-    if X26C:                                             # compare with the stateful STA/LTA, running mean and PACT of X26
+    if X26C or X28:                                      # compare with the stateful STA/LTA, running mean and PACT of X26
         base = pd.read_csv(ROOT / "results" / "X26_curves.csv.gz")
-        df = pd.concat([df, base[base.det.isin(["D3", "D2", "R2w", "P"])]], ignore_index=True)
+        base = base[base.det.isin(["D3", "D2", "R2w", "P"])]
+        if X28:
+            base = base[base.signal == "Ridgecrest 1-9 Hz"]
+        df = pd.concat([df, base], ignore_index=True)
     df["recall"] = df.tp / df.n_truth.clip(lower=1)
     df["prec"] = np.where(df.M > 0, df.tp / df.M.clip(lower=1), 1.0)
     df["pct"] = 100 * df.bytes / (2 * df.n)
@@ -142,7 +150,7 @@ def main():
     ho = held_out(df, BUDGETS)
     ho.to_csv(ROOT / "results" / f"X26{sfx}_heldout.csv", index=False)
     ho3 = held_out(df[df.group.isin(STATIONS3)], [2.0])
-    dets = [d for d in ["P", "R2w", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
+    dets = [d for d in ["P", "R2w", "R2h", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
     L = [f"# X26: natural seismic events (Ridgecrest 2019, analyst P picks; {len(STATIONS)} stations x 48 h at 20 Hz)", "",
          f"Trials: station x 6-h segment; picks: {int(df.drop_duplicates(['trial']).n_truth.sum() / len(BANDS))} per band in total. "
          "Held-out = leave one station out within a band. Values: mean over the 3 stations (per-station in brackets).", ""]

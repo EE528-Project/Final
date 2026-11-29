@@ -107,6 +107,8 @@ module tb_isp_accel;
     // v3 page buffer: in a REPLAY pass the words come from inside the DUT
     always @(posedge clk) if (dut.take_int) lastcyc <= cyc + 1;
     integer max_lat = 0;
+    integer npush = 0;                          // FIFO pushes (S4 or FLUSH), for exact EVCNT accounting
+    always @(posedge clk) if (dut.push) npush <= npush + 1;
 
     task fail;
         input [8*48:1] what;
@@ -438,6 +440,7 @@ module tb_isp_accel;
     task busy_pokes;
         input integer is_stats;
         reg [31:0] v, tau0, c0, n0, st;
+        integer p0;
         begin
             repeat (200) @(negedge clk);
             bus_read(`ISP_ACCEL_STATUS, st);
@@ -448,9 +451,11 @@ module tb_isp_accel;
             bus_read(`ISP_ACCEL_COEF0, c0);
             bus_wr_rd(`ISP_ACCEL_COEF0, 32'h0000_7777, `ISP_ACCEL_COEF0, v);
             check(v, c0, "COEF write during BUSY");
+            // a DETECT pass may push events between the two reads: count them (POP itself must do nothing)
+            p0 = npush;
             bus_read(`ISP_ACCEL_EVCNT, n0);
             bus_wr_rd(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_POP, `ISP_ACCEL_EVCNT, v);
-            check(v, n0, "POP during BUSY");
+            check(v, n0 + (npush - p0), "POP during BUSY");
             // LOC_* writes during BUSY are ignored (the table is what LSUM / DETECT use)
             bus_read(`ISP_ACCEL_LOC_IDX, c0);
             bus_wr_rd(`ISP_ACCEL_LOC_IDX, c0 ^ 32'h15, `ISP_ACCEL_LOC_IDX, v);

@@ -161,8 +161,11 @@ class FakeDevice:
         if not (s < defs.FLASH_PAGES and 1 <= n <= defs.FLASH_PAGES and s + n <= defs.FLASH_PAGES):
             return defs.ERR_BAD_RANGE
         if ex != defs.EXEC_HOST:                    # HOST ignores mode, K, tau, coef
-            if mode not in (defs.MODE_FIXED, defs.MODE_ADAPTIVE, defs.MODE_ROBUST):
+            if mode not in (defs.MODE_FIXED, defs.MODE_ADAPTIVE, defs.MODE_ROBUST, defs.MODE_RUNNING):
                 return defs.ERR_BAD_PARAM
+            M, S = defs.RM_SHIFT_MAX, defs.RM_TAU_SS_LSB
+            if mode == defs.MODE_RUNNING and (ex != defs.EXEC_HW_ISP or (tau & ~(M | (M << S))) != 0):
+                return defs.ERR_BAD_PARAM                # v3 RUNNING: HW_ISP only, tau = sb | ss << 8 (I1 3)
             if mode != defs.MODE_FIXED and K < 1:
                 return defs.ERR_BAD_PARAM
             if mode == defs.MODE_FIXED and tau < 0:
@@ -191,7 +194,7 @@ class FakeDevice:
                 body = b"".join(proto.EVENT.pack(pos, peak) for pos, peak in by_page[j])
                 self._send(defs.TYPE_EVENTS, proto.PAGE_HDR.pack(j, len(by_page[j])) + body)
             n_ev, drop = len(res.events), res.drop
-            robust = mode == defs.MODE_ROBUST
+            robust = mode in (defs.MODE_ROBUST, defs.MODE_RUNNING)
             t_proc = (model.t_proc_sw(n, C_SW_ROBUST if robust else C_SW)
                       if ex == defs.EXEC_SW_ISP
                       else model.t_proc_hw(n, c_fw=C_FW_ROBUST if robust else C_FW,

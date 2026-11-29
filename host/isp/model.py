@@ -105,8 +105,8 @@ def bytes_isp(m_out, npages):
 
 # accelerator passes per page (02-algorithm 7.2): FIXED detect only, ADAPTIVE stats +
 # detect, ROBUST block sums + candidate sums + detect (3.5)
-PASSES = {defs.MODE_FIXED: 1, defs.MODE_ADAPTIVE: 2, defs.MODE_ROBUST: 3}
-PASSES_BY_NAME = {"FIXED": 1, "ADAPTIVE": 2, "ROBUST": 3}
+PASSES = {defs.MODE_FIXED: 1, defs.MODE_ADAPTIVE: 2, defs.MODE_ROBUST: 3, defs.MODE_RUNNING: 3}
+PASSES_BY_NAME = {"FIXED": 1, "ADAPTIVE": 2, "ROBUST": 3, "RUNNING": 3}
 
 
 def t_proc_hw(npages, adaptive=True, c_fw=0.0, passes=None):

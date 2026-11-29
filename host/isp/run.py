@@ -116,7 +116,8 @@ def settings_of(mode, k=None, tau=None, meta=None, K=None):
     """(k, K, tau) of one run: ADAPTIVE / ROBUST use K (from k unless K is given),
     FIXED uses tau (default meta tau_fixed)."""
     if mode in golden.K_MODES:
-        return (None if K is not None else k), (K if K is not None else golden.k_to_K(k)), None
+        t = tau if mode == defs.MODE_RUNNING else None          # v3 RUNNING: tau field = sb | ss << 8 (I1 3)
+        return (None if K is not None else k), (K if K is not None else golden.k_to_K(k)), t
     return None, None, (meta["tau_fixed"] if tau is None else tau)
 
 
@@ -273,6 +274,8 @@ def plan_item(set_name, exec_name, mode, K, tau, start, npages):
     if mode in golden.K_MODES:
         ks = [k for k in STD_K if golden.k_to_K(k) == K]
         item.update(dict(k=ks[0]) if ks else dict(K=K))
+        if mode == defs.MODE_RUNNING:
+            item["tau"] = tau
     else:
         item["tau"] = tau
     return item
@@ -350,7 +353,8 @@ def exp_E3(a, dev, vec):
     for s in SYNTH_SETS:
         meta = vec(s)[3]
         for setting in golden.standard_settings(meta) + golden.EXTRA_SETTINGS:
-            plan += [plan_item(s, e, *setting) for e in ("SW", "HW")]
+            ex = ("HW",) if setting[0] == defs.MODE_RUNNING else ("SW", "HW")   # v3 RUNNING: HW_ISP only (I1 3)
+            plan += [plan_item(s, e, *setting) for e in ex]
     rows = run_plan(dev, vec, "E3", plan, a.reps or 1, a.baud,
                     RESULTS / "E3_bitexact.csv", not a.no_load)
     bad = [r for r in rows if not r["bitexact"]]
