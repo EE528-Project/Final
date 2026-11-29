@@ -128,6 +128,7 @@ def main():
     parts.append(md_table("X21_reanalysis.md", "## 13.", "Signal-level intervals (the seven signals as the unit)"))
     parts.append(md_table("X26c_report.md", "## Byte budget rho <= 2, the 3 stations", "Natural seismic events, the three stations of the original rule only"))
     parts.append(md_table("X21_reanalysis.md", "## 15.", "Recall difference at matched realized bytes (held-out curves, mean of seven signals)"))
+    parts.append(md_table("X30_batch_workload.md", "## hourly batches", "Catalog-driven batch queries on the seismic data: reads and energy (one page per analyst pick, hourly batches)"))
     # X28: the accelerator's RUNNING mode (page-restarted running mean in Q.16) against the float detector
     parts.append(md_table("X2_report_x28.md", "## Per-signal knob (LOGO): held-out recall at mean rho <= 2",
                           "RUNNING mode (HW fixed point) vs the float page-restarted running mean: held-out recall at the byte budget, knob per signal"))

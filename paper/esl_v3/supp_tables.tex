@@ -798,6 +798,25 @@ budget rho <= B & running mean bytes \% & vs page-restarted: reported / matched 
 \begin{table}[H]
 \centering
 \scriptsize
+\caption{Catalog-driven batch queries on the seismic data: reads and energy (one page per analyst pick, hourly batches)}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}@{}}
+\toprule
+station & picks & requested pages & runs & stateful reads & page-local reads (+ history reads) & stateful mJ & page-local mJ (history read) & page-local mJ (history stored) & saved \\
+\midrule
+CLC & 1,474 & 769 & 121 & 922 & 769 (+120) & 10.90 & 9.53 & 9.09 & 13 \% \\
+JRC2 & 2,553 & 1,401 & 268 & 1,750 & 1,401 (+267) & 20.69 & 17.55 & 16.56 & 15 \% \\
+TEH & 775 & 631 & 379 & 1,265 & 631 (+378) & 14.95 & 8.86 & 7.46 & 41 \% \\
+SRT & 2,509 & 1,409 & 274 & 1,755 & 1,409 (+273) & 20.74 & 17.66 & 16.65 & 15 \% \\
+MPM & 2,081 & 1,287 & 340 & 1,732 & 1,287 (+339) & 20.47 & 16.47 & 15.21 & 20 \% \\
+WAS2 & 499 & 445 & 329 & 1,009 & 445 (+329) & 11.93 & 6.48 & 5.26 & 46 \% \\
+all & 9,891 & 5,942 & 1,711 & 8,433 & 5,942 (+1,706) & 99.68 & 76.55 & 70.23 & 23 \% (history stored: 30 \%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
 \caption{RUNNING mode (HW fixed point) vs the float page-restarted running mean: held-out recall at the byte budget, knob per signal}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}@{}}
 \toprule
@@ -835,12 +854,12 @@ PACT & 0.980 (0.98) & 0.990 (1.02) & 0.955 (1.18) & 0.924 (2.97) & 0.741 (0.74) 
 \toprule
 signal & trials & pages & events & bit-exact trials & pages agree \\
 \midrule
-ECG & 41 & 2583 & 20737 & 41 & 2583 \\
+ECG & 41 & 2583 & 20699 & 41 & 2583 \\
 ECG+noise & 2 & 126 & 943 & 2 & 126 \\
 Noise & 3 & 189 & 90 & 3 & 189 \\
-EEG & 2 & 126 & 135 & 2 & 126 \\
+EEG & 2 & 126 & 134 & 2 & 126 \\
 Seismic & 6 & 322 & 47 & 6 & 322 \\
-Audio & 16 & 1008 & 1267 & 16 & 1008 \\
+Audio & 16 & 1008 & 1264 & 16 & 1008 \\
 Vibration & 4 & 252 & 74 & 4 & 252 \\
 \bottomrule
 \end{tabular}
@@ -854,12 +873,12 @@ Vibration & 4 & 252 & 74 & 4 & 252 \\
 \toprule
 signal & trials & pages & events & bit-exact trials & pages agree \\
 \midrule
-ECG & 41 & 2624 & 21063 & 41 & 2624 \\
+ECG & 41 & 2624 & 21024 & 41 & 2624 \\
 ECG+noise & 2 & 128 & 957 & 2 & 128 \\
 Noise & 3 & 192 & 93 & 3 & 192 \\
-EEG & 2 & 128 & 138 & 2 & 128 \\
+EEG & 2 & 128 & 137 & 2 & 128 \\
 Seismic & 6 & 326 & 48 & 6 & 326 \\
-Audio & 16 & 1024 & 1290 & 16 & 1024 \\
+Audio & 16 & 1024 & 1287 & 16 & 1024 \\
 Vibration & 4 & 256 & 78 & 4 & 256 \\
 \bottomrule
 \end{tabular}

@@ -22,3 +22,11 @@ vectorless 45 mW (`hw/vivado/reports_rm/`). Firmware `fw/isp_fw` from the same c
 | E3 bit-exact (`--reps 1`, `E3_bitexact_rm.csv`): STAT, NONSTAT x FIXED / ADAPTIVE / ROBUST x SW / HW + RUNNING (HW) | 264 / 264 runs bit-exact |
 | X28 board (`X28_board_running.md`): one trial per group, RUNNING with knobs cycling over Tb, Ts, k | whole requests 74 / 74 bit-exact (23,667 events); one-page + history = whole request on 4,678 / 4,678 pages |
 | E10 (`E10_breakdown_rm.csv`), STAT, 64 pages, 3 reps, HW ROBUST | compute 2,997 cycles / page, awake 8,569 (simulation 2,998 / 8,621) |
+
+## X28b: RUNNING threshold with 8 fraction bits (bitstream from commit 69a2d67)
+
+Accelerator 3,535 LUT / 3,375 FF / 38 DSP / 1 RAMB36, 50 MHz WNS 1.600 ns, vectorless 45 mW. The rows above for the
+RUNNING mode were measured with the first definition (scale floored to whole counts); this bitstream replaces them:
+E3 264 / 264 bit-exact (`E3_bitexact_rm.csv`, overwritten), X28 board 74 / 74 trials bit-exact (23,624 events), one-page =
+whole on 4,678 / 4,678 pages (`X28_board_running.md`, overwritten), E10 2,997 / 8,569 cycles per page.
+RTL (`results/X28_rtl_running.md`): 74 / 74 trials (23,251 events), 4,606 / 4,606 pages.

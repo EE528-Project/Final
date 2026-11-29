@@ -695,7 +695,7 @@ def s07(prs):
 
 def s08(prs):
     s = frame(prs, "Result 3: Short Queries vs Long Scans",
-              "Page-locality halves the energy of short queries; the accelerator makes long scans and re-scans 3–4× cheaper.")
+              "Page-locality halves the energy of short and scattered queries; the accelerator makes long scans and re-scans 3–4× cheaper.")
     f, fw = RES / "fig_energy.png", 8.4
     panel = [("Per 4 KB page (est.)", {"bold": True, "color": NAVY}), "Flash read 11.3 µJ",
              "Firmware detection 24–42 µJ", "MCU filter unit: 12–17 µJ", ("Accelerator 0.5 µJ (core)", {"bold": True, "color": BLUE}),
@@ -748,7 +748,7 @@ def s10(prs):
     s = frame(prs, "Summary")
     items = [["Exact answers from any page:", "0 of 13,318 pages differ, in RTL and on the FPGA board."],
              ["Accuracy: page-locality costs 14 % more bytes at recall 0.95;", "the datapath hosts PACT and a running mean."],
-             ["Short queries: one read instead of three", "saves 56 % (no radio) / 17 % (BLE)."],
+             ["Short or scattered queries: one read instead of three", "saves 56 % per page (no radio) / 17 % (BLE)."],
              ["Long scans: the accelerator makes detection", "a few percent of the flash read."]]
     xt = LX + 0.85
     hs = [text_h(t, RX - xt, size=24) for t in items]

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
-| Date         : Mon Nov 30 02:15:49 2026
+| Date         : Mon Nov 30 03:24:43 2026
 | Host         : HJJ running 64-bit Ubuntu 24.04.4 LTS
 | Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/hanjeongjin/pact_build/hw/vivado/reports/utilization_hier.rpt
 | Design       : FPGA_TOP
@@ -22,36 +22,36 @@ Table of Contents
 +----------------------------+-----------------------------------+------------+------------+---------+------+------+--------+--------+------------+
 |          Instance          |               Module              | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
 +----------------------------+-----------------------------------+------------+------------+---------+------+------+--------+--------+------------+
-| FPGA_TOP                   |                             (top) |      16562 |      16400 |      68 |   94 | 8240 |     81 |      0 |         42 |
+| FPGA_TOP                   |                             (top) |      16561 |      16399 |      68 |   94 | 8240 |     81 |      0 |         42 |
 |   (FPGA_TOP)               |                             (top) |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
 |   b_parser                 |                     button_parser |         19 |         19 |       0 |    0 |   31 |      0 |      0 |          0 |
 |     button_debouncer       |                         debouncer |         15 |         15 |       0 |    0 |   27 |      0 |      0 |          0 |
 |     button_edge_detector   |                     edge_detector |          4 |          4 |       0 |    0 |    2 |      0 |      0 |          0 |
 |     button_synchronizer    |                      synchronizer |          0 |          0 |       0 |    0 |    2 |      0 |      0 |          0 |
-|   cpu                      |                        RVCORE_TOP |      16544 |      16382 |      68 |   94 | 8209 |     81 |      0 |         42 |
+|   cpu                      |                        RVCORE_TOP |      16543 |      16381 |      68 |   94 | 8209 |     81 |      0 |         42 |
 |     (cpu)                  |                        RVCORE_TOP |          6 |          6 |       0 |    0 |    0 |      0 |      0 |          0 |
 |     AHB_Master_Bridge      |                AHB_master_wrapper |         31 |         31 |       0 |    0 |   32 |      0 |      0 |          0 |
 |       (AHB_Master_Bridge)  |                AHB_master_wrapper |          1 |          1 |       0 |    0 |    0 |      0 |      0 |          0 |
 |       FF_HWDATA            |                        PipeReg_46 |         30 |         30 |       0 |    0 |   32 |      0 |      0 |          0 |
 |     FF_IMEM                |                           PipeReg |          0 |          0 |       0 |    0 |    1 |      0 |      0 |          0 |
 |     PORT0_AHB_slave_bridge |                 AHB_slave_wrapper |          3 |          3 |       0 |    0 |    5 |      0 |      0 |          0 |
-|       FF_HADDR             |        PipeReg__parameterized0_43 |          3 |          3 |       0 |    0 |    3 |      0 |      0 |          0 |
+|       FF_HADDR             |        PipeReg__parameterized0_43 |          2 |          2 |       0 |    0 |    3 |      0 |      0 |          0 |
 |       FF_HSELREADY         |        PipeReg__parameterized1_44 |          1 |          1 |       0 |    0 |    1 |      0 |      0 |          0 |
 |       FF_WBE               |        PipeReg__parameterized2_45 |          0 |          0 |       0 |    0 |    1 |      0 |      0 |          0 |
-|     PORT2_AHB_slave_bridge |               AHB_slave_wrapper_0 |          6 |          6 |       0 |    0 |    3 |      0 |      0 |          0 |
+|     PORT2_AHB_slave_bridge |               AHB_slave_wrapper_0 |          5 |          5 |       0 |    0 |    3 |      0 |      0 |          0 |
 |       FF_HADDR             |           PipeReg__parameterized0 |          1 |          1 |       0 |    0 |    1 |      0 |      0 |          0 |
 |       FF_HSELREADY         |        PipeReg__parameterized1_41 |          1 |          1 |       0 |    0 |    1 |      0 |      0 |          0 |
-|       FF_HWRITE            |        PipeReg__parameterized1_42 |          4 |          4 |       0 |    0 |    1 |      0 |      0 |          0 |
+|       FF_HWRITE            |        PipeReg__parameterized1_42 |          3 |          3 |       0 |    0 |    1 |      0 |      0 |          0 |
 |     PORT6_AHB_wrapper      | AHB_slave_wrapper__parameterized0 |          3 |          3 |       0 |    0 |    4 |      0 |      0 |          0 |
 |       FF_HSELREADY         |        PipeReg__parameterized1_39 |          0 |          0 |       0 |    0 |    1 |      0 |      0 |          0 |
 |       FF_WBE               |        PipeReg__parameterized2_40 |          3 |          3 |       0 |    0 |    3 |      0 |      0 |          0 |
-|     bios_syn               |                    bios_mem_print |       1824 |       1824 |       0 |    0 |   62 |      0 |      0 |          0 |
+|     bios_syn               |                    bios_mem_print |       1825 |       1825 |       0 |    0 |   62 |      0 |      0 |          0 |
 |     bios_tb                |                     bios_mem_test |         25 |         25 |       0 |    0 |    9 |      0 |      0 |          0 |
 |     crf                    |                          REG_FILE |        832 |        832 |       0 |    0 | 1024 |      0 |      0 |          0 |
 |     mem                    |                   SYNC_RAM_DP_WBE |          1 |          1 |       0 |    0 |    0 |     16 |      0 |          0 |
 |     rf                     |                        REG_FILE_1 |        832 |        832 |       0 |    0 | 1024 |      0 |      0 |          0 |
 |     riscv_top1             |              RISCV_TOP_netlist_ce |       4152 |       4144 |       0 |    8 | 1194 |      0 |      0 |          4 |
-|     u_accel                |                         isp_accel |       3533 |       3379 |      68 |   86 | 3375 |      1 |      0 |         38 |
+|     u_accel                |                         isp_accel |       3535 |       3381 |      68 |   86 | 3375 |      1 |      0 |         38 |
 |     u_ahb_interconnect     |     execution_tb_ahb_interconnect |         80 |         80 |       0 |    0 |    9 |      0 |      0 |          0 |
 |     u_counter              |                       CLK_COUNTER |         73 |         73 |       0 |    0 |   47 |      0 |      0 |          0 |
 |       ADDR                 |           PipeReg__parameterized4 |         36 |         36 |       0 |    0 |   12 |      0 |      0 |          0 |
@@ -69,11 +69,11 @@ Table of Contents
 |       FF_RD_CNT            |           D_FF__parameterized0_33 |         23 |         23 |       0 |    0 |   16 |      0 |      0 |          0 |
 |       FF_SRC               |           D_FF__parameterized1_34 |         41 |         41 |       0 |    0 |   32 |      0 |      0 |          0 |
 |       FF_WR_CNT            |           D_FF__parameterized0_35 |         16 |         16 |       0 |    0 |   16 |      0 |      0 |          0 |
-|     u_flash                |                         flash_emu |        156 |        156 |       0 |    0 |   87 |     64 |      0 |          0 |
-|     u_sorter               |                bitonic_sorter_ahb |       4777 |       4777 |       0 |    0 | 1094 |      0 |      0 |          0 |
+|     u_flash                |                         flash_emu |        151 |        151 |       0 |    0 |   87 |     64 |      0 |          0 |
+|     u_sorter               |                bitonic_sorter_ahb |       4778 |       4778 |       0 |    0 | 1094 |      0 |      0 |          0 |
 |       (u_sorter)           |                bitonic_sorter_ahb |        631 |        631 |       0 |    0 |    0 |      0 |      0 |          0 |
 |       FF_ADDR              |           PipeReg__parameterized5 |         12 |         12 |       0 |    0 |    6 |      0 |      0 |          0 |
-|       FF_DMA_DOUT          |                        PipeReg_11 |         17 |         17 |       0 |    0 |   32 |      0 |      0 |          0 |
+|       FF_DMA_DOUT          |                        PipeReg_11 |         18 |         18 |       0 |    0 |   32 |      0 |      0 |          0 |
 |       FF_TRANS             |           PipeReg__parameterized1 |          0 |          0 |       0 |    0 |    1 |      0 |      0 |          0 |
 |       FF_WRITE             |        PipeReg__parameterized1_12 |          3 |          3 |       0 |    0 |    1 |      0 |      0 |          0 |
 |       G_IN[0].FF_IN        |                        PipeReg_13 |          0 |          0 |       0 |    0 |   32 |      0 |      0 |          0 |

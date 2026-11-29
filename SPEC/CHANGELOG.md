@@ -7,6 +7,7 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - **왜:** X28 자연 지진 평가에서 첫 정의 (tau = (K · (Sd >> 16)) >> 8)가 어떤 byte 예산도 못 맞춤. 20 Hz 지진 기록은 잡음이 약 1 count라 정수로 내린 scale이 0 또는 1이 됨. 결과를 본 뒤의 설계 수정 (공개)
 - **무엇:** `02` 3.6 tau[n] = (K · (Sd >> 8)) >> 16. RTL R4 stage만 (16 × 24 bit 곱, DSP 1개 그대로), golden, vectors, tb. CSR / firmware 그대로
 - **PACT:** `tau_from_sum`도 평균을 정수 count로 내림 (P03 ADAPTIVE와 공유라 바꾸지 않음). 논문 한계에 적음; 평가의 PACT는 floating point
+- **재검증 (X28b 규칙대로):** 정확도 R2h = R2w (설계 signal 0.950, shared 0.826), 지진 0.325 vs 0.321; accel tb RUNNING 통과 (misc의 POP 검사는 FIFO read pointer로 정확히); RTL 74 / 74 trial (23,251 event), 4,606 / 4,606 page; board E3 264 / 264, X28 74 / 74 (23,624 event), 4,678 / 4,678 page, E10 2,997 / 8,569; Vivado 3,535 LUT / 3,375 FF / 38 DSP, WNS 1.600 ns, 45 mW
 
 ## v3: accelerator RUNNING mode (page-restarted running mean) — 2026-11-30 (HJJ, branch `tmp`, LJH 합의 전: Q28)
 
