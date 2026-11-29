@@ -849,6 +849,64 @@ PACT & 0.980 (0.98) & 0.990 (1.02) & 0.955 (1.18) & 0.924 (2.97) & 0.741 (0.74) 
 \begin{table}[H]
 \centering
 \scriptsize
+\caption{Natural seismic events with a gain for about 64 counts of page noise (X29a): held-out recall @ bytes \% of raw across budgets}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}@{}}
+\toprule
+detector & band & B=1 & B=1.5 & B=2 & B=3 & B=4 \\
+\midrule
+PACT & Ridgecrest 1-9 Hz & - & - & - & 0.340 @ 14.2 & 0.370 @ 17.9 \\
+PACT (HW integer) & Ridgecrest 1-9 Hz & - & - & - & 0.338 @ 14.0 & 0.372 @ 18.2 \\
+page-restarted running mean & Ridgecrest 1-9 Hz & - & - & 0.330 @ 9.8 & 0.371 @ 14.4 & 0.393 @ 18.6 \\
+page-restarted running mean (HW fixed point) & Ridgecrest 1-9 Hz & - & - & 0.329 @ 9.8 & 0.370 @ 14.2 & 0.390 @ 18.2 \\
+PACT, one candidate & Ridgecrest 1-9 Hz & - & - & 0.273 @ 9.8 & 0.341 @ 14.3 & 0.369 @ 17.8 \\
+running mean & Ridgecrest 1-9 Hz & - & - & 0.322 @ 9.6 & 0.360 @ 13.9 & 0.381 @ 18.3 \\
+STA/LTA & Ridgecrest 1-9 Hz & - & 0.204 @ 5.9 & 0.347 @ 10.0 & 0.472 @ 14.2 & 0.550 @ 18.8 \\
+page-reset STA/LTA & Ridgecrest 1-9 Hz & - & - & 0.342 @ 10.0 & 0.490 @ 14.5 & 0.539 @ 18.8 \\
+page-restarted STA/LTA & Ridgecrest 1-9 Hz & - & 0.210 @ 6.6 & 0.334 @ 9.9 & 0.474 @ 14.4 & 0.535 @ 19.1 \\
+centred MAD & Ridgecrest 1-9 Hz & - & - & 0.330 @ 10.9 & 0.390 @ 15.2 & 0.424 @ 19.8 \\
+CA-CFAR & Ridgecrest 1-9 Hz & 0.133 @ 5.5 & 0.197 @ 8.5 & 0.257 @ 9.1 & 0.324 @ 12.8 & 0.368 @ 16.8 \\
+OS-CFAR & Ridgecrest 1-9 Hz & - & 0.236 @ 7.5 & 0.265 @ 9.7 & 0.351 @ 15.9 & 0.387 @ 19.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{X29a gain and clipping per station}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}@{}}
+\toprule
+station & gain (log2) & noise before & clipped \\
+\midrule
+CLC & 8 & 0.32 & 0.305 \% \\
+JRC2 & 6 & 1.00 & 0.191 \% \\
+TEH & 6 & 1.39 & 0.195 \% \\
+SRT & 6 & 0.88 & 0.274 \% \\
+MPM & 6 & 0.98 & 0.232 \% \\
+WAS2 & 5 & 1.81 & 0.122 \% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Original seismic scaling with the integer PACT added (X29b): integer PACT meets no byte budget, so it has no row}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.760\linewidth}@{}}
+\toprule
+detector & Ridgecrest 1-9 Hz \\
+\midrule
+PACT & 0.271 (0.16 / 0.19 / 0.32 / 0.25 / 0.27 / 0.45), 9.5 \% \\
+page-restarted running mean & 0.321 (0.18 / 0.20 / 0.40 / 0.29 / 0.32 / 0.53), 9.6 \% \\
+running mean & 0.316 (0.17 / 0.20 / 0.41 / 0.28 / 0.32 / 0.51), 9.5 \% \\
+STA/LTA & 0.330 (0.16 / 0.18 / 0.39 / 0.29 / 0.36 / 0.60), 9.6 \% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
 \caption{RUNNING mode in full-SoC RTL simulation: bit-exactness and one-page agreement}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}@{}}
 \toprule

@@ -52,9 +52,15 @@ NAMES = {"R3": "page-reset STA/LTA", "R3w": "page-restarted STA/LTA", "D2": "run
          "PH": "PACT (HW integer)"}
 
 
-def q15(h):
+def q15(h, safe=False):
+    """Q1.15 taps scaled to sum |h| = 32767. safe=True (X29): rounding can push sum |h| above 32767 (the SETCOEF limit,
+    I1; X26 used 32,768-32,770), so the largest taps are reduced by one LSB until the sum is within the limit."""
     h = np.asarray(h, float)
-    return [int(round(v)) for v in h / np.abs(h).sum() * 32767]
+    q = [int(round(v)) for v in h / np.abs(h).sum() * 32767]
+    while safe and sum(abs(v) for v in q) > 32767:
+        i = int(np.argmax(np.abs(q)))
+        q[i] -= int(np.sign(q[i]))
+    return q
 
 
 def grid():
@@ -91,7 +97,7 @@ def run(args):
     x, truth, _ = x13.load(sta, g)
     if X29:
         GAIN[sta] = (g, n0, float(np.mean(np.abs(x) >= 32767)))
-    h = q15(firwin(16, list(band), pass_zero=False, fs=FS))
+    h = q15(firwin(16, list(band), pass_zero=False, fs=FS), safe=X29)
     rows = []
     for si, a in enumerate(range(0, len(x) - SEG + 1, SEG)):
         xs = x[a:a + SEG]
@@ -135,7 +141,7 @@ def held_out(df, budgets):
 
 
 def table(ho, stations, B=2.0):
-    dets = [d for d in ["P", "R2w", "R2h", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
+    dets = [d for d in ["P", "PH", "R2w", "R2h", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
     L = [f"| detector | " + " | ".join(sorted(ho.signal.unique())) + " |", "|---" * (1 + ho.signal.nunique()) + "|"]
     for det in dets:
         cells = []
@@ -150,17 +156,20 @@ def table(ho, stations, B=2.0):
 
 
 def main():
-    jobs = [(s, b) for b in BANDS for s in STATIONS]
-    with Pool(JOBS) as pool:
-        out = pool.map(run, jobs, chunksize=1)
     cols = ["signal", "trial", "group", "curve_only", "det", "struct", "knob", "n_truth", "M", "tp", "bytes", "ideal", "n"]
     sfx = "c" if X26C else ("x28" if X28 else ("x29" if X29 else ("x29b" if X29B else "")))
-    with gzip.open(ROOT / "results" / f"X26{sfx}_curves.csv.gz", "wt", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(cols)
-        for r in out:
-            w.writerows(r)
-    df = pd.DataFrame([r for o in out for r in o], columns=cols)
+    if os.environ.get("REPORT_ONLY") == "1":                 # rebuild the report from the saved curves
+        df = pd.read_csv(ROOT / "results" / f"X26{sfx}_curves.csv.gz")
+    else:
+        jobs = [(s, b) for b in BANDS for s in STATIONS]
+        with Pool(JOBS) as pool:
+            out = pool.map(run, jobs, chunksize=1)
+        with gzip.open(ROOT / "results" / f"X26{sfx}_curves.csv.gz", "wt", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(cols)
+            for r in out:
+                w.writerows(r)
+        df = pd.DataFrame([r for o in out for r in o], columns=cols)
     if X26C or X28 or X29B:                              # compare with the stateful STA/LTA, running mean and PACT of X26
         base = pd.read_csv(ROOT / "results" / "X26_curves.csv.gz")
         base = base[base.det.isin(["D3", "D2", "R2w", "P"])]
@@ -175,7 +184,7 @@ def main():
     ho = held_out(df, BUDGETS)
     ho.to_csv(ROOT / "results" / f"X26{sfx}_heldout.csv", index=False)
     ho3 = held_out(df[df.group.isin(STATIONS3)], [2.0])
-    dets = [d for d in ["P", "R2w", "R2h", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
+    dets = [d for d in ["P", "PH", "R2w", "R2h", "C1", "D2", "D3", "R3", "R3w", "D4", "D5", "D6"] if d in set(ho.det)]
     L = [f"# X26: natural seismic events (Ridgecrest 2019, analyst P picks; {len(STATIONS)} stations x 48 h at 20 Hz)", "",
          f"Trials: station x 6-h segment; picks: {int(df.drop_duplicates(['trial']).n_truth.sum() / len(BANDS))} per band in total. "
          "Held-out = leave one station out within a band. Values: mean over the 3 stations (per-station in brackets).", ""]

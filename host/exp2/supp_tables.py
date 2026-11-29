@@ -134,9 +134,9 @@ def main():
                           "RUNNING mode (HW fixed point) vs the float page-restarted running mean: held-out recall at the byte budget, knob per signal"))
     parts.append(md_table("X2_report_x28.md", "## Shared knob, byte budget",
                           "RUNNING mode vs the float page-restarted running mean: held-out recall, one shared knob"))
-    for f, h, c in (("X26x29_report.md", "## Byte budget rho <= 2, 6 stations", "Natural seismic events with gain for about 64 counts of page noise (X29a)"),
+    for f, h, c in (("X26x29_report.md", "## Held-out recall vs held-out bytes across budgets", "Natural seismic events with a gain for about 64 counts of page noise (X29a): held-out recall @ bytes % of raw across budgets"),
                     ("X26x29_report.md", "## X29a gain per station", "X29a gain and clipping per station"),
-                    ("X26x29b_report.md", "## Byte budget rho <= 2, 6 stations", "Hardware (integer) PACT on the original seismic scaling (X29b)"),
+                    ("X26x29b_report.md", "## Byte budget rho <= 2, 6 stations", "Original seismic scaling with the integer PACT added (X29b): integer PACT meets no byte budget, so it has no row"),
                     ("X28_rtl_running.md", "| signal |", "RUNNING mode in full-SoC RTL simulation: bit-exactness and one-page agreement"),
                     ("board_v3/X28_board_running.md", "| signal |", "RUNNING mode on the FPGA board: bit-exactness and one-page agreement")):
         if (RES / f).exists() and h in (RES / f).read_text():

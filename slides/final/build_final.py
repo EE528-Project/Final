@@ -863,14 +863,14 @@ def backup(prs):
     NOTES["B9"] = "Alignment backup (former result 3)."
 
     table_slide("B10  Natural Seismic Events (Ridgecrest 2019)",
-                "On 9,891 analyst P picks at six stations, page-locality costs ≤ 0.012 recall; STA/LTA, not PACT, is the estimator to use.",
-                [["Detector (1–9 Hz front-end)", "Recall, bytes ≤ 2×", "Recall, bytes ≤ 3×"],
-                 ["STA/LTA", "0.330", "0.502"], ["Page-reset STA/LTA", "0.337", "0.490"],
-                 ["Running mean", "0.316", "0.351"], ["Page-restarted running mean", "0.321", "0.361"],
-                 ["PACT", "0.271", "0.330"]],
+                "On 9,891 analyst P picks, page-locality changes recall by at most 0.018 at either gain; STA/LTA is the estimator to use.",
+                [["Detector (1–9 Hz), bytes ≤ 3×", "Full-scale gain", "Noise ≈ 64 counts"],
+                 ["STA/LTA", "0.502", "0.472"], ["Page-reset STA/LTA", "0.490", "0.490"],
+                 ["Running mean", "0.351", "0.360"], ["Page-restarted running mean", "0.361", "0.371"],
+                 ["PACT", "0.330", "0.340"]],
                 [6.27, 3.3, 3.3],
-                note=["Held-out: knob chosen on the other five stations; 48 h at 20 Hz per station.",
-                      "Seen before in a rejected template study; page-local STA/LTA added after the first result."], trh=0.46)
+                note=["Full-scale gain leaves about one count of noise; integer PACT then meets no byte budget.",
+                      "At 64 counts the hardware PACT and running mean match floating point (0.338, 0.370)."], trh=0.46)
     NOTES["B10"] = "Natural seismic events backup."
 
     refs = ["[1] P. Desnoyers, D. Ganesan, P. Shenoy, \"TSAR: A two tier sensor storage architecture using interval skip graphs,\" ACM SenSys, 2005.",

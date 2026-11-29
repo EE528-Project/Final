@@ -2,6 +2,13 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X29 / X30 결과와 계수 합 — 2026-11-30 (HJJ, branch `tmp`)
+
+- **X29a (gain 잡음 약 64 count, clip 0.12–0.31 %):** recall은 여전히 낮음 (ρ ≤ 2에서 0.26–0.35) → 양자화 산물 아님. page-locality 짝 차이 −0.018 … 0.013 (두 척도, 두 예산). STA/LTA 0.472 (ρ ≤ 3) > running mean 0.360 > PACT 0.340. HW 정수 PACT 0.338 = float 0.340, HW RUNNING 0.370 = float 0.371
+- **X29b:** 원래 척도 (잡음 약 1 count)에서 HW 정수 PACT는 k ≤ 6에서 ρ ≤ 4를 못 맞춤 (k = 6에서 ρ 5.75) → 논문에 "integer PACT meets no byte budget" 명시
+- **계수 합 위반 발견:** 지진 band-pass의 Q1.15 반올림이 Σ|h| = 32,768–32,770 (I1 SETCOEF 한도 32,767 초과; firmware라면 BAD_PARAM). X26 결과에는 영향 0.01 % 수준 (재실행 안 함, 공개). X29는 가장 큰 tap을 1씩 줄여 한도 안 (`x26.q15(safe=True)`)
+- **X30:** 실제 pick 시각 batch (1시간): read 8,433 → 5,942 (+ history 1,706), flash + core 에너지 −23 % (history 저장 −30 %)
+
 ## v3: RUNNING threshold keeps 8 fraction bits of the scale (X28b) — 2026-11-30 (HJJ, branch `tmp`)
 
 - **왜:** X28 자연 지진 평가에서 첫 정의 (tau = (K · (Sd >> 16)) >> 8)가 어떤 byte 예산도 못 맞춤. 20 Hz 지진 기록은 잡음이 약 1 count라 정수로 내린 scale이 0 또는 1이 됨. 결과를 본 뒤의 설계 수정 (공개)
