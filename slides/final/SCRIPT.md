@@ -2,7 +2,7 @@
 
 Each slide: **[HEAD]** read the key message under the title (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 646 (about 4.6 min at 140 wpm; budget 4:40).
+Words on S02–S09: 645 (about 4.6 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Words on S02–S09: 646 (about 4.6 min at 140 wpm; budget 4:40).
 | S05b | 0:30 | 74 | 70 |
 | S06 | 0:30 | 71 | 70 |
 | S07 | 0:30 | 78 | 70 |
-| S08 | 0:40 | 74 | 93 |
+| S08 | 0:40 | 73 | 93 |
 | S09 | 0:20 | 54 | 47 |
 
 ## S01 · Title · 0:00
@@ -72,7 +72,7 @@ Words on S02–S09: 646 (about 4.6 min at 140 wpm; budget 4:40).
 
 ## S08 · Result 3: Short Queries vs Long Scans · 0:40
 
-- **[HEAD]** And energy? Result three: Page-locality saves 56–96 % of a one-page query (stateful warm-up of 2–32 pages); the accelerator makes long scans 3–4× cheaper.
+- **[HEAD]** And energy? Result three: Page-locality saves 56–96 % of a one-page query against a 2–32-page warm-up; the accelerator makes long scans 3–4× cheaper.
 - **[LOOK]** X-axis: query length; y-axis: energy per queried page. Rose, firmware with warm-up, high on short queries. Black, accelerator, page-local, lowest everywhere. Blue, firmware page-local, flat but high: on long scans the firmware detection costs more than reading the flash.
 - **[POINT]** Page-locality pays on short queries; the accelerator pays on long scans.
 - **[NEXT]** click, then "Finally, the limits:"

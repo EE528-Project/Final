@@ -695,7 +695,7 @@ def s07(prs):
 
 def s08(prs):
     s = frame(prs, "Result 3: Short Queries vs Long Scans",
-              "Page-locality saves 56–96 % of a one-page query (stateful warm-up of 2–32 pages); the accelerator makes long scans 3–4× cheaper.")
+              "Page-locality saves 56–96 % of a one-page query against a 2–32-page warm-up; the accelerator makes long scans 3–4× cheaper.")
     f, fw = RES / "fig_energy.png", 8.4
     panel = [("Per 4 KB page (est.)", {"bold": True, "color": NAVY}), "Flash read 11.3 µJ",
              "Firmware detection 24–42 µJ", "MCU filter unit: 12–17 µJ", ("Accelerator 0.5 µJ (core)", {"bold": True, "color": BLUE}),
