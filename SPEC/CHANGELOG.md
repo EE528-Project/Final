@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X15 추가 — 2026-11-29 (HJJ, 결과 전)
+
+- 지진 방향 기각 (X14 ablation: bandpass STA/LTA가 template보다 좋음) 뒤, 주장을 "page-local 검출은 front-end를 바꾼 뒤에도 아무 page에서 추가 읽기 없이 정확"으로 바꿈. X6b에서 event를 page 단위로 정의 (HW와 같음)하자 PACT 100 % 일치. 추가 읽기 model q + L + M + H로 node energy 이득의 크기를 계산하는 X15 규칙과 ESL 중단 기준 고정. program energy는 W25N01GV datasheet (ICC3, tPP typ)
+
 ## X13 구현 수정 — 2026-11-27 (HJJ, CLC smoke test 뒤, 전체 결과 전)
 
 - SCEDC에 CLC의 07-11 01:00 이후 파형이 없다 (모든 채널 / location에서 HTTP 204), pick은 있다. node가 기록하지 못한 구간의 지진은 어떤 방식도 찾을 수 없으므로, **정답은 그 관측소 data가 pick −5 s ~ +1 s에 모두 있는 것만** 쓴다 (W, U도 같은 정답 수). 주 관측소 CLC는 48 h 중 약 25 h만 data가 있음을 결과에 적는다. 판정 기준은 그대로

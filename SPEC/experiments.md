@@ -310,6 +310,35 @@
   - 셋 다 만족하면 "성립". 보조 관측소는 그대로 보고
 - **출력:** `results/X13_rows.csv.gz`, `results/X13_report.md`. data 받기는 `host/realdata/fetch_x13.py` (원 data는 git에 넣지 않음). 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
 
+### X15. front-end를 바꾼 뒤 random-range query의 node energy: 추가 읽기 L + M + H (2026-11-29, 결과 전에 고정)
+
+> 배경: X6b (page 단위 event 정의)에서 PACT와 page median + MAD는 page 하나만 읽어도 전체 log와 13,318 / 13,318 page 일치, running mean (D2)은 warm-up 2 page에서 0 불일치, STA/LTA (D3)는 w = 2에서도 100 불일치. host가 front-end (16-tap filter / template)를 바꾸면 기록 때 저장한 검출기 상태는 무효다. 이 실험은 정확한 답을 얻는 비용이 node 전체 energy에서 얼마인지, page-local 설계의 이득이 어디서 생기고 어디서 사라지는지를 잰다. datasheet 값과 X2 / X6b 결과로 계산한다 (board 측정 아님). 실행 1 process
+
+- **추가 읽기 model:** 정확한 답에 필요한 읽기 = q + L + M + H (page 단위)
+  - q: query 길이 (logical page = 4 KB = 2,048 sample)
+  - L: stateful 검출기의 상태를 다시 만드는 warm-up page 수 (X6b: D2 = 2)
+  - M: 검출 창이 flash page와 어긋날 때 추가 page (정렬 0, 반 page 어긋남 1)
+  - H: 16-tap filter history (앞 page 마지막 15 sample = 30 B)를 위한 앞 chip page의 tR 1번 (query가 page 0에서 시작하면 0)
+- **방식 (모두 같은 front-end, 같은 event 출력):**
+  - PL0: page-local, 정렬, 자기완결 page (앞 page의 raw 15 sample을 page 안에 함께 기록, 계산만, HW 미구현): q page
+  - PL1: page-local, 정렬, 지금 HW: q page + H
+  - PLm: page-local, 반 page 어긋남: X3 `simulate` (offset = 창의 1/2, 1-pass + buffer)
+  - D2w: running mean (D2), warm-up w = 2 (X6b에서 정확): q + 2 page
+  - D3w: STA/LTA (D3), warm-up w = 2 (X6b 일치 99.2 %, 근사로 표시): q + 2 page
+  - SC: D2 + re-task 직후 archive N page를 새 front-end로 한 번 훑고 page마다 상태 16 B를 별도 page에 모아 기록 (128 개 / 2 KB chip page). 이후 query는 q page + 상태 page tR 1번 + 16 B 출력
+  - SR: D2를 page 0부터 query 끝까지 replay
+- **고정 값:**
+  - flash (SPI-2KB, X3 / X0a와 같음): E_tR = 3.7 µJ, e_o = 0.95 nJ/B, chip page 2 KB, logical page 1개 = tR 2번 + 4,096 B 출력
+  - program (W25N01GV Rev R, DC / AC characteristics): ICC3 = 25 mA typ, tPP = 250 µs typ, V = 3.3 V → E_prog = 20.6 µJ / chip page. data 입력은 e_o와 같은 값으로 가정 (0.95 nJ/B). NoP = 4 (같은 page 부분 program 최대 4회: spare 영역에 상태를 쓰는 방식은 기록 1회 + re-task 3회까지만 가능함을 보고에 적음)
+  - radio: X2 energy의 BLE e_b = 14.4 nJ/bit, event byte는 X2 energy의 PACT 운영점 (7 신호 평균, logical page당). 모든 방식에 같은 byte. local 열: radio 0 (node 자신의 재검토, 유선 회수)
+  - compute: 모든 방식에 PACT HW 값 (X2 energy E10 기반, 읽은 logical page당 같은 값)
+  - 격자: archive N ∈ {256, 4,096} logical page, q ∈ {1, 4, 16, 64}, re-task 1회당 query 수 Q ∈ {1, 4, 16, 64, 256, 1,024}, query 시작 위치는 [0, N − q] 균등 무작위 (seed 0, query 1,024개 표본으로 SR 평균)
+- **지표:** query 1개당 node energy (epoch 비용 / Q), flash 몫, PL0 / PL1의 이득 g = 1 − E(PL) / E(정확한 경쟁 방식 중 최소: D2w, SC, SR). D3w는 근사라 g 계산에서 빼고 따로 표시
+- **판정 (미리 적음):**
+  - 격자 전부를 그대로 보고한다. g < 5 %인 칸은 "이득 없음"으로 표시
+  - ESL 중단 기준 (11/29 합의): BLE 열, N = 4,096, q = 1, Q ≤ 64에서 **PL1 (지금 HW)의 g가 모든 Q에서 5 % 미만이면** ESL은 접는다. PL0만 5 % 이상이면 "자기완결 page가 필요"로 보고한다
+- **출력:** `host/exp2/x15.py`, `results/X15_energy.csv`, `results/X15_report.md`. X3 표는 그대로 두고, X3 `simulate()`가 H를 세지 않았음을 X15 보고에 적는다. 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
+
 ## 3. 일정 요약
 
 ```
