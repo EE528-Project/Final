@@ -2,6 +2,13 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v3: accelerator RUNNING mode (page-restarted running mean) — 2026-11-30 (HJJ, branch `tmp`, LJH 합의 전: Q28)
+
+- **왜:** 새 리뷰어 2명 (이력 모름)이 "board에서 검증한 datapath는 PACT를 구현하지만 논문의 결과는 page-restarted running mean이 같거나 낫다"를 가장 큰 약점으로 지적. 사용자 결정으로 HW에 추가
+- **무엇:** `02` 3.6 (Q.16 고정소수점, 갱신 뒤 비교 = 평가의 R2w 순서), I1 mode 3 (tau 칸 = sb | ss << 8, HW_ISP만), I2 `RM_CTL` / `RM_K` / `RM_B0` / `RM_S0` (0x24–0x30, RESET 0), 상수 `RM_FRAC_BITS`, `RM_SHIFT_MAX`, `RM_TAU_SS_LSB`. RTL은 S3와 S4 사이에 4 stage (baseline loop, 잔차, scale loop, threshold 곱셈) — 다른 mode는 같은 값을 4 clock 늦게 받는다 (DONE latency 4 → 8, 한도 32). page 통계는 기존 BSUM / LSUM / LOC table을 그대로 씀 (firmware가 L_1 = m)
+- **결과 (X28, 규칙 a380c84 다음 d516d75에서 먼저 고정):** 정확도 R2h = R2w (per-signal 0.951 vs 0.950, shared 0.826 vs 0.826). accel tb 76 / 76 (RUNNING 20개 포함; misc의 "POP during BUSY" 검사는 DETECT pass 중 push가 두 읽기 사이에 끼는 race가 있어 push 수를 세는 정확한 비교로 고침 — stage 추가로 드러남). Vivado: accelerator 3,533 LUT / 3,375 FF / 38 DSP / 1 RAMB36 (+830 / +421 / +2), WNS 1.477 ns, vectorless 45 mW. board E3 264 / 264 bit-exact (네 mode)
+- **test 수정:** `test_e3_plan_covers_all_expected_settings`는 RUNNING이 HW만이라 계획 수가 바뀜 (I1 변경을 반영)
+
 ## board, RTL, 자연 event 결과 — 2026-11-30 (HJJ, branch `tmp`)
 
 - **Vivado 2024.2 (이 PC, /tools/Xilinx):** page-local datapath accelerator 2,703 LUT / 2,954 FF / 36 DSP / 1 RAMB36, 50 MHz WNS 0.864 ns, vectorless 35 mW (chip 0.372 W). `hw/vivado/reports/`. build는 공백 / 한글 경로를 피해 ~/pact_build 복사본에서
