@@ -1,0 +1,16 @@
+
+==== bench_page (ROBUST, 4 pages) ====
+BENCH pages = 0x00000004
+BENCH events_pact = 0x00000008
+BENCH events_running_mean = 0x000000bc
+BENCH hw_cycles_per_page = 0x000021ad
+BENCH hw_core_poll_cycles_per_page = 0x000015f7
+BENCH hw_core_active_cycles_per_page = 0x00000bb6
+BENCH pact_fw_cycles_per_page = 0x00058d01
+BENCH events_hw_running = 0x00000008
+BENCH hw_running_cycles_per_page = 0x000017a6
+BENCH hw_running_core_active_cycles_per_page = 0x000001af
+BENCH running_mean_fw_cycles_per_page = 0x00071aeb
+RESULT: PASS
+CONSOLE PASS after 3732572 cycles
+- /home/hanjeongjin/pact_build/hw/tb/mine/tb_soc_console.v:57: Verilog $finish

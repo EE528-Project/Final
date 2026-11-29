@@ -8,6 +8,9 @@ the grid described at "layout grid" below; every text >= 20 pt, Malgun Gothic.
 """
 
 import copy
+import hashlib
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -173,6 +176,60 @@ def pic(slide, path, x, y, w=None, h=None):
     if h:
         kw["height"] = Inches(h)
     return slide.shapes.add_picture(str(path), Inches(x), Inches(y), **kw)
+
+
+# ---------------------------------------------------------------- formulas (LaTeX)
+# Every formula and math symbol is typeset by LaTeX (xelatex, Latin Modern Math) and placed as a transparent 600-dpi
+# PNG at its true size, so it looks the same in PowerPoint and LibreOffice (slide fonts lack some math glyphs, e.g.
+# U+2212). Words inside a formula block use Inter, the closest available face to Malgun Gothic's Latin letters.
+TEX = HERE / "tex_cache"
+TEX_DOC = r"""\documentclass[border=0pt]{standalone}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Inter}
+\setmathfont{Latin Modern Math}
+\usepackage{xcolor}
+\begin{document}
+\fontsize{%(size)s}{%(skip)s}\selectfont\color[HTML]{%(color)s}%%
+\newsavebox\B\sbox\B{%(body)s}\typeout{DIM:\the\wd\B:\the\ht\B:\the\dp\B}\usebox\B
+\end{document}
+"""
+
+
+def tex_png(body, size=20, color=INK):
+    """LaTeX `body` (text with $...$ math, or a tabular) at `size` pt -> (png path, width in, height in, depth in).
+    Line pitch = the slide text's (Malgun Gothic 1.3375 em x 120 %)."""
+    col = "%02X%02X%02X" % (color[0], color[1], color[2])
+    skip = round(size * textfit.EM_LINE * SPACING, 2)
+    key = hashlib.sha1(f"{body}|{size}|{col}|{skip}".encode()).hexdigest()[:14]
+    TEX.mkdir(exist_ok=True)
+    png, dim = TEX / f"{key}.png", TEX / f"{key}.dim"
+    if not (png.exists() and dim.exists()):
+        (TEX / f"{key}.tex").write_text(TEX_DOC % dict(size=size, skip=skip, color=col, body=body))
+        r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"{key}.tex"], cwd=TEX,
+                           capture_output=True, text=True)
+        m = re.search(r"DIM:([\d.]+)pt:([\d.]+)pt:([\d.]+)pt", r.stdout)
+        if r.returncode or not m:
+            raise RuntimeError(f"LaTeX failed for {body!r}:\n" + r.stdout[-1500:])
+        subprocess.run(["pdftocairo", "-png", "-r", "600", "-transp", "-singlefile", f"{key}.pdf", key], cwd=TEX,
+                       check=True)
+        dim.write_text(" ".join(m.groups()))
+        for ext in ("aux", "log", "pdf", "tex"):
+            (TEX / f"{key}.{ext}").unlink(missing_ok=True)
+    wd, ht, dp = (float(v) / 72.27 for v in dim.read_text().split())
+    return png, wd, ht + dp, dp
+
+
+def math(slide, x, y, body, size=20, color=INK, w=None, h=None, align="center"):
+    """Place a LaTeX image with its top-left at (x, y), or centred in the box (x, y, w, h) when w / h are given
+    (align 'left' keeps it at x). Returns (width, height) in inches."""
+    png, iw, ih, _ = tex_png(body, size, color)
+    if w is not None and align == "center":
+        x += (w - iw) / 2
+    if h is not None:
+        y += (h - ih) / 2
+    pic(slide, png, x, y, w=iw)
+    return iw, ih
 
 
 def pic_h(path, w):
@@ -460,11 +517,11 @@ def s02(prs):
 def s03(prs):
     s = frame(prs, "Problem: Answers That Depend on History",
               "A stateful detector needs the pages before the query to answer exactly, and stored state breaks when the filter changes.")
-    note = [("Read only page j: the running mean differs on 15.3 % of pages, STA/LTA on 71.8 %.", {}),
+    note = [("Read only the queried page: the running mean differs on 15.3 % of pages, STA/LTA on 71.8 %.", {}),
             ("Store the state per page? It belongs to the filter used at recording time.", {"bold": True})]
-    rh, h_warm, h_note = 0.95, text_h("warm-up: L = 2 pages", 3.35), box_h(note, CW, pad=0.2)
+    rh, h_warm, h_note = 1.0, text_h("warm-up: 2 pages", 3.35), box_h(note, CW, pad=0.2)
     y1, yw, y2, yn = stack([rh, h_warm, rh, h_note], gaps=[0.05, 0.3, GAP])
-    labels = ["page j−2", "page j−1", "page j", "page j+1"]
+    labels = ["j-2", "j-1", "j", "j+1"]                     # LaTeX page indices under the word "page"
     for name, sub, warm, y in (("Stateful detector", "(running mean, STA/LTA)", 2, y1), ("Page-local detector", "(ours)", 0, y2)):
         lines = [(name, {"bold": True, "color": NAVY}), sub]
         h = text_h(lines, 3.55)
@@ -472,60 +529,81 @@ def s03(prs):
         for i, lab in enumerate(labels):
             x = 4.0 + i * 1.75
             if i == 2:
-                emph(s, x, y, 1.6, rh, lab)
+                emph(s, x, y, 1.6, rh, "")
             else:
-                box(s, x, y, 1.6, rh, lab, fill=LGRAY if (2 - warm) <= i < 2 else WHITE)
+                box(s, x, y, 1.6, rh, "", fill=LGRAY if (2 - warm) <= i < 2 else WHITE)
+            c = NAVY if i == 2 else INK
+            _, _, mh, _ = tex_png(f"${lab}$", 20, c)
+            lh = textfit.line_h(20, SPACING)
+            yt = y + (rh - (lh + mh)) / 2 - 0.03
+            text(s, x, yt - 0.05, 1.6, "page", bold=(i == 2), color=c, align=PP_ALIGN.CENTER)
+            math(s, x, yt + lh, f"${lab}$", 20, c, w=1.6)
         h = text_h("reads 3 pages", RX - 11.1, bold=True)
         text(s, 11.1, y + (rh - h) / 2, RX - 11.1, "reads 3 pages" if warm else "reads 1 page", bold=True,
              color=INK if warm else BLUE)
-    text(s, 4.0, yw, 3.35, "warm-up: L = 2 pages", color=NAVY, align=PP_ALIGN.CENTER)
+    text(s, 4.0, yw, 3.35, "warm-up: 2 pages", color=NAVY, align=PP_ALIGN.CENTER)
     box(s, LX, yn, CW, h_note, note, fill=LGRAY, line=None, align=PP_ALIGN.LEFT, pad=0.2)
     script(s, "S03")
 
 
 def s04(prs):
     s = frame(prs, "Idea: Page-Local Detection",
-              "Make each page's output depend on that page alone, align the window to the flash page: a q-page query reads q pages.")
-    form = [("reads = q + L + M + H", {"size": 28, "bold": True, "color": NAVY}), "q : pages in the query",
-            "L : warm-up pages for state", "M : extra page if misaligned", "H : extra read for filter history"]
-    rows = [["Design (q = 1)", "L", "M", "H", "Reads"],
+              "Make each page's output depend on that page alone and align the window to the flash page: a query reads only its own pages.")
+    eq = r"$\text{reads} = q + L + M + H$"
+    defs = (r"\begin{tabular}{@{}r@{\hspace{0.5em}}l@{}}$q$ & pages in the query\\ $L$ & warm-up pages for state\\ "
+            r"$M$ & extra page if misaligned\\ $H$ & extra read for filter history\end{tabular}")
+    rows = [["Design, one page", "", "", "", "Reads"],
             ["Running mean, warm-up", "2", "0", "0", "3 pages"],
             ["Page-local, misaligned", "0", "1", "0", "2 pages"],
-            ["PACT, buffered", "0", "0", "1", "1 page + tR"],
+            ["PACT, buffered", "0", "0", "1", "1 page + history"],
             ["+ self-contained page", "0", "0", "0", "1 page"]]
     foot = ("Self-contained page: store the last 15 raw samples of the previous page with each page (0.7 % of storage); "
             "raw samples stay valid for any new filter.")
-    h_top = 2.85
+    _, _, eh, _ = tex_png(eq, 28, NAVY)
+    _, _, dh, _ = tex_png(defs, 20)
+    h_top = max(2.85, eh + 0.25 + dh + 0.5)
     y0, y1 = stack([h_top, text_h(foot, CW)])
-    box(s, LX, y0, 5.2, h_top, form, line=NAVY, align=PP_ALIGN.LEFT, pad=0.3)
-    table(s, rows, 5.73, y0, RX - 5.73, col_w=[3.42, 0.55, 0.55, 0.55, 2.3], row_h=h_top / 5, bold_rows=(3,))
+    box(s, LX, y0, 5.2, h_top, "", line=NAVY)
+    yf = y0 + (h_top - (eh + 0.25 + dh)) / 2
+    math(s, LX + 0.3, yf, eq, 28, NAVY)
+    math(s, LX + 0.3, yf + eh + 0.25, defs, 20)
+    cw = [3.35, 0.52, 0.52, 0.52, 2.46]
+    table(s, rows, 5.73, y0, RX - 5.73, col_w=cw, row_h=h_top / 5, bold_rows=(3,))
+    for j, v in enumerate("LMH"):                       # header symbols as LaTeX, centred in their cells (white on navy)
+        math(s, 5.73 + sum(cw[:1 + j]), y0, f"${v}$", 20, WHITE, w=cw[1 + j], h=h_top / 5)
     text(s, LX, y1, CW, foot)
     script(s, "S04")
 
 
 def s05(prs):
     s = frame(prs, "How the Datapath Works",
-              "Per page: PACT (τ = k·σ̂ from the best baseline) or a running mean restarted from the page; one read into a 4 KB buffer, bit-exact on the board.")
-    steps = [("Pass 1", "16 block sums of filter output y"),
-             ("Pass 2", "5 baselines; smallest residual → L, σ̂"),
-             ("Pass 3", "events where y − L > τ = k·σ̂")]
+              "Per page: PACT sets the threshold from the page's own noise, or a running mean restarts from the page; one read into a 4 KB buffer, bit-exact on the board.")
+    steps = [("Pass 1", "16 block sums of the filter output"),
+             ("Pass 2", "smallest-residual baseline and noise"),
+             ("Pass 3", "events where the rule below holds")]
     xm = 6.85                                           # left column LX..xm, right column xr..RX
     xr = 7.15
     wl, wd = 1.3, xm - LX - 1.3
     rh = max(0.8, max(box_h(d, wd) for _, d in steps))
-    legend = ["τ: threshold · k: host knob · σ̂: this page's noise", "Running-mean mode: pass 3 starts from passes 1–2"]
-    hl = text_h(legend, xm - LX)
+    rule = r"$y - L > \tau = k\,\hat{\sigma}$"
+    legend = (r"\begin{tabular}{@{}r@{\hspace{0.35em}}l@{\hspace{1.2em}}r@{\hspace{0.35em}}l@{\hspace{1.2em}}r@{\hspace{0.35em}}l@{}}"
+              r"$y$ & filter output & $L$ & baseline & $\hat{\sigma}$ & page noise\\ "
+              r"$\tau$ & threshold & $k$ & host knob & & \end{tabular}")
+    _, _, rlh, _ = tex_png(rule, 24, NAVY)
+    _, _, lgh, _ = tex_png(legend, 20)
+    hl = 0.2 + rlh + 0.15 + lgh
     rows = [["Artix-7", "Prototype", "Page-local"], ["LUT / FF", "2,432 / 2,939", "3,533 / 3,375"], ["DSP / BRAM", "36 / 0", "38 / 1"],
             ["Estimators", "PACT", "+ running mean"]]
     soc_h, trh = 2.05, 0.45
-    left_h, right_h = 3 * rh + 0.25 + hl, soc_h + GAP + 4 * trh
+    left_h, right_h = 3 * rh + hl, soc_h + GAP + 4 * trh
     (y0,) = stack([max(left_h, right_h)])
     yl, yr = y0 + (max(left_h, right_h) - left_h) / 2, y0 + (max(left_h, right_h) - right_h) / 2
     for i, (a, b) in enumerate(steps):              # one compartmented block: all three passes read the buffer
         y = yl + i * rh
         box(s, LX, y, wl, rh, a, bold=True, color=NAVY, fill=LBLUE)
         box(s, LX + wl, y, wd, rh, b, align=PP_ALIGN.LEFT)
-    text(s, LX, yl + 3 * rh + 0.25, xm - LX, legend)
+    math(s, LX, yl + 3 * rh + 0.2, rule, 24, NAVY, w=xm - LX)
+    math(s, LX + 0.15, yl + 3 * rh + 0.2 + rlh + 0.15, legend, 20)
     # SoC, Visio style: AHB-Lite bus as one line with short taps; data path (flash -> DMA -> PACT) on one row
     ybus, ylow = yr + 1.05, yr + 1.45
     box(s, xr, yr, 1.9, 0.6, "RISC-V core")
@@ -601,7 +679,7 @@ def s07(prs):
     s = frame(prs, "Result 2: What Page-Locality Costs in Accuracy",
               "Page-locality costs at most 0.007 recall; PACT trails a running mean by 0.014.")
     f, fw = RES / "fig_pareto.png", 8.2
-    ecg = ["ECG (44 records, k = 4) vs Pan-Tompkins [4]:", "Se 98.88 / 99.38 %, +P 99.44 / 99.70 %"]
+    ecg = ["ECG (44 records, preset knob) vs Pan-Tompkins [4]:", "Se 98.88 / 99.38 %, +P 99.44 / 99.70 %"]
     rows = per_signal_rows()
     xt, trh = 8.6, 0.44
     left_h = pic_h(f, fw) + 0.1 + text_h(ecg, fw)
@@ -786,7 +864,7 @@ def backup(prs):
 
     table_slide("B10  Natural Seismic Events (Ridgecrest 2019)",
                 "On 9,891 analyst P picks at six stations, page-locality costs ≤ 0.012 recall; STA/LTA, not PACT, is the estimator to use.",
-                [["Detector (1–9 Hz front-end)", "Recall, ρ ≤ 2", "Recall, ρ ≤ 3"],
+                [["Detector (1–9 Hz front-end)", "Recall, bytes ≤ 2×", "Recall, bytes ≤ 3×"],
                  ["STA/LTA", "0.330", "0.502"], ["Page-reset STA/LTA", "0.337", "0.490"],
                  ["Running mean", "0.316", "0.351"], ["Page-restarted running mean", "0.321", "0.361"],
                  ["PACT", "0.271", "0.330"]],

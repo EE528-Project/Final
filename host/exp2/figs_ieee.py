@@ -231,7 +231,7 @@ def paper():
     arrow(13, 16, YC)
     # PACT accelerator: emphasised group around buffer + passes
     box(37, 75, "", "white", lw=1.0, ec=S.VISIO_EMPH, y0=5, h=24)
-    ax.text(56, 26.2, "PACT accelerator", ha="center", va="center", fontsize=6.5, fontweight="bold",
+    ax.text(56, 26.2, "Page-local accelerator", ha="center", va="center", fontsize=6.5, fontweight="bold",
             color=S.VISIO_EMPH)
     box(39, 48, "4 KB\nbuffer", S.VISIO_STORE)
     arrow(28, 39, YC, "one read")

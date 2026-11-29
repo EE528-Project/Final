@@ -45,8 +45,7 @@ def setup(scale="paper"):
     s = SCALE[scale]
     plt.rcParams.update({
         "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
-        "mathtext.fontset": "custom", "mathtext.rm": "Liberation Sans", "mathtext.it": "Liberation Sans:italic",
-        "mathtext.bf": "Liberation Sans:bold", "font.size": s["font"], "axes.labelsize": s["font"], "xtick.labelsize": s["font"],
+        "mathtext.fontset": "cm", "font.size": s["font"],                       # math typeset as LaTeX (Computer Modern) "axes.labelsize": s["font"], "xtick.labelsize": s["font"],
         "ytick.labelsize": s["font"], "legend.fontsize": s["font"] - (1 if scale == "paper" else 2),
         "axes.linewidth": s["axlw"], "axes.edgecolor": BLACK, "axes.grid": False,
         "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True,
