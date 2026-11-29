@@ -231,6 +231,66 @@ def main():
                 L.append(f"| {lab} | rho <= {B:g} | {d.mean():+.3f} | {' / '.join(f'{v:+.2f}' for v in d)} | "
                          f"[{np.percentile(bs, 2.5):+.3f}, {np.percentile(bs, 97.5):+.3f}] |")
 
+    # 11. multi-seed replication (X27): shared knob and per-signal knob means over the 5 non-ECG signals
+    L += ["", "## 11. Injection seeds (X27): mean held-out recall at rho <= 2 over the 5 non-ECG signals", "",
+          "| detector | seed 0 shared / per-signal | seed 1 shared / per-signal | seed 2 shared / per-signal |", "|---|---|---|---|"]
+    srcs = {0: {"P": "paged", "D2": "paged", "R2": "pagereset", "R2w": "x23", "C1": "x23"}, 1: "x27rep1", 2: "x27rep2"}
+    for det in ["P", "D2", "R2", "R2w", "C1"]:
+        cells = []
+        for seed in (0, 1, 2):
+            v = srcs[seed][det] if seed == 0 else srcs[seed]
+            try:
+                sh = shared_table(v)
+                lg2 = pd.read_csv(RES / f"X2_logo_{v}_R95.csv", dtype={"group": str})
+            except FileNotFoundError:
+                cells.append("-")
+                continue
+            lg2 = lg2[(lg2["mode"] == "rho2") & lg2.feasible.astype(bool) & (lg2.det == det)]
+            a1 = sh[sh.det == det].set_index("signal").recall.reindex(NONECG).mean()
+            a2 = lg2.groupby("signal").recall.mean().reindex(NONECG).mean()
+            cells.append(f"{a1:.3f} / {a2:.3f}")
+        L.append(f"| {NAMES[det]} | " + " | ".join(cells) + " |")
+
+    # 12. the pre-registered test: group-level Wilcoxon on log byte ratio at the per-signal R95 operating point, Holm
+    lgR = pd.read_csv(RES / "X2_logo_paged_R95.csv", dtype={"group": str})
+    lgR = lgR[(lgR["mode"] == "R") & lgR.feasible.astype(bool)]
+    Pp = lgR[lgR.det == "P"].set_index(["signal", "group"]).pct
+    tests = []
+    for det in ["D1", "D2", "D3", "D4", "D5", "D6"]:
+        X = lgR[lgR.det == det].set_index(["signal", "group"]).pct
+        j = pd.concat([X.rename("x"), Pp.rename("p")], axis=1, join="inner").dropna()
+        lr = np.log(j.x / j.p)
+        pv = wilcoxon(lr).pvalue if (lr != 0).sum() > 5 else np.nan
+        tests.append([det, len(j), float(np.median(lr)), float(np.exp(lr.mean())), pv])
+    order = sorted([t for t in tests if np.isfinite(t[4])], key=lambda t: t[4])
+    holm = {t[0]: min(1.0, t[4] * (len(order) - i)) for i, t in enumerate(order)}
+    L += ["", "## 12. Pre-registered test: group-level Wilcoxon on log(bytes baseline / bytes PACT) at recall >= 0.95, per-signal knob, Holm", "",
+          "| detector | groups | median log ratio | geometric mean ratio | p | p (Holm) |", "|---|---|---|---|---|---|"]
+    for det, n, md, gm, pv in tests:
+        L.append(f"| {NAMES[det]} | {n} | {md:+.3f} | {gm:.3f} | {pv:.2g} | {holm.get(det, float('nan')):.2g} |")
+
+    # 13. signal-level intervals (signals as the unit)
+    L += ["", "## 13. Signal-level intervals: mean over signals of the per-signal difference, bootstrap over the 7 signals", "",
+          "| pair | diff | 95 % interval (signals as unit) |", "|---|---|---|"]
+    rng = np.random.default_rng(3)
+    for lab, args in [("running mean - PACT", ("paged", "D2", "paged", "P")),
+                      ("running mean - page-restarted running mean", ("paged", "D2", "x23", "R2w")),
+                      ("sliding PACT - PACT", ("paged", "A2", "paged", "P"))]:
+        j = pair_(*args)
+        per = j.groupby("signal").d.mean()
+        bs = [per.sample(len(per), replace=True, random_state=int(rng.integers(1e9))).mean() for _ in range(NBOOT)]
+        L.append(f"| {lab} | {per.mean():+.3f} | [{np.percentile(bs, 2.5):+.3f}, {np.percentile(bs, 97.5):+.3f}] |")
+
+    # 14. cost across byte budgets (X22, held-out curves)
+    if (RES / "X22_pareto.csv").exists():
+        pq = pd.read_csv(RES / "X22_pareto.csv")
+        L += ["", "## 14. Held-out recall difference across budgets (X22; knob per signal)", "",
+              "| budget rho <= B | running mean - page-restarted | running mean - PACT |", "|---|---|---|"]
+        for B in sorted(pq.budget.unique()):
+            q = pq[pq.budget == B].set_index("det").recall
+            if {"D2", "R2w", "P"} <= set(q.index):
+                L.append(f"| {B:g} | {q['D2'] - q['R2w']:+.3f} | {q['D2'] - q['P']:+.3f} |")
+
     (RES / "X21_reanalysis.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 

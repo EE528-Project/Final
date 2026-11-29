@@ -258,6 +258,14 @@ def grid_x26c():
     return g
 
 
+def grid_x27():
+    g = [("P", pact, {}), ("C1", pact_onecand, {})]
+    g += [x for x in grid() if x[0] == "D2"]
+    g += [("R2", per_page(d2_running), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    return g
+
+
 def grid_x23():
     g = [("P", pact, {}), ("C1", pact_onecand, {})]
     g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]

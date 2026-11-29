@@ -144,3 +144,45 @@ Signal-equal-weight mean of per-group differences; 95 % cluster bootstrap (group
 | STA/LTA - page-reset | rho <= 3 | +0.012 | +0.00 / +0.01 / +0.02 / +0.01 / +0.01 / +0.02 | [+0.008, +0.017] |
 | STA/LTA - page-restarted | rho <= 2 | +0.010 | +0.00 / +0.01 / +0.01 / +0.01 / +0.01 / +0.02 | [+0.006, +0.014] |
 | STA/LTA - page-restarted | rho <= 3 | +0.018 | +0.01 / +0.03 / +0.02 / +0.02 / +0.02 / +0.02 | [+0.014, +0.022] |
+
+## 11. Injection seeds (X27): mean held-out recall at rho <= 2 over the 5 non-ECG signals
+
+| detector | seed 0 shared / per-signal | seed 1 shared / per-signal | seed 2 shared / per-signal |
+|---|---|---|---|
+| PACT | 0.829 / 0.922 | 0.828 / 0.927 | 0.778 / 0.924 |
+| running mean | 0.831 / 0.942 | 0.834 / 0.931 | 0.840 / 0.944 |
+| page-reset running mean | 0.746 / 0.908 | 0.747 / 0.904 | 0.742 / 0.910 |
+| page-reset running mean, page-stat init | 0.763 / 0.932 | 0.774 / 0.936 | 0.786 / 0.938 |
+| PACT, one candidate | 0.755 / 0.889 | 0.750 / 0.904 | 0.745 / 0.900 |
+
+## 12. Pre-registered test: group-level Wilcoxon on log(bytes baseline / bytes PACT) at recall >= 0.95, per-signal knob, Holm
+
+| detector | groups | median log ratio | geometric mean ratio | p | p (Holm) |
+|---|---|---|---|---|---|
+| fixed | 73 | -0.000 | 1.057 | 0.95 | 0.95 |
+| running mean | 74 | -0.002 | 0.855 | 1.4e-05 | 5.5e-05 |
+| STA/LTA | 74 | -0.000 | 1.123 | 0.073 | 0.22 |
+| centred MAD | 74 | +0.035 | 1.104 | 7e-07 | 4.2e-06 |
+| CA-CFAR | 74 | -0.001 | 1.006 | 0.25 | 0.5 |
+| OS-CFAR | 74 | +0.015 | 1.063 | 1e-06 | 5.1e-06 |
+
+## 13. Signal-level intervals: mean over signals of the per-signal difference, bootstrap over the 7 signals
+
+| pair | diff | 95 % interval (signals as unit) |
+|---|---|---|
+| running mean - PACT | +0.014 | [+0.002, +0.028] |
+| running mean - page-restarted running mean | +0.007 | [-0.007, +0.023] |
+| sliding PACT - PACT | -0.000 | [-0.003, +0.002] |
+
+## 14. Held-out recall difference across budgets (X22; knob per signal)
+
+| budget rho <= B | running mean - page-restarted | running mean - PACT |
+|---|---|---|
+| 1 | +0.049 | +0.024 |
+| 1.25 | +0.049 | +0.023 |
+| 1.5 | +0.010 | +0.016 |
+| 2 | +0.007 | +0.014 |
+| 3 | +0.006 | +0.012 |
+| 4 | +0.005 | +0.005 |
+| 6 | +0.001 | +0.004 |
+| 8 | -0.000 | +0.001 |
