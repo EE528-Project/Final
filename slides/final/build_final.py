@@ -863,7 +863,7 @@ def backup(prs):
     NOTES["B9"] = "Alignment backup (former result 3)."
 
     table_slide("B10  Natural Seismic Events (Ridgecrest 2019)",
-                "On 9,891 analyst P picks, page-locality changes recall by at most 0.018 at either gain; STA/LTA is the estimator to use.",
+                "On 9,891 analyst P picks, page-local STA/LTA loses at most 0.025 across gains and scoring; STA/LTA is the estimator to use.",
                 [["Detector (1–9 Hz), bytes ≤ 3×", "Full-scale gain", "Noise ≈ 64 counts"],
                  ["STA/LTA", "0.502", "0.472"], ["Page-reset STA/LTA", "0.490", "0.490"],
                  ["Running mean", "0.351", "0.360"], ["Page-restarted running mean", "0.361", "0.371"],
