@@ -472,6 +472,12 @@
 - **X31a:** X2 주 seed의 7 signal에서 HW 정수 PACT (PH, golden ROBUST: threshold (K · ⌊S/2048⌋) >> 8)를 float PACT와 같은 run으로 (variant `x31`, held-out protocol 그대로). 보고: per-signal / shared knob held-out recall, bytes at recall 0.95, PH − P. 판정 없음
 - **X31b:** 최종 bitstream (X28b, RUNNING 포함)에서 X25 (PACT, 평가 trial 한 group에 하나, one-page + history = whole, whole = 기준 model)를 다시 돌린다. 판정: 100 %
 
+### X32. 정확도 비교에 쓰인 running mean 설정의 warm-up L (2026-11-30, 리뷰 I-emb W5 뒤, 결과 전에 고정)
+
+- **배경:** 논문의 "running mean은 L = 2면 정확"은 X6b의 설정 하나 (shared-knob 최빈 설정)에서만 보였다. per-signal 정확도 비교 (ρ ≤ 2)에서 고른 설정은 74 fold 중 65개가 Ts ≥ 2,048이라 warm-up이 더 필요할 수 있다
+- **방법:** X6b와 같은 비교 (page 단위 event, 15-sample FIR history, 기준 = trial의 앞 64 page 전체에 대한 답). trial은 (signal, group)마다 하나 (74개), 앞 min(64, page) page. running mean grid 9개 구조 (Tb 32/128/512 × Ts 512/2048/8192), knob은 per-signal ρ ≤ 2 선택에서 가장 많이 고른 값. warm-up w = 2, 4, 8, 16, 32 page
+- **보고:** 구조마다 page 일치 비율 (trial → group → signal 평균), 99 % / 100 %에 필요한 최소 w, 그 구조가 per-signal 선택에서 고른 fold 수. 이 L로 one-page query의 read와 에너지를 다시 계산 (X15d 8절). 판정 없음
+
 ## 3. 일정 요약
 
 ```
