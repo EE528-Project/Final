@@ -712,9 +712,9 @@ def s09(prs):
     s = frame(prs, "Limits: What PACT Does Not Buy", "PACT's unique property is exactness, not efficiency.")
     rows = [["Claim we tested", "Result"],
             ["Fewer bytes than other detectors", "No — 19 % more than a running mean"],
-            ["Best estimator on natural seismic events", "No — STA/LTA 0.33 vs PACT 0.27"],
+            ["Best estimator on natural seismic events", "No — STA/LTA 0.47 vs PACT 0.34"],
             ["One knob transfers to unseen signals", "No — held-out test failed (all detectors)"],
-            ["Energy saved for any query length", "No — ≤ 5 % from 4 pages with BLE"],
+            ["Energy saved for any query length", "No — ≤ 5 % for 4 contiguous pages (BLE)"],
             ["Rules fixed before every result", "Four design changes after results (disclosed)"]]
     note = ("Page-scoped events, the page buffer, the history read and the running-mean mode came after early results; "
             "all four run bit-exact on the FPGA board.")
