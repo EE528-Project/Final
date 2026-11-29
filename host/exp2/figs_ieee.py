@@ -110,9 +110,9 @@ def plot_acc(ax):
 def plot_window(ax, title, chipkey, reg, show_xlabel=True, register_label="legend"):
     e = window_energy(x3.CHIPS[chipkey], WS)
     x = [2 * w / 1024 for w in WS]
-    S.series(ax, x, e["a1"], 0, "Aligned, one read (v3)")
+    S.series(ax, x, e["a1"], 0, "Aligned, one read (buffered)")
     S.series(ax, x, e["m1"], 1, "Misaligned, one read")
-    S.series(ax, x, e["a3"], 2, "Aligned, three passes (v2.1)")
+    S.series(ax, x, e["a3"], 2, "Aligned, three passes (prototype)")
     ax.axvline(reg / 1024, color=S.MID, lw=0.7 * S.plt.rcParams["lines.linewidth"], ls=":", zorder=1,
                label="Page register size" if register_label == "legend" else None)
     if register_label == "text":
@@ -244,7 +244,7 @@ def slides():
     d = pd.read_csv(RES / "X15_energy.csv")
     d = d[(d.N == 4096) & (d.Q == 64)]
     fig, (a, b) = S.figure(11.6, 4.9, ncols=2, gridspec_kw=dict(width_ratios=[1.1, 1]))
-    bars = [("D2w", "Running\nmean, L=2"), ("PLm", "Mis-\naligned"), ("PL1", "PACT v3\n(1 read)"),
+    bars = [("D2w", "Running\nmean, L=2"), ("PLm", "Mis-\naligned"), ("PL1", "Buffered\n(1 read)"),
             ("PL0", "Self-\ncontained")]
     x = d[(d.q == 1) & (d.radio == "local")].set_index("method").flash_uJ
     for i, (m, _) in enumerate(bars):

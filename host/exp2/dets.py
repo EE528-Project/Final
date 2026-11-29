@@ -186,6 +186,52 @@ def grid():
     return g
 
 
+# ---------------------------------------------------------------- X16 domain detectors (2026-11-29, rules fixed before results)
+
+def _trail_mean(v, W):
+    cs = np.concatenate(([0.0], np.cumsum(v)))
+    i = np.arange(len(v))
+    lo = np.maximum(i - W + 1, 0)
+    return (cs[i + 1] - cs[lo]) / (i + 1 - lo)
+
+
+def d7_linelength(y, W, Tb, **_):
+    """EEG line-length: mean |dy| over W, divided by its EMA background (time constant Tb)."""
+    ll = _trail_mean(np.abs(np.diff(y, prepend=y[0])), W)
+    bg = ema(ll, Tb, ll[:BLK].mean())
+    return ll / (bg + EPS), ll, "ratio"
+
+
+def d8_ste(y, W, Tb, **_):
+    """Audio short-time energy over W against a noise-floor tracker (fast down, 1/Tb up)."""
+    e = _trail_mean((y - y[:BLK].mean()) ** 2, W)
+    fl = np.empty_like(e)
+    f = e[:BLK].mean()
+    a = 1.0 / Tb
+    for n, v in enumerate(e):
+        f = v if v < f else f + a * (v - f)
+        fl[n] = f
+    return e / (fl + EPS), e, "ratio"
+
+
+def d9_kurtosis(y, W, **_):
+    """Vibration impact: kurtosis of y over a trailing window W, divided by 3 (Gaussian = 1)."""
+    m1 = _trail_mean(y, W)
+    d = y - m1
+    m2 = _trail_mean(d ** 2, W)
+    m4 = _trail_mean(d ** 4, W)
+    k = m4 / (m2 ** 2 + EPS) / 3.0
+    return k, np.abs(d), "ratio"
+
+
+def grid_domain():
+    g = grid()
+    g += [("D7", d7_linelength, dict(W=w, Tb=t)) for w in (16, 64, 256) for t in (512, 4096)]
+    g += [("D8", d8_ste, dict(W=w, Tb=t)) for w in (16, 64, 256) for t in (512, 4096)]
+    g += [("D9", d9_kurtosis, dict(W=w)) for w in (64, 256, 1024)]
+    return g
+
+
 KGRID = np.round(np.arange(1.0, 6.0001, 0.25), 2)
 RGRID = np.round(np.concatenate(([1.1], np.arange(1.25, 8.0001, 0.25))), 2)
 

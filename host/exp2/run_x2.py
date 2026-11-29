@@ -38,7 +38,10 @@ COLS = ["signal", "trial", "group", "curve_only", "det", "struct", "knob", "n_tr
         "bytes", "bytes_list", "M_nomerge", "bytes_nomerge", "ideal", "n"]
 VARIANTS = {"main": (5.0, 16, 0, True), "snr3": (3.0, 16, 0, False), "snr4": (4.0, 16, 0, False),
             "snr6": (6.0, 16, 0, False), "snr8": (8.0, 16, 0, False), "L32": (5.0, 32, 0, False),
-            "rep1": (5.0, 16, 1, False), "rep2": (5.0, 16, 2, False)}
+            "rep1": (5.0, 16, 1, False), "rep2": (5.0, 16, 2, False),
+            "domain": (5.0, 16, 0, True), "paged": (5.0, 16, 0, True)}     # X16, X17 (2026-11-29)
+VARIANT = "main"
+PAGED_DETS = ("P", "A1")             # X17: page-local detectors use page-scoped events
 
 
 def run_trial(tr):
@@ -48,14 +51,16 @@ def run_trial(tr):
     ideal = core.ideal_bytes(truth, n)
     base = [tr["sig"], tr["tid"], tr["group"], int(tr["curve_only"])]
     rows = []
-    for det, fn, kw in (D.grid_pilot() if PILOT else D.grid()):
+    grid = D.grid_pilot() if PILOT else (D.grid_domain() if VARIANT == "domain" else D.grid())
+    for det, fn, kw in grid:
         z, s, kind = fn(y, **kw)
         knobs = D.KGRID if kind == "k" else D.RGRID
         ext = kw.get("sta", 0)
         for kb in knobs:
             off = kb if kind == "k" else 1 + (kb - 1) / 2
-            pos = core.events(z, s, kb, off, ext, tr["dmerge"])
-            pos0 = core.events(z, s, kb, off, ext, 0)
+            ev = core.events_paged if (VARIANT == "paged" and det in PAGED_DETS) else core.events
+            pos = ev(z, s, kb, off, ext, tr["dmerge"])
+            pos0 = ev(z, s, kb, off, ext, 0)
             rows.append(base + [det, D.sname(det, kw), float(kb), len(truth), len(pos),
                                 core.match(pos, truth, tr["tol"]), core.match(pos, truth, 64),
                                 core.nbytes(pos, n), core.REC * len(pos), len(pos0), core.nbytes(pos0, n), ideal, n])
@@ -95,6 +100,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
     snr, plen, rep, ecg = VARIANTS[a.variant]
+    global VARIANT
+    VARIANT = a.variant
     trs = T.all_trials(snr, plen, rep, ecg)
     if a.limit:
         trs = trs[::max(1, len(trs) // a.limit)]

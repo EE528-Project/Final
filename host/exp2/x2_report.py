@@ -24,7 +24,8 @@ RES = ROOT / "results"
 DETS = ["D1", "D2", "D3", "D4", "D5", "D6", "P", "A1", "A2"]
 BASE = ["D1", "D2", "D3", "D4", "D5", "D6"]
 NAMES = {"D1": "fixed (query-start cal.)", "D2": "running mean/dev", "D3": "STA/LTA", "D4": "MAD (centred)",
-         "D5": "CA-CFAR", "D6": "OS-CFAR", "P": "PACT", "A1": "abl: page MAD", "A2": "abl: sliding PACT"}
+         "D5": "CA-CFAR", "D6": "OS-CFAR", "P": "PACT", "A1": "abl: page MAD", "A2": "abl: sliding PACT",
+         "D7": "line-length (EEG)", "D8": "short-time energy (audio)", "D9": "kurtosis (vibration)"}
 SIGS = ["ECG", "NSTDB-ECG", "Noise+inj", "EEG+inj", "Seismic+inj", "Audio+inj", "Vib+inj"]
 CFG = ["det", "struct", "knob"]
 
@@ -136,6 +137,9 @@ def main():
     a = ap.parse_args()
     df, sfx = load(a.variant)
     sigs = [s for s in SIGS if s in set(df.signal)]
+    extra = [d for d in ("D7", "D8", "D9") if d in set(df.det)]          # X16 domain detectors
+    globals()["DETS"] = DETS[:6] + extra + DETS[6:]
+    globals()["BASE"] = BASE + extra
     df = df[df.signal.isin(sigs)]
     sel_df = df[df.curve_only == 0]
     G = group_level(sel_df)

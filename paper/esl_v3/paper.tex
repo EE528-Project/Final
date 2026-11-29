@@ -38,7 +38,7 @@ Sensor nodes, in-storage processing, NAND flash, event detection, embedded hardw
 
 For a stateful detector (running mean, STA/LTA, sliding-window CFAR) it does. Reading only the queried page, a running mean disagrees with the whole-log answer on 19.9\,\% of pages and STA/LTA on 80.4\,\% (Section~\ref{sec:eval}). Exact answers require $L$ warm-up pages. Storing the detector state with each page does not remove the problem: the state is a statistic of the filter output, so it is invalid once the host re-tasks the node with a new filter or template.
 
-This letter makes three contributions: (i) a read model, $q+L+M+H$, for exact range queries over an on-node archive; (ii) a page-local detector on the NAND read path that sets $L=M=0$, implemented on an FPGA SoC and bit-exact with its golden model; (iii) an evaluation of exactness, accuracy, core work and energy, including where the benefit ends. Table~\ref{tab:prior} positions the work; sampling-based verification of outsourced computation~\cite{du2004} relies on the same independence of inputs that page-locality provides.
+This letter makes three contributions: (i) a read model, $q+L+M+H$, for exact range queries over an on-node archive; (ii) a page-local detector on the NAND read path that sets $L=M=0$, implemented on an FPGA SoC and bit-exact with its reference model; (iii) an evaluation of exactness, accuracy, core work and energy, including where the benefit ends. Table~\ref{tab:prior} positions the work; sampling-based verification of outsourced computation~\cite{du2004} relies on the same independence of inputs that page-locality provides.
 
 \begin{table}[t]
 \caption{Prior Work and This Letter}
@@ -94,16 +94,16 @@ Design & LUT (\%) & FF (\%) & DSP (\%) & BRAM36 & Core cycles/page & Core energy
 \midrule
 PACT in firmware (no accelerator) & -- & -- & -- & -- & 363,776 & 56.7 \\
 Running mean in firmware (same filter) & -- & -- & -- & -- & 465,782 & 72.7 \\
-PACT v2.1, 3 passes from flash (Vivado, board) & 2,432 (3.8) & 2,939 (2.3) & 36 (15.0) & 0 & 3,040 & 0.47 \\
-PACT v3, page buffer (synthesis estimate) & $\approx$2,480 (3.9) & $\approx$2,950 (2.3) & 36 (15.0) & 1 & 2,998 & 0.47 \\
+FPGA prototype, 3 passes from flash (Vivado, board) & 2,432 (3.8) & 2,939 (2.3) & 36 (15.0) & 0 & 3,040 & 0.47 \\
+Buffered accelerator, one read (synthesis estimate) & $\approx$2,480 (3.9) & $\approx$2,950 (2.3) & 36 (15.0) & 1 & 2,998 & 0.47 \\
 \bottomrule
-\multicolumn{7}{@{}p{0.95\textwidth}@{}}{\scriptsize Cycles: full-SoC Verilator simulation on 4 pages; the v2.1 board value 3,040 is from 64-page runs. Simulated firmware and accelerator cycles per page match the board within 1\,\%. Core energy = cycles $\times$ 156\,pJ (Cortex-M4-class MCU datasheet value); accelerator dynamic energy not included. v3 resources: v2.1 Vivado values plus the difference reported by Yosys synth\_xilinx (+44 LUT, +13 FF, +1 RAMB36).}
+\multicolumn{7}{@{}p{0.95\textwidth}@{}}{\scriptsize Cycles: full-SoC Verilator simulation on 4 pages; the prototype board value 3,040 is from 64-page runs. Simulated firmware and accelerator cycles per page match the board within 1\,\%. Core energy = cycles $\times$ 156\,pJ (Cortex-M4-class MCU datasheet value); accelerator dynamic energy not included. Buffered-accelerator resources: prototype Vivado values plus the difference reported by Yosys synth\_xilinx (+44 LUT, +13 FF, +1 RAMB36).}
 \end{tabular}
 \end{table*}
 
 \section{Evaluation}
 \label{sec:eval}
-Seven signals (two ECG databases, EEG, seismic, audio, vibration and noise; five carry injected events) are processed by seven detectors that share the same 16-tap front-end. We fixed data, baselines, knob selection and pass criteria before running each experiment, with these exceptions. PACT's baseline rule was designed on the same seven signals. In a pre-registered test on two data sets not used in design, no detector's shared knob transferred, and PACT fell below the best baseline (recall 0.64 versus 0.91 on SVDB ECG). Two design changes followed results. (1) Under the original event rule, one-page answers matched the whole log on 98.8\,\% of pages; we then closed events at page ends, which gives 100\,\%, while the accuracy results below still use the original rule. (2) The prototype passed over each page three times; on 2\,KB-register NAND, the pre-registered energy test gave $-$11\,\% (no radio) and $-$3\,\% (BLE) against the running mean, which met our stop criterion. We then added the 4\,KB buffer, which an analysis made three days earlier had priced lower. All v3 numbers are post hoc and verified in RTL and full-SoC simulation; the earlier v2.1 design matched its golden model bit for bit in more than 600 board runs.
+Seven signals (two ECG databases, EEG, seismic, audio, vibration and noise; five carry injected events) are processed by seven detectors that share the same 16-tap front-end. We fixed data, baselines, knob selection and pass criteria before running each experiment, with these exceptions. PACT's baseline rule was designed on the same seven signals. In a pre-registered test on two data sets not used in design, no detector's shared knob transferred, and PACT fell below the best baseline (recall 0.64 versus 0.91 on SVDB ECG). Two design changes followed results. (1) Under the original event rule, one-page answers matched the whole log on 98.8\,\% of pages; we then closed events at page ends, which gives 100\,\%, while the accuracy results below still use the original rule. (2) The prototype passed over each page three times; on 2\,KB-register NAND, the pre-registered energy test gave $-$11\,\% (no radio) and $-$3\,\% (BLE) against the running mean, which met our stop criterion. We then added the 4\,KB buffer, which an analysis made three days earlier had priced lower. All numbers for the buffered accelerator are post hoc and verified in RTL and full-SoC simulation; the FPGA prototype matched the reference model bit for bit in more than 600 board runs.
 
 \subsection{Exactness}
 We measure the \emph{page disagreement rate}: the fraction of pages whose one-page answer differs from the whole-log answer, as a function of the warm-up pages $L$ read before the query. It is the exactness counterpart of the false-hit fraction of TSAR~\cite{tsar}, with the extra pages counted as pages read per query in MicroHash~\cite{microhash}. PACT differs on 0 of 13,318 pages without warm-up (95\,\% upper bound 0.023\,\%), as does a page-median-plus-MAD detector, which is also page-local (Fig.~\ref{fig:exact}). The running mean reaches zero only with two warm-up pages; STA/LTA still differs on 100 pages with two; centred-window detectors stay at 3.8--9.6\,\% because they also need the following page. Exactness follows from the construction; what the experiment shows is that it costs nothing in accuracy, as the next subsection tests.
@@ -136,14 +136,14 @@ Following the per-operation energy accounting of Capsule~\cite{capsule} and PRES
 \end{figure}
 
 \begin{table}[t]
-\caption{Energy per Exact Query (\textmu J) and Saving of PACT v3}
+\caption{Energy per Exact Query (\textmu J) and Saving of the Buffered Accelerator}
 \label{tab:energy}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}rlrrrrr@{}}
 \toprule
-$q$ & Radio & PACT v3 & RM, $L{=}2$ & RM, $L{=}1$ & vs $L{=}2$ & vs $L{=}1$ \\
+$q$ & Radio & Buffered & RM, $L{=}2$ & RM, $L{=}1$ & vs $L{=}2$ & vs $L{=}1$ \\
 \midrule
 1 & none & 15.5 & 35.3 & 23.5 & 56\,\% & 34\,\% \\
 1 & BLE & 98.5 & 118.3 & 106.6 & 17\,\% & 8\,\% \\
@@ -157,7 +157,7 @@ $q$ & Radio & PACT v3 & RM, $L{=}2$ & RM, $L{=}1$ & vs $L{=}2$ & vs $L{=}1$ \\
 \end{table}
 
 \section{Limitations}
-The v3 hardware has been verified in simulation, not yet on the board; its resources are synthesis estimates, and the accuracy results predate page-scoped events, which change the event list on at most 1.2\,\% of pages. Energies are datasheet estimates, and the accelerator's own dynamic energy is not included. The firmware cost is that of an RV32IM core with a multi-cycle multiplier; a core with single-cycle multiply-accumulate would narrow the firmware gap. The benefit requires short queries and a filter that changes after recording; the archival storage literature defines this query model but does not report measured query workloads. A template re-search case on seismic data did not survive a baseline with the same band-pass filter (band-passed STA/LTA recall 0.77 versus 0.52), and we do not claim it.
+The buffered accelerator has been verified in simulation, not yet on the board; its resources are synthesis estimates, and the accuracy results predate page-scoped events, which change the event list on at most 1.2\,\% of pages. Energies are datasheet estimates, and the accelerator's own dynamic energy is not included. The firmware cost is that of an RV32IM core with a multi-cycle multiplier; a core with single-cycle multiply-accumulate would narrow the firmware gap. The benefit requires short queries and a filter that changes after recording; the archival storage literature defines this query model but does not report measured query workloads. A template re-search case on seismic data did not survive a baseline with the same band-pass filter (band-passed STA/LTA recall 0.77 versus 0.52), and we do not claim it.
 
 \section{Conclusion}
 A detector whose output for each flash page depends on that page alone answers any range of an on-node archive exactly with no warm-up reads, even after the host changes the filter. Implemented with one flash read per page, it leaves the core 3.0\,k cycles per page instead of 364\,k in firmware, and the read model $q+L+M+H$ shows where it saves energy: for short queries, up to 56\,\% of query energy, and not for long scans.

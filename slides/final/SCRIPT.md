@@ -2,7 +2,7 @@
 
 Each slide: **[HEAD]** read the navy key message (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 610 (about 4.4 min at 140 wpm; budget 4:40).
+Words on S02–S09: 612 (about 4.4 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Words on S02–S09: 610 (about 4.4 min at 140 wpm; budget 4:40).
 | S05 | 0:30 | 64 | 70 |
 | S05b | 0:30 | 73 | 70 |
 | S06 | 0:30 | 61 | 70 |
-| S07 | 0:30 | 62 | 70 |
+| S07 | 0:30 | 64 | 70 |
 | S08 | 0:40 | 87 | 93 |
 | S09 | 0:20 | 49 | 47 |
 
@@ -52,7 +52,7 @@ Words on S02–S09: 610 (about 4.4 min at 140 wpm; budget 4:40).
 ## S05b · Why Hardware, Not Firmware? · 0:30
 
 - **[HEAD]** Why hardware, not firmware? In firmware the 16-tap front-end alone costs 57 to 73 microjoules per page, as much as sending the page's events by BLE; the accelerator cuts the core's share to half a microjoule.
-- **[LOOK]** Grey: firmware, running mean 72.7, PACT 56.7. Blue: accelerator, 0.5. Yellow: BLE for the events, 83. Firmware also holds the only core 7 milliseconds per page, 17 percent of an audio node.
+- **[LOOK]** Red: firmware, running mean 72.7, PACT 56.7. Black: accelerator, 0.5. Blue: BLE for the events, 83. Firmware also holds the only core 7 milliseconds per page, 17 percent of an audio node.
 - **[POINT]** Hardware makes exactness nearly free.
 - **[NEXT]** click, then "Result one:"
 
@@ -66,14 +66,14 @@ Words on S02–S09: 610 (about 4.4 min at 140 wpm; budget 4:40).
 ## S07 · Result 2: Accuracy on Par with Standard Detectors · 0:30
 
 - **[HEAD]** Exact, but is it accurate? Result two: With the same front-end and bytes, PACT is as accurate as tuned generic detectors; on ECG it matches Pan-Tompkins.
-- **[LOOK]** Left: light bars tuned per signal, dark one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: ECG matches Pan-Tompkins.
+- **[LOOK]** Left: red circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: ECG matches Pan-Tompkins.
 - **[POINT]** On par, not better; exactness is our claim.
 - **[NEXT]** click, then "Which window size? Result three, memory alignment:"
 
 ## S08 · Result 3: Memory Alignment · 0:40
 
 - **[HEAD]** Which window size? Result three, memory alignment: aligned and read once, energy is flat in window size; misalignment adds a page, and three passes pay only within the page register.
-- **[LOOK]** X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Blue, aligned and read once, stays flat; orange, misaligned, grows; grey, three passes, jumps past the register.
+- **[LOOK]** X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Black, aligned and read once, stays flat; red, misaligned, grows; blue, three passes, jumps past the register.
 - **[POINT]** Align to the page and read it once; a one-page query then saves 56 percent without radio, 17 with BLE.
 - **[NEXT]** click, then "Finally, the limits:"
 
@@ -119,7 +119,7 @@ Board backup.
 
 ## B7 (backup)
 
-Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % / 8 %, X15c).
+Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % / 8 %).
 
 ## R (backup)
 

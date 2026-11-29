@@ -38,6 +38,8 @@ import trials as T  # noqa: E402
 P = 2048
 FS = 360
 START = 5 * 60 * FS
+import os
+PAGED = os.environ.get("X5_PAGED") == "1"   # X17: page-scoped events for PACT
 TOL = 54
 LAG = 7
 KS = np.round(np.arange(1.0, 6.0001, 0.25), 2)
@@ -88,7 +90,7 @@ def run_rec(r):
     y = golden.filter_y(x, T.H_ZM, 0, n // P).astype(float)
     z, s, _ = D.pact(y)
     for k in KS:
-        pos = core.events(z, s, k, k, 0, 72)
+        pos = (core.events_paged if PAGED else core.events)(z, s, k, k, 0, 72)
         det1 = pos - LAG
         tp, fn, fp = scored(det1)
         rows.append((r, "PACT only", k, tp, fn, fp, core.nbytes(pos, n), nraw))
@@ -110,7 +112,7 @@ def main():
     with Pool(JOBS) as pool:
         out = pool.map(run_rec, recs, chunksize=1)
     df = pd.DataFrame([x for o in out for x in o], columns=["record", "method", "k", "tp", "fn", "fp", "bytes", "raw_bytes"])
-    df.to_csv(ROOT / "results" / "X5_curves.csv", index=False)
+    df.to_csv(ROOT / "results" / ("X5_curves_paged.csv" if PAGED else "X5_curves.csv"), index=False)
     g = df.groupby(["method", "k"], dropna=False)[["tp", "fn", "fp", "bytes", "raw_bytes"]].sum().reset_index()
     g["se"] = g.tp / (g.tp + g.fn)
     g["ppv"] = g.tp / (g.tp + g.fp)
@@ -127,7 +129,7 @@ def main():
     L.append("\nNote: PT in 'B' gives the beat list only (8 B/beat); C is the raw itself (any question later). "
              "Bytes for A2' include 8 B per event and the union of 128-sample windows (Q21).")
     txt = "\n".join(L) + "\n"
-    (ROOT / "results" / "X5_report.md").write_text(txt)
+    (ROOT / "results" / ("X5_report_paged.md" if PAGED else "X5_report.md")).write_text(txt)
     print(txt)
     import matplotlib
     matplotlib.use("Agg")
@@ -147,7 +149,7 @@ def main():
     ax.grid(alpha=0.3, lw=0.4)
     ax.legend(fontsize=5, loc="lower right")
     fig.tight_layout()
-    fig.savefig(ROOT / "results" / "fig_X5.png")
+    fig.savefig(ROOT / "results" / ("fig_X5_paged.png" if PAGED else "fig_X5.png"))
 
 
 if __name__ == "__main__":

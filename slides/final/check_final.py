@@ -10,6 +10,8 @@ Checks (from slides/proposal/README.md 3 and SLIDES.md Done-when):
   C5 the PDF export exists, is newer than the pptx, and has one page per slide
   C6 the spoken script (S02-S09) is 480-700 words (about 4:40 at 140 wpm)
   C7 the paper PDF exists, has <= 4 pages, and its log has no undefined references or citations
+  C8 no internal names (experiment IDs, design versions, code constants) in the deck, the talk script or the paper;
+     public terms are listed in slides/final/TERMS.md
 """
 
 import re
@@ -146,6 +148,17 @@ def main():
     undefined = re.findall(r"(?:Reference|Citation) `[^']+' .*undefined", log)
     check("C7 paper built, <= 4 pages, no undefined refs", pp.exists() and ppages is not None and ppages <= 4 and not undefined,
           f"pages {ppages}, undefined {undefined[:3]}")
+
+    internal = re.compile(r"\bv2\.1\b|\bv3\b|\bX\d+[a-z]?\b|\bE10\b|\bT[12]\b|PAGE_SCOPED|PAGE_BUFFER|\bPL[01m]\b|"
+                          r"\bD[1-9]w?\b|\bA[12]\b|ROBUST|golden|\bQ2[0-9]\b")
+    notes = "\n".join(sl.notes_slide.notes_text_frame.text for sl in prs.slides if sl.has_notes_slide)
+    body = paper_tex[paper_tex.index("\\begin{document}"):]
+    found = {}
+    for name, txt in (("deck", deck_text), ("script", notes + (HERE / "SCRIPT.md").read_text()), ("paper", body)):
+        hits = sorted(set(m.group(0) for m in internal.finditer(txt)))
+        if hits:
+            found[name] = hits
+    check("C8 public terms only (TERMS.md)", not found, str(found))
 
     print(f"\n{len(FAIL)} check(s) failed" if FAIL else "\nall checks passed")
     sys.exit(1 if FAIL else 0)

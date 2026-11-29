@@ -210,16 +210,16 @@ TALK = {
     "S05b": dict(time="0:30", link="Why hardware, not firmware?",
                  say="In firmware the 16-tap front-end alone costs 57 to 73 microjoules per page, as much as sending the "
                      "page's events by BLE; the accelerator cuts the core's share to half a microjoule.",
-                 look="Grey: firmware, running mean 72.7, PACT 56.7. Blue: accelerator, 0.5. Yellow: BLE for the events, 83. Firmware also holds the only core 7 milliseconds per page, 17 percent of an audio node.",
+                 look="Red: firmware, running mean 72.7, PACT 56.7. Black: accelerator, 0.5. Blue: BLE for the events, 83. Firmware also holds the only core 7 milliseconds per page, 17 percent of an audio node.",
                  point="Hardware makes exactness nearly free."),
     "S06": dict(time="0:30", link="Result one:",
                 look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 80 percent, running mean at 20, OS-CFAR stays near 4; PACT is zero. Box: the new firmware closes events at each page end.",
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but is it accurate? Result two:",
-                look="Left: light bars tuned per signal, dark one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: ECG matches Pan-Tompkins.",
+                look="Left: red circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: ECG matches Pan-Tompkins.",
                 point="On par, not better; exactness is our claim."),
     "S08": dict(say="aligned and read once, energy is flat in window size; misalignment adds a page, and three passes pay only within the page register.", time="0:40", link="Which window size? Result three, memory alignment:",
-                look="X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Blue, aligned and read once, stays flat; orange, misaligned, grows; grey, three passes, jumps past the register.",
+                look="X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Black, aligned and read once, stays flat; red, misaligned, grows; blue, three passes, jumps past the register.",
                 point="Align to the page and read it once; a one-page query then saves 56 percent without radio, 17 with "
                       "BLE."),
     "S09": dict(time="0:20", link="Finally, the limits:",
@@ -324,7 +324,7 @@ def s03(prs):
              color=INK if warm else BLUE)
     text(s, 3.9, 3.25, 3.4, 0.45, "warm-up: L = 2 pages", size=20, color=NAVY, align=PP_ALIGN.CENTER)
     box(s, 0.4, 5.05, 12.5, 1.6, [("Read only page j: the running mean differs from the whole-log answer on 19.9 % of pages, "
-                                   "STA/LTA on 80.4 % (X6b).", {"size": 20}),
+                                   "STA/LTA on 80.4 %.", {"size": 20}),
                                   ("Store the state per page? It is a statistic of the filter output, so it is invalid once "
                                    "the host changes the filter.", {"size": 20, "bold": True})],
         fill=LGRAY, line=None, align=PP_ALIGN.LEFT)
@@ -343,7 +343,7 @@ def s04(prs):
     rows = [["Design (q = 1)", "L", "M", "H", "Reads"],
             ["Running mean, warm-up", "2", "0", "0", "3 pages"],
             ["Page-local, misaligned", "0", "1", "0", "2 pages"],
-            ["PACT v3 (aligned, 1 read)", "0", "0", "1", "1 page + tR"],
+            ["PACT, buffered (aligned)", "0", "0", "1", "1 page + tR"],
             ["+ self-contained page", "0", "0", "0", "1 page"]]
     table(s, rows, 5.6, 1.95, 7.5, col_w=[3.55, 0.55, 0.55, 0.55, 2.3], size=20, row_h=0.6, bold_rows=(3,))
     text(s, 0.4, 5.25, 12.6, 1.5, ["Self-contained page: store the last 15 raw samples of the previous page with each page "
@@ -377,7 +377,7 @@ def s05(prs):
         line(s, xc, top, xc, bot, color=GRAY)
     arrow(s, 8.9, 3.7, 9.25, 3.7, color=GRAY)
     arrow(s, 10.25, 3.7, 10.6, 3.7, color=GRAY)
-    rows = [["Artix-7", "v2.1 → v3 (buffer)"], ["LUT / FF", "2,432 / 2,939 → +44 / +13"], ["DSP / BRAM", "36 / 0 → 36 / 1"],
+    rows = [["Artix-7", "prototype → buffered"], ["LUT / FF", "2,432 / 2,939 → +44 / +13"], ["DSP / BRAM", "36 / 0 → 36 / 1"],
             ["Bit-exact", "600+ board runs → RTL, SoC sim"], ["Core work", "119× less than firmware"]]
     table(s, rows, 6.9, 4.35, 6.2, col_w=[1.75, 4.45], size=20, row_h=0.48)
     script(s, "S05")
@@ -400,9 +400,9 @@ def s06(prs):
     s = frame(prs, 6, "Result 1: Exact from Any Page (L = 0)",
               "PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up; a running mean needs 2 pages.")
     pic(s, RES / "fig_X6b.png", 0.3, 1.85, h=5.0)
-    box(s, 9.7, 2.3, 3.4, 3.6, [("v3: close events at each page end", {"bold": True, "color": NAVY}),
+    box(s, 9.7, 2.3, 3.4, 3.6, [("Page-scoped events", {"bold": True, "color": NAVY}),
                                 ("100 %, verified in RTL and SoC simulation", {"bold": True, "color": BLUE}),
-                                ("v2.1 (board runs) carried open events across pages: 98.8 %", {})],
+                                ("Prototype board runs carried events across pages: 98.8 %", {})],
         fill=LGRAY, line=None, align=PP_ALIGN.LEFT)
     script(s, "S06")
 
@@ -441,7 +441,7 @@ def s07(prs):
 
 def s08(prs):
     s = frame(prs, 8, "Result 3: Memory Alignment",
-              "Aligned and read once, flash energy is flat in window size (recall 0.93–0.95 for all, X3); misalignment adds a page, and three passes pay only if the window fits the page register.")
+              "Aligned and read once, flash energy is flat in window size (recall 0.93–0.95 for all); misalignment adds a page, and three passes pay only if the window fits the page register.")
     pic(s, RES / "fig_window.png", 0.45, 2.0, w=12.4)
     script(s, "S08")
 
@@ -449,13 +449,13 @@ def s08(prs):
 def s09(prs):
     s = frame(prs, 9, "Limits: What PACT Does Not Buy",
               "PACT's unique property is exactness, not efficiency.")
-    rows = [["Claim we tested", "Result", "Data"],
-            ["Fewer bytes than other detectors", "No — on par", "X2"],
-            ["One knob transfers to unseen signals", "No — held-out test failed (all detectors)", "X1b"],
-            ["Energy saved for any query length", "No — ≤ 5 % from 4 pages with BLE", "X15"],
-            ["Rules fixed before every result", "Two design changes after results (disclosed)", "v3"]]
-    table(s, rows, 0.4, 1.9, 12.5, col_w=[5.4, 5.9, 1.2], size=20, row_h=0.72)
-    text(s, 0.4, 5.75, 12.5, 1.0, "Page-scoped events and the page buffer were added after X6 and X15; both are verified in "
+    rows = [["Claim we tested", "Result"],
+            ["Fewer bytes than other detectors", "No — on par"],
+            ["One knob transfers to unseen signals", "No — held-out test failed (all detectors)"],
+            ["Energy saved for any query length", "No — ≤ 5 % from 4 pages with BLE"],
+            ["Rules fixed before every result", "Two design changes after results (disclosed)"]]
+    table(s, rows, 0.4, 1.9, 12.5, col_w=[5.9, 6.6], size=20, row_h=0.72)
+    text(s, 0.4, 5.75, 12.5, 1.0, "Page-scoped events and the page buffer were added after the agreement and energy tests; both are verified in "
          "simulation, not yet on the board.", size=20, bold=True, color=NAVY)
     script(s, "S09")
 
@@ -481,7 +481,7 @@ def backup(prs):
                                  "B4  Seismic: the gain was the band-pass",
                                  "B5  Node energy per query: the radio dominates",
                                  "B6  Board measurement and firmware comparison",
-                                 "B7  Node energy vs query length (X15)",
+                                 "B7  Node energy vs query length",
                                  "R   References"], size=24)
     NOTES["B0"] = "Backup list."
 
@@ -491,7 +491,7 @@ def backup(prs):
                                  "2. Commit it; then run (≤ 2 processes).",
                                  "3. Report every result, including failures; post-hoc changes go to SPEC/CHANGELOG.md.",
                                  "4. Development reruns are labelled 'dev' and never counted as tests.",
-                                 "Failed this way: X1b (held-out knob), X11 / X12 (ECG), X13 (seismic)."], size=22)
+                                 "Failed this way: the held-out knob test, two ECG re-search tests, the seismic test."], size=22)
     NOTES["B1"] = "Process backup."
 
     s = frame(prs, 13, "B2  3 Passes vs 1 Pass + Buffer (64-page query)",
@@ -500,7 +500,7 @@ def backup(prs):
             ["512", "1,221", "724", "1,024"], ["1,024", "1,221", "724", "2,048"], ["2,048", "2,168", "724", "4,096"],
             ["4,096", "2,168", "724", "8,192"], ["8,192", "2,168", "724", "16,384"]]
     table(s, rows, 1.0, 2.0, 11.3, col_w=[2.8, 3.1, 3.1, 2.3], size=20, row_h=0.6)
-    text(s, 1.0, 5.85, 11.3, 0.8, "SPI-2KB NAND datasheet values (X3). Accuracy is the same for every window size and alignment.",
+    text(s, 1.0, 5.85, 11.3, 0.8, "SPI-2KB NAND datasheet values. Accuracy is the same for every window size and alignment.",
          size=20)
     NOTES["B2"] = "Energy backup."
 
@@ -509,11 +509,11 @@ def backup(prs):
     text(s, 0.6, 2.0, 12.2, 4.6, ["• A running mean's state is a statistic of the filter output → invalid after a new template.",
                                  "• Heavy-state detectors (sliding median, OS-CFAR) need 1–16 KB; the NAND spare area is 64–128 B.",
                                  "• Partial programs per page are limited (NoP = 4, W25N01GV [5]) → at most 3 re-tasks in place.",
-                                 "• Re-scan + checkpoint after each re-task costs the whole archive once (X15)."], size=22)
+                                 "• Re-scan + checkpoint after each re-task costs the whole archive once (energy model)."], size=22)
     NOTES["B3"] = "State storage backup."
 
     s = frame(prs, 15, "B4  Seismic: The Gain Was the Band-Pass",
-              "Far station, 30 picks / h: a causal band-passed STA/LTA beats the template bank (X14 ablation, dev data).")
+              "Far station, 30 picks / h: a causal band-passed STA/LTA beats the template bank (development data).")
     rows = [["Method", "Recall", "M < 1.5"], ["STA/LTA on raw trace", "0.295", "0.010"], ["Template bank (8)", "0.521", "0.270"],
             ["Time-reversed templates", "0.501", "0.240"], ["Generic 16-tap band-pass + PACT", "0.480", "0.353"],
             ["Band-passed STA/LTA (3–9 Hz)", "0.768", "0.559"]]
@@ -521,29 +521,29 @@ def backup(prs):
     NOTES["B4"] = "Seismic backup."
 
     s = frame(prs, 16, "B5  Node Energy per 1-Page Query",
-              "The radio dominates; any first stage cuts node energy 2–9× versus sending raw (X2, datasheet estimates).")
-    rows = [["Method (X2 model)", "Radio (µJ)", "Read (µJ)", "Compute (µJ)", "Total (µJ)"],
+              "The radio dominates; any first stage cuts node energy 2–9× versus sending raw (datasheet estimates).")
+    rows = [["Method (prototype)", "Radio (µJ)", "Read (µJ)", "Compute (µJ)", "Total (µJ)"],
             ["Raw", "471.9", "11.3", "—", "483.2"], ["Running mean", "85.7", "22.6", "—", "108.2"],
             ["PACT firmware", "83.0", "33.9", "56.3", "173.2"], ["PACT HW", "83.0", "33.9", "0.5", "117.4"]]
     table(s, rows, 1.0, 2.0, 11.3, col_w=[3.3, 2.0, 2.0, 2.0, 2.0], size=20, row_h=0.62)
     text(s, 1.0, 5.3, 11.3, 1.4, ["BLE 14.4 nJ/bit; mean of 7 signals; baseline firmware compute not counted.",
-                                 "PACT read = 3 passes on a 2 KB-register chip (S08 uses 1 read per page, X15 / X15b)."],
+                                 "PACT read = the prototype's 3 passes on a 2 KB-register chip; the buffered accelerator reads once (B7)."],
          size=20)
     NOTES["B5"] = "Energy backup."
 
-    s = frame(prs, 17, "B6  Board Measurement (64 pages, ROBUST)",
+    s = frame(prs, 17, "B6  Board Measurement (prototype, 64 pages)",
               "Measured cycles at 50 MHz: the detector removes the firmware compute; the UART link remains.")
     rows = [["Cycles", "Firmware", "Hardware"], ["Total", "26,092,742", "3,366,917"], ["Compute", "23,117,020", "194,587"],
             ["tR (flash read)", "160,000", "160,000"], ["UART", "2,815,722", "2,815,722"]]
     table(s, rows, 1.5, 2.0, 10.3, col_w=[3.7, 3.3, 3.3], size=20, row_h=0.62)
-    text(s, 1.5, 5.3, 10.3, 1.4, ["Compute per page: 361 k → 3.0 k cycles (119×), E10.",
+    text(s, 1.5, 5.3, 10.3, 1.4, ["Compute per page: 361 k → 3.0 k cycles (119×), measured on the board.",
                                  "SoC vs MCU energy per page was not measured on the board."], size=20)
     NOTES["B6"] = "Board backup."
 
-    s = frame(prs, 0, "B7  Node Energy vs Query Length (X15, v3)",
+    s = frame(prs, 0, "B7  Node Energy vs Query Length (buffered accelerator)",
               "Reading each page once, an exact 1-page query reads 15 µJ of flash instead of 34 µJ: 56 % node saving without radio, 17 % with BLE.")
     pic(s, RES / "fig_X15.png", 0.87, 1.85, h=4.95)
-    NOTES["B7"] = "Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % / 8 %, X15c)."
+    NOTES["B7"] = "Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % / 8 %)."
 
     s = frame(prs, 18, "References")
     text(s, 0.5, 1.2, 12.4, 5.6, [

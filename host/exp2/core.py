@@ -126,3 +126,9 @@ def match_used(det, truth, tol):
         if best >= 0:
             used[best] = True
     return used
+
+
+def events_paged(z, s, on, off, ext, dmerge, P=2048):
+    """X17 / v3 rule: events extracted within each page (runs and merges never cross a page boundary)."""
+    out = [events(z[a:a + P], s[a:a + P], on, off, ext, dmerge) + a for a in range(0, len(z), P)]
+    return np.concatenate(out) if out else np.zeros(0, np.int64)
