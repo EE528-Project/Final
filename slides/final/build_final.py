@@ -387,9 +387,10 @@ def s05b(prs):
     s = frame(prs, 0, "Why Hardware, Not Firmware?",
               "In firmware the 16-tap front-end alone costs 57–73 µJ per page, as much as sending the page's events by BLE; the accelerator cuts the core's share to 0.5 µJ.")
     pic(s, RES / "fig_whyhw.png", 0.2, 1.95, w=8.6)
-    box(s, 9.0, 2.0, 4.1, 4.6, [("Measured cycles / page", {"bold": True, "color": NAVY}),
+    box(s, 9.0, 2.0, 4.1, 4.6, [("Cycles / page", {"bold": True, "color": NAVY}),
                                 ("(SoC simulation = board ±1 %)", {}),
                                 ("PACT firmware 363,776", {}), ("Running mean fw 465,782", {}),
+                                ("Cortex-M4 (est.) 121–268 k", {}),
                                 ("Accelerator 2,998 (core)", {"bold": True, "color": BLUE}),
                                 ("Firmware holds the only core 7.3 ms / page: 17 % of a 48 kHz node", {})],
         fill=LGRAY, line=None, align=PP_ALIGN.LEFT)
