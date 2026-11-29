@@ -1,0 +1,160 @@
+"""X26: natural seismic events (Ridgecrest 2019, analyst P picks), same comparison as X2 (SPEC/experiments.md X26).
+
+Trials: station x 6-h segment (8 per station, 211 pages each at 20 Hz); group = station (CLC, JRC2, TEH).
+Front-ends: 16-tap FIR band-pass 1-9, 2-9, 3-9 Hz (firwin, Q1.15), each reported; event position = arg-max minus the
+filter group delay (7 samples), match +-20 samples, merge 20. Detectors: X2 grids of running mean, STA/LTA, centred MAD,
+CA/OS-CFAR, PACT, page-restarted running mean (R2w), one-candidate PACT (C1); page-local detectors use page-scoped
+events. Selection: leave one station out within each band (byte budget rho <= B), held-out values.
+
+    cd host && python exp2/x26.py      # -> results/X26_curves.csv.gz, X26_report.md, X26_pareto.csv
+"""
+
+import sys as _s, pathlib as _p
+_s.path.insert(0, str(_p.Path(__file__).resolve().parent))
+from _jobs import JOBS  # noqa: E402  (2 processes max)
+
+import gzip
+import csv
+from multiprocessing import Pool
+
+import numpy as np
+import pandas as pd
+from scipy.signal import firwin
+
+import core  # noqa: E402
+import dets as D  # noqa: E402
+import x13  # noqa: E402
+import x2_report as XR  # noqa: E402
+from x13 import ROOT  # noqa: E402
+from isp import golden  # noqa: E402
+
+P = 2048
+FS = x13.FS
+SEG = 6 * 3600 * FS // P * P            # 6-h segment, whole pages
+LAG = 7
+TOL, MERGE = 20, 20
+BANDS = [(1, 9), (2, 9), (3, 9)]
+STATIONS3 = ["CLC", "JRC2", "TEH"]                       # X26 rule
+_x26b = x13.RD / "stations_x26b.csv"                     # X26b: three more stations (rule fixed before results)
+STATIONS = STATIONS3 + ([r["sta"] for r in csv.DictReader(open(_x26b))] if _x26b.exists() else [])
+PAGED = {"P", "C1", "R2w", "A1"}
+BUDGETS = [1.0, 1.5, 2.0, 3.0, 4.0]
+NAMES = {"D2": "running mean", "D3": "STA/LTA", "D4": "centred MAD", "D5": "CA-CFAR", "D6": "OS-CFAR", "P": "PACT",
+         "R2w": "page-restarted running mean", "C1": "PACT, one candidate"}
+
+
+def q15(h):
+    h = np.asarray(h, float)
+    return [int(round(v)) for v in h / np.abs(h).sum() * 32767]
+
+
+def grid():
+    g = [x for x in D.grid() if x[0] in ("D2", "D3", "D4", "D5", "D6", "P")]
+    g += [x for x in D.grid_x23() if x[0] in ("C1", "R2w")]
+    return g
+
+
+def run(args):
+    sta, band = args
+    x, truth, _ = x13.load(sta)
+    h = q15(firwin(16, list(band), pass_zero=False, fs=FS))
+    rows = []
+    for si, a in enumerate(range(0, len(x) - SEG + 1, SEG)):
+        xs = x[a:a + SEG]
+        tr = truth[(truth >= a) & (truth < a + SEG)] - a
+        y = golden.filter_y(xs, h, 0, SEG // P).astype(float)
+        n = len(y)
+        ideal = core.ideal_bytes(tr, n)
+        for det, fn, kw in grid():
+            z, s, kind = fn(y, **kw)
+            knobs = D.KGRID if kind == "k" else D.RGRID
+            ext = kw.get("sta", 0)
+            ev = core.events_paged if det in PAGED else core.events
+            for kb in knobs:
+                off = kb if kind == "k" else 1 + (kb - 1) / 2
+                pos = ev(z, s, kb, off, ext, MERGE)
+                pos_c = np.clip(pos - LAG, 0, n - 1)
+                rows.append([f"Ridgecrest {band[0]}-{band[1]} Hz", f"{sta}:{si}", sta, 0, det, D.sname(det, kw), float(kb),
+                             len(tr), len(pos), core.match(pos_c, tr, TOL), core.nbytes(pos, n), ideal, n])
+    return rows
+
+
+def held_out(df, budgets):
+    G = XR.group_level(df)
+    out = []
+    for sig in G.signal.unique():
+        gs = G[G.signal == sig]
+        for det in gs.det.unique():
+            gd = gs[gs.det == det]
+            for g in gd.group.unique():
+                sel = gd[gd.group != g].groupby(["det", "struct", "knob"])[["recall", "pct", "rho"]].mean().reset_index()
+                held = gd[gd.group == g].set_index(["det", "struct", "knob"])
+                for B in budgets:
+                    ok = sel[sel.rho <= B]
+                    if ok.empty:
+                        continue
+                    ch = ok.sort_values(["recall", "pct"], ascending=[False, True]).iloc[0]
+                    hh = held.loc[(ch.det, ch.struct, ch.knob)]
+                    out.append(dict(signal=sig, det=det, group=g, budget=B, struct=ch.struct, knob=ch.knob,
+                                    recall=hh.recall, prec=hh.prec, pct=hh.pct, rho=hh.rho))
+    return pd.DataFrame(out)
+
+
+def table(ho, stations, B=2.0):
+    dets = [d for d in ["P", "R2w", "C1", "D2", "D3", "D4", "D5", "D6"] if d in set(ho.det)]
+    L = [f"| detector | " + " | ".join(sorted(ho.signal.unique())) + " |", "|---" * (1 + ho.signal.nunique()) + "|"]
+    for det in dets:
+        cells = []
+        for sig in sorted(ho.signal.unique()):
+            q = ho[(ho.det == det) & (ho.signal == sig) & (ho.budget == B)].set_index("group")
+            if len(q) < len(stations):
+                cells.append("-")
+                continue
+            cells.append(f"{q.recall.mean():.3f} ({' / '.join(f'{q.recall[s]:.2f}' for s in stations)}), {q.pct.mean():.1f} %")
+        L.append(f"| {NAMES[det]} | " + " | ".join(cells) + " |")
+    return L
+
+
+def main():
+    jobs = [(s, b) for b in BANDS for s in STATIONS]
+    with Pool(JOBS) as pool:
+        out = pool.map(run, jobs, chunksize=1)
+    cols = ["signal", "trial", "group", "curve_only", "det", "struct", "knob", "n_truth", "M", "tp", "bytes", "ideal", "n"]
+    with gzip.open(ROOT / "results" / "X26_curves.csv.gz", "wt", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        for r in out:
+            w.writerows(r)
+    df = pd.DataFrame([r for o in out for r in o], columns=cols)
+    df["recall"] = df.tp / df.n_truth.clip(lower=1)
+    df["prec"] = np.where(df.M > 0, df.tp / df.M.clip(lower=1), 1.0)
+    df["pct"] = 100 * df.bytes / (2 * df.n)
+    df["rho"] = df.bytes / df.ideal
+    df["recall64"] = df.recall
+    ho = held_out(df, BUDGETS)
+    ho.to_csv(ROOT / "results" / "X26_heldout.csv", index=False)
+    ho3 = held_out(df[df.group.isin(STATIONS3)], [2.0])
+    dets = [d for d in ["P", "R2w", "C1", "D2", "D3", "D4", "D5", "D6"] if d in set(ho.det)]
+    L = ["# X26: natural seismic events (Ridgecrest 2019, analyst P picks; 3 stations x 48 h at 20 Hz)", "",
+         f"Trials: station x 6-h segment; picks: {int(df.drop_duplicates(['trial']).n_truth.sum() / len(BANDS))} per band in total. "
+         "Held-out = leave one station out within a band. Values: mean over the 3 stations (per-station in brackets).", ""]
+    L += [f"## Byte budget rho <= 2, {len(STATIONS)} stations ({' / '.join(STATIONS)}): held-out recall (per station), held-out bytes % of raw", ""]
+    L += table(ho, STATIONS) + [""]
+    L += [f"## Byte budget rho <= 2, the 3 stations of the X26 rule only (selection among them): held-out recall", ""]
+    L += table(ho3, STATIONS3) + [""]
+    L += ["## Held-out recall vs held-out bytes across budgets (mean of stations; recall @ bytes %)", "",
+          "| detector | band | " + " | ".join(f"B={b:g}" for b in BUDGETS) + " |", "|---|---|" + "---|" * len(BUDGETS)]
+    for sig in sorted(ho.signal.unique()):
+        for det in dets:
+            cells = []
+            for B in BUDGETS:
+                q = ho[(ho.det == det) & (ho.signal == sig) & (ho.budget == B)]
+                cells.append(f"{q.recall.mean():.3f} @ {q.pct.mean():.1f}" if len(q) == len(STATIONS) else "-")
+            L.append(f"| {NAMES[det]} | {sig} | " + " | ".join(cells) + " |")
+    txt = "\n".join(L) + "\n"
+    (ROOT / "results" / "X26_report.md").write_text(txt)
+    print(txt)
+
+
+if __name__ == "__main__":
+    main()
