@@ -41,6 +41,7 @@ report_utilization    -file $rdir/utilization.rpt
 report_utilization -hierarchical -hierarchical_depth 3 -file $rdir/utilization_hier.rpt
 report_timing_summary -file $rdir/timing_summary.rpt
 report_clock_utilization -file $rdir/clock_utilization.rpt
+report_power          -file $rdir/power.rpt
 set tag [expr {$baud eq "" ? "115200" : $baud}]
 file copy -force [lindex [glob $pdir/*.runs/impl_1/*.bit] 0] $here/FPGA_TOP_baud$tag.bit
 puts "bitstream: $here/FPGA_TOP_baud$tag.bit   reports: $rdir"

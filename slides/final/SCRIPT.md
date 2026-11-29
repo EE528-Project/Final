@@ -2,7 +2,7 @@
 
 Each slide: **[HEAD]** read the key message under the title (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 614 (about 4.4 min at 140 wpm; budget 4:40).
+Words on S02–S09: 604 (about 4.3 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
@@ -12,9 +12,9 @@ Words on S02–S09: 614 (about 4.4 min at 140 wpm; budget 4:40).
 | S05 | 0:30 | 64 | 70 |
 | S05b | 0:30 | 74 | 70 |
 | S06 | 0:30 | 61 | 70 |
-| S07 | 0:30 | 65 | 70 |
-| S08 | 0:40 | 87 | 93 |
-| S09 | 0:20 | 49 | 47 |
+| S07 | 0:30 | 67 | 70 |
+| S08 | 0:40 | 70 | 93 |
+| S09 | 0:20 | 54 | 47 |
 
 ## S01 · Title · 0:00
 
@@ -61,32 +61,32 @@ Words on S02–S09: 614 (about 4.4 min at 140 wpm; budget 4:40).
 - **[HEAD]** Result one: PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up; a running mean needs 2 pages.
 - **[LOOK]** X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: the new firmware closes events at each page end.
 - **[POINT]** Any page, no warm-up, the same answer.
-- **[NEXT]** click, then "Exact, but is it accurate? Result two:"
+- **[NEXT]** click, then "Exact, but what does it cost in accuracy? Result two:"
 
-## S07 · Result 2: Accuracy on Par with Standard Detectors · 0:30
+## S07 · Result 2: What Page-Locality Costs in Accuracy · 0:30
 
-- **[HEAD]** Exact, but is it accurate? Result two: With the same front-end and bytes, PACT is as accurate as tuned generic detectors.
-- **[LOOK]** Left: rose circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.
-- **[POINT]** On par, not better; exactness is our claim.
-- **[NEXT]** click, then "Which window size? Result three, memory alignment:"
+- **[HEAD]** Exact, but what does it cost in accuracy? Result two: Page-locality costs at most 0.007 recall; PACT trails a running mean by 0.014.
+- **[LOOK]** Left: held-out recall against bytes; black, PACT; rose, the running mean, slightly above; dashed, page-reset detectors, below. Right: one shared knob, PACT 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.
+- **[POINT]** Page-locality is nearly free; the estimator decides the rest.
+- **[NEXT]** click, then "And energy? Result three:"
 
-## S08 · Result 3: Memory Alignment · 0:40
+## S08 · Result 3: Short Queries vs Long Scans · 0:40
 
-- **[HEAD]** Which window size? Result three, memory alignment: aligned and read once, energy is flat in window size; misalignment adds a page, and three passes pay only within the page register.
-- **[LOOK]** X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Black, aligned and read once, stays flat; rose, misaligned, grows; indigo, three passes, jumps past the register.
-- **[POINT]** Align to the page and read it once; a one-page query then saves 56 percent without radio, 17 with BLE.
+- **[HEAD]** And energy? Result three: Page-locality halves the energy of short queries; the accelerator makes long scans and re-scans 3–4× cheaper.
+- **[LOOK]** X-axis: query length; y-axis: energy per queried page. Rose, firmware with warm-up, high on short queries. Black, accelerator, page-local, lowest everywhere. Blue, firmware page-local, flat but high: on long scans the firmware detection costs more than reading the flash.
+- **[POINT]** Page-locality pays on short queries; the accelerator pays on long scans.
 - **[NEXT]** click, then "Finally, the limits:"
 
 ## S09 · Limits: What PACT Does Not Buy · 0:20
 
 - **[HEAD]** Finally, the limits: PACT's unique property is exactness, not efficiency.
-- **[LOOK]** Fewer bytes: no, on par. A shared knob on unseen signals: no, our held-out test failed. Savings: five percent or less from four pages with BLE. Two design changes came after results.
+- **[LOOK]** Fewer bytes: no, 19 percent more than a running mean. A shared knob on unseen signals: no, our held-out test failed. Savings: five percent or less from four pages with BLE. The design changes came after results.
 - **[POINT]** Exactness is the claim; efficiency is conditional.
 - **[NEXT]** click
 
 ## S10 · Summary · Q&A
 
-- **[HEAD]** To sum up: exact answers from any page, accuracy on par, nearly free in hardware, and alignment that pays for short queries.
+- **[HEAD]** To sum up: exact answers from any page, page-locality nearly free in accuracy, fewer reads for short queries, and cheap long scans in hardware.
 - **[POINT]** Thank you; we are happy to take questions.
 
 ## B0 (backup)
@@ -124,6 +124,10 @@ Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % 
 ## B8 (backup)
 
 Signal-specific detectors backup (rules fixed before results).
+
+## B9 (backup)
+
+Alignment backup (former result 3).
 
 ## R (backup)
 

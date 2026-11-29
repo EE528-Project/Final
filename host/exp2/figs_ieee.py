@@ -286,6 +286,16 @@ def slides():
     S.place_legend(ax)
     S.save(fig, RES / "fig_X2_parity.png")
 
+    fig, ax = S.figure(8.2, 3.75)                         # S07: held-out Pareto front
+    plot_pareto(ax)
+    S.place_legend(ax)
+    S.save(fig, RES / "fig_pareto.png")
+
+    fig, ax = S.figure(8.4, 4.2)                          # S08: energy per queried page vs query length
+    plot_energy(ax)
+    S.place_legend(ax)
+    S.save(fig, RES / "fig_energy.png")
+
     fig, axes = S.figure(12.87, 4.25, ncols=2, sharey=True)
     for i, (ax, (t, k, reg)) in enumerate(zip(axes, CHIPS)):
         plot_window(ax, f"({'ab'[i]}) {t}", k, reg, register_label="text")
