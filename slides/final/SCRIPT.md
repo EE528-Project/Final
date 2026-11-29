@@ -2,14 +2,14 @@
 
 Each slide: **[HEAD]** read the key message under the title (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 616 (about 4.4 min at 140 wpm; budget 4:40).
+Words on S02–S09: 629 (about 4.5 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
 | S02 | 0:30 | 58 | 70 |
 | S03 | 0:40 | 89 | 93 |
 | S04 | 0:30 | 67 | 70 |
-| S05 | 0:30 | 66 | 70 |
+| S05 | 0:30 | 79 | 70 |
 | S05b | 0:30 | 74 | 70 |
 | S06 | 0:30 | 71 | 70 |
 | S07 | 0:30 | 67 | 70 |
@@ -40,12 +40,12 @@ Words on S02–S09: 616 (about 4.4 min at 140 wpm; budget 4:40).
 - **[HEAD]** So our idea: Make each page's output depend on that page alone, align the window to the flash page: a q-page query reads q pages.
 - **[LOOK]** Left, the read model: q pages, plus L for detector state, M for misalignment, H for filter history. Right, a one-page query: running mean three pages, misaligned two, PACT one plus one array read.
 - **[POINT]** Page-locality makes L zero; alignment makes M zero.
-- **[NEXT]** click, then "Now, how PACT works."
+- **[NEXT]** click, then "Now, how the datapath works."
 
-## S05 · How PACT Works and Its Hardware · 0:30
+## S05 · How the Datapath Works · 0:30
 
-- **[HEAD]** Now, how PACT works. Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; one flash read into a 4-kilobyte buffer, bit-exact on the board.
-- **[LOOK]** Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, and the design runs bit-exact on the board, 768 of 768 runs.
+- **[HEAD]** Now, how the datapath works. Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; or a running mean restarted from the page statistics. One flash read into a 4-kilobyte buffer, bit-exact on the board.
+- **[LOOK]** Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, the running-mean mode adds about 800 LUTs, and both estimators run bit-exact on the board.
 - **[POINT]** Nothing is carried from one page to the next.
 - **[NEXT]** click, then "Why hardware, not firmware?"
 

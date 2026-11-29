@@ -95,7 +95,7 @@ def expected_numbers():
         "X2 PACT shared": pact_shared,
         "X2 running shared": run_shared,
         "X5 PACT Se": pk[0], "X5 PACT +P": pk[1], "X5 PT Se": pt[0], "X5 PT +P": pt[1],
-        "X14 band-passed": f"{sbp:.2f}", "X14 template": f"{ab['T']:.2f}",
+        # X14 (template re-search) left the letter on 2026-11-30 (space); it stays in deck backup B10 / supplement
     }
     return nums
 

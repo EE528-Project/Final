@@ -8,6 +8,8 @@
  *   B2 PACT in firmware (sw_detect_page, ROBUST): copy page from flash + detect
  *   B3 running-mean detector in firmware (X2 'running mean/dev', Tb = 32,
  *      Ts = 512, integer EMA): copy page from flash + FIR + detect
+ *   B4 the accelerator's RUNNING mode (v3, 02-algorithm 3.6; Tb = 32, Ts = 512 as B3, K = 1283):
+ *      elapsed and polling cycles (X28, 2026-11-30)
  * Checks: B1 events == B2 events (bit-exact). Prints "RESULT: PASS".
  * NOTE: writes flash pages 56..59.
  * ========================================================================== */
@@ -96,7 +98,7 @@ static void copy_page(uint32_t pg)
 int main(void)
 {
     int16_t *xb = (int16_t *)xbuf, *x = xb + SW_XPAD;
-    uint32_t j, e, t0, t_hw = 0, t_wait = 0, t_sw = 0, t_rm = 0, ok = 1, ne = 0;
+    uint32_t j, e, t0, t_hw = 0, t_wait = 0, t_sw = 0, t_rm = 0, ok = 1, ne = 0, t_hr = 0, t_hrw = 0, ne_hr = 0;
 
     puts_("\r\n==== bench_page (ROBUST, 4 pages) ====\r\n");
     make_data();
@@ -114,6 +116,18 @@ int main(void)
     }
     t_hw = CNT - t0;
     t_wait = hw_wait_cycles;
+
+    /* B4 accelerator, RUNNING mode */
+    hw_close_pages();
+    hw_wait_cycles = 0;
+    hw_begin(&hw, ISP_MODE_RUNNING, K_ROBUST, 5 | (9 << ISP_RM_TAU_SS_LSB));
+    t0 = CNT;
+    for (j = 0; j < NPG; j++) {
+        if (hw_detect_page(PG_DATA + j, j, &hw, j == NPG - 1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        ne_hr += hw.nev;
+    }
+    t_hr = CNT - t0;
+    t_hrw = hw_wait_cycles;
 
     /* B2 PACT firmware */
     hw_close_pages();
@@ -149,6 +163,9 @@ int main(void)
     kv("hw_core_poll_cycles_per_page", t_wait / NPG);
     kv("hw_core_active_cycles_per_page", (t_hw - t_wait) / NPG);
     kv("pact_fw_cycles_per_page", t_sw / NPG);
+    kv("events_hw_running", ne_hr);
+    kv("hw_running_cycles_per_page", t_hr / NPG);
+    kv("hw_running_core_active_cycles_per_page", (t_hr - t_hrw) / NPG);
     kv("running_mean_fw_cycles_per_page", t_rm / NPG);
     puts_(ok && ne > 0 ? "RESULT: PASS\r\n" : "RESULT: FAIL\r\n");
     while (1);

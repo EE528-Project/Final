@@ -342,9 +342,9 @@ TALK = {
     "S04": dict(time="0:30", link="So our idea:",
                 look="Left, the read model: q pages, plus L for detector state, M for misalignment, H for filter history. Right, a one-page query: running mean three pages, misaligned two, PACT one plus one array read.",
                 point="Page-locality makes L zero; alignment makes M zero."),
-    "S05": dict(time="0:30", link="Now, how PACT works.",
-                say="Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; one flash read into a 4-kilobyte buffer, bit-exact on the board.",
-                look="Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, and the design runs bit-exact on the board, 768 of 768 runs.",
+    "S05": dict(time="0:30", link="Now, how the datapath works.",
+                say="Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; or a running mean restarted from the page statistics. One flash read into a 4-kilobyte buffer, bit-exact on the board.",
+                look="Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, the running-mean mode adds about 800 LUTs, and both estimators run bit-exact on the board.",
                 point="Nothing is carried from one page to the next."),
     "S05b": dict(time="0:30", link="Why hardware, not firmware?",
                  say="In firmware the 16-tap front-end alone costs 57 to 73 microjoules per page, as much as sending the "
@@ -504,8 +504,8 @@ def s04(prs):
 
 
 def s05(prs):
-    s = frame(prs, "How PACT Works and Its Hardware",
-              "Per page: block sums, the baseline with the smallest residual, then τ = k·σ̂; the page is read once into a 4 KB buffer, bit-exact on the FPGA board.")
+    s = frame(prs, "How the Datapath Works",
+              "Per page: PACT (τ = k·σ̂ from the best baseline) or a running mean restarted from the page; one read into a 4 KB buffer, bit-exact on the board.")
     steps = [("Pass 1", "16 block sums of filter output y"),
              ("Pass 2", "5 baselines; smallest residual → L, σ̂"),
              ("Pass 3", "events where y − L > τ = k·σ̂")]
@@ -513,10 +513,10 @@ def s05(prs):
     xr = 7.15
     wl, wd = 1.3, xm - LX - 1.3
     rh = max(0.8, max(box_h(d, wd) for _, d in steps))
-    legend = ["τ: threshold · k: host knob · σ̂: this page's noise", "One flash read; 3 passes over the 4 KB buffer"]
+    legend = ["τ: threshold · k: host knob · σ̂: this page's noise", "Running-mean mode: pass 3 starts from passes 1–2"]
     hl = text_h(legend, xm - LX)
-    rows = [["Artix-7", "Prototype", "Buffered"], ["LUT / FF", "2,432 / 2,939", "+44 / +13"], ["DSP / BRAM", "36 / 0", "36 / 1"],
-            ["Bit-exact", "600+ runs", "768 runs"]]
+    rows = [["Artix-7", "Prototype", "Page-local"], ["LUT / FF", "2,432 / 2,939", "3,533 / 3,375"], ["DSP / BRAM", "36 / 0", "38 / 1"],
+            ["Estimators", "PACT", "+ running mean"]]
     soc_h, trh = 2.05, 0.45
     left_h, right_h = 3 * rh + 0.25 + hl, soc_h + GAP + 4 * trh
     (y0,) = stack([max(left_h, right_h)])
@@ -534,13 +534,13 @@ def s05(prs):
     text(s, 9.2, yr + 0.55, 1.55, "AHB-Lite", align=PP_ALIGN.CENTER, h=0.45)
     box(s, xr, ylow, 1.9, 0.6, "Flash emu.", fill=LGRAY)
     box(s, 9.55, ylow, 1.0, 0.6, "DMA")
-    emph(s, 10.9, ylow, RX - 10.9, 0.6, "PACT")
+    emph(s, 10.9, ylow, RX - 10.9, 0.6, "Detector")
     for xc, top, bot in ((xr + 0.95, yr + 0.6, ybus), ((10.75 + RX) / 2, yr + 0.6, ybus), (xr + 0.95, ybus, ylow),
                          (10.05, ybus, ylow), ((10.9 + RX) / 2, ybus, ylow)):
         line(s, xc, top, xc, bot, color=GRAY)
     arrow(s, xr + 1.9, ylow + 0.3, 9.55, ylow + 0.3, color=GRAY)
     arrow(s, 10.55, ylow + 0.3, 10.9, ylow + 0.3, color=GRAY)
-    table(s, rows, xr, yr + soc_h + GAP, RX - xr, col_w=[1.79, 2.36, 1.8], row_h=trh)
+    table(s, rows, xr, yr + soc_h + GAP, RX - xr, col_w=[1.8, 1.87, 2.28], row_h=trh)
     script(s, "S05")
 
 
@@ -669,7 +669,7 @@ def badge(slide, x, y, n, d=0.55):
 def s10(prs):
     s = frame(prs, "Summary")
     items = [["Exact answers from any page:", "0 of 13,318 pages differ, in RTL and on the FPGA board."],
-             ["Accuracy: page-locality costs ≤ 0.012 recall, also on real seismic events;", "the estimator decides the rest."],
+             ["Accuracy: page-locality costs about 0.01 recall, also on seismic events;", "the datapath hosts PACT and a running mean."],
              ["Short queries: one read instead of three", "saves 56 % (no radio) / 17 % (BLE)."],
              ["Long scans: the accelerator makes detection", "a few percent of the flash read."]]
     xt = LX + 0.85
