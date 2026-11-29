@@ -315,6 +315,42 @@ def main():
                 cells.append(f"{ra - float(b_.recall.iloc[0]):+.3f} / {ra - ri:+.3f}" if not b_.empty else "-")
             L.append(f"| {B:g} | {pa:.1f} | " + " | ".join(cells) + " |")
 
+    # 16. bytes at recall 0.95, page-restarted / stateful running mean, per signal (X28 run: both in one run)
+    import re as _re
+    from scipy import stats as _st2
+    rep = (RES / "X2_report_x28.md").read_text()
+    def _tab(head):
+        seg = rep[rep.index(head):].split("\n## ")[0]
+        rows = [l for l in seg.splitlines() if l.startswith("|")]
+        hdr = [c.strip() for c in rows[0].strip("|").split("|")]
+        return hdr[1:8], {r.strip("|").split("|")[0].strip(): [float(c.split()[0]) for c in r.strip("|").split("|")[1:8]] for r in rows[2:]}
+    L += ["", "## 16. Bytes % of raw at recall >= 0.95: page-restarted (R2w) over stateful (D2) running mean, per signal (X28 run)", "",
+          "| knob | " + " | ".join(_tab("## Per-signal knob (LOGO): bytes %")[0]) + " | geometric mean | 95 % t interval (signals) | without Noise+inj |",
+          "|---|" + "---|" * 10]
+    for lab, head in (("per signal", "## Per-signal knob (LOGO): bytes %"), ("shared", "## Shared knob (leave-one-signal-out): held-out bytes %")):
+        sig, t = _tab(head)
+        a_ = np.array(t[[k for k in t if k.startswith("running mean")][0]])
+        b_ = np.array(t[[k for k in t if k.startswith("page-reset running mean, page-stat init") or k.startswith("page-restarted running mean") and "HW" not in k][0]])
+        lr = np.log(b_ / a_)
+        hwi = _st2.t.ppf(0.975, len(lr) - 1) * lr.std(ddof=1) / np.sqrt(len(lr))
+        L.append(f"| {lab} | " + " | ".join(f"{v:.2f}" for v in b_ / a_) + f" | {np.exp(lr.mean()):.3f} | "
+                 f"[{np.exp(lr.mean() - hwi):.2f}, {np.exp(lr.mean() + hwi):.2f}] | {np.exp(np.delete(lr, sig.index('Noise+inj')).mean()):.3f} |")
+    # 17. paired cost on the seismic data at the X29a gain (64 counts), per station
+    if (RES / "X26x29_heldout.csv").exists():
+        hx = pd.read_csv(RES / "X26x29_heldout.csv")
+        L += ["", "## 17. Paired cost of page-locality on the seismic data at a gain for ~64 counts (X29a): stateful - page-local, per station", "",
+              "| pair | budget | mean diff | per station (CLC / JRC2 / TEH / SRT / MPM / WAS2) |", "|---|---|---|---|"]
+        for lab, a1, b1 in (("running mean - page-restarted", "D2", "R2w"), ("STA/LTA - page-reset", "D3", "R3"),
+                            ("STA/LTA - page-restarted", "D3", "R3w")):
+            for B in (2.0, 3.0, 4.0):
+                qa = hx[(hx.det == a1) & (hx.budget == B)].set_index("group").recall
+                qb = hx[(hx.det == b1) & (hx.budget == B)].set_index("group").recall
+                j = pd.concat([qa.rename("a"), qb.rename("b")], axis=1, join="inner")
+                if len(j) < 6:
+                    continue
+                dd = (j.a - j.b).reindex(["CLC", "JRC2", "TEH", "SRT", "MPM", "WAS2"])
+                L.append(f"| {lab} | rho <= {B:g} | {dd.mean():+.3f} | " + " / ".join(f"{v:+.2f}" for v in dd) + " |")
+
     (RES / "X21_reanalysis.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 

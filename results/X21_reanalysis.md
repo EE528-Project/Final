@@ -199,3 +199,24 @@ Signal-equal-weight mean of per-group differences; 95 % cluster bootstrap (group
 | 4 | 21.0 | +0.005 / +0.011 | +0.005 / +0.011 |
 | 6 | 23.9 | +0.001 / +0.008 | +0.004 / +0.007 |
 | 8 | 26.2 | -0.000 / +0.005 | +0.001 / +0.007 |
+
+## 16. Bytes % of raw at recall >= 0.95: page-restarted (R2w) over stateful (D2) running mean, per signal (X28 run)
+
+| knob | ECG | NSTDB-ECG | Noise+inj | EEG+inj | Seismic+inj | Audio+inj | Vib+inj | geometric mean | 95 % t interval (signals) | without Noise+inj |
+|---|---|---|---|---|---|---|---|---|---|---|
+| per signal | 1.00 | 1.01 | 1.74 | 1.09 | 1.10 | 1.28 | 0.93 | 1.141 | [0.94, 1.39] | 1.063 |
+| shared | 1.01 | 1.03 | 0.49 | 1.09 | 1.50 | 1.52 | 3.65 | 1.245 | [0.71, 2.18] | 1.454 |
+
+## 17. Paired cost of page-locality on the seismic data at a gain for ~64 counts (X29a): stateful - page-local, per station
+
+| pair | budget | mean diff | per station (CLC / JRC2 / TEH / SRT / MPM / WAS2) |
+|---|---|---|---|
+| running mean - page-restarted | rho <= 2 | -0.008 | -0.02 / +0.01 / -0.01 / -0.00 / -0.01 / -0.02 |
+| running mean - page-restarted | rho <= 3 | -0.011 | -0.01 / -0.01 / +0.01 / -0.01 / -0.01 / -0.05 |
+| running mean - page-restarted | rho <= 4 | -0.012 | -0.01 / -0.00 / +0.02 / -0.02 / +0.01 / -0.06 |
+| STA/LTA - page-reset | rho <= 2 | +0.005 | -0.00 / +0.00 / +0.01 / +0.01 / +0.00 / +0.01 |
+| STA/LTA - page-reset | rho <= 3 | -0.018 | -0.05 / -0.11 / +0.01 / +0.02 / +0.01 / +0.02 |
+| STA/LTA - page-reset | rho <= 4 | +0.010 | +0.00 / +0.01 / +0.01 / +0.02 / +0.00 / +0.02 |
+| STA/LTA - page-restarted | rho <= 2 | +0.014 | +0.00 / +0.01 / +0.01 / +0.01 / +0.02 / +0.02 |
+| STA/LTA - page-restarted | rho <= 3 | -0.002 | +0.01 / -0.09 / +0.02 / +0.02 / +0.02 / +0.01 |
+| STA/LTA - page-restarted | rho <= 4 | +0.015 | +0.01 / +0.03 / +0.01 / +0.02 / +0.02 / +0.00 |

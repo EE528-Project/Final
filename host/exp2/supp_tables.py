@@ -35,7 +35,8 @@ def md_table(path, heading, caption, size="\\scriptsize", nth=0):
     seg = txt[i:].split("\n## ")[0]
     rows = [ln for ln in seg.splitlines() if ln.startswith("|")]
     head, body = rows[0], [r for r in rows[2:]]
-    cells = lambda r: [esc(c.strip()) for c in r.strip().strip("|").split("|")]
+    cells = lambda r: [esc(c.strip().replace("page-reset running mean, page-stat init", "page-restarted running mean"))
+                       for c in r.strip().strip("|").split("|")]
     h = cells(head)
     n = len(h)
     rr = ">{\\raggedright\\arraybackslash}"
@@ -55,9 +56,9 @@ def per_group_table():
     d = pd.concat([lg, x23[x23.det == "R2w"]])
     d = d[(d["mode"] == "rho2") & d.feasible.astype(bool)]
     dets = [("P", "PACT"), ("D2", "running mean"), ("D4", "centred MAD"), ("R2w", "page-restarted RM")]
-    sigs = [("NSTDB-ECG", "ECG+noise"), ("Noise+inj", "Noise"), ("EEG+inj", "EEG"), ("Vib+inj", "Vibration")]
+    sigs = [("NSTDB-ECG", "ECG+noise"), ("Noise+inj", "Noise"), ("EEG+inj", "EEG"), ("Vib+inj", "Vibration"), ("Seismic+inj", "Seismic")]
     L = ["\\begin{table}[H]", "\\centering", "\\scriptsize",
-         "\\caption{Held-out recall per group (knob per signal, byte budget) for the signals with four or fewer groups; "
+         "\\caption{Held-out recall per group (knob per signal, byte budget) for the signals with six or fewer groups (as pre-registered); "
          "-- = infeasible fold}", "\\begin{tabular}{@{}ll" + "r" * len(dets) + "@{}}", "\\toprule",
          "signal & group & " + " & ".join(n for _, n in dets) + " \\\\", "\\midrule"]
     for sk, sn in sigs:
@@ -128,6 +129,8 @@ def main():
     parts.append(md_table("X21_reanalysis.md", "## 13.", "Signal-level intervals (the seven signals as the unit)"))
     parts.append(md_table("X26c_report.md", "## Byte budget rho <= 2, the 3 stations", "Natural seismic events, the three stations of the original rule only"))
     parts.append(md_table("X21_reanalysis.md", "## 15.", "Recall difference at matched realized bytes (held-out curves, mean of seven signals)"))
+    parts.append(md_table("X21_reanalysis.md", "## 16.", "Bytes at recall 0.95: page-restarted over stateful running mean per signal, with the signal-level interval"))
+    parts.append(md_table("X21_reanalysis.md", "## 17.", "Paired cost of page-locality on the seismic data at a gain for about 64 counts, per station"))
     parts.append(md_table("X2_report_x31.md", "## Per-signal knob (LOGO): held-out recall at mean rho <= 2", "Hardware (integer) PACT against the floating-point model on the design signals (X31a), knob per signal"))
     parts.append(md_table("X30_batch_workload.md", "## hourly batches", "Catalog-driven batch queries on the seismic data: reads and energy (one page per analyst pick, hourly batches)"))
     # X28: the accelerator's RUNNING mode (page-restarted running mean in Q.16) against the float detector
