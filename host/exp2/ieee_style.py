@@ -147,7 +147,9 @@ def check(fig):
     for n, bb, ax, kind in texts:
         if ax is None or kind not in ("legend", "text"):
             continue
-        sb = _shrink(bb, 1.5)
+        # a legend keeps clear of the data by half a marker + 3 pt (no marker touches its frame); a text label may sit close
+        clear = (plt.rcParams["lines.markersize"] / 2 + 3) * fig.dpi / 72 if kind == "legend" else -1.5
+        sb = _shrink(bb, -clear)
         pts = _samples(ax, r)
         if len(pts) and ((pts[:, 0] > sb.x0) & (pts[:, 0] < sb.x1) & (pts[:, 1] > sb.y0) & (pts[:, 1] < sb.y1)).any():
             issues.append(f"covers data: {n}")

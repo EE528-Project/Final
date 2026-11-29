@@ -23,3 +23,14 @@
 ## 자동 검사 (`ieee_style.check`, 실패하면 build 실패)
 
 글자끼리 겹침, 그림 밖으로 잘림, 범례 / 주석이 데이터를 덮음, 글자가 상자 밖으로 넘침. 검사는 화면 렌더러 기준이라 PDF에서 배치가 달라질 수 있는 바깥 범례는 마지막 수단.
+
+## Slide 배치: CAMEL template (2026-11-29, 사용자 요청)
+
+- 양식은 `slides/camel_base_ver2.pptx` (`slides/proposal/README.md`). 제목 slide와 각 slide의 틀 (제목 36 pt bold, navy 선 2개, key line, page 번호)은 template의 도형을 그대로 복제한다 (`build_final.py`의 `clone`)
+- key line (제목 아래 문장): template 그대로 24 pt, 검은색, 줄 간격 120 %. 시작점이 navy 선의 왼쪽 끝 (x = 0.23 in)과 같다
+- 격자: 왼쪽 정렬 내용은 모두 x = 0.23 in (선의 왼쪽 끝)에서 시작하고, 13.10 in (선의 오른쪽 끝)을 넘지 않는다
+- 균형: 내용 덩어리를 key line과 아래 선 사이 가운데에 둔다 (`stack`). 위아래 빈칸 차이 0.6 in 이내
+- 글씨: 본문은 검은색. 강조는 bold 또는 navy / 파랑. 회색 글씨는 page 번호 (template)에만. 모든 문단 줄 간격 120 %
+- 상자 안쪽 여백: 좌우 0.15 in 이상 (식 상자는 0.3 in), 표 칸 좌우 0.1 in
+- slide 그림은 slide에 놓는 크기 그대로 그린다 (축소하지 않음). 범례는 data에서 marker 반 개 + 3 pt 이상 떨어진다
+- 자동 검사 (`check_final.py`): C9 글자가 상자 / 칸 안에 들어감 (맑은 고딕 글꼴 크기로 줄바꿈 계산, `textfit.py`), 제목 한 줄, C10 격자, C11 균형, C12 글씨 색

@@ -12,6 +12,11 @@ Checks (from slides/proposal/README.md 3 and SLIDES.md Done-when):
   C7 the paper PDF exists, has <= 4 pages, and its log has no undefined references or citations
   C8 no internal names (experiment IDs, design versions, code constants) in the deck, the talk script or the paper;
      public terms are listed in slides/final/TERMS.md
+  C9 every text fits its text box / shape / table cell (wrapped with Malgun Gothic metrics, slides/final/textfit.py)
+  C10 grid: on content slides the leftmost block starts on the navy rule's left end (text start, x = 0.23 in) and
+      nothing passes its right end (13.10 in)
+  C11 balance: content sits between the key line and the bottom rule with top and bottom gaps within 0.6 in
+  C12 body text is black or an emphasis colour (navy, blue, white on navy); grey only in the page number
 """
 
 import re
@@ -21,7 +26,12 @@ from pathlib import Path
 
 import pandas as pd
 from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.enum.text import MSO_AUTO_SIZE
 from pptx.util import Emu
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import textfit  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -87,6 +97,105 @@ def expected_numbers():
         "X14 band-passed": f"{sbp:.2f}", "X14 template": f"{ab['T']:.2f}",
     }
     return nums
+
+
+LX, RX, CB = 0.23, 13.10, 6.75
+OK_COLORS = {"000000", "1F3081", "257DE0", "FFFFFF"}
+
+
+def _in(v):
+    return Emu(v).inches
+
+
+def _paras(tf):
+    out = []
+    for p in tf.paragraphs:
+        rs = [r for r in p.runs if r.text]
+        if not rs:
+            continue
+        size = max((r.font.size.pt if r.font.size else 18) for r in rs)
+        out.append(("".join(r.text for r in rs), size, any(r.font.bold for r in rs),
+                    p.line_spacing if isinstance(p.line_spacing, float) else 1.0))
+    return out
+
+
+def _need(tf, w):
+    ps = _paras(tf)
+    avail = w - _in(tf.margin_left) - _in(tf.margin_right)
+    h = sum(textfit.paras_h([(t, sz, b)], avail, sp) for t, sz, b, sp in ps) + _in(tf.margin_top) + _in(tf.margin_bottom)
+    wide = textfit.widest_word([(t, sz, b) for t, sz, b, _ in ps]) > avail + 0.01
+    return h, wide
+
+
+def _frame_part(sh):
+    """Title, navy rules, key line and page number of a content slide (cloned from the template)."""
+    top, left, w = _in(sh.top), _in(sh.left), _in(sh.width)
+    if sh.shape_type == MSO_SHAPE_TYPE.LINE or sh.shape_type == 9:
+        return w > 12 and (top < 0.95 or top > 6.85)
+    if sh.has_text_frame:
+        t = sh.text_frame.text.strip()
+        return top < 0.1 or re.fullmatch(r"<\d+>", t) is not None or (1.0 < top < 1.15 and left < 0.2)
+    return False
+
+
+def layout_checks(prs):
+    if not textfit.available():
+        check("C9 text fits (Malgun Gothic metrics)", False, "font files missing: " + str(textfit.FILES))
+        return
+    over, grid, bal, col = [], [], [], []
+    for i, sl in enumerate(prs.slides, 1):
+        content = []
+        for sh in sl.shapes:
+            grows = sh.has_text_frame and sh.text_frame.auto_size == MSO_AUTO_SIZE.SHAPE_TO_FIT_TEXT   # template boxes grow
+            if sh.has_text_frame and sh.text_frame.text.strip() and not grows:
+                need, wide = _need(sh.text_frame, _in(sh.width))
+                if need > _in(sh.height) + 0.04 or wide:
+                    over.append((i, sh.text_frame.text[:28], f"{need:.2f} > {_in(sh.height):.2f} in" + (" (word too wide)" if wide else "")))
+            if sh.has_table:
+                t = sh.table
+                for r_i, row in enumerate(t.rows):
+                    for c_i, cell in enumerate(row.cells):
+                        if cell.text_frame.text.strip():
+                            need, wide = _need(cell.text_frame, _in(t.columns[c_i].width))
+                            if need > _in(row.height) + 0.04 or wide:
+                                over.append((i, cell.text_frame.text[:28], f"{need:.2f} > {_in(row.height):.2f} in (cell)" + (" (word too wide)" if wide else "")))
+            if i == 1 or _frame_part(sh):
+                continue
+            content.append(sh)
+            frames = [sh.text_frame] if sh.has_text_frame else ([c.text_frame for r in sh.table.rows for c in r.cells] if sh.has_table else [])
+            for tf in frames:
+                for p in tf.paragraphs:
+                    for r in p.runs:
+                        if r.text.strip() and r.font.color and r.font.color.type is not None and str(r.font.color.rgb) not in OK_COLORS:
+                            col.append((i, r.text[:20], str(r.font.color.rgb)))
+        if i == 1 or not content:
+            continue
+        def lx(sh):
+            return _in(sh.left) + (_in(sh.text_frame.margin_left) if sh.shape_type == MSO_SHAPE_TYPE.TEXT_BOX else 0)
+        def rx(sh):
+            return _in(sh.left + sh.width) - (_in(sh.text_frame.margin_right) if sh.shape_type == MSO_SHAPE_TYPE.TEXT_BOX else 0)
+        left, right = min(lx(sh) for sh in content), max(rx(sh) for sh in content)
+        if abs(left - LX) > 0.03 or right > RX + 0.03 or min(_in(sh.left) for sh in content) < LX - 0.03:
+            grid.append((i, f"left {left:.2f}, right {right:.2f}"))
+        key = [sh for sh in sl.shapes if sh.has_text_frame and 1.0 < _in(sh.top) < 1.15 and _in(sh.left) < 0.2]
+        ct = 1.2
+        if key:
+            k = key[0]
+            n = len(textfit.wrap(k.text_frame.text, 24, False, _in(k.width) - _in(k.text_frame.margin_left) - _in(k.text_frame.margin_right)))
+            ct = 1.08 + 0.1 + n * textfit.line_h(24, 1.2) + 0.2
+        gt = min(_in(sh.top) for sh in content) - ct
+        gb = CB - max(_in(sh.top + sh.height) for sh in content)
+        if gt < -0.05 or gb < -0.05 or abs(gt - gb) > 0.6:
+            bal.append((i, f"top gap {gt:.2f}, bottom gap {gb:.2f} in"))
+    for i, sl in enumerate(prs.slides, 1):                 # titles stay on one line (the template box grows downward)
+        for sh in sl.shapes:
+            if i > 1 and sh.has_text_frame and _in(sh.top) < 0.1 and sh.text_frame.text.strip():
+                if len(textfit.wrap(sh.text_frame.text, 36, True, _in(sh.width) - 0.2)) > 1:
+                    over.append((i, sh.text_frame.text[:28], "title wraps"))
+    check("C9 text fits its box (Malgun Gothic metrics)", not over, str(over[:8]))
+    check("C10 grid: left edge on the rule, nothing past it", not grid, str(grid[:8]))
+    check("C11 balance: content centred between key line and bottom rule", not bal, str(bal[:8]))
+    check("C12 body text black or emphasis colour", not col, str(col[:8]))
 
 
 def main():
@@ -159,6 +268,8 @@ def main():
         if hits:
             found[name] = hits
     check("C8 public terms only (TERMS.md)", not found, str(found))
+
+    layout_checks(prs)
 
     print(f"\n{len(FAIL)} check(s) failed" if FAIL else "\nall checks passed")
     sys.exit(1 if FAIL else 0)

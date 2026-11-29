@@ -116,7 +116,7 @@ def plot_window(ax, title, chipkey, reg, show_xlabel=True, register_label="legen
     ax.axvline(reg / 1024, color=S.MID, lw=0.7 * S.plt.rcParams["lines.linewidth"], ls=":", zorder=1,
                label="Page register size" if register_label == "legend" else None)
     if register_label == "text":
-        ax.text(reg / 1024 * 1.06, 147, "page register", ha="left", va="bottom", color=S.DARK,
+        ax.text(reg / 1024 * 1.06, 147, "page register", ha="left", va="bottom", color=S.BLACK,
                 fontsize=S.plt.rcParams["font.size"] - 3)
     ax.set_xscale("log", base=2)
     ax.set_xticks(x)
@@ -200,17 +200,18 @@ def paper():
 
 def slides():
     S.setup("slide")
-    fig, ax = S.figure(9.2, 5.0)
+    # slide figures are drawn at the size they are placed on the slide (slides/final/build_final.py), so fonts stay 17 pt
+    fig, ax = S.figure(8.9, 4.25)
     plot_exact(ax, with_mad=False)
     S.place_legend(ax)
     S.save(fig, RES / "fig_X6b.png")
 
-    fig, ax = S.figure(8.3, 4.9)
+    fig, ax = S.figure(8.2, 3.75)
     plot_acc(ax)
     S.place_legend(ax)
     S.save(fig, RES / "fig_X2_parity.png")
 
-    fig, axes = S.figure(12.4, 4.7, ncols=2, sharey=True)
+    fig, axes = S.figure(12.87, 4.25, ncols=2, sharey=True)
     for i, (ax, (t, k, reg)) in enumerate(zip(axes, CHIPS)):
         plot_window(ax, f"({'ab'[i]}) {t}", k, reg, register_label="text")
         if i:
@@ -228,7 +229,7 @@ def slides():
     radio = e2[(e2.Q == 1) & (e2.method == "PACT HW")].radio_uJ.mean()
     rows = [("Running mean, firmware", rm * 156e-6, S.ROSE, ""), ("PACT, firmware", fw * 156e-6, S.ROSE, ""),
             ("PACT, accelerator", hw * 156e-6, S.BLACK, ""), ("BLE: one page's events", radio, S.CYAN, "")]
-    fig, ax = S.figure(8.6, 4.4)
+    fig, ax = S.figure(8.4, 4.2)
     for i, (n, v, fc, h) in enumerate(rows):
         ax.barh(i, v, height=0.55, color=fc, edgecolor=S.BLACK, hatch=h, zorder=3)
         ax.text(v + 1.5, i, f"{v:.1f}", va="center")
@@ -243,7 +244,7 @@ def slides():
     # X15 (backup): flash energy of an exact 1-page query and node saving vs query length
     d = pd.read_csv(RES / "X15_energy.csv")
     d = d[(d.N == 4096) & (d.Q == 64)]
-    fig, (a, b) = S.figure(11.6, 4.9, ncols=2, gridspec_kw=dict(width_ratios=[1.1, 1]))
+    fig, (a, b) = S.figure(12.87, 4.25, ncols=2, gridspec_kw=dict(width_ratios=[1.1, 1]))
     bars = [("D2w", "Running\nmean, L=2"), ("PLm", "Mis-\naligned"), ("PL1", "Buffered\n(1 read)"),
             ("PL0", "Self-\ncontained")]
     x = d[(d.q == 1) & (d.radio == "local")].set_index("method").flash_uJ
@@ -256,7 +257,7 @@ def slides():
     a.xaxis.set_minor_locator(NullLocator())
     a.set_ylim(0, 42)
     a.set_xlim(-0.65, len(bars) - 0.35)
-    a.set_ylabel("Flash energy, exact 1-page query (µJ)")
+    a.set_ylabel("Flash energy, 1-page query (µJ)")
     for k, (radio_mode, lab) in enumerate((("local", "No radio"), ("BLE", "BLE"))):
         g = d[(d.radio == radio_mode) & (d.method == "PL1")].sort_values("q")
         S.series(b, g.q, 100 * g.g_vs_best_exact, k, lab)
