@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X35 (탐색) — 2026-11-30 07:30 (HJJ, branch `tmp`)
+
+- 고정 warm-up running mean (page마다 앞 L page에서 새로 시작, 결정적): recall 0.95의 byte L = 1: 12.61 %, L = 2: 12.13 %, L = 4: 12.04 % (stateful 11.93 %, page-restarted 13.61 %). 1–2 page lookback이 stateful 정확도의 대부분을 되찾는다 → re-framing (bounded lookback) 재료. 논문에는 아직 넣지 않음
+
 ## 리뷰 K와 마지막 수정 — 2026-11-30 07:20 (HJJ, branch `tmp`)
 
 - **리뷰 K (frontier 반영본 5e4c453):** 1/6/40/53, 1/6/40/53 → 자동 revision loop 종료 (plateau). 공통: 비용 구간이 0을 포함, 에너지 실측 없음, 고정 warm-up 비교 없음, significance
