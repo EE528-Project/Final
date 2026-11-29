@@ -2,6 +2,13 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## v3: 요청 시작 filter history (`ACCEL_HIST`, `DETECT_FLAG_HISTORY`) — 2026-11-30 (HJJ, branch `tmp`, LJH 합의 전: Q27)
+
+- **왜:** 2차 리뷰 (R-emb N3)와 자체 점검에서, RTL이 요청 시작마다 filter history를 0으로 두어 page 하나만 요청한 답이 history 없는 답 (전체 log와 17.8 % page 다름)이었다. 논문의 exactness 주장을 RTL에서 성립시키려면 H read가 HW에 있어야 한다
+- **무엇:** 공통 상수 `ACCEL_HIST0` (0xE0), `ACCEL_HIST_WORDS` (8), `DETECT_FLAG_HISTORY` (0x80) 추가, 생성 파일 재생성. RTL `isp_accel.v`: HIST CSR 쓰기 / 읽기 (확정 history `c_hist`에 직접, BUSY 중 무시, RESET 0). firmware: `hw_read_history`, `hw_set_history`, `main.c` mode byte bit 7. SW: history flag면 page start − 1을 읽어 `sw_carry`. golden: `history=True`. I1, I2, 02-algorithm 문서 갱신
+- **검증 (board 없음):** host test 63 PASS (새 test: history flag 한 page = 전체 요청 page, slow = fast), `run_tb_isp_accel.sh` 56 / 56 (misc에 HIST reset / 쓰기 / 읽기 / RESET 검사 추가), `run_tb_dmac_isp.sh` 22 / 22, `hw/sim/verilator/run.sh` ALL SoC-LEVEL TESTS PASSED, 새 `hw/sw/page_agree.c` RESULT: PASS (HW 8 / 8, SW 8 / 8, history 없으면 4 / 7 다름)
+- flag 없는 요청은 이전과 같다 (기존 vector, board 결과와 호환)
+
 ## 수정 round 1 결과 — 2026-11-29 (HJJ, branch `tmp`; 사용자 결정: 기여 = characterization, energy는 부차, 범위 좁힘 + SVDB 분석, board는 월요일)
 
 - **X18 (규칙 먼저):** page마다 초기화한 baseline (R2–R6). 판정 기준 (shared knob ρ ≤ 2 평균): PACT 0.874, 가장 좋은 R (CA-CFAR) 0.826 → "PACT ≥ R + 0.02" 해당 → 추정기의 근거로 쓴다. per-signal knob에서는 R 검출기가 PACT보다 0.007–0.010 낮고 (cluster bootstrap), bytes@R95도 PACT 14.2 % vs R 15.3–17.1 %. `X2_report_pagereset.md`

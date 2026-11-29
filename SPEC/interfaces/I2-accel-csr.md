@@ -27,6 +27,7 @@
 | 0xD4 | `LOC_IDX` | R/W | LOC table 위치 (6 bit) = 16·(c − 1) + b, c = 1..4. `LOC_DATA`를 쓸 때마다 +1 (63 다음 0). BUSY 중 쓰기 무시 |
 | 0xD8 | `LOC_DATA` | W | `LOC_IDX` 위치에 L_c[b] 쓰기 (bits[16:0], 2의 보수. `02` 3.5에서 \|L\| ≤ 32767). 읽으면 0. BUSY 중 무시 |
 | 0xDC | `LOC_SEL` | R/W | DETECT에서 뺄 후보 c (0..4). 0이면 L = 0 (FIXED, ADAPTIVE). 0..4가 아닌 값이나 BUSY 중 쓰기는 무시 |
+| 0xE0 + 4i (i = 0..7) | `HIST[i]` | R/W | **v3 (2026-11-30, branch `tmp`, Q27).** 확정 filter history: word i = {hist[2i+1], hist[2i]} (하위 16 bit = hist[2i]), hist[0] = 가장 최근 sample x[n−1] … hist[14] = x[n−15]. word 7의 상위 16 bit는 쓰지 않고 0으로 읽힌다. RESET이 0으로 만든다. RESET 뒤, 첫 ARM 전에 쓰면 요청이 그 15 sample부터 filter를 시작한다 (page j 하나만 요청해도 전체 log와 같은 답). BUSY 중 쓰기는 무시 |
 
 reset 값: 모두 0 (LOC table 포함).
 

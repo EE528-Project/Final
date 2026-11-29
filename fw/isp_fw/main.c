@@ -146,13 +146,17 @@ static void run_host(uint32_t start, uint32_t npages)
 
 /* SW_ISP (03-architecture 5). Returns the number of reported events. */
 static uint32_t run_sw(uint32_t start, uint32_t npages, int mode, uint16_t K, int32_t tau,
-                       uint32_t *drop)
+                       int hist, uint32_t *drop)
 {
     int16_t  *xb = (int16_t *)page_words;
     int16_t  *x  = xb + SW_XPAD;                            /* page samples, 4-byte aligned */
     uint32_t *xw = page_words + SW_XPAD / 2;
     uint32_t j, total = 0;
     sw_begin(&sw, coef, mode, K, tau, ybuf, xb);
+    if (hist && start > 0) {                                /* v3: filter history from page start - 1 (H read) */
+        read_page(start - 1, xw);
+        sw_carry(x);
+    }
     *drop = 0;
     for (j = 0; j < npages; j++) {
         read_page(start + j, xw);                           /* 2 samples per word (I7) */
@@ -168,10 +172,15 @@ static uint32_t run_sw(uint32_t start, uint32_t npages, int mode, uint16_t K, in
 
 /* HW_ISP (03-architecture 4). Returns -1 on timeout. */
 static int run_hw(uint32_t start, uint32_t npages, int mode, uint16_t K, int32_t tau,
-                  uint32_t *nev, uint32_t *drop)
+                  int hist, uint32_t *nev, uint32_t *drop)
 {
     uint32_t j, total = 0;
     hw_begin(&hw, mode, K, tau);
+    if (hist && start > 0) {                                /* v3: filter history from page start - 1 (H read) */
+        int16_t h15[ISP_NTAPS - 1];
+        hw_read_history(start, h15);
+        hw_set_history(h15);
+    }
     for (j = 0; j < npages; j++) {
         if (hw_detect_page(start + j, j, &hw, j == npages - 1))
             return -1;
@@ -187,13 +196,15 @@ static int run_hw(uint32_t start, uint32_t npages, int mode, uint16_t K, int32_t
 static void cmd_detect(const uint8_t *p, uint16_t len)
 {
     uint8_t  ex, mode;
+    int      hist;
     uint16_t K, start, npages;
     int32_t  tau;
     uint32_t nev = 0, drop = 0, t_dev;
 
     if (len != ISP_DETECT_PAYLOAD_BYTES) { send_err(ISP_ERR_BAD_LEN, ISP_OP_DETECT); return; }
     ex     = p[0];
-    mode   = p[1];
+    mode   = p[1] & (uint8_t)~ISP_DETECT_FLAG_HISTORY;   /* bit 7: history flag (v3, I1) */
+    hist   = (p[1] & ISP_DETECT_FLAG_HISTORY) != 0;
     K      = rd16(p + 2);
     tau    = (int32_t)rd32(p + 4);
     start  = rd16(p + 8);
@@ -224,8 +235,8 @@ static void cmd_detect(const uint8_t *p, uint16_t len)
     if (ex == ISP_EXEC_HOST) {
         run_host(start, npages);
     } else if (ex == ISP_EXEC_SW_ISP) {
-        nev = run_sw(start, npages, mode, K, tau, &drop);
-    } else if (run_hw(start, npages, mode, K, tau, &nev, &drop)) {
+        nev = run_sw(start, npages, mode, K, tau, hist, &drop);
+    } else if (run_hw(start, npages, mode, K, tau, hist, &nev, &drop)) {
         send_err(ISP_ERR_HW_TIMEOUT, ISP_OP_DETECT);        /* request ends, no END */
         return;
     }

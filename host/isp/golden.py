@@ -113,14 +113,17 @@ def _check_args(x, h, mode, K, tau, start_page, npages):
 
 # ---------------------------------------------------------------- (a) slow
 
-def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64):
-    """02-algorithm 5, one sample at a time."""
+def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=False):
+    """02-algorithm 5, one sample at a time. history=True (v3, request flag DETECT_FLAG_HISTORY): the filter starts
+    from the NTAPS - 1 samples before start_page instead of zeros (exact one-page answers)."""
     _check_args(x, h, mode, K, tau, start_page, npages)
     P = defs.PAGE_SAMPLES
     base = start_page * P
     xs = [int(v) for v in x[base:base + npages * P]]
     h = [int(v) for v in h]
     hist = [0] * (defs.NTAPS - 1)          # hist[0] = x[n-1], ..., hist[14] = x[n-15]
+    if history and base > 0:
+        hist = [int(x[base - 1 - k]) for k in range(defs.NTAPS - 1)]
 
     def filt(hist, xn):
         acc = h[0] * xn
@@ -180,12 +183,14 @@ def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64):
 
 # ---------------------------------------------------------------- (b) fast
 
-def filter_y(x, h, start_page=0, npages=64):
-    """y[n] for the request (filter reset at request start), int64 array."""
+def filter_y(x, h, start_page=0, npages=64, history=False):
+    """y[n] for the request, int64 array. Filter reset at request start, or (history=True, v3) started from the
+    NTAPS - 1 samples before start_page."""
     P = defs.PAGE_SAMPLES
     base = start_page * P
-    xs = np.asarray(x[base:base + npages * P], dtype=np.int64)
-    acc = np.convolve(xs, np.asarray(h, dtype=np.int64))[:len(xs)]
+    pre = min(base, defs.NTAPS - 1) if history else 0
+    xs = np.asarray(x[base - pre:base + npages * P], dtype=np.int64)
+    acc = np.convolve(xs, np.asarray(h, dtype=np.int64))[pre:len(xs)]
     assert np.all(np.abs(acc) < (1 << 30)), "acc out of range"
     return acc >> 15
 
@@ -210,10 +215,10 @@ def _robust_fast(y, K, npages):
     return d, sums, taus, extras, blocks
 
 
-def detect_fast(x, h, mode, K=None, tau=None, start_page=0, npages=64):
+def detect_fast(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=False):
     _check_args(x, h, mode, K, tau, start_page, npages)
     P = defs.PAGE_SAMPLES
-    y = filter_y(x, h, start_page, npages)
+    y = filter_y(x, h, start_page, npages, history)
     sums = [int(s) for s in np.abs(y).reshape(npages, P).sum(axis=1)]
     extras, blocks = [{}] * npages, []
     if mode == defs.MODE_ROBUST:

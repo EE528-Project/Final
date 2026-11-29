@@ -37,7 +37,10 @@
 ```
  offset  size  field
  0       u8    exec        0 = HOST, 1 = SW_ISP, 2 = HW_ISP
- 1       u8    mode        0 = FIXED, 1 = ADAPTIVE, 2 = ROBUST (02-algorithm 3.5)
+ 1       u8    mode        bit 0-6: 0 = FIXED, 1 = ADAPTIVE, 2 = ROBUST (02-algorithm 3.5)
+                          bit 7 (DETECT_FLAG_HISTORY, v3, Q27): start_page > 0이면 filter를 start_page 앞
+                          15 sample부터 시작한다 (firmware가 page start_page − 1의 끝 15 sample을 읽어 HW는
+                          ACCEL HIST에, SW는 history 칸에 넣는다). 0이면 지금과 같다 (filter를 0에서 시작)
  2       u16   K           Q8.8, used if ADAPTIVE or ROBUST (must be >= 1)
  4       i32   tau         used if FIXED (must be >= 0)
  8       u16   start_page  0 .. 63

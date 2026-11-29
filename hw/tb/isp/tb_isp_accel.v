@@ -624,6 +624,24 @@ module tb_isp_accel;
                 bus_read(k, v);
                 check(v, 0, "reset value (V9 registers)");
             end
+            // v3 filter history CSRs: reset 0, write / read back (hist[14] = low half of the last word only),
+            // cleared by RESET (the request start sets them to 0 unless the firmware writes them afterwards)
+            for (k = 0; k < `ISP_ACCEL_HIST_WORDS; k = k + 1) begin
+                bus_read(`ISP_ACCEL_HIST0 + 4 * k, v);
+                check(v, 0, "reset HIST");
+            end
+            for (k = 0; k < `ISP_ACCEL_HIST_WORDS; k = k + 1)
+                bus_write(`ISP_ACCEL_HIST0 + 4 * k, 32'h8001_0001 + 32'h0002_0002 * k);
+            for (k = 0; k < `ISP_ACCEL_HIST_WORDS; k = k + 1) begin
+                bus_read(`ISP_ACCEL_HIST0 + 4 * k, v);
+                check(v, (k == `ISP_ACCEL_HIST_WORDS - 1) ? ((32'h8001_0001 + 32'h0002_0002 * k) & 32'h0000_FFFF)
+                                                        : (32'h8001_0001 + 32'h0002_0002 * k), "HIST write / read");
+            end
+            bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_RESET);
+            for (k = 0; k < `ISP_ACCEL_HIST_WORDS; k = k + 1) begin
+                bus_read(`ISP_ACCEL_HIST0 + 4 * k, v);
+                check(v, 0, "HIST cleared by RESET");
+            end
             // LOC_IDX: 6 bits, +1 after each LOC_DATA (seen by the next lw), wraps;
             // LOC_DATA reads 0; LOC_SEL takes 0..4 only
             bus_wr_rd(`ISP_ACCEL_LOC_IDX, 70, `ISP_ACCEL_LOC_IDX, v);

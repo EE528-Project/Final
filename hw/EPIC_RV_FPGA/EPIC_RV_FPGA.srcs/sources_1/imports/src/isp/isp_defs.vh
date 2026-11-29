@@ -72,6 +72,7 @@
 `define ISP_MODE_ADAPTIVE            1
 `define ISP_MODE_ROBUST              2  // V9 (02-algorithm 3.5)
 `define ISP_DETECT_PAYLOAD_BYTES     12
+`define ISP_DETECT_FLAG_HISTORY      32'h00000080  // mode byte bit 7: start the filter from the 15 samples before start_page (exact one-page answers, v3)
 `define ISP_END_PAYLOAD_BYTES        20
 `define ISP_RW_MAX_BYTES             4096  // max WRITE data / READ nbytes
 `define ISP_SETCOEF_BYTES            32
@@ -94,6 +95,8 @@
 `define ISP_ACCEL_LOC_IDX            32'h000000D4  // R/W: LOC table index 16*(c-1) + b
 `define ISP_ACCEL_LOC_DATA           32'h000000D8  // W: L_c[b] at LOC_IDX, then LOC_IDX + 1
 `define ISP_ACCEL_LOC_SEL            32'h000000DC  // R/W: candidate used by DETECT (RESET 0)
+`define ISP_ACCEL_HIST0              32'h000000E0  // R/W: filter history word i at 0xE0 + 4i = {hist[2i+1], hist[2i]}, hist[0] = latest sample (RESET 0, v3)
+`define ISP_ACCEL_HIST_WORDS         8  // history words (15 samples, 2 per word)
 `define ISP_ACCEL_CTRL_RESET         32'h00000001  // CTRL bit0
 `define ISP_ACCEL_CTRL_ARM_STATS     32'h00000002  // CTRL bit1
 `define ISP_ACCEL_CTRL_ARM_DETECT    32'h00000004  // CTRL bit2

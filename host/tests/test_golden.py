@@ -55,6 +55,27 @@ def test_page_scoped_events_match_one_page_queries(vdir):
             exp = [(p, k) for jj, p, k in full.events if jj == j]
             assert got == exp, (mode, j)
 
+def test_history_flag_gives_exact_one_page_answers(vdir):
+    """v3 DETECT_FLAG_HISTORY: a one-page request at page j that starts the filter from the 15 samples before it
+    equals page j of the whole request (page-scoped events), for every mode; slow and fast paths agree."""
+    if not defs.PAGE_SCOPED_EVENTS:
+        pytest.skip("v2.1 rule")
+    P = defs.PAGE_SAMPLES
+    x, h, _, _ = gen.load_set("NONSTAT", vdir)
+    for mode, K, tau in ((defs.MODE_ADAPTIVE, 1283, None), (defs.MODE_ROBUST, 1283, None), (defs.MODE_FIXED, None, 1109)):
+        full = golden.detect_fast(x, h, mode, K=K, tau=tau, npages=8)
+        for j in range(8):
+            one = golden.detect_fast(x, h, mode, K=K, tau=tau, start_page=j, npages=1, history=True)
+            got = [(p + j * P, k) for _, p, k in one.events]
+            assert got == [(p, k) for jj, p, k in full.events if jj == j], (mode, j)
+            if j in (1, 5):
+                slow = golden.detect_slow(x, h, mode, K=K, tau=tau, start_page=j, npages=1, history=True)
+                assert slow.events == one.events, (mode, j)
+        # without the history the answer generally differs (filter starts from zeros)
+        no = golden.detect_fast(x, h, mode, K=K, tau=tau, start_page=3, npages=1)
+        assert no.pages[0]["sum"] != golden.detect_fast(x, h, mode, K=K, tau=tau, start_page=3, npages=1, history=True).pages[0]["sum"]
+
+
 def test_tau_from_sum_and_K():
     assert golden.k_to_K(4.0) == 1283
     assert golden.tau_from_sum(2048 * 300, 1283) == (1283 * 300) >> 8

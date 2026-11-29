@@ -82,6 +82,7 @@ GROUPS = [
         ("MODE_ADAPTIVE",      1, "dec", ""),
         ("MODE_ROBUST",        2, "dec", "V9 (02-algorithm 3.5)"),
         ("DETECT_PAYLOAD_BYTES", 12, "dec", ""),
+        ("DETECT_FLAG_HISTORY", 0x80, "hex", "mode byte bit 7: start the filter from the 15 samples before start_page (exact one-page answers, v3)"),
         ("END_PAYLOAD_BYTES",  20, "dec", ""),
         ("RW_MAX_BYTES",       4096, "dec", "max WRITE data / READ nbytes"),
         ("SETCOEF_BYTES",      32, "dec", ""),
@@ -104,6 +105,8 @@ GROUPS = [
         ("ACCEL_LOC_IDX",      0xD4, "hex", "R/W: LOC table index 16*(c-1) + b"),
         ("ACCEL_LOC_DATA",     0xD8, "hex", "W: L_c[b] at LOC_IDX, then LOC_IDX + 1"),
         ("ACCEL_LOC_SEL",      0xDC, "hex", "R/W: candidate used by DETECT (RESET 0)"),
+        ("ACCEL_HIST0",        0xE0, "hex", "R/W: filter history word i at 0xE0 + 4i = {hist[2i+1], hist[2i]}, hist[0] = latest sample (RESET 0, v3)"),
+        ("ACCEL_HIST_WORDS",   8,    "dec", "history words (15 samples, 2 per word)"),
         ("ACCEL_CTRL_RESET",      0x01, "hex", "CTRL bit0"),
         ("ACCEL_CTRL_ARM_STATS",  0x02, "hex", "CTRL bit1"),
         ("ACCEL_CTRL_ARM_DETECT", 0x04, "hex", "CTRL bit2"),
@@ -143,6 +146,8 @@ assert V9_NTAB == (V9_NCAND - 1) * V9_NBLK                       # noqa: F821
 assert ACCEL_LSUM0 >= ACCEL_BSUM0 + 4 * V9_NBLK                  # noqa: F821
 assert ACCEL_LOC_IDX >= ACCEL_LSUM0 + 4 * V9_NCAND               # noqa: F821
 assert ACCEL_LOC_SEL < (1 << WIDTH_M2)                           # noqa: F821
+assert ACCEL_HIST0 > ACCEL_LOC_SEL and ACCEL_HIST0 + 4 * ACCEL_HIST_WORDS <= (1 << WIDTH_M2)   # noqa: F821
+assert 2 * ACCEL_HIST_WORDS >= NTAPS - 1                         # noqa: F821
 
 ROOT = Path(__file__).resolve().parents[2]
 RTL_DIR = ROOT / "hw/EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src"

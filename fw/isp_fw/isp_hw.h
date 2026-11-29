@@ -29,6 +29,14 @@ void hw_close_pages(void);
 /* start of an HW_ISP request: CTRL = RESET (filter history, FIFO, DROP = 0) */
 void hw_begin(hw_ctx_t *c, int mode, uint16_t K, int32_t tau);
 
+/* v3: after hw_begin, start the filter from the samples before the request (exact one-page answers).
+ * hist[k] = x[start - 1 - k], k = 0 .. ISP_NTAPS - 2 (hist[0] = latest sample); written to ACCEL_HIST (I2). */
+void hw_set_history(const int16_t *hist);
+
+/* v3: hist[] for a request starting at flash page `page` (> 0): the last ISP_NTAPS - 1 samples of page - 1
+ * read from the flash (the read model's H read). */
+void hw_read_history(uint32_t page, int16_t *hist);
+
 /* one page (I2 4, I3 2): [ADAPTIVE] ARM_STATS + DMA + SUM -> tau, TAU,
  * ARM_DETECT + DMA, pop all events, [last] FLUSH + pop.
  * [ROBUST, 02-algorithm 3.5] ARM_STATS + DMA + BSUM -> LOC tables, ARM_STATS + DMA + LSUM

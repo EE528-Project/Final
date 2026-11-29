@@ -35,6 +35,27 @@ void hw_set_coef(const int16_t *h)
         ACC(ISP_ACCEL_COEF0 + 4u * (uint32_t)i) = (uint32_t)(int32_t)h[i];   /* bits[15:0] */
 }
 
+void hw_set_history(const int16_t *hist)
+{
+    uint32_t i;
+    for (i = 0; i < ISP_ACCEL_HIST_WORDS; i++) {
+        uint32_t lo = (uint16_t)hist[2 * i];
+        uint32_t hi = (2 * i + 1 < ISP_NTAPS - 1) ? (uint16_t)hist[2 * i + 1] : 0u;
+        ACC(ISP_ACCEL_HIST0 + 4u * i) = lo | (hi << 16);
+    }
+}
+
+void hw_read_history(uint32_t page, int16_t *hist)
+{
+    volatile uint32_t *prev = (volatile uint32_t *)ISP_ADDR_FLASH + (page - 1u) * ISP_PAGE_WORDS;   /* page > 0 */
+    uint32_t k;
+    for (k = 0; k < ISP_NTAPS - 1; k++) {                   /* hist[k] = sample P - 1 - k of page - 1 */
+        uint32_t n = ISP_PAGE_SAMPLES - 1 - k;
+        uint32_t w = prev[n >> 1];
+        hist[k] = (int16_t)((n & 1u) ? (w >> 16) : (w & 0xFFFFu));   /* I7: low half = earlier sample */
+    }
+}
+
 void hw_close_pages(void)
 {
     DMA(ISP_DMA_FLASH_CTRL) = ISP_DMA_CLOSE_PAGES;

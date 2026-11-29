@@ -99,6 +99,7 @@ module isp_accel (
     localparam [WCW-1:0] WC_FULL = NW;
     localparam [FCW-1:0] FC_FULL = FD;
     localparam [31:0]    COEF_END = `ISP_ACCEL_COEF0 + 4 * `ISP_NTAPS;
+    localparam [31:0]    HIST_END = `ISP_ACCEL_HIST0 + 4 * `ISP_ACCEL_HIST_WORDS;   // v3: filter history CSRs
     localparam [31:0]    BSUM_END = `ISP_ACCEL_BSUM0 + 4 * NB;
     localparam [31:0]    LSUM_END = `ISP_ACCEL_LSUM0 + 4 * NC;
     localparam [31:0]    N_STEP   = `ISP_SAMPLES_PER_WORD;
@@ -177,6 +178,11 @@ module isp_accel (
     wire wr_lidx = wr_v && (wr_off == `ISP_ACCEL_LOC_IDX)  && !busy;
     wire wr_ldat = wr_v && (wr_off == `ISP_ACCEL_LOC_DATA) && !busy;
     wire wr_lsel = wr_v && (wr_off == `ISP_ACCEL_LOC_SEL)  && !busy && (HWDATA < NC);
+    // v3 filter history: word i = {hist[2i+1], hist[2i]}; written after RESET so that a request starting at page j
+    // filters from the 15 samples before it (exact one-page answers); ignored while BUSY
+    wire        wr_hist = wr_v && (wr_off >= `ISP_ACCEL_HIST0) && (wr_off < HIST_END) && !busy;
+    wire [31:0] wr_hdif = wr_off - `ISP_ACCEL_HIST0;
+    wire [31:0] wr_hidx = {2'b00, wr_hdif[31:2]};
 
     // CTRL: act only when exactly one defined bit is written (I2 2)
     wire cmd_reset  = wr_ctrl && (HWDATA == `ISP_ACCEL_CTRL_RESET);
@@ -537,6 +543,9 @@ module isp_accel (
                 end
             end
             if (fl_push) c_open <= 1'b0;
+            for (i = 0; i < NH; i = i + 1)               // history CSR write (never BUSY, so never with pass_end)
+                if (wr_hist && (i / 2) == wr_hidx)
+                    c_hist[i] <= (i % 2) ? HWDATA[31:16] : HWDATA[15:0];
         end
     end
 
@@ -588,6 +597,19 @@ module isp_accel (
     wire [CSW-1:0] rd_lidx = rd_ldif[CSW+1:2];
     wire [CSW-1:0] rd_lm1  = rd_lidx - 1'b1;                 // LSUM[1..4] -> lsum[0..3]
     wire           rd_lsum = (rd_off >= `ISP_ACCEL_LSUM0) && (rd_off < LSUM_END);
+    wire           rd_hist = (rd_off >= `ISP_ACCEL_HIST0) && (rd_off < HIST_END);
+    wire [31:0]    rd_hdif = rd_off - `ISP_ACCEL_HIST0;
+    wire [31:0]    rd_hidx = {2'b00, rd_hdif[31:2]};
+    reg  [31:0]    hist_word;
+    integer        hi;                                      // own loop variable (combinational block)
+    always @* begin
+        hist_word = 32'd0;
+        for (hi = 0; hi < NH; hi = hi + 1)
+            if ((hi / 2) == rd_hidx) begin
+                if (hi % 2) hist_word[31:16] = c_hist[hi];
+                else        hist_word[15:0]  = c_hist[hi];
+            end
+    end
 
     reg [31:0] rmux;
     always @* begin
@@ -598,6 +620,8 @@ module isp_accel (
             rmux = bsum[rd_bidx];
         end else if (rd_lsum) begin
             rmux = (rd_lidx == 0) ? sum : lsum[rd_lm1[NLW-1:0]];  // LSUM[0] = SUM
+        end else if (rd_hist) begin
+            rmux = hist_word;
         end else begin
             case (rd_off)
                 `ISP_ACCEL_STATUS:  rmux = status;

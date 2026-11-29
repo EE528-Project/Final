@@ -135,7 +135,8 @@ page마다 잡음의 위치 (기저선)를 후보 5개 중 잔차가 가장 작�
 ## 5. 한 요청의 계산 순서 (정의용 pseudo-code)
 
 ```
-  state: hist[15] = 0, open = false, pos = 0, peak = 0
+  state: hist[15] = 0 (v3, request flag DETECT_FLAG_HISTORY and start_page > 0: hist[k] = x[start - 1 - k]),
+         open = false, pos = 0, peak = 0
   for j in 0 .. npages-1:
       L[0 .. 15] = 0
       if mode == ADAPTIVE:
