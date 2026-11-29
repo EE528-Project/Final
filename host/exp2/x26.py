@@ -37,15 +37,19 @@ BANDS = [(1, 9), (2, 9), (3, 9)]
 STATIONS3 = ["CLC", "JRC2", "TEH"]                       # X26 rule
 _x26b = x13.RD / "stations_x26b.csv"                     # X26b: three more stations (rule fixed before results)
 STATIONS = STATIONS3 + ([r["sta"] for r in csv.DictReader(open(_x26b))] if _x26b.exists() else [])
-PAGED = {"P", "C1", "R2w", "A1", "R3", "R3w", "R2h"}
+PAGED = {"P", "C1", "R2w", "A1", "R3", "R3w", "R2h", "PH"}
 import os
 X26C = os.environ.get("X26C") == "1"                     # X26c: page-local STA/LTA only (merged with X26 for the report)
 X28 = os.environ.get("X28") == "1"                       # X28: the accelerator's RUNNING mode (R2h), 1-9 Hz only
-if X28:
+X29 = os.environ.get("X29") == "1"                       # X29a: gain for ~64 counts of page noise, all detectors + HW
+X29B = os.environ.get("X29B") == "1"                     # X29b: hardware PACT on the original scaling
+if X28 or X29 or X29B:
     BANDS = [(1, 9)]
+GAIN = {}                                                # X29a: station -> extra gain (log2), clip rate
 BUDGETS = [1.0, 1.5, 2.0, 3.0, 4.0]
 NAMES = {"R3": "page-reset STA/LTA", "R3w": "page-restarted STA/LTA", "D2": "running mean", "D3": "STA/LTA", "D4": "centred MAD", "D5": "CA-CFAR", "D6": "OS-CFAR", "P": "PACT",
-         "R2w": "page-restarted running mean", "C1": "PACT, one candidate", "R2h": "page-restarted running mean (HW fixed point)"}
+         "R2w": "page-restarted running mean", "C1": "PACT, one candidate", "R2h": "page-restarted running mean (HW fixed point)",
+         "PH": "PACT (HW integer)"}
 
 
 def q15(h):
@@ -58,14 +62,35 @@ def grid():
         return D.grid_x26c()
     if X28:
         return [x for x in D.grid_x28() if x[0] == "R2h"]
+    if X29B:
+        return [("PH", D.pact_hw, {})]
+    if X29:
+        g = [x for x in D.grid() if x[0] in ("D2", "D3", "D4", "D5", "D6", "P")]
+        g += [x for x in D.grid_x23() if x[0] in ("C1", "R2w")]
+        g += D.grid_x26c() + [("PH", D.pact_hw, {})] + [x for x in D.grid_x28() if x[0] == "R2h"]
+        return g
     g = [x for x in D.grid() if x[0] in ("D2", "D3", "D4", "D5", "D6", "P")]
     g += [x for x in D.grid_x23() if x[0] in ("C1", "R2w")]
     return g
 
 
+def gain_for(sta):
+    """X29a: power-of-two gain that brings the 1-9 Hz page noise (median mean absolute deviation) to about 64 counts."""
+    x, _, _ = x13.load(sta)
+    h = q15(firwin(16, [1, 9], pass_zero=False, fs=FS))
+    y = golden.filter_y(x, h, 0, len(x) // P).astype(np.int64).reshape(-1, P)
+    n0 = float(np.median(np.abs(y - (y.sum(1) >> 11)[:, None]).mean(1)))
+    return int(round(np.log2(64.0 / max(n0, 1e-3)))), n0
+
+
 def run(args):
     sta, band = args
-    x, truth, _ = x13.load(sta)
+    g = 0
+    if X29:
+        g, n0 = gain_for(sta)
+    x, truth, _ = x13.load(sta, g)
+    if X29:
+        GAIN[sta] = (g, n0, float(np.mean(np.abs(x) >= 32767)))
     h = q15(firwin(16, list(band), pass_zero=False, fs=FS))
     rows = []
     for si, a in enumerate(range(0, len(x) - SEG + 1, SEG)):
@@ -129,17 +154,17 @@ def main():
     with Pool(JOBS) as pool:
         out = pool.map(run, jobs, chunksize=1)
     cols = ["signal", "trial", "group", "curve_only", "det", "struct", "knob", "n_truth", "M", "tp", "bytes", "ideal", "n"]
-    sfx = "c" if X26C else ("x28" if X28 else "")
+    sfx = "c" if X26C else ("x28" if X28 else ("x29" if X29 else ("x29b" if X29B else "")))
     with gzip.open(ROOT / "results" / f"X26{sfx}_curves.csv.gz", "wt", newline="") as f:
         w = csv.writer(f)
         w.writerow(cols)
         for r in out:
             w.writerows(r)
     df = pd.DataFrame([r for o in out for r in o], columns=cols)
-    if X26C or X28:                                      # compare with the stateful STA/LTA, running mean and PACT of X26
+    if X26C or X28 or X29B:                              # compare with the stateful STA/LTA, running mean and PACT of X26
         base = pd.read_csv(ROOT / "results" / "X26_curves.csv.gz")
         base = base[base.det.isin(["D3", "D2", "R2w", "P"])]
-        if X28:
+        if X28 or X29B:
             base = base[base.signal == "Ridgecrest 1-9 Hz"]
         df = pd.concat([df, base], ignore_index=True)
     df["recall"] = df.tp / df.n_truth.clip(lower=1)
@@ -167,6 +192,13 @@ def main():
                 q = ho[(ho.det == det) & (ho.signal == sig) & (ho.budget == B)]
                 cells.append(f"{q.recall.mean():.3f} @ {q.pct.mean():.1f}" if len(q) == len(STATIONS) else "-")
             L.append(f"| {NAMES[det]} | {sig} | " + " | ".join(cells) + " |")
+    if X29:
+        L += ["", "## X29a gain per station (log2 extra gain, page noise before in counts, clipped samples)", "",
+              "| station | gain (log2) | noise before | clipped |", "|---|---|---|---|"]
+        for sta in STATIONS:
+            g, n0 = gain_for(sta)
+            x, _, _ = x13.load(sta, g)
+            L.append(f"| {sta} | {g} | {n0:.2f} | {100 * np.mean(np.abs(x) >= 32767):.3f} % |")
     txt = "\n".join(L) + "\n"
     (ROOT / "results" / f"X26{sfx}_report.md").write_text(txt)
     print(txt)

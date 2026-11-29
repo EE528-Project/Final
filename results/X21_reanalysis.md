@@ -168,11 +168,11 @@ Signal-equal-weight mean of per-group differences; 95 % cluster bootstrap (group
 
 ## 13. Signal-level intervals: mean over signals of the per-signal difference, bootstrap over the 7 signals
 
-| pair | diff | 95 % interval (signals as unit) |
-|---|---|---|
-| running mean - PACT | +0.014 | [+0.002, +0.028] |
-| running mean - page-restarted running mean | +0.007 | [-0.007, +0.023] |
-| sliding PACT - PACT | -0.000 | [-0.003, +0.002] |
+| pair | diff | 95 % bootstrap (signals as unit) | 95 % t interval (6 df) | Wilcoxon p (signals) |
+|---|---|---|---|---|
+| running mean - PACT | +0.014 | [+0.002, +0.028] | [-0.004, +0.032] | 0.078 |
+| running mean - page-restarted running mean | +0.007 | [-0.007, +0.023] | [-0.014, +0.028] | 0.58 |
+| sliding PACT - PACT | -0.000 | [-0.003, +0.002] | [-0.003, +0.003] | 1 |
 
 ## 14. Held-out recall difference across budgets (X22; knob per signal)
 
@@ -186,3 +186,16 @@ Signal-equal-weight mean of per-group differences; 95 % cluster bootstrap (group
 | 4 | +0.005 | +0.005 |
 | 6 | +0.001 | +0.004 |
 | 8 | -0.000 | +0.001 |
+
+## 15. Held-out recall difference at matched realized bytes (other detector's curve interpolated at the running mean's realized bytes; mean of seven signals)
+
+| budget rho <= B | running mean bytes % | vs page-restarted: reported / matched | vs PACT: reported / matched |
+|---|---|---|---|
+| 1 | 10.4 | +0.049 / +0.024 | +0.024 / +0.015 |
+| 1.25 | 11.9 | +0.049 / +0.036 | +0.023 / +0.027 |
+| 1.5 | 12.8 | +0.010 / +0.008 | +0.016 / +0.010 |
+| 2 | 14.7 | +0.007 / +0.012 | +0.014 / +0.014 |
+| 3 | 18.2 | +0.006 / +0.019 | +0.012 / +0.018 |
+| 4 | 21.0 | +0.005 / +0.011 | +0.005 / +0.011 |
+| 6 | 23.9 | +0.001 / +0.008 | +0.004 / +0.007 |
+| 8 | 26.2 | -0.000 / +0.005 | +0.001 / +0.007 |

@@ -127,12 +127,16 @@ def main():
     parts.append(md_table("X21_reanalysis.md", "## 12.", "Pre-registered test: Wilcoxon on log byte ratios at recall >= 0.95, Holm"))
     parts.append(md_table("X21_reanalysis.md", "## 13.", "Signal-level intervals (the seven signals as the unit)"))
     parts.append(md_table("X26c_report.md", "## Byte budget rho <= 2, the 3 stations", "Natural seismic events, the three stations of the original rule only"))
+    parts.append(md_table("X21_reanalysis.md", "## 15.", "Recall difference at matched realized bytes (held-out curves, mean of seven signals)"))
     # X28: the accelerator's RUNNING mode (page-restarted running mean in Q.16) against the float detector
     parts.append(md_table("X2_report_x28.md", "## Per-signal knob (LOGO): held-out recall at mean rho <= 2",
                           "RUNNING mode (HW fixed point) vs the float page-restarted running mean: held-out recall at the byte budget, knob per signal"))
     parts.append(md_table("X2_report_x28.md", "## Shared knob, byte budget",
                           "RUNNING mode vs the float page-restarted running mean: held-out recall, one shared knob"))
-    for f, h, c in (("X28_rtl_running.md", "| signal |", "RUNNING mode in full-SoC RTL simulation: bit-exactness and one-page agreement"),
+    for f, h, c in (("X26x29_report.md", "## Byte budget rho <= 2, 6 stations", "Natural seismic events with gain for about 64 counts of page noise (X29a)"),
+                    ("X26x29_report.md", "## X29a gain per station", "X29a gain and clipping per station"),
+                    ("X26x29b_report.md", "## Byte budget rho <= 2, 6 stations", "Hardware (integer) PACT on the original seismic scaling (X29b)"),
+                    ("X28_rtl_running.md", "| signal |", "RUNNING mode in full-SoC RTL simulation: bit-exactness and one-page agreement"),
                     ("board_v3/X28_board_running.md", "| signal |", "RUNNING mode on the FPGA board: bit-exactness and one-page agreement")):
         if (RES / f).exists() and h in (RES / f).read_text():
             parts.append(md_table(f, h, c))

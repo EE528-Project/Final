@@ -271,7 +271,7 @@ def main():
 
     # 13. signal-level intervals (signals as the unit)
     L += ["", "## 13. Signal-level intervals: mean over signals of the per-signal difference, bootstrap over the 7 signals", "",
-          "| pair | diff | 95 % interval (signals as unit) |", "|---|---|---|"]
+          "| pair | diff | 95 % bootstrap (signals as unit) | 95 % t interval (6 df) | Wilcoxon p (signals) |", "|---|---|---|---|---|"]
     rng = np.random.default_rng(3)
     for lab, args in [("running mean - PACT", ("paged", "D2", "paged", "P")),
                       ("running mean - page-restarted running mean", ("paged", "D2", "x23", "R2w")),
@@ -279,7 +279,11 @@ def main():
         j = pair_(*args)
         per = j.groupby("signal").d.mean()
         bs = [per.sample(len(per), replace=True, random_state=int(rng.integers(1e9))).mean() for _ in range(NBOOT)]
-        L.append(f"| {lab} | {per.mean():+.3f} | [{np.percentile(bs, 2.5):+.3f}, {np.percentile(bs, 97.5):+.3f}] |")
+        from scipy import stats as _st
+        hw_ = _st.t.ppf(0.975, len(per) - 1) * per.std(ddof=1) / np.sqrt(len(per))
+        pw = wilcoxon(per.values).pvalue if (per != 0).sum() > 1 else np.nan
+        L.append(f"| {lab} | {per.mean():+.3f} | [{np.percentile(bs, 2.5):+.3f}, {np.percentile(bs, 97.5):+.3f}] | "
+                 f"[{per.mean() - hw_:+.3f}, {per.mean() + hw_:+.3f}] | {pw:.2g} |")
 
     # 14. cost across byte budgets (X22, held-out curves)
     if (RES / "X22_pareto.csv").exists():
@@ -290,6 +294,26 @@ def main():
             q = pq[pq.budget == B].set_index("det").recall
             if {"D2", "R2w", "P"} <= set(q.index):
                 L.append(f"| {B:g} | {q['D2'] - q['R2w']:+.3f} | {q['D2'] - q['P']:+.3f} |")
+
+    # 15. recall differences at matched realized bytes (X22 held-out curves; reviewer G-meth W4)
+    if (RES / "X22_pareto.csv").exists():
+        pq = pd.read_csv(RES / "X22_pareto.csv")
+        L += ["", "## 15. Held-out recall difference at matched realized bytes (other detector's curve interpolated at the "
+              "running mean's realized bytes; mean of seven signals)", "",
+              "| budget rho <= B | running mean bytes % | vs page-restarted: reported / matched | vs PACT: reported / matched |",
+              "|---|---|---|---|"]
+        for B in sorted(pq.budget.unique()):
+            a_ = pq[(pq.det == "D2") & (pq.budget == B)]
+            if a_.empty:
+                continue
+            pa, ra = float(a_.pct.iloc[0]), float(a_.recall.iloc[0])
+            cells = []
+            for oth in ("R2w", "P"):
+                b_ = pq[(pq.det == oth) & (pq.budget == B)]
+                o = pq[pq.det == oth].sort_values("pct")
+                ri = float(np.interp(pa, o.pct.values, o.recall.values))
+                cells.append(f"{ra - float(b_.recall.iloc[0]):+.3f} / {ra - ri:+.3f}" if not b_.empty else "-")
+            L.append(f"| {B:g} | {pa:.1f} | " + " | ".join(cells) + " |")
 
     (RES / "X21_reanalysis.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))

@@ -288,6 +288,26 @@ def r2h_running_hw(y, Tb, Ts, **_):
     return d / (C * si + EPS), d, "k"
 
 
+def pact_hw(y, **_):
+    """PH (X29): the datapath's PACT, integer like golden ROBUST (02 3.5): per page block sums, the five candidates
+    (golden.robust_locations), S_c, c*, d = y - L_c*, threshold (K * (S_c* >> 11)) >> 8. For integer d,
+    d > (K m) >> 8 iff d > K m / 256, so z = d / (C m) against k (equal up to the 1/256 rounding of K), m = S_c* >> 11."""
+    from isp import golden, defs
+    n = (len(y) // P) * P
+    yi = np.asarray(y[:n]).astype(np.int64).reshape(-1, P)
+    nb, bl = defs.V9_NBLK, P // defs.V9_NBLK
+    d = np.empty_like(yi)
+    m = np.empty(len(yi))
+    for j, row in enumerate(yi):
+        Lc = np.array(golden.robust_locations([int(v) for v in row.reshape(nb, bl).sum(1)]), dtype=np.int64)
+        S = [int(np.abs(row - np.repeat(Lc[c], bl)).sum()) for c in range(defs.V9_NCAND)]
+        c = golden.robust_select(S)
+        d[j] = row - np.repeat(Lc[c], bl)
+        m[j] = S[c] >> defs.PAGE_SAMPLES_LOG2
+    d = d.reshape(-1).astype(float)
+    return d / (C * np.repeat(m, P) + EPS), d, "k"
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]

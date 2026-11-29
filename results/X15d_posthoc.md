@@ -59,3 +59,17 @@ Re-scan of a 4,096-page archive after a filter change (flash + detection, no rad
 - 544 B per 4 KB page; write energy 11.0 nJ/B -> 6.0 uJ per page; 360 Hz ECG node: 91 mJ / day
 - equals the page-local saving of 4,599 one-page queries per day (accelerator case); it also supports only squared-deviation statistics
 
+
+## 7. A batch of m scattered pages in one request (accelerator; each page is its own run)
+
+Array reads: stateful 3m (L = 2 per run), page-local 2m (page + 15-sample history read; m with the history stored with each page). Energy per requested page, uJ; BLE includes the page's events and a 100 uJ connection cost shared by the batch.
+
+| m | page-local, no radio | stateful, no radio | saved, no radio | saved with BLE (100 uJ / batch) |
+|---|---|---|---|---|
+| 1 | 15.5 | 35.3 | 56 % | 9.1 % |
+| 4 | 15.5 | 35.3 | 56 % | 13.8 % |
+| 10 | 15.5 | 35.3 | 56 % | 15.4 % |
+| 100 | 15.5 | 35.3 | 56 % | 16.6 % |
+
+A contiguous 4-page query saves 19.8 uJ in all (4.0 % with BLE and one connection); 4 scattered pages save 4 x that amount.
+

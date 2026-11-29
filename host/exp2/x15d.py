@@ -75,7 +75,7 @@ def main():
     e64 = pd.read_csv(RES / "X15_energy.csv")
     e64 = e64[(e64.N == 4096) & (e64.Q == 64) & (e64.q == 64) & (e64.radio == "local")].set_index("method")
     fpg = e64.loc["PL1", "flash_uJ"] / 64
-    awake = 8601 * EC * 1e6
+    awake = 8621 * EC * 1e6
     r = lambda c: (c[0] / fpg, c[1] / fpg)
     L += ["## 5. Long scans: detection energy relative to the flash read of a page (q = 64)", "",
           f"Flash read per page (page-local, history read amortized): {fpg:.2f} uJ.", "",
@@ -100,6 +100,21 @@ def main():
           f"- 544 B per 4 KB page; write energy {write_b * 1e3:.1f} nJ/B -> {extra:.1f} uJ per page; 360 Hz ECG node: {day:.0f} mJ / day",
           f"- equals the page-local saving of {day * 1e-3 / (sv_acc * 1e-6):,.0f} one-page queries per day (accelerator case); "
           "it also supports only squared-deviation statistics", ""]
+    # 7. batches of scattered pages (post hoc, 2026-11-30): the per-query overhead L + M + H is paid per contiguous run
+    # of requested pages, so m scattered pages cost m one-page queries; one radio connection serves the whole batch
+    L += ["", "## 7. A batch of m scattered pages in one request (accelerator; each page is its own run)", "",
+          "Array reads: stateful 3m (L = 2 per run), page-local 2m (page + 15-sample history read; m with the history "
+          "stored with each page). Energy per requested page, uJ; BLE includes the page's events and a 100 uJ "
+          "connection cost shared by the batch.", "",
+          "| m | page-local, no radio | stateful, no radio | saved, no radio | saved with BLE (100 uJ / batch) |",
+          "|---|---|---|---|---|"]
+    pl, st = f_p + acc, f_rm + 3 * acc
+    for m in (1, 4, 10, 100):
+        sh = 100.0 / m
+        L.append(f"| {m} | {pl:.1f} | {st:.1f} | {100 * (st - pl) / st:.0f} % | {100 * (st - pl) / (st + radio + sh):.1f} % |")
+    L += ["", f"A contiguous {4}-page query saves {sv_acc:.1f} uJ in all ({100 * sv_acc / (4 * (fpg + acc) + (f_rm - f_p) + 2 * acc + radio * 4 + 100):.1f} % "
+          "with BLE and one connection); 4 scattered pages save 4 x that amount.", ""]
+
     (RES / "X15d_posthoc.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 

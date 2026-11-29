@@ -8,6 +8,7 @@ Trials: station x 6-h segment; picks: 9891 per band in total. Held-out = leave o
 |---|---|
 | PACT | 0.271 (0.16 / 0.19 / 0.32 / 0.25 / 0.27 / 0.45), 9.5 % |
 | page-restarted running mean | 0.321 (0.18 / 0.20 / 0.40 / 0.29 / 0.32 / 0.53), 9.6 % |
+| page-restarted running mean (HW fixed point) | 0.325 (0.18 / 0.20 / 0.40 / 0.30 / 0.34 / 0.53), 9.7 % |
 | running mean | 0.316 (0.17 / 0.20 / 0.41 / 0.28 / 0.32 / 0.51), 9.5 % |
 | STA/LTA | 0.330 (0.16 / 0.18 / 0.39 / 0.29 / 0.36 / 0.60), 9.6 % |
 
@@ -17,6 +18,7 @@ Trials: station x 6-h segment; picks: 9891 per band in total. Held-out = leave o
 |---|---|
 | PACT | 0.263 (0.17 / 0.20 / 0.42), 11.3 % |
 | page-restarted running mean | 0.288 (0.19 / 0.21 / 0.47), 10.7 % |
+| page-restarted running mean (HW fixed point) | 0.298 (0.19 / 0.21 / 0.50), 11.3 % |
 | running mean | 0.289 (0.18 / 0.21 / 0.48), 10.7 % |
 | STA/LTA | 0.322 (0.16 / 0.30 / 0.51), 11.8 % |
 
@@ -26,5 +28,6 @@ Trials: station x 6-h segment; picks: 9891 per band in total. Held-out = leave o
 |---|---|---|---|---|---|---|
 | PACT | Ridgecrest 1-9 Hz | - | - | 0.271 @ 9.5 | 0.330 @ 13.7 | 0.368 @ 17.8 |
 | page-restarted running mean | Ridgecrest 1-9 Hz | - | - | 0.321 @ 9.6 | 0.361 @ 14.1 | 0.386 @ 18.2 |
+| page-restarted running mean (HW fixed point) | Ridgecrest 1-9 Hz | - | - | 0.325 @ 9.7 | 0.363 @ 14.0 | 0.383 @ 17.6 |
 | running mean | Ridgecrest 1-9 Hz | - | 0.218 @ 6.6 | 0.316 @ 9.5 | 0.351 @ 13.8 | 0.370 @ 18.0 |
 | STA/LTA | Ridgecrest 1-9 Hz | - | 0.203 @ 5.8 | 0.330 @ 9.6 | 0.502 @ 14.4 | 0.530 @ 18.3 |

@@ -47,7 +47,8 @@ def ts(s):
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def load(sta):
+def load(sta, gain_log2=0):
+    """gain_log2 (X29): extra power-of-two gain on top of the full-scale scaling; samples clip to int16."""
     ev = {r["event"]: r for r in csv.DictReader(open(RD / "events.csv"))}
     picks = {}
     for r in csv.DictReader(open(RD / "picks.csv")):
@@ -63,8 +64,8 @@ def load(sta):
     have = m[::5]                                   # 20-Hz mask: the node recorded this sample
     x = resample_poly(x100, 1, 5)
     s = 32767.0 / max(1e-30, np.abs(x).max())
-    s = 2.0 ** math.floor(math.log2(s))
-    x = np.rint(x * s).astype(np.int64)
+    s = 2.0 ** (math.floor(math.log2(s)) + gain_log2)
+    x = np.clip(np.rint(x * s), -32768, 32767).astype(np.int64)
     n = (len(x) // 2048) * 2048
     x = x[:n]
     truth = []

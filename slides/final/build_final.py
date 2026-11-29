@@ -413,7 +413,7 @@ TALK = {
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but what does it cost in accuracy? Result two:",
                 look="Left: held-out recall against bytes; black, PACT; rose, the running mean, slightly above; dashed, page-reset detectors, below. Right: one shared knob, PACT 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.",
-                point="Page-locality is nearly free; the estimator decides the rest."),
+                point="Page-locality costs about 14 percent more bytes at the same recall; the estimator decides the rest."),
     "S08": dict(time="0:40", link="And energy? Result three:",
                 look="X-axis: query length; y-axis: energy per queried page. Rose, firmware with warm-up, high on short queries. Black, accelerator, page-local, lowest everywhere. Blue, firmware page-local, flat but high: on long scans the firmware detection costs more than reading the flash.",
                 point="Page-locality pays on short queries; the accelerator pays on long scans."),
@@ -677,18 +677,18 @@ def per_signal_rows():
 
 def s07(prs):
     s = frame(prs, "Result 2: What Page-Locality Costs in Accuracy",
-              "Page-locality costs at most 0.007 recall; PACT trails a running mean by 0.014.")
-    f, fw = RES / "fig_pareto.png", 8.2
+              "Page-locality costs 14 % more bytes at recall 0.95; PACT trails a running mean by as much.")
+    f, fw = RES / "fig_pareto.png", 7.2
     ecg = ["ECG (44 records, preset knob) vs Pan-Tompkins [4]:", "Se 98.88 / 99.38 %, +P 99.44 / 99.70 %"]
     rows = per_signal_rows()
-    xt, trh = 8.6, 0.44
+    xt, trh = 8.1, 0.44
     left_h = pic_h(f, fw) + 0.1 + text_h(ecg, fw)
     right_h = trh * len(rows)
     (y0,) = stack([max(left_h, right_h)])
     yl = y0 + (max(left_h, right_h) - left_h) / 2
     pic(s, f, LX, yl, w=fw)
     text(s, LX, yl + pic_h(f, fw) + 0.1, fw, ecg)
-    table(s, rows, xt, y0 + (max(left_h, right_h) - right_h) / 2, RX - xt, col_w=[1.9, 0.95, 1.65], row_h=trh,
+    table(s, rows, xt, y0 + (max(left_h, right_h) - right_h) / 2, RX - xt, col_w=[2.2, 1.05, 1.75], row_h=trh,
           bold_rows=(len(rows) - 1,))
     script(s, "S07")
 
@@ -747,7 +747,7 @@ def badge(slide, x, y, n, d=0.55):
 def s10(prs):
     s = frame(prs, "Summary")
     items = [["Exact answers from any page:", "0 of 13,318 pages differ, in RTL and on the FPGA board."],
-             ["Accuracy: page-locality costs about 0.01 recall, also on seismic events;", "the datapath hosts PACT and a running mean."],
+             ["Accuracy: page-locality costs 14 % more bytes at recall 0.95;", "the datapath hosts PACT and a running mean."],
              ["Short queries: one read instead of three", "saves 56 % (no radio) / 17 % (BLE)."],
              ["Long scans: the accelerator makes detection", "a few percent of the flash read."]]
     xt = LX + 0.85
