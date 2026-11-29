@@ -339,6 +339,25 @@
   - ESL 중단 기준 (11/29 합의): BLE 열, N = 4,096, q = 1, Q ≤ 64에서 **PL1 (지금 HW)의 g가 모든 Q에서 5 % 미만이면** ESL은 접는다. PL0만 5 % 이상이면 "자기완결 page가 필요"로 보고한다
 - **출력:** `host/exp2/x15.py`, `results/X15_energy.csv`, `results/X15_report.md`. X3 표는 그대로 두고, X3 `simulate()`가 H를 세지 않았음을 X15 보고에 적는다. 결과가 나쁘게 나와도 규칙을 바꾸지 않는다
 
+### X16. signal별 domain 검출기 baseline (교수님 F2, 2026-11-29, 결과 전에 고정)
+
+> 배경: 교수님 11/24 F2 "signal마다 SOTA와 비교". X2는 범용 1단 6종만, ECG는 X5에서 Pan-Tompkins. EEG / 음향 / 진동의 sensor node 표준 검출기가 빠져 있다 (`tmp/me/paper/1129-requirements-review.md`). 실행 2 process
+
+- **검출기 (X2와 같은 16-tap front-end y 위에서, `host/exp2/dets.py`):**
+  - D7 line-length (EEG): LL[n] = 창 W의 평균 |y[n] − y[n−1]|, 배경 = LL의 EMA (시간 상수 Tb), z = LL / 배경. W ∈ {16, 64, 256}, Tb ∈ {512, 4,096}
+  - D8 short-time energy + noise-floor tracker (음향 VAD): E[n] = 창 W의 평균 y², floor는 E가 floor보다 작으면 즉시 따라 내려가고 크면 1/Tb로 천천히 오름, z = E / floor. W ∈ {16, 64, 256}, Tb ∈ {512, 4,096}
+  - D9 sliding kurtosis (진동 impact): 창 W의 kurtosis / 3, W ∈ {64, 256, 1,024}
+  - knob: ratio 형 (X2의 RGRID, off = 1 + (knob − 1) / 2)
+- **data / 채점:** X2 main과 같다 (7 signal, held-out LOGO per-signal knob, byte 예산 ρ ≤ 2, ±tol). 출력 `results/X2_curves_domain.csv.gz`, `X2_report_domain.md`
+- **보고 (미리 적음):** 각 domain 검출기의 home signal (D7 = EEG+inj, D8 = Audio+inj, D9 = Vib+inj)에서 held-out recall을 PACT, 최고 범용 검출기와 나란히 보고. domain 검출기가 PACT보다 0.05 이상 높으면 논문과 slide에 그대로 쓴다. 통과 / 실패 기준은 두지 않는다 (서술 실험)
+
+### X17. page 단위 event 규칙으로 정확도 재측정 (D2 리뷰, 2026-11-29, 결과 전에 고정)
+
+> 배경: X2 / X5는 v2.1 event 규칙 (page 경계를 넘어 이어붙임)으로 계산되었고, v3 (`PAGE_SCOPED_EVENTS` = 1)은 page 끝에서 event를 닫는다. 발표하는 검출기의 정확도를 같은 규칙으로 잰다
+
+- **방법:** X2 main을 그대로 다시 돌리되 page-local 검출기 (P, A1)만 event를 page마다 추출 (run과 merge는 page 안에서만). 나머지 검출기는 그대로. X5의 "PACT only" 행도 page 단위 추출. 출력 `X2_curves_paged.csv.gz`, `X2_report_paged.md`, `X5_report_paged.md`
+- **판정 (미리 적음):** PACT shared-knob recall (ρ ≤ 2) 차이 |Δ| ≤ 0.01이면 "규칙 변경의 영향 없음"으로 논문에 한 줄. 넘으면 논문 / slide의 정확도 숫자를 X17 값으로 바꾼다
+
 ## 3. 일정 요약
 
 ```
