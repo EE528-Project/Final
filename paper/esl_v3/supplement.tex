@@ -1,0 +1,85 @@
+% supplement.tex: supplementary material for the ESL letter (revision round 1, 2026-11-30). Build: xelatex (Unicode tables).
+% Tables in supp_tables.tex are generated from results/*.md by host/exp2/supp_tables.py.
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\usepackage{booktabs,float,graphicx,array}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../../results/}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setlength{\parskip}{3pt}
+\title{Supplementary Material\\[2pt]\large Exact Range Queries on Sensor Flash Archives: What Page-Local Event Detection Costs and Saves}
+\author{Jeongjin Han and David Jeehwan Lee}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Definitions}
+
+\paragraph{Signals.} Two ECG sets with annotated beats: MIT-BIH (41 records, the first 64 pages; records 118 and 119 are left to NSTDB) and NSTDB (records 118 and 119 with electrode noise at 24, 18, 12 and 6 dB SNR). Five sets of real background noise with injected targets: NSTDB electrode noise (baseline wander, electrode motion, muscle; 2 channels), scalp EEG (CHB-MIT chb01\_01 and chb02\_01, 6 channels), seismic (IRIS BHZ, 6 stations), environmental audio (ESC-50, 20 clips from 16 source files) and bearing vibration (CWRU normal-baseline files 97--100). Groups, the independent units for selection and statistics, are records, original records, noise types, patients, stations, source files and files.
+
+\paragraph{Injected targets.} 16-sample half-sine pulses, 0.78 per page on average, at least 64 samples apart, peak amplitude five times the median over pages of the filter-output standard deviation; the true position is the pulse start plus 15 samples. The 16-tap front-end is a half-sine (zero-mean half-sine for ECG), i.e., matched to the injected pulse; every detector sees the same filter output. The comparison is therefore one of threshold rules on a common front-end with real background noise and synthetic targets.
+
+\paragraph{Detectors.} All detectors flag $y-b>\tau$ on the filter output $y$, report the arg-max inside each run as the event, and merge events closer than 16 samples (72 samples for ECG). Fixed threshold: mean and standard deviation of the first page. Running mean: exponential baseline (time constant $T_b\in\{32,128,512\}$) and mean absolute deviation ($T_s\in\{512,2048,8192\}$), $\tau=k\cdot$scale. STA/LTA: energy ratio, STA $\in\{8,16,32\}$, lagged LTA $\in\{256,1024,4096\}$. Centred MAD: median and MAD over a centred window $W\in\{512,2048,8192\}$ updated every 128 samples. CA-CFAR and OS-CFAR: reference cells $R\in\{64,256,1024\}$ on both sides, guard $G\in\{16,32\}$. Page median + MAD and sliding PACT are ablations of PACT. Page-reset detectors run the running mean, STA/LTA, centred MAD and CFARs on each page alone (state initialised from the page's first 128 samples, windows folded inside the page). The structure grids (2--9 variants) match the number of PACT variants tried in design. Knob grid $k=1.0$--$6.0$ (step 0.25); ratio 1.1--8.0.
+
+\paragraph{Bytes and budget.} An answer costs 8\,B per event plus the union of 128-sample windows around events (2\,B per sample). $\rho$ is the ratio of an answer's bytes to the bytes of the true events with the same window rule. The byte budget selects, on the selection groups, the configuration with the highest recall among those with mean $\rho\le2$; it is a selection constraint, and realized held-out $\rho$ can exceed it (Table~S10).
+
+\paragraph{Selection and aggregation.} Knob per signal: leave one group out within a signal. Shared knob: leave one signal out; the knob must satisfy the constraint on each of the six other signals. Results are averaged trial, then group, then signal. Matching tolerance $\pm36$ samples ($\pm150$\,ms for ECG).
+
+\section{Deviations from the Pre-Registered Protocol}
+
+Every experiment's data, baselines, knob selection and pass criteria were committed before it ran. Table~\ref{tab:dev} lists every point where the letter differs from those rules.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Deviations from the pre-registered protocol and their effect.}
+\label{tab:dev}
+\begin{tabular}{@{}p{0.27\linewidth}p{0.35\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Pre-registered rule & What the letter does & Effect on reported numbers \\
+\midrule
+Design data disclosed; held-out test on two unseen sets is decisive & PACT's baseline rule was designed on the seven signals; the unseen-data test failed and is reported in the main text & Accuracy results are on design data; unseen data in Tables~S14--S16 \\
+Primary metric: bytes at recall $\ge0.95$ & Both metrics reported; Fig.~3 shows the held-out recall--bytes curve & Running mean needs 16\,\% fewer bytes than PACT (Tables~S2, S7) \\
+Statistic: group-level Wilcoxon on the log byte ratio, Holm & Signal-equal-weight recall difference with cluster bootstrap CI and an equivalence margin of $\pm0.02$; pooled Wilcoxon on recall in Table~S8 & Running mean +0.014 [0.008, 0.020], equivalent within the margin \\
+Cluster-bootstrap 95\,\% CI (2,000 resamples); per-group values for signals with $\le6$ groups & CIs for the main comparison (Table~S8); per-group values in the result files & -- \\
+Non-stationarity metric (step false alarms on a synthetic set) & Dropped after an earlier result showed it did not separate detectors & Not reported \\
+Sensitivity runs (SNR 3--8, pulse length 32, seeds) & Reported in Table~S9 & Running mean better at SNR 3, 4, 6 and seed 2 \\
+MIT-BIH: 44 non-paced records & Earlier draft used 43 (record 114 excluded); now 44 with record 114 on its MLII channel & $k=4$: Se 98.88\,\%, +P 99.44\,\% \\
+MIT-BIH knob fixed in advance ($k=4$) & $k=4$ is the main result; $k=2.5$, chosen on these records, is shown in Table~S17 & -- \\
+Exactness aggregated trial--group--signal & Main text uses this aggregation; pooled values in Table~S13 & Running mean 15.3\,\% (pooled 19.9\,\%) \\
+Event rule (events may span pages) & After the first exactness test (98.8\,\% of pages), events are closed at page ends; accuracy re-measured with this rule & Shared-knob recall unchanged; ECG +P falls 0.4--0.7 points \\
+Energy test of the prototype (three passes) & The pre-registered model priced one read per page and passed; a later analysis priced the three-pass prototype at $-11$\,\% (no radio) and $-3$\,\% (BLE), after which the 4\,KB buffer was added & All buffered-datapath numbers are post hoc and simulated \\
+Overall hypothesis & The exactness claim and the read model were written after the first exactness result; other directions were tried on overlapping data and rejected & Treat the letter as a characterization, not a confirmatory test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Accuracy}
+\input{supp_tables}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{fig_p_acc.pdf}
+\caption{Held-out recall at the byte budget (dot: mean of seven signals; line: range over signals).}
+\end{figure}
+
+\section{Reads, Energy and Hardware}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{fig_p_window.pdf}
+\caption{Flash energy of reading a 16\,KB range for detection versus window size (datasheet model; history read not counted; the one-read design assumes a buffer as large as the window, while the implemented buffer is 4\,KB). A three-pass detector re-reads the array once the window exceeds the page register.}
+\end{figure}
+
+\paragraph{Energy model.} SPI-2KB NAND: array read 3.7\,\textmu J, output 0.95\,nJ/B, program 20.6\,\textmu J per 2\,KB page; a 4\,KB logical page is two physical pages. BLE 14.4\,nJ/bit without protocol overhead. Core energy 156\,pJ per cycle (Cortex-M4-class MCU, whole chip). Accelerator: core share 2,998 active cycles per page (8,601 awake while polling) from full-SoC simulation; own dynamic energy for an ASIC implementation 0.14--0.68\,\textmu J per page (160\,k gate equivalents from a generic Yosys synthesis, 0.1--0.2 activity, 0.5--2\,fJ per toggle, plus 7,718 flip-flops at 5--20\,fJ per clock for 3,122 cycles). Firmware statistics with the FIR offloaded to an MCU filter unit: 12.5--16.9\,\textmu J per page (Cortex-M4 estimate from compiled hot loops). Leakage: 1\,\textmu W left on costs 86.4\,mJ per day, the saving of about 4,400 one-page queries, so the datapath must be power-gated between queries. Re-scanning the archive and storing new per-page state after each filter change costs 780\,\textmu J per query without radio (863\,\textmu J with BLE) at 64 queries per filter change.
+
+\paragraph{Hardware measurements.} Cycle counts: full-SoC Verilator simulation of the RV32IM SoC on 4 synthetic pages, HW events equal to firmware events. The buffered datapath (commit 1cd84ea) uses 8,601 cycles per page, of which the core polls 5,603. The three-pass prototype ran on an Artix-7 board; its 64-page compute cycles (3,040 per page) are the run time minus modelled flash, DMA and UART time, and simulation reproduces its firmware and accelerator cycles within 1\,\%. The flash emulator delivers one 32-bit word per cycle, faster than SPI NAND; cycle counts of a real flash interface would be higher.
+
+\section{Code and Data}
+Scripts for every table and figure, trial lists, seeds, result files, RTL, firmware and testbenches are available from the authors and will be released with the final version.
+
+\end{document}

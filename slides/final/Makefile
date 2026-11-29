@@ -30,6 +30,9 @@ deck: figures
 paper: figures
 	cd "$(PAPER)" && latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex >/dev/null 2>&1 || \
 		(tail -30 "$(PAPER)/paper.log"; exit 1)
+	$(PY) ../../host/exp2/supp_tables.py >/dev/null
+	cd "$(PAPER)" && latexmk -xelatex -interaction=nonstopmode -halt-on-error supplement.tex >/dev/null 2>&1 || \
+		(tail -30 "$(PAPER)/supplement.log"; exit 1)
 
 check:
 	$(PY) check_final.py

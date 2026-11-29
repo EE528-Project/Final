@@ -2,7 +2,7 @@
 
 Each slide: **[HEAD]** read the key message under the title (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 618 (about 4.4 min at 140 wpm; budget 4:40).
+Words on S02–S09: 614 (about 4.4 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Words on S02–S09: 618 (about 4.4 min at 140 wpm; budget 4:40).
 | S05 | 0:30 | 64 | 70 |
 | S05b | 0:30 | 74 | 70 |
 | S06 | 0:30 | 61 | 70 |
-| S07 | 0:30 | 69 | 70 |
+| S07 | 0:30 | 65 | 70 |
 | S08 | 0:40 | 87 | 93 |
 | S09 | 0:20 | 49 | 47 |
 
@@ -31,7 +31,7 @@ Words on S02–S09: 618 (about 4.4 min at 140 wpm; budget 4:40).
 ## S03 · Problem: Answers That Depend on History · 0:40
 
 - **[HEAD]** But a stateful detector needs the pages before the query to answer exactly, and stored state breaks when the filter changes.
-- **[LOOK]** Top row: a running mean or STA/LTA reads page j minus 2 and j minus 1 before page j, three pages. Bottom row: our page-local detector reads page j only. The grey box: reading only page j, the running mean differs from the whole-log answer on 20 percent of pages, STA/LTA on 80.
+- **[LOOK]** Top row: a running mean or STA/LTA reads page j minus 2 and j minus 1 before page j, three pages. Bottom row: our page-local detector reads page j only. The grey box: reading only page j, the running mean differs from the whole-log answer on 15 percent of pages, STA/LTA on 72.
 - **[POINT]** Stored state belongs to the old filter, so after a filter change it is useless.
 - **[NEXT]** click, then "So our idea:"
 
@@ -59,14 +59,14 @@ Words on S02–S09: 618 (about 4.4 min at 140 wpm; budget 4:40).
 ## S06 · Result 1: Exact from Any Page (L = 0) · 0:30
 
 - **[HEAD]** Result one: PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up; a running mean needs 2 pages.
-- **[LOOK]** X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 80 percent, running mean at 20, OS-CFAR stays near 4; PACT is zero. Box: the new firmware closes events at each page end.
+- **[LOOK]** X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: the new firmware closes events at each page end.
 - **[POINT]** Any page, no warm-up, the same answer.
 - **[NEXT]** click, then "Exact, but is it accurate? Result two:"
 
 ## S07 · Result 2: Accuracy on Par with Standard Detectors · 0:30
 
 - **[HEAD]** Exact, but is it accurate? Result two: With the same front-end and bytes, PACT is as accurate as tuned generic detectors.
-- **[LOOK]** Left: rose circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: on ECG, sensitivity matches Pan-Tompkins; beats split at page ends cost some precision.
+- **[LOOK]** Left: rose circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.
 - **[POINT]** On par, not better; exactness is our claim.
 - **[NEXT]** click, then "Which window size? Result three, memory alignment:"
 

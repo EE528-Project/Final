@@ -293,7 +293,7 @@ TALK = {
     "S03": dict(time="0:40", link="But",
                 look="Top row: a running mean or STA/LTA reads page j minus 2 and j minus 1 before page j, three pages. "
                      "Bottom row: our page-local detector reads page j only. The grey box: reading only page j, the running "
-                     "mean differs from the whole-log answer on 20 percent of pages, STA/LTA on 80.",
+                     "mean differs from the whole-log answer on 15 percent of pages, STA/LTA on 72.",
                 point="Stored state belongs to the old filter, so after a filter change it is useless."),
     "S04": dict(time="0:30", link="So our idea:",
                 look="Left, the read model: q pages, plus L for detector state, M for misalignment, H for filter history. Right, a one-page query: running mean three pages, misaligned two, PACT one plus one array read.",
@@ -308,10 +308,10 @@ TALK = {
                  look="Rose: firmware, running mean 72.7, PACT 56.7. Black: accelerator, 0.5. Light blue: BLE for the events, 83. Firmware also holds the only core 7 milliseconds per page, 17 percent of an audio node.",
                  point="Hardware makes exactness nearly free."),
     "S06": dict(time="0:30", link="Result one:",
-                look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 80 percent, running mean at 20, OS-CFAR stays near 4; PACT is zero. Box: the new firmware closes events at each page end.",
+                look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: the new firmware closes events at each page end.",
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but is it accurate? Result two:",
-                look="Left: rose circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: on ECG, sensitivity matches Pan-Tompkins; beats split at page ends cost some precision.",
+                look="Left: rose circles, knob tuned per signal; black squares, one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.",
                 point="On par, not better; exactness is our claim."),
     "S08": dict(say="aligned and read once, energy is flat in window size; misalignment adds a page, and three passes pay only within the page register.", time="0:40", link="Which window size? Result three, memory alignment:",
                 look="X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Black, aligned and read once, stays flat; rose, misaligned, grows; indigo, three passes, jumps past the register.",
@@ -417,7 +417,7 @@ def s02(prs):
 def s03(prs):
     s = frame(prs, "Problem: Answers That Depend on History",
               "A stateful detector needs the pages before the query to answer exactly, and stored state breaks when the filter changes.")
-    note = [("Read only page j: the running mean differs on 19.9 % of pages, STA/LTA on 80.4 %.", {}),
+    note = [("Read only page j: the running mean differs on 15.3 % of pages, STA/LTA on 71.8 %.", {}),
             ("Store the state per page? It belongs to the filter used at recording time.", {"bold": True})]
     rh, h_warm, h_note = 1.0, text_h("warm-up: L = 2 pages", 3.35), box_h(note, CW, pad=0.2)
     y1, yw, y2, yn = stack([rh, h_warm, rh, h_note], gaps=[0.05, 0.3, GAP])
@@ -558,7 +558,7 @@ def s07(prs):
     s = frame(prs, "Result 2: Accuracy on Par with Standard Detectors",
               "With the same front-end and bytes, PACT is as accurate as tuned generic detectors.")
     f, fw = RES / "fig_X2_parity.png", 8.2
-    ecg = ["ECG vs Pan-Tompkins [4]:", "Se 99.70 / 99.37 %, +P 98.67 / 99.70 %"]
+    ecg = ["ECG (44 records, k = 4) vs Pan-Tompkins [4]:", "Se 98.88 / 99.38 %, +P 99.44 / 99.70 %"]
     rows = per_signal_rows()
     xt, trh = 8.6, 0.44
     left_h = pic_h(f, fw) + 0.1 + text_h(ecg, fw)

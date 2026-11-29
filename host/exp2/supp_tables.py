@@ -1,0 +1,87 @@
+"""Supplement tables generated from the result files (no hand transcription), revision round 1 (2026-11-30).
+
+    python host/exp2/supp_tables.py      # -> paper/esl_v3/supp_tables.tex (\\input by supplement.tex, built with xelatex)
+Each table is a markdown table copied from results/*.md (section chosen by heading); internal detector codes are mapped
+to public names.
+"""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RES = ROOT / "results"
+OUT = ROOT / "paper" / "esl_v3" / "supp_tables.tex"
+PUBLIC = [("running mean/dev", "running mean"), ("MAD (centred)", "centred MAD"), ("fixed (query-start cal.)", "fixed threshold"),
+          ("abl: page MAD", "page median + MAD"), ("abl: sliding PACT", "sliding PACT"), ("Noise+inj", "Noise"),
+          ("EEG+inj", "EEG"), ("Seismic+inj", "Seismic"), ("Audio+inj", "Audio"), ("Vib+inj", "Vibration"),
+          ("NSTDB-ECG", "ECG+noise"), ("PACT-1P pooled", "one-pass variant (mean)"), ("PACT-1P median", "one-pass variant (median)"),
+          ("A1'", "events to host threshold"), ("A2'", "events + windows to host PT"), ("B (PT on node)", "Pan-Tompkins on node"),
+          ("C (lossless raw)", "lossless raw"), ("v2.1 event rule", "earlier event rule"), ("paged", "page-scoped events"),
+          ("PT ", "Pan-Tompkins ")]
+
+
+def esc(t):
+    for a, b in PUBLIC:
+        t = t.replace(a, b)
+    t = re.sub(r"\bD[1-6]\(([^)]*)\)", r"(\1)", t)          # structure strings: keep the parameters only
+    t = t.replace("\\", "/").replace("&", "\\&").replace("%", "\\%").replace("_", "\\_").replace("#", "\\#")
+    t = t.replace("**", "")
+    return t
+
+
+def md_table(path, heading, caption, size="\\scriptsize", nth=0):
+    txt = (RES / path).read_text()
+    i = [m.start() for m in re.finditer(re.escape(heading), txt)][nth]
+    seg = txt[i:].split("\n## ")[0]
+    rows = [ln for ln in seg.splitlines() if ln.startswith("|")]
+    head, body = rows[0], [r for r in rows[2:]]
+    cells = lambda r: [esc(c.strip()) for c in r.strip().strip("|").split("|")]
+    h = cells(head)
+    n = len(h)
+    rr = ">{\\raggedright\\arraybackslash}"
+    spec = f"@{{}}{rr}p{{0.22\\linewidth}}" + "".join(f"{rr}p{{{0.76 / (n - 1):.3f}\\linewidth}}" for _ in range(n - 1)) + "@{}"
+    L = ["\\begin{table}[H]", "\\centering", size, f"\\caption{{{esc(caption)}}}", f"\\begin{{tabular}}{{{spec}}}", "\\toprule",
+         " & ".join(h) + " \\\\", "\\midrule"]
+    L += [" & ".join(cells(r)) + " \\\\" for r in body]
+    L += ["\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
+    return "\n".join(L)
+
+
+def main():
+    T = [
+        ("X2_report_paged.md", "## Per-signal knob (LOGO): bytes % of raw at recall >= R",
+         "Bytes at recall >= 0.95 (pre-registered primary metric), knob per signal, held-out bytes % of raw (held-out recall)"),
+        ("X2_report_paged.md", "## Per-signal knob (LOGO): held-out recall at mean rho <= 2",
+         "Held-out recall at the byte budget (rho <= 2 on the selection groups), knob per signal (held-out rho)"),
+        ("X2_report_paged.md", "## Shared knob, byte budget",
+         "Held-out recall with one shared knob (leave one signal out), byte budget (held-out rho)"),
+        ("X2_report_pagereset.md", "## Per-signal knob (LOGO): held-out recall at mean rho <= 2",
+         "Page-reset detectors: held-out recall at the byte budget, knob per signal (held-out rho)"),
+        ("X2_report_pagereset.md", "## Shared knob, byte budget",
+         "Page-reset detectors: held-out recall with one shared knob, byte budget (held-out rho)"),
+        ("X21_reanalysis.md", "## 1.", "Bytes at recall >= 0.95, geometric mean over the seven signals (% of raw)"),
+        ("X21_reanalysis.md", "## 2.", "Signal-equal-weight recall difference (baseline - PACT), knob per signal, budget rho <= 2; "
+                                       "cluster bootstrap over groups, equivalence margin +-0.02"),
+        ("X21_reanalysis.md", "## 3.", "Pre-registered sensitivity runs (earlier event rule): running mean - PACT"),
+        ("X21_reanalysis.md", "## 4.", "Realized held-out rho for the selection constraint rho <= 2"),
+        ("X21_reanalysis.md", "## 5.", "Mean held-out recall at rho <= 2: seven signals vs five non-ECG signals"),
+        ("X21_reanalysis.md", "## 7.", "Page-reset detectors against PACT (same trials and protocol)"),
+        ("X21_reanalysis.md", "## 6.", "Pages that differ from the whole-log answer (%), pooled vs trial-group-signal mean"),
+        ("X1b_report.md", "## operating point (ii)", "Unseen data, operating point chosen on the design signals: byte budget"),
+        ("X1b_report.md", "## operating point (i)", "Unseen data, operating point chosen on the design signals: recall >= 0.95"),
+        ("X1b_diagnostic.md", "Operating point (ii)", "SVDB recall per beat-density tertile (post hoc diagnostic)"),
+        ("X5_report_paged44.md", "# X5", "MIT-BIH, 44 records, scored from minute 5, +-150 ms, gross statistics"),
+        ("X5_report_paged44.md", "## Record-averaged", "MIT-BIH, record-averaged statistics and worst records"),
+        ("X15c_v3.md", "# X15c", "Energy per exact query (uJ): page-local datapath vs running mean with L warm-up pages"),
+        ("X15d_posthoc.md", "## 1.", "Energy per exact one-page query (uJ, no radio): firmware vs accelerator"),
+        ("X15d_posthoc.md", "## 3.", "Share saved by an exact one-page query (BLE) with a fixed per-query cost"),
+    ]
+    parts = []
+    for path, head, cap in T:
+        parts.append(md_table(path, head, cap))
+    OUT.write_text("% generated by host/exp2/supp_tables.py from results/*.md; do not edit\n" + "\n".join(parts))
+    print(f"{OUT}: {len(parts)} tables")
+
+
+if __name__ == "__main__":
+    main()

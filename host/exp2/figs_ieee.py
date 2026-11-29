@@ -26,26 +26,28 @@ RES = ROOT / "results"
 # ---------------------------------------------------------------- data
 
 def x6b():
-    d = pd.read_csv(RES / "X6b_consistency.csv")
-    d = d[d.fir_hist == 1]
-    g = d.groupby(["det", "w"])[["agree", "pages"]].sum()
-    g["pct"] = 100 * (g.pages - g.agree) / g.pages
-    return g
+    """Pages differing from the whole-log answer (%), pre-registered aggregation trial -> group -> signal mean."""
+    d = pd.read_csv(RES / "X6b_consistency.csv", dtype={"group": str})
+    d = d[d.fir_hist == 1].copy()
+    d["m"] = 100 * (d.pages - d.agree) / d.pages
+    g = d.groupby(["det", "w", "signal", "group"]).m.mean().groupby(["det", "w", "signal"]).mean().groupby(["det", "w"]).mean()
+    return g.rename("pct").to_frame()
 
 
 X2_NAMES = {"fixed (query-start cal.)": "Fixed threshold", "running mean/dev": "Running mean", "STA/LTA": "STA/LTA",
             "MAD (centred)": "Sliding MAD", "CA-CFAR": "CA-CFAR", "OS-CFAR": "OS-CFAR", "PACT": "PACT"}
+RESET_NAMES = {"page-reset running mean": "Page-reset running mean", "page-reset CA-CFAR": "Page-reset CA-CFAR"}
 
 
-def x2(head):
-    txt = (RES / "X2_report_paged.md").read_text()      # page-scoped events (presented detector)
+def x2(head, report="X2_report_paged.md", names=X2_NAMES):
+    txt = (RES / report).read_text()                     # page-scoped events (presented detector)
     seg = txt[txt.index(head):].split("\n## ")[0]
     out = {}
     for line in seg.splitlines():
         c = [x.strip() for x in line.strip("|").split("|")]
-        if line.startswith("| ") and c[0] in X2_NAMES:
+        if line.startswith("| ") and c[0] in names:
             v = [float(t.split()[0]) for t in c[1:]]
-            out[X2_NAMES[c[0]]] = (v[-1], min(v[:-1]), max(v[:-1]))
+            out[names[c[0]]] = (v[-1], min(v[:-1]), max(v[:-1]))
     return out
 
 
@@ -75,7 +77,7 @@ def plot_exact(ax, with_mad):
     g = x6b()
     sers = [("P", "PACT"), ("D2", "Running mean"), ("D3", "STA/LTA"), ("D6", "OS-CFAR")]
     if with_mad:
-        sers.append(("A1", "Page median + MAD"))
+        sers += [("A2", "Sliding PACT")]
     for k, (det, name) in enumerate(sers):
         S.series(ax, [0, 1, 2], g.loc[det].pct.reindex([0, 1, 2]).values, k, name)
     ax.set_xticks([0, 1, 2])
@@ -86,9 +88,12 @@ def plot_exact(ax, with_mad):
     ax.set_ylabel("Pages differing from the\nwhole-log answer (%)")
 
 
-def plot_acc(ax):
+def plot_acc(ax, with_reset=False):
     tuned, shared = x2(TUNED), x2(SHARED)
-    order = sorted(X2_NAMES.values(), key=lambda n: shared[n][0])
+    if with_reset:                                       # X18 page-reset baselines (same trials and protocol)
+        tuned.update(x2(TUNED, "X2_report_pagereset.md", RESET_NAMES))
+        shared.update(x2(SHARED, "X2_report_pagereset.md", RESET_NAMES))
+    order = sorted(tuned, key=lambda n: shared[n][0])
     for i, n in enumerate(order):
         for dy, t, c, mk, lab in ((0.18, tuned, S.RED, "o", "Knob tuned per signal"),
                                   (-0.18, shared, S.BLACK, "s", "One shared knob")):
@@ -130,6 +135,66 @@ def plot_window(ax, title, chipkey, reg, show_xlabel=True, register_label="legen
 
 
 # ---------------------------------------------------------------- paper
+
+def plot_pareto(ax):
+    """Held-out recall vs held-out bytes (X22): stateful detectors solid, page-local ones dashed, PACT black."""
+    d = pd.read_csv(RES / "X22_pareto.csv")
+    d = d[d.budget >= 1.0]
+    sers = [("P", "PACT (page-local)", 0, "-"), ("D2", "Running mean", 1, "-"), ("D4", "Centred MAD", 2, "-"),
+            ("R2", "Page-reset running mean", 3, "--"), ("R5", "Page-reset CA-CFAR", 4, "--")]
+    for det, name, k, ls in sers:
+        o = d[d.det == det].sort_values("budget")
+        S.series(ax, o.pct, o.recall, k, name)[0].set_linestyle(ls)
+    ax.set_xscale("log")
+    ax.set_xticks([10, 15, 20, 30])
+    ax.set_xticklabels(["10", "15", "20", "30"])
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_xlim(9, 36)
+    ax.set_ylim(0.76, 1.0)
+    ax.set_xlabel("Held-out bytes (% of raw, geometric mean)")
+    ax.set_ylabel("Held-out recall")
+
+
+def energy_vs_q():
+    """Energy per queried page (uJ, no radio) for an exact query: {firmware, accelerator} x {page-local, stateful L = 2}.
+    Flash: X15 datasheet model (PL1 = page-local with the history read, D2w = running mean + 2 warm-up pages).
+    Compute per page: accelerator core share 2,998 cycles (T2); firmware Cortex-M4 compiled C (T3: PACT 209-268 k,
+    running mean 156-199 k cycles) x 156 pJ."""
+    e = pd.read_csv(RES / "X15_energy.csv")
+    e = e[(e.N == 4096) & (e.Q == 64) & (e.radio == "local")]
+    f = e.pivot(index="q", columns="method", values="flash_uJ")
+    qs = [1, 4, 16, 64]
+    ec = 156e-6
+    acc = 2998 * ec
+    fwp, fwr = (209e3 * ec, 268e3 * ec), (156e3 * ec, 199e3 * ec)
+    mid = lambda r: sum(r) / 2
+    out = {}
+    out["fw_rm"] = [((f.D2w[q] + (q + 2) * mid(fwr)) / q, (f.D2w[q] + (q + 2) * fwr[0]) / q, (f.D2w[q] + (q + 2) * fwr[1]) / q) for q in qs]
+    out["fw_pl"] = [((f.PL1[q] + q * mid(fwp)) / q, (f.PL1[q] + q * fwp[0]) / q, (f.PL1[q] + q * fwp[1]) / q) for q in qs]
+    out["hw_rm"] = [((f.D2w[q] + (q + 2) * acc) / q,) * 3 for q in qs]
+    out["hw_pl"] = [((f.PL1[q] + q * acc) / q,) * 3 for q in qs]
+    return qs, out
+
+
+def plot_energy(ax):
+    qs, out = energy_vs_q()
+    sers = [("hw_pl", "Accelerator, page-local", 0, "-"), ("fw_rm", "Firmware, stateful ($L=2$)", 1, "-"),
+            ("fw_pl", "Firmware, page-local", 2, "-"), ("hw_rm", "Accelerator, stateful ($L=2$)", 3, "--")]
+    for key, name, k, ls in sers:
+        v = out[key]
+        ln = S.series(ax, qs, [m for m, _, _ in v], k, name)[0]
+        ln.set_linestyle(ls)
+        if key.startswith("fw"):
+            ax.errorbar(qs, [m for m, _, _ in v], yerr=[[m - lo for m, lo, _ in v], [hi - m for m, _, hi in v]],
+                        fmt="none", ecolor=ln.get_color(), elinewidth=0.6, capsize=1.5, zorder=2)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(qs)
+    ax.set_xticklabels([str(q) for q in qs])
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_ylim(0, 135)
+    ax.set_xlabel("Query length $q$ (pages)")
+    ax.set_ylabel("Energy per queried page (\u00b5J)")
+
 
 def paper():
     S.setup("paper")
@@ -184,10 +249,20 @@ def paper():
     S.place_legend(ax)
     S.save(fig, RES / "fig_p_exact.pdf")
 
-    fig, ax = S.figure(3.5, 2.3)
-    plot_acc(ax)
+    fig, ax = S.figure(3.5, 2.55)
+    plot_acc(ax, with_reset=True)
     S.place_legend(ax)
-    S.save(fig, RES / "fig_p_acc.pdf")
+    S.save(fig, RES / "fig_p_acc.pdf")                    # supplement
+
+    fig, ax = S.figure(3.5, 2.25)
+    plot_pareto(ax)
+    S.place_legend(ax)
+    S.save(fig, RES / "fig_p_pareto.pdf")
+
+    fig, ax = S.figure(3.5, 2.1)
+    plot_energy(ax)
+    S.place_legend(ax)
+    S.save(fig, RES / "fig_p_energy.pdf")
 
     fig, axes = S.figure(3.5, 3.4, nrows=2, sharex=True)
     for i, (ax, (t, k, reg)) in enumerate(zip(axes, CHIPS)):

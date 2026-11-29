@@ -64,11 +64,12 @@ def runs(prs):
 
 
 def expected_numbers():
-    d = pd.read_csv(RES / "X6b_consistency.csv")
-    d = d[d.fir_hist == 1]
-    g = d.groupby(["det", "w"])[["agree", "pages"]].sum()
-    miss = lambda det, w: 100 * (g.loc[(det, w)].pages - g.loc[(det, w)].agree) / g.loc[(det, w)].pages
-    pages = int(g.loc[("P", 0)].pages)
+    d = pd.read_csv(RES / "X6b_consistency.csv", dtype={"group": str})
+    d = d[d.fir_hist == 1].copy()
+    pages = int(d[(d.det == "P") & (d.w == 0)].pages.sum())
+    d["m"] = 100 * (d.pages - d.agree) / d.pages                  # pre-registered aggregation: trial -> group -> signal
+    gm = d.groupby(["det", "w", "signal", "group"]).m.mean().groupby(["det", "w", "signal"]).mean().groupby(["det", "w"]).mean()
+    miss = lambda det, w: gm.loc[(det, w)]
     e = pd.read_csv(RES / "X15_energy.csv")
     e = e[(e.N == 4096) & (e.Q == 64)]
     f = e[(e.q == 1) & (e.radio == "local")].set_index("method").flash_uJ
@@ -77,9 +78,9 @@ def expected_numbers():
     x2 = (RES / "X2_report_paged.md").read_text()          # page-scoped events (X17); shared-knob values unchanged
     pact_shared = re.search(r"Shared knob, byte budget.*?\| PACT \|.*?\| ([0-9.]+) \|\n", x2, re.S).group(1)
     run_shared = re.search(r"Shared knob, byte budget.*?\| running mean/dev \|.*?\| ([0-9.]+) \|\n", x2, re.S).group(1)
-    x5 = (RES / "X5_report_paged.md").read_text()          # presented detector: page-scoped events (X17)
+    x5 = (RES / "X5_report_paged44.md").read_text()        # 44 records, page-scoped events, pre-set k = 4
     pt = re.search(r"\| B \(PT on node\) \| - \| ([0-9.]+) \| ([0-9.]+) \|", x5).groups()
-    pk = re.search(r"\| PACT only \| 2.5 \| ([0-9.]+) \| ([0-9.]+) \|", x5).groups()
+    pk = re.search(r"\| PACT only \| 4.0 \| ([0-9.]+) \| ([0-9.]+) \|", x5).groups()
     ab = pd.read_csv(RES / "X14_ablate.csv")
     ab = ab[(ab.station == "TEH") & (ab.budget == 30)].set_index("method").rec
     sbp = max(ab[m] for m in ab.index if m.startswith("Sbp"))
