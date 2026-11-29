@@ -25,10 +25,13 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 
 BLACK, DARK, MID, LIGHT, PALE = "#000000", "#404040", "#7f7f7f", "#a6a6a6", "#d9d9d9"
-RED, BLUE, MAGENTA, OLIVE, NAVY = "#ff0000", "#0000ff", "#ff00ff", "#808000", "#000080"   # Origin classic order
+# Paul Tol "muted" palette (user: Origin's pure red / blue too strong). Checked with the dataviz validator: adjacent
+# pairs keep CVD separation >= 9.5 dE (protan / deutan / tritan); black stays the neutral colour for this work.
+ROSE, INDIGO, GREEN, PURPLE, CYAN, SAND, TEAL = "#cc6677", "#332288", "#117733", "#aa4499", "#88ccee", "#ddcc77", "#44aa99"
+RED, BLUE, MAGENTA, OLIVE, NAVY = ROSE, INDIGO, PURPLE, GREEN, INDIGO      # names used by figure code
 # (colour, line style, marker, filled) for series 0 = this work, then baselines
-SERIES = [(BLACK, "-", "s", True), (RED, "-", "o", True), (BLUE, "-", "^", True), (MAGENTA, "-", "v", True),
-          (OLIVE, "-", "D", True)]
+SERIES = [(BLACK, "-", "s", True), (ROSE, "-", "o", True), (INDIGO, "-", "^", True), (GREEN, "-", "v", True),
+          (PURPLE, "-", "D", True)]
 HATCH = ["", "////", "....", "xxxx", "\\\\\\\\"]
 # Visio-style diagram constants
 VISIO_LINE, VISIO_PROC, VISIO_STORE, VISIO_EMPH = "#404040", "#dae8fc", "#f2f2f2", "#1f3081"

@@ -226,8 +226,8 @@ def slides():
     hw = num(r"PACT on the accelerator .*? \| [\d,]+ \| [\d,]+ \| ([\d,]+)")
     e2 = pd.read_csv(RES / "X2_energy.csv")
     radio = e2[(e2.Q == 1) & (e2.method == "PACT HW")].radio_uJ.mean()
-    rows = [("Running mean, firmware", rm * 156e-6, S.RED, ""), ("PACT, firmware", fw * 156e-6, S.RED, ""),
-            ("PACT, accelerator", hw * 156e-6, S.BLACK, ""), ("BLE: one page's events", radio, S.BLUE, "")]
+    rows = [("Running mean, firmware", rm * 156e-6, S.ROSE, ""), ("PACT, firmware", fw * 156e-6, S.ROSE, ""),
+            ("PACT, accelerator", hw * 156e-6, S.BLACK, ""), ("BLE: one page's events", radio, S.CYAN, "")]
     fig, ax = S.figure(8.6, 4.4)
     for i, (n, v, fc, h) in enumerate(rows):
         ax.barh(i, v, height=0.55, color=fc, edgecolor=S.BLACK, hatch=h, zorder=3)
@@ -248,7 +248,7 @@ def slides():
             ("PL0", "Self-\ncontained")]
     x = d[(d.q == 1) & (d.radio == "local")].set_index("method").flash_uJ
     for i, (m, _) in enumerate(bars):
-        a.bar(i, x[m], width=0.6, color={"D2w": S.RED, "PLm": S.BLUE, "PL1": S.BLACK, "PL0": S.OLIVE}[m],
+        a.bar(i, x[m], width=0.6, color={"D2w": S.ROSE, "PLm": S.CYAN, "PL1": S.BLACK, "PL0": S.SAND}[m],
               edgecolor=S.BLACK, zorder=3)
         a.text(i, x[m] + 1.0, f"{x[m]:.1f}", ha="center", va="bottom")
     a.set_xticks(range(len(bars)))
