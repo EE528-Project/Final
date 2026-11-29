@@ -52,6 +52,13 @@ void hw_begin(hw_ctx_t *c, int mode, uint16_t K, int32_t tau)
     ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_RESET;
 }
 
+#ifdef ISP_HW_PROFILE                  /* bench builds only: cycles the core spends polling */
+uint32_t hw_wait_cycles;
+#define PROF_ADD(t0) (hw_wait_cycles += CNT_READ() - (t0))
+#else
+#define PROF_ADD(t0) ((void)(t0))
+#endif
+
 static int wait_dma_idle(void)
 {
     uint32_t t0 = CNT_READ();
@@ -59,6 +66,7 @@ static int wait_dma_idle(void)
         if (CNT_READ() - t0 > ISP_HW_TIMEOUT_CYCLES)
             return -1;
     }
+    PROF_ADD(t0);
     return 0;
 }
 
@@ -69,6 +77,7 @@ static int wait_accel_done(void)
         if (CNT_READ() - t0 > ISP_HW_TIMEOUT_CYCLES)
             return -1;
     }
+    PROF_ADD(t0);
     return 0;
 }
 
