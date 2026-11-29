@@ -2,18 +2,19 @@
 
 Each slide: **[HEAD]** read the navy key message (after the link words) · **[LOOK]** walk the figure by its labels · **[POINT]** the one sentence to remember · **[NEXT]** click first; the next HEAD starts with its link words, so only those are memorised.
 
-Words on S02–S09: 622 (about 4.4 min at 140 wpm; budget 4:40).
+Words on S02–S09: 610 (about 4.4 min at 140 wpm; budget 4:40).
 
 | slide | time | words | budget (140 wpm) |
 |---|---|---|---|
-| S02 | 0:30 | 74 | 70 |
+| S02 | 0:30 | 58 | 70 |
 | S03 | 0:40 | 89 | 93 |
-| S04 | 0:30 | 75 | 70 |
-| S05 | 0:40 | 85 | 93 |
-| S06 | 0:30 | 74 | 70 |
-| S07 | 0:30 | 64 | 70 |
-| S08 | 0:40 | 96 | 93 |
-| S09 | 0:30 | 65 | 70 |
+| S04 | 0:30 | 67 | 70 |
+| S05 | 0:30 | 64 | 70 |
+| S05b | 0:30 | 73 | 70 |
+| S06 | 0:30 | 61 | 70 |
+| S07 | 0:30 | 62 | 70 |
+| S08 | 0:40 | 87 | 93 |
+| S09 | 0:20 | 49 | 47 |
 
 ## S01 · Title · 0:00
 
@@ -23,7 +24,7 @@ Words on S02–S09: 622 (about 4.4 min at 140 wpm; budget 4:40).
 ## S02 · Setting: The Archive Stays on the Node · 0:30
 
 - **[HEAD]** Our setting: A battery sensor node keeps raw data in flash; the host later asks for the events in a time range.
-- **[LOOK]** Inside the node, left to right: the sensor writes raw samples into NAND flash, and a read-path detector sits between flash and radio. On the right, the host asks 'events in a to b?' and gets back only an event list.
+- **[LOOK]** Inside the node: sensor, NAND flash, a read-path detector, radio. The host asks 'events in a to b?' and gets back only an event list.
 - **[POINT]** Raw data stays on the node; only events cross the radio.
 - **[NEXT]** click, then "But"
 
@@ -37,48 +38,55 @@ Words on S02–S09: 622 (about 4.4 min at 140 wpm; budget 4:40).
 ## S04 · Idea: Page-Local Detection · 0:30
 
 - **[HEAD]** So our idea: Make each page's output depend on that page alone, align the window to the flash page: a q-page query reads q pages.
-- **[LOOK]** Left, the read model: q query pages, plus L for detector state, M for misalignment, H for filter history. Right, a one-page query: running mean three pages, misaligned two, our hardware one page plus one array read, a self-contained page exactly one.
+- **[LOOK]** Left, the read model: q pages, plus L for detector state, M for misalignment, H for filter history. Right, a one-page query: running mean three pages, misaligned two, PACT one plus one array read.
 - **[POINT]** Page-locality makes L zero; alignment makes M zero.
 - **[NEXT]** click, then "Now, how PACT works."
 
-## S05 · How PACT Works and Its Hardware · 0:40
+## S05 · How PACT Works and Its Hardware · 0:30
 
-- **[HEAD]** Now, how PACT works. Per page: block sums, the baseline with the smallest residual, then tau equals k times sigma-hat; 2.4 thousand LUTs, no BRAM, bit-exact on the board.
-- **[LOOK]** Left, three passes over one page: 16 block sums; five baseline candidates, the smallest residual wins; events above tau. Right, the SoC: RISC-V core, DMA, flash emulator and the PACT detector on AHB-Lite. The table: over 600 bit-exact board runs, 119 times less core work than firmware.
+- **[HEAD]** Now, how PACT works. Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; one flash read into a 4-kilobyte buffer, bit-exact in simulation.
+- **[LOOK]** Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, and the earlier version ran bit-exact 600 times on the board.
 - **[POINT]** Nothing is carried from one page to the next.
+- **[NEXT]** click, then "Why hardware, not firmware?"
+
+## S05b · Why Hardware, Not Firmware? · 0:30
+
+- **[HEAD]** Why hardware, not firmware? In firmware the 16-tap front-end alone costs 57 to 73 microjoules per page, as much as sending the page's events by BLE; the accelerator cuts the core's share to half a microjoule.
+- **[LOOK]** Grey: firmware, running mean 72.7, PACT 56.7. Blue: accelerator, 0.5. Yellow: BLE for the events, 83. Firmware also holds the only core 7 milliseconds per page, 17 percent of an audio node.
+- **[POINT]** Hardware makes exactness nearly free.
 - **[NEXT]** click, then "Result one:"
 
 ## S06 · Result 1: Exact from Any Page (L = 0) · 0:30
 
 - **[HEAD]** Result one: PACT matches the whole-log answer on 13,318 of 13,318 pages with no warm-up; a running mean needs 2 pages.
-- **[LOOK]** X-axis: warm-up pages read before the query; y-axis: pages that differ. STA/LTA starts at 80 percent, the running mean at 20, OS-CFAR stays near 4. PACT is zero everywhere. The box: our new firmware closes events at each page end, verified in RTL and SoC simulation.
+- **[LOOK]** X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 80 percent, running mean at 20, OS-CFAR stays near 4; PACT is zero. Box: the new firmware closes events at each page end.
 - **[POINT]** Any page, no warm-up, the same answer.
 - **[NEXT]** click, then "Exact, but is it accurate? Result two:"
 
 ## S07 · Result 2: Accuracy on Par with Standard Detectors · 0:30
 
 - **[HEAD]** Exact, but is it accurate? Result two: With the same front-end and bytes, PACT is as accurate as tuned generic detectors; on ECG it matches Pan-Tompkins.
-- **[LOOK]** Two bars per detector: light, knob tuned per signal; dark, one knob shared by seven signals. Shared knob: PACT 0.874, running mean 0.873. Right, ECG: sensitivity 99.69 versus 99.37 percent.
+- **[LOOK]** Left: light bars tuned per signal, dark one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: ECG matches Pan-Tompkins.
 - **[POINT]** On par, not better; exactness is our claim.
-- **[NEXT]** click, then "And what does exactness save? Result three:"
+- **[NEXT]** click, then "Which window size? Result three, memory alignment:"
 
 ## S08 · Result 3: Memory Alignment · 0:40
 
-- **[HEAD]** And what does exactness save? Result three: reading each page once, an exact one-page query reads 15 microjoules of flash instead of 34: 56 percent node saving without radio, 17 percent with BLE.
-- **[LOOK]** Left bars: running mean 33.9, misaligned 22.6, page-local with one read 15.0, self-contained page 11.3. Right: saving versus query length, blue without radio, orange with BLE; both drop below 5 percent by 16 and 4 pages. Our three-pass design re-reads a 2-kilobyte page register, so it needs a 4-kilobyte buffer.
-- **[POINT]** Alignment pays for short queries, and only if each page is read once.
+- **[HEAD]** Which window size? Result three, memory alignment: aligned and read once, energy is flat in window size; misalignment adds a page, and three passes pay only within the page register.
+- **[LOOK]** X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Blue, aligned and read once, stays flat; orange, misaligned, grows; grey, three passes, jumps past the register.
+- **[POINT]** Align to the page and read it once; a one-page query then saves 56 percent without radio, 17 with BLE.
 - **[NEXT]** click, then "Finally, the limits:"
 
-## S09 · Limits: What PACT Does Not Buy · 0:30
+## S09 · Limits: What PACT Does Not Buy · 0:20
 
 - **[HEAD]** Finally, the limits: PACT's unique property is exactness, not efficiency.
-- **[LOOK]** Four claims we tested, top to bottom. Fewer bytes: no, on par. Three passes save energy: no, a buffer is cheaper. Seismic template re-search: no, a band-passed STA/LTA wins, 0.77 to 0.52. Energy gain unique to PACT: no, any first stage saves two to nine times.
-- **[POINT]** Every rule was fixed before we saw the results.
+- **[LOOK]** Fewer bytes: no, on par. Savings for long queries: none beyond 4 to 16 pages. Seismic re-search: no, a band-passed STA/LTA wins. Two design changes came after results, and we say so.
+- **[POINT]** Exactness is the claim; efficiency is conditional.
 - **[NEXT]** click
 
 ## S10 · Summary · Q&A
 
-- **[HEAD]** To sum up: exact answers from any page, accuracy on par, and alignment that pays for short queries.
+- **[HEAD]** To sum up: exact answers from any page, accuracy on par, nearly free in hardware, and alignment that pays for short queries.
 - **[POINT]** Thank you; we are happy to take questions.
 
 ## B0 (backup)
@@ -108,6 +116,10 @@ Energy backup.
 ## B6 (backup)
 
 Board backup.
+
+## B7 (backup)
+
+Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % / 8 %, X15c).
 
 ## R (backup)
 

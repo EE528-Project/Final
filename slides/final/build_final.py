@@ -163,6 +163,7 @@ def frame(prs, n, title, msg=None):
     text(s, 0.23, 0.06, 12.87, 0.71, title, size=36, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     rule(s, 0.885)
     rule(s, 6.91)
+    n = len(prs.slides._sldIdLst)                       # page number = position (n argument ignored)
     text(s, 0.13, 6.93, 2.0, 0.5, f"<{n}>", size=24, color=GRAY)
     if msg:
         text(s, 0.13, 1.0, 13.0, 0.75, msg, size=20, bold=True, color=NAVY)
@@ -179,9 +180,7 @@ TALK = {
     "S01": dict(time="0:00", head="Hello, we are Team 16. Our project is page-local event detection on the flash read path, "
                                   "and the one thing to remember is: exact answers from any page."),
     "S02": dict(time="0:30", link="Our setting:",
-                look="Inside the node, left to right: the sensor writes raw samples into NAND flash, and a read-path detector "
-                     "sits between flash and radio. On the right, the host asks 'events in a to b?' and gets back only an "
-                     "event list.",
+                look="Inside the node: sensor, NAND flash, a read-path detector, radio. The host asks 'events in a to b?' and gets back only an event list.",
                 point="Raw data stays on the node; only events cross the radio."),
     "S03": dict(time="0:40", link="But",
                 look="Top row: a running mean or STA/LTA reads page j minus 2 and j minus 1 before page j, three pages. "
@@ -189,42 +188,35 @@ TALK = {
                      "mean differs from the whole-log answer on 20 percent of pages, STA/LTA on 80.",
                 point="Stored state belongs to the old filter, so after a filter change it is useless."),
     "S04": dict(time="0:30", link="So our idea:",
-                look="Left, the read model: q query pages, plus L for detector state, M for misalignment, H for filter "
-                     "history. Right, a one-page query: running mean three pages, misaligned two, our hardware one page plus "
-                     "one array read, a self-contained page exactly one.",
+                look="Left, the read model: q pages, plus L for detector state, M for misalignment, H for filter history. Right, a one-page query: running mean three pages, misaligned two, PACT one plus one array read.",
                 point="Page-locality makes L zero; alignment makes M zero."),
-    "S05": dict(time="0:40", link="Now, how PACT works.",
-                say="Per page: block sums, the baseline with the smallest residual, then tau equals k times sigma-hat; "
-                    "2.4 thousand LUTs, no BRAM, bit-exact on the board.",
-                look="Left, three passes over one page: 16 block sums; five baseline candidates, the smallest residual wins; "
-                     "events above tau. Right, the SoC: RISC-V core, DMA, flash emulator and the PACT detector on AHB-Lite. "
-                     "The table: over 600 bit-exact board runs, 119 times less core work than firmware.",
+    "S05": dict(time="0:30", link="Now, how PACT works.",
+                say="Per page: block sums, the best of five baselines, then tau equals k times sigma-hat; one flash read into a 4-kilobyte buffer, bit-exact in simulation.",
+                look="Left, three passes over the buffered page. Right, the SoC; the buffer adds one BRAM, and the earlier version ran bit-exact 600 times on the board.",
                 point="Nothing is carried from one page to the next."),
+    "S05b": dict(time="0:30", link="Why hardware, not firmware?",
+                 say="In firmware the 16-tap front-end alone costs 57 to 73 microjoules per page, as much as sending the "
+                     "page's events by BLE; the accelerator cuts the core's share to half a microjoule.",
+                 look="Grey: firmware, running mean 72.7, PACT 56.7. Blue: accelerator, 0.5. Yellow: BLE for the events, 83. Firmware also holds the only core 7 milliseconds per page, 17 percent of an audio node.",
+                 point="Hardware makes exactness nearly free."),
     "S06": dict(time="0:30", link="Result one:",
-                look="X-axis: warm-up pages read before the query; y-axis: pages that differ. STA/LTA starts at 80 percent, "
-                     "the running mean at 20, OS-CFAR stays near 4. PACT is zero everywhere. The box: our new firmware "
-                     "closes events at each page end, verified in RTL and SoC simulation.",
+                look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 80 percent, running mean at 20, OS-CFAR stays near 4; PACT is zero. Box: the new firmware closes events at each page end.",
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but is it accurate? Result two:",
-                look="Two bars per detector: light, knob tuned per signal; dark, one knob shared by seven signals. Shared "
-                     "knob: PACT 0.874, running mean 0.873. Right, ECG: sensitivity 99.69 versus 99.37 percent.",
+                look="Left: light bars tuned per signal, dark one shared knob. Right: per signal, PACT against the best other; best on average, 0.874 versus 0.873. Bottom: ECG matches Pan-Tompkins.",
                 point="On par, not better; exactness is our claim."),
-    "S08": dict(time="0:40", link="And what does exactness save? Result three:",
-                say="reading each page once, an exact one-page query reads 15 microjoules of flash instead of 34: 56 percent "
-                    "node saving without radio, 17 percent with BLE.",
-                look="Left bars: running mean 33.9, misaligned 22.6, page-local with one read 15.0, self-contained page 11.3. "
-                     "Right: saving versus query length, blue without radio, orange with BLE; both drop below 5 percent by 16 "
-                     "and 4 pages. Our three-pass design re-reads a 2-kilobyte page register, so it needs a 4-kilobyte buffer.",
-                point="Alignment pays for short queries, and only if each page is read once."),
-    "S09": dict(time="0:30", link="Finally, the limits:",
-                look="Four claims we tested, top to bottom. Fewer bytes: no, on par. Three passes save energy: no, a buffer "
-                     "is cheaper. Seismic template re-search: no, a band-passed STA/LTA wins, 0.77 to 0.52. Energy gain unique "
-                     "to PACT: no, any first stage saves two to nine times.",
-                point="Every rule was fixed before we saw the results."),
-    "S10": dict(time="Q&A", head="To sum up: exact answers from any page, accuracy on par, and alignment that pays for short "
-                                 "queries.", point="Thank you; we are happy to take questions."),
+    "S08": dict(say="aligned and read once, energy is flat in window size; misalignment adds a page, and three passes pay only within the page register.", time="0:40", link="Which window size? Result three, memory alignment:",
+                look="X-axis: window, 1 to 16 kilobytes; y-axis: flash energy of an exact 16-kilobyte query, for 2- and 4-kilobyte page registers. Blue, aligned and read once, stays flat; orange, misaligned, grows; grey, three passes, jumps past the register.",
+                point="Align to the page and read it once; a one-page query then saves 56 percent without radio, 17 with "
+                      "BLE."),
+    "S09": dict(time="0:20", link="Finally, the limits:",
+                look="Fewer bytes: no, on par. Savings for long queries: none beyond 4 to 16 pages. Seismic re-search: no, "
+                     "a band-passed STA/LTA wins. Two design changes came after results, and we say so.",
+                point="Exactness is the claim; efficiency is conditional."),
+    "S10": dict(time="Q&A", head="To sum up: exact answers from any page, accuracy on par, nearly free in hardware, and "
+                                 "alignment that pays for short queries.", point="Thank you; we are happy to take questions."),
 }
-ORDER = ["S01", "S02", "S03", "S04", "S05", "S06", "S07", "S08", "S09", "S10"]
+ORDER = ["S01", "S02", "S03", "S04", "S05", "S05b", "S06", "S07", "S08", "S09", "S10"]
 
 
 def _head(key):
@@ -293,8 +285,9 @@ def s02(prs):
     text(s, 8.15, 2.25, 1.85, 0.95, ["events in", "[a, b)?"], size=20, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
     arrow(s, 8.15, 4.15, 10.0, 4.15, color=BLUE)
     text(s, 8.2, 4.25, 1.9, 0.6, "event list", size=20, bold=True, color=BLUE, align=PP_ALIGN.CENTER)
-    text(s, 0.5, 5.6, 12.3, 1.2, ["System model of archival sensor storage (TSAR [1], StonesDB [2]);",
-                                 "a volcano network fetched 60 s windows after the fact (Volcano [3])."], size=20)
+    text(s, 0.5, 5.6, 12.4, 1.2, ["Scene: an ECG patch records for days; later a clinician asks for the beats around a symptom.",
+                                 "Model: archival sensor storage [1, 2]; a volcano network fetched 60 s windows after the fact [3]."],
+         size=20)
     script(s, "S02")
 
 
@@ -334,7 +327,7 @@ def s04(prs):
     rows = [["Design (q = 1)", "L", "M", "H", "Reads"],
             ["Running mean, warm-up", "2", "0", "0", "3 pages"],
             ["Page-local, misaligned", "0", "1", "0", "2 pages"],
-            ["Page-local, aligned, 1 read", "0", "0", "1", "1 page + tR"],
+            ["PACT v3 (aligned, 1 read)", "0", "0", "1", "1 page + tR"],
             ["+ self-contained page", "0", "0", "0", "1 page"]]
     table(s, rows, 5.6, 1.95, 7.5, col_w=[3.55, 0.55, 0.55, 0.55, 2.3], size=20, row_h=0.6, bold_rows=(3,))
     text(s, 0.4, 5.25, 12.6, 1.5, ["Self-contained page: store the last 15 raw samples of the previous page with each page "
@@ -344,7 +337,7 @@ def s04(prs):
 
 def s05(prs):
     s = frame(prs, 5, "How PACT Works and Its Hardware",
-              "Per page: block sums, the baseline with the smallest residual, then τ = k·σ̂ — 2.4 k LUT, no BRAM, bit-exact on the board.")
+              "Per page: block sums, the baseline with the smallest residual, then τ = k·σ̂; the page is read once into a 4 KB buffer, bit-exact in RTL / SoC simulation.")
     steps = [("Pass 1", "16 block sums of filter output y"),
              ("Pass 2", "5 baseline candidates; smallest residual wins → L, σ̂"),
              ("Pass 3", "events where y - L > τ = k·σ̂")]
@@ -354,8 +347,8 @@ def s05(prs):
         box(s, 1.8, y, 4.95, 0.95, b, fill=LBLUE, line=None, align=PP_ALIGN.LEFT)
         if i < 2:
             arrow(s, 1.05, y + 0.95, 1.05, y + 1.2)
-    text(s, 0.4, 5.6, 6.2, 1.2, ["τ: threshold · k: knob set by the host", "σ̂: noise from this page's residual · one tR, "
-                                "3 passes over the page register"], size=20)
+    text(s, 0.4, 5.6, 6.3, 1.2, ["τ: threshold · k: knob set by the host", "σ̂: noise from this page's residual · one flash "
+                                "read, 3 passes over a 4 KB buffer"], size=20)
     # SoC
     box(s, 6.9, 1.95, 6.2, 2.25, "", fill=WHITE, line=GRAY)
     box(s, 7.05, 2.1, 1.75, 0.8, "RISC-V core", size=20)
@@ -365,10 +358,23 @@ def s05(prs):
     box(s, 9.85, 3.25, 3.1, 0.8, "PACT detector", size=20, fill=BLUE, color=WHITE, bold=True)
     arrow(s, 9.65, 3.65, 9.85, 3.65)
     text(s, 7.05, 2.9, 5.9, 0.4, "AHB-Lite", size=20, color=GRAY, align=PP_ALIGN.CENTER)
-    rows = [["Detector (Artix-7)", "Value"], ["LUT / FF", "2,432 / 2,939"], ["DSP / BRAM", "36 / 0"],
-            ["Bit-exact board runs", "600+"], ["Core work vs firmware", "119× less"]]
-    table(s, rows, 6.9, 4.35, 6.2, col_w=[3.6, 2.6], size=20, row_h=0.48)
+    rows = [["Artix-7", "v2.1 → v3 (buffer)"], ["LUT / FF", "2,432 / 2,939 → +44 / +13"], ["DSP / BRAM", "36 / 0 → 36 / 1"],
+            ["Bit-exact", "600+ board runs → RTL, SoC sim"], ["Core work", "119× less than firmware"]]
+    table(s, rows, 6.9, 4.35, 6.2, col_w=[1.75, 4.45], size=20, row_h=0.48)
     script(s, "S05")
+
+
+def s05b(prs):
+    s = frame(prs, 0, "Why Hardware, Not Firmware?",
+              "In firmware the 16-tap front-end alone costs 57–73 µJ per page, as much as sending the page's events by BLE; the accelerator cuts the core's share to 0.5 µJ.")
+    pic(s, RES / "fig_whyhw.png", 0.2, 1.95, w=8.6)
+    box(s, 9.0, 2.0, 4.1, 4.6, [("Measured cycles / page", {"bold": True, "color": NAVY}),
+                                ("(SoC simulation = board ±1 %)", {}),
+                                ("PACT firmware 363,776", {}), ("Running mean fw 465,782", {}),
+                                ("Accelerator 2,998 (core)", {"bold": True, "color": BLUE}),
+                                ("Firmware holds the only core 7.3 ms / page: 17 % of a 48 kHz node", {})],
+        fill=LGRAY, line=None, align=PP_ALIGN.LEFT)
+    script(s, "S05b")
 
 
 def s06(prs):
@@ -382,21 +388,42 @@ def s06(prs):
     script(s, "S06")
 
 
+def per_signal_rows():
+    """X2 shared-knob byte-budget table: PACT and the best other detector per signal (+ mean)."""
+    txt = (RES / "X2_report.md").read_text()
+    head = "## Shared knob, byte budget (every other signal rho <= 2): held-out recall"
+    seg = txt[txt.index(head):].split("\n## ")[0]
+    rows, names = {}, None
+    for line in seg.splitlines():
+        if line.startswith("| detector"):
+            names = [c.strip() for c in line.strip("|").split("|")][1:]
+        elif line.startswith("| ") and not line.startswith("|---"):
+            c = [x.strip() for x in line.strip("|").split("|")]
+            if c[0].startswith("abl"):
+                continue
+            rows[c[0]] = [float(v.split()[0]) for v in c[1:]]
+    short = {"ECG": "ECG", "NSTDB-ECG": "ECG+noise", "Noise+inj": "Noise", "EEG+inj": "EEG", "Seismic+inj": "Seismic",
+             "Audio+inj": "Audio", "Vib+inj": "Vibration", "mean": "Mean"}
+    out = [["Shared knob", "PACT", "Best other"]]
+    for i, n in enumerate(names):
+        best = max(v[i] for k, v in rows.items() if k != "PACT")
+        out.append([short.get(n, n), f"{rows['PACT'][i]:.3f}", f"{best:.3f}"])
+    return out
+
+
 def s07(prs):
     s = frame(prs, 7, "Result 2: Accuracy on Par with Standard Detectors",
               "With the same front-end and bytes, PACT is as accurate as tuned generic detectors; on ECG it matches Pan-Tompkins.")
-    pic(s, RES / "fig_X2_parity.png", 0.25, 1.8, w=8.4)
-    rows = [["ECG (MIT-BIH)", "Se %", "+P %"], ["PACT events", "99.69", "99.34"], ["Pan-Tompkins [4]", "99.37", "99.70"]]
-    table(s, rows, 8.85, 2.3, 4.25, col_w=[2.35, 0.95, 0.95], size=20, row_h=0.6)
-    text(s, 8.85, 4.2, 4.3, 0.9, ["One shared knob:", "PACT 0.874 vs running mean 0.873"], size=20)
-    text(s, 8.85, 5.25, 4.3, 1.5, ["On par, not better:", "exactness is our claim."], size=20, bold=True, color=NAVY)
+    pic(s, RES / "fig_X2_parity.png", 0.2, 1.85, w=8.3)
+    table(s, per_signal_rows(), 8.7, 1.85, 4.45, col_w=[1.9, 1.05, 1.5], size=20, row_h=0.42, bold_rows=(8,))
+    text(s, 8.7, 5.7, 4.5, 1.15, ["ECG vs Pan-Tompkins [4]:", "Se 99.69 / 99.37 %", "+P 99.34 / 99.70 %"], size=20)
     script(s, "S07")
 
 
 def s08(prs):
     s = frame(prs, 8, "Result 3: Memory Alignment",
-              "Reading each page once, an exact 1-page query reads 15 µJ of flash instead of 34 µJ: 56 % node saving without radio, 17 % with BLE.")
-    pic(s, RES / "fig_X15.png", 0.87, 1.85, h=4.95)
+              "Aligned and read once, flash energy is flat in window size (recall 0.93–0.95 for all, X3); misalignment adds a page, and three passes pay only if the window fits the page register.")
+    pic(s, RES / "fig_window.png", 0.45, 2.0, w=12.4)
     script(s, "S08")
 
 
@@ -405,12 +432,12 @@ def s09(prs):
               "PACT's unique property is exactness, not efficiency.")
     rows = [["Claim we tested", "Result", "Data"],
             ["Fewer bytes than other detectors", "No — on par", "X2"],
-            ["3 passes save energy on external flash", "No — 1 pass + SRAM buffer is cheaper", "X3"],
+            ["Energy saved for any query length", "No — none beyond 4–16 pages", "X15"],
             ["Template re-search helps remote seismic nodes", "No — band-passed STA/LTA: 0.77 vs 0.52", "X14"],
-            ["Energy gain is unique to PACT", "No — any first stage saves 2–9×", "X2"]]
+            ["Rules fixed before every result", "Two design changes after results (disclosed)", "v3"]]
     table(s, rows, 0.4, 1.9, 12.5, col_w=[5.4, 5.9, 1.2], size=20, row_h=0.72)
-    text(s, 0.4, 5.75, 12.5, 1.0, "Every experiment fixed its rules and pass criteria before seeing results.", size=20,
-         bold=True, color=NAVY)
+    text(s, 0.4, 5.75, 12.5, 1.0, "Page-scoped events and the page buffer were added after X6 and X15; both are verified in "
+         "simulation, not yet on the board.", size=20, bold=True, color=NAVY)
     script(s, "S09")
 
 
@@ -418,9 +445,10 @@ def s10(prs):
     s = frame(prs, 10, "Summary")
     items = [("1", "Page-local detection with page-scoped events answers any page exactly — 0 of 13,318 pages differ."),
              ("2", "Accuracy is on par with standard detectors under the same front-end and bytes."),
-             ("3", "Alignment removes extra reads: 56 % (no radio) / 17 % (BLE) on 1-page queries, none beyond 4–16 pages.")]
+             ("3", "The accelerator makes it nearly free: 0.5 µJ per page versus 57 µJ in firmware."),
+             ("4", "Aligned, read-once pages save 56 % (no radio) / 17 % (BLE) on 1-page queries, none beyond 4–16 pages.")]
     for i, (n, t) in enumerate(items):
-        y = 1.6 + i * 1.6
+        y = 1.3 + i * 1.35
         box(s, 0.6, y, 0.9, 0.9, n, fill=NAVY, color=WHITE, bold=True, line=None, shape=MSO_SHAPE.OVAL, size=28)
         text(s, 1.8, y, 11.0, 1.2, t, size=24)
     script(s, "S10")
@@ -434,6 +462,7 @@ def backup(prs):
                                  "B4  Seismic: the gain was the band-pass",
                                  "B5  Node energy per query: the radio dominates",
                                  "B6  Board measurement and firmware comparison",
+                                 "B7  Node energy vs query length (X15)",
                                  "R   References"], size=24)
     NOTES["B0"] = "Backup list."
 
@@ -492,6 +521,11 @@ def backup(prs):
                                  "SoC vs MCU energy per page was not measured on the board."], size=20)
     NOTES["B6"] = "Board backup."
 
+    s = frame(prs, 0, "B7  Node Energy vs Query Length (X15, v3)",
+              "Reading each page once, an exact 1-page query reads 15 µJ of flash instead of 34 µJ: 56 % node saving without radio, 17 % with BLE.")
+    pic(s, RES / "fig_X15.png", 0.87, 1.85, h=4.95)
+    NOTES["B7"] = "Query-length backup (vs running mean + 2 warm-up pages; vs 1 warm-up page: 34 % / 8 %, X15c)."
+
     s = frame(prs, 18, "References")
     text(s, 0.5, 1.2, 12.4, 5.6, [
         "[1] P. Desnoyers, D. Ganesan, P. Shenoy, \"TSAR: A two tier sensor storage architecture using interval skip graphs,\" ACM SenSys, 2005.",
@@ -505,7 +539,7 @@ def backup(prs):
 
 def main():
     prs = new_deck()
-    for f in (s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, backup):
+    for f in (s01, s02, s03, s04, s05, s05b, s06, s07, s08, s09, s10, backup):
         f(prs)
     out = HERE / "final_16.pptx"
     prs.save(str(out))

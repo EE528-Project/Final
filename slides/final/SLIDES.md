@@ -138,3 +138,18 @@
 - [x] S08의 15.0 µJ 확정 (X15)
 - [ ] S05, S07 그림과 숫자 확인 (LJH)
 - [ ] 영어 script, 리허설 5:00
+
+## 5. v3 변경 (2026-11-29, autorun T4, branch `tmp`) — `build_final.py`가 기준
+
+요구사항 재검토 (`tmp/me/paper/1129-requirements-review.md`) 반영. 지금 deck: 본 발표 11장 (S01–S10 + S05b), backup B0–B7, References (20쪽).
+
+| slide | 변경 | 요구사항 |
+|---|---|---|
+| S02 | 장면 한 줄 (ECG patch, 증상 시각 주변 질의) + archival storage / Volcano 출처 | 선배 S1 |
+| S05 | v3: page를 4 KB buffer로 한 번 읽음. 자원 표 v2.1 → v3 (+1 BRAM, +44 LUT, yosys) | gate D1 |
+| **S05b (새)** | Why Hardware, Not Firmware?: page당 core energy (T2 SoC sim cycle × 156 pJ): running mean fw 72.7, PACT fw 56.7, accelerator 0.5 µJ vs BLE event 전송 83 µJ. firmware가 core를 page당 7.3 ms 점유 (48 kHz node의 17 %) | 선배 S4 |
+| S07 | signal별 표 (shared knob, PACT vs best other, 7 signal + mean), ECG vs Pan-Tompkins | 교수님 F2 |
+| S08 | 창 크기 (1K–16K) × page register (2 KB / 4 KB) × aligned / misaligned × 1 read / 3 passes 그림 (`fig_window.png`) | 교수님 F3 |
+| S09 | query 길이 한계 (X15), 결과 뒤 설계 변경 2개 공개 | gate D1 |
+| B7 (새) | query 길이별 node energy (X15, 이전 S08 그림) | |
+| 대본 | 610 단어 (4.4분), S05 0:30, S05b 0:30, S09 0:20 | |
