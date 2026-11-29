@@ -1,0 +1,38 @@
+# X15d (post hoc): where page-locality saves energy (2026-11-29; estimates, not measurements)
+
+Exact 1-page query on SPI-2KB NAND (4 KB logical page = two 2 KB physical pages). Page-local = PACT with the
+buffer (1 page + the 15-sample history read); stateful = running mean with L = 2 warm-up pages (exact, X6b).
+
+## 1. Firmware vs accelerator (no radio), uJ per query
+
+| compute | page-local (PACT) | stateful (running mean, L = 2) | saving from page-locality |
+|---|---|---|---|
+| Accelerator (core share, SoC sim.) | 15.5 | 35.3 | 19.8 |
+| Firmware, Cortex-M4 (compiled C, est.) | 48-57 | 107-127 | 50-79 |
+
+Flash reads: page-local 15.0 uJ, stateful 33.9 uJ. The stateful detector must also filter and update its
+state over the warm-up pages, so in firmware page-locality saves more than with the accelerator. Table III of the
+letter charges the running mean the accelerator's compute per page (a running-mean accelerator, not built).
+
+## 2. What the accelerator adds over an MCU filter unit, uJ per page
+
+- firmware statistics after an FMAC / LEA-class FIR unit (Cortex-M4 est.): 12.5-16.9 (FIR unit energy not counted)
+- accelerator, core share (SoC sim.): 0.47; accelerator dynamic energy, ASIC est. incl. 7,718 flip-flops clocked for 3,122 cycles: 0.14-0.68
+
+## 3. Fixed per-query costs (BLE), saving of an exact 1-page query as a share of the stateful query
+
+| fixed cost per query (wake-up, connection event; assumed) | share saved |
+|---|---|
+| 0 uJ | 16.7 % |
+| 20 uJ | 14.3 % |
+| 100 uJ | 9.1 % |
+
+Radio for one page's events: 83.0 uJ (BLE 14.4 nJ/bit, no protocol overhead).
+
+## 4. Daily significance and leakage
+
+- 360 Hz ECG node: 15,188 pages / day x 45.1 uJ = 0.68 J / day of flash writes (a lower bound on the node's daily energy)
+- saving with the accelerator: 19.8 uJ per query -> 1 % of the flash-write energy at 346 queries / day; in firmware (50-79 uJ) at 86-137 queries / day
+- leakage: every 1 uW left on costs 86.4 mJ / day, the saving of 4,368 one-page queries; the accelerator and its 4 KB buffer must be power-gated between queries (wake-up cost goes into the fixed cost above)
+- reads per exact 1-page query: page-local 1 page + one history read; stateful 3 pages
+

@@ -39,9 +39,10 @@ COLS = ["signal", "trial", "group", "curve_only", "det", "struct", "knob", "n_tr
 VARIANTS = {"main": (5.0, 16, 0, True), "snr3": (3.0, 16, 0, False), "snr4": (4.0, 16, 0, False),
             "snr6": (6.0, 16, 0, False), "snr8": (8.0, 16, 0, False), "L32": (5.0, 32, 0, False),
             "rep1": (5.0, 16, 1, False), "rep2": (5.0, 16, 2, False),
-            "domain": (5.0, 16, 0, True), "paged": (5.0, 16, 0, True)}     # X16, X17 (2026-11-29)
+            "domain": (5.0, 16, 0, True), "paged": (5.0, 16, 0, True),     # X16, X17 (2026-11-29)
+            "pagereset": (5.0, 16, 0, True)}                                # X18 (2026-11-29)
 VARIANT = "main"
-PAGED_DETS = ("P", "A1")             # X17: page-local detectors use page-scoped events
+PAGED_DETS = ("P", "A1", "R2", "R3", "R4", "R5", "R6")   # X17 / X18: page-local detectors use page-scoped events
 
 
 def run_trial(tr):
@@ -51,14 +52,15 @@ def run_trial(tr):
     ideal = core.ideal_bytes(truth, n)
     base = [tr["sig"], tr["tid"], tr["group"], int(tr["curve_only"])]
     rows = []
-    grid = D.grid_pilot() if PILOT else (D.grid_domain() if VARIANT == "domain" else D.grid())
+    grid = D.grid_pilot() if PILOT else (D.grid_domain() if VARIANT == "domain" else
+                                         D.grid_pagereset() if VARIANT == "pagereset" else D.grid())
     for det, fn, kw in grid:
         z, s, kind = fn(y, **kw)
         knobs = D.KGRID if kind == "k" else D.RGRID
         ext = kw.get("sta", 0)
         for kb in knobs:
             off = kb if kind == "k" else 1 + (kb - 1) / 2
-            ev = core.events_paged if (VARIANT == "paged" and det in PAGED_DETS) else core.events
+            ev = core.events_paged if (VARIANT in ("paged", "pagereset") and det in PAGED_DETS) else core.events
             pos = ev(z, s, kb, off, ext, tr["dmerge"])
             pos0 = ev(z, s, kb, off, ext, 0)
             rows.append(base + [det, D.sname(det, kw), float(kb), len(truth), len(pos),

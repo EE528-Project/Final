@@ -186,6 +186,31 @@ def grid():
     return g
 
 
+# ---------------------------------------------------------------- X18 page-reset baselines (2026-11-29, rules fixed before results)
+
+def per_page(fn):
+    """Page-local variant of a detector: computed on each 2,048-sample page alone (state reset at the page start,
+    windows folded inside the page). The filter output y already carries the 15-sample history, as for PACT."""
+    def g(y, **kw):
+        zs, ss, kind = [], [], "k"
+        for a in range(0, len(y), P):
+            z, s, kind = fn(y[a:a + P], **kw)
+            zs.append(z)
+            ss.append(s)
+        return np.concatenate(zs), np.concatenate(ss), kind
+    return g
+
+
+def grid_pagereset():
+    g = [("P", pact, {}), ("A1", a1_page_mad, {})]
+    g += [("R2", per_page(d2_running), dict(Tb=a, Ts=b)) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g += [("R3", per_page(d3_stalta), dict(sta=a, lta=b)) for a in (8, 16, 32) for b in (256, 1024, 4096)]
+    g += [("R4", per_page(d4_mad), dict(Wm=a)) for a in (512, 2048)]
+    g += [("R5", per_page(d5_cacfar), dict(R=a, G=b)) for a in (64, 256, 1024) for b in (16, 32)]
+    g += [("R6", per_page(d6_oscfar), dict(R=a, G=b)) for a in (64, 256, 1024) for b in (16, 32)]
+    return g
+
+
 # ---------------------------------------------------------------- X16 domain detectors (2026-11-29, rules fixed before results)
 
 def _trail_mean(v, W):

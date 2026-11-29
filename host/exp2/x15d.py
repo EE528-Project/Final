@@ -1,0 +1,79 @@
+"""X15d (post hoc, revision round 1): where page-locality saves energy, firmware vs accelerator, fixed per-query costs,
+leakage, and the daily significance (answers R-emb W1-W3). Inputs: results/X15_energy.csv (datasheet model, SPI-2KB
+NAND, 4 KB logical page), results/T2_bench_page.md (SoC simulation), results/T3_estimates.md (Cortex-M4 estimate),
+results/X9_accel_yosys_generic.txt (gate count). Estimates only; nothing here was measured on the board.
+
+    python host/exp2/x15d.py      # -> results/X15d_posthoc.md
+"""
+
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+RES = ROOT / "results"
+EC = 156e-12                       # J per core cycle (Cortex-M4-class MCU, X15 model)
+P = 2048
+
+
+def main():
+    e = pd.read_csv(RES / "X15_energy.csv")
+    e = e[(e.N == 4096) & (e.Q == 64) & (e.q == 1)]
+    loc = e[e.radio == "local"].set_index("method")
+    ble = e[e.radio == "BLE"].set_index("method")
+    f_p, f_rm = loc.loc["PL1", "flash_uJ"], loc.loc["D2w", "flash_uJ"]          # flash reads of an exact 1-page query
+    radio = ble.loc["PL1", "total_uJ"] - loc.loc["PL1", "total_uJ"]
+    acc = 2998 * EC * 1e6                                                       # core share per page, accelerator
+    # Cortex-M4 compiled C (T3): PACT 209-268 k, running mean 156-199 k cycles per page
+    fw_p, fw_rm = (209e3 * EC * 1e6, 268e3 * EC * 1e6), (156e3 * EC * 1e6, 199e3 * EC * 1e6)
+    # firmware statistics with the FIR offloaded to an MCU filter unit (FMAC / LEA class): residual 24-26, block sums
+    # 5-7, event scan 9-19, copy 1 cycles per sample (T3 hot loops)
+    stats = (P * (24 + 5 + 9 + 1) * EC * 1e6, P * (26 + 7 + 19 + 1) * EC * 1e6)
+    # accelerator dynamic energy, ASIC estimate: logic 0.02-0.2 uJ (T3) + flip-flop clocking 7,718 FF x 5-20 fJ x 3,122 cycles
+    ff = 3472 + 1387 + 1856 + 32 + 934 + 17 + 20
+    clk = (ff * 5e-15 * 3122 * 1e6, ff * 20e-15 * 3122 * 1e6)
+    acc_asic = (0.02 + clk[0], 0.2 + clk[1])
+
+    rows = [("Accelerator (core share, SoC sim.)", f_p + acc, f_rm + 3 * acc),
+            ("Firmware, Cortex-M4 (compiled C, est.)", (f_p + fw_p[0], f_p + fw_p[1]), (f_rm + 3 * fw_rm[0], f_rm + 3 * fw_rm[1]))]
+    sv_acc = (f_rm + 3 * acc) - (f_p + acc)
+    sv_fw = ((f_rm + 3 * fw_rm[0]) - (f_p + fw_p[1]), (f_rm + 3 * fw_rm[1]) - (f_p + fw_p[0]))
+
+    pages_day_ecg = 360 * 86400 / P
+    write_page = 2 * (20.6 + P * 2 * 0.95e-3 / 2)                              # two 2 KB programs + data in, uJ (T3)
+    day_ecg = pages_day_ecg * write_page * 1e-6                                 # J / day of flash writes
+    L = ["# X15d (post hoc): where page-locality saves energy (2026-11-29; estimates, not measurements)", "",
+         "Exact 1-page query on SPI-2KB NAND (4 KB logical page = two 2 KB physical pages). Page-local = PACT with the",
+         "buffer (1 page + the 15-sample history read); stateful = running mean with L = 2 warm-up pages (exact, X6b).", "",
+         "## 1. Firmware vs accelerator (no radio), uJ per query", "",
+         "| compute | page-local (PACT) | stateful (running mean, L = 2) | saving from page-locality |", "|---|---|---|---|",
+         f"| {rows[0][0]} | {rows[0][1]:.1f} | {rows[0][2]:.1f} | {sv_acc:.1f} |",
+         f"| {rows[1][0]} | {rows[1][1][0]:.0f}-{rows[1][1][1]:.0f} | {rows[1][2][0]:.0f}-{rows[1][2][1]:.0f} | {sv_fw[0]:.0f}-{sv_fw[1]:.0f} |",
+         "", f"Flash reads: page-local {f_p:.1f} uJ, stateful {f_rm:.1f} uJ. The stateful detector must also filter and update its",
+         "state over the warm-up pages, so in firmware page-locality saves more than with the accelerator. Table III of the",
+         "letter charges the running mean the accelerator's compute per page (a running-mean accelerator, not built).", "",
+         "## 2. What the accelerator adds over an MCU filter unit, uJ per page", "",
+         f"- firmware statistics after an FMAC / LEA-class FIR unit (Cortex-M4 est.): {stats[0]:.1f}-{stats[1]:.1f} (FIR unit energy not counted)",
+         f"- accelerator, core share (SoC sim.): {acc:.2f}; accelerator dynamic energy, ASIC est. incl. {ff:,} flip-flops clocked "
+         f"for 3,122 cycles: {acc_asic[0]:.2f}-{acc_asic[1]:.2f}", "",
+         "## 3. Fixed per-query costs (BLE), saving of an exact 1-page query as a share of the stateful query", "",
+         "| fixed cost per query (wake-up, connection event; assumed) | share saved |", "|---|---|"]
+    base = loc.loc["D2w", "total_uJ"] + radio
+    for fx in (0, 20, 100):
+        L.append(f"| {fx} uJ | {100 * sv_acc / (base + fx):.1f} % |")
+    L += ["", f"Radio for one page's events: {radio:.1f} uJ (BLE 14.4 nJ/bit, no protocol overhead).", "",
+          "## 4. Daily significance and leakage", "",
+          f"- 360 Hz ECG node: {pages_day_ecg:,.0f} pages / day x {write_page:.1f} uJ = {day_ecg:.2f} J / day of flash writes "
+          "(a lower bound on the node's daily energy)",
+          f"- saving with the accelerator: {sv_acc:.1f} uJ per query -> 1 % of the flash-write energy at "
+          f"{0.01 * day_ecg / (sv_acc * 1e-6):.0f} queries / day; in firmware ({sv_fw[0]:.0f}-{sv_fw[1]:.0f} uJ) at "
+          f"{0.01 * day_ecg / (sv_fw[1] * 1e-6):.0f}-{0.01 * day_ecg / (sv_fw[0] * 1e-6):.0f} queries / day",
+          f"- leakage: every 1 uW left on costs 86.4 mJ / day, the saving of {86.4e-3 / (sv_acc * 1e-6):,.0f} one-page queries; "
+          "the accelerator and its 4 KB buffer must be power-gated between queries (wake-up cost goes into the fixed cost above)",
+          f"- reads per exact 1-page query: page-local 1 page + one history read; stateful 3 pages", ""]
+    (RES / "X15d_posthoc.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()

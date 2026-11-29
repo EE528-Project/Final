@@ -2,6 +2,16 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 수정 round 1 결과 — 2026-11-29 (HJJ, branch `tmp`; 사용자 결정: 기여 = characterization, energy는 부차, 범위 좁힘 + SVDB 분석, board는 월요일)
+
+- **X18 (규칙 먼저):** page마다 초기화한 baseline (R2–R6). 판정 기준 (shared knob ρ ≤ 2 평균): PACT 0.874, 가장 좋은 R (CA-CFAR) 0.826 → "PACT ≥ R + 0.02" 해당 → 추정기의 근거로 쓴다. per-signal knob에서는 R 검출기가 PACT보다 0.007–0.010 낮고 (cluster bootstrap), bytes@R95도 PACT 14.2 % vs R 15.3–17.1 %. `X2_report_pagereset.md`
+- **X19:** bit-exact 기준 model로 13,318 / 13,318 page 일치, 자체 검사 209 / 209. `X19_golden_agreement.md`
+- **X20:** MIT-BIH 44 record (114는 channel 1). k = 4: Se 98.88 / +P 99.44 % (PT 99.38 / 99.70), k = 2.5: 99.70 / 98.68. post hoc host merge: k = 4 +P 99.87 %. 출력 bytes 46 % of raw (PT 1.41 %). `X5_report_paged44.md`
+- **X21 (기존 파일, 미리 정했던 분석):** bytes@R95 기하평균 running mean 11.9 vs PACT 14.2 %; signal 같은 무게 차이 running mean − PACT = +0.014 [+0.008, +0.020], TOST ±0.02 안 (동등); 감도 run에서 SNR 3 / 4와 seed 2는 running mean이 유의하게 좋음; held-out ρ는 shared knob에서 EEG 2.97–4.39; page 일치 group 평균 running mean 15.3 %, STA/LTA 71.8 % (pooled 19.9 / 80.4). `X21_reanalysis.md`
+- **X1b 진단 (post hoc):** SVDB 실패는 박동 밀도와 함께 커진다 (PACT / running mean 0.94 → 0.38, MAD 0.99 → 0.82): 평균 절대 잔차 scale이 빽빽한 event에 커진다. `X1b_diagnostic.md`
+- **X15d (post hoc):** firmware에서는 page-locality 절감이 50–79 µJ / query (가속기 19.8), FMAC급 FIR unit 뒤 firmware 통계 12.5–16.9 µJ / page vs 가속기 0.47 (+ASIC 0.14–0.68), 고정 비용 0 / 20 / 100 µJ에서 BLE 절감 16.7 / 14.3 / 9.1 %, 누설 1 µW = 하루 86.4 mJ (power gating 필요). `X15d_posthoc.md`
+- **T2:** 버퍼 설계 cycle을 깨끗한 build (commit 1cd84ea)로 다시 재서 기록: 8,601 / 2,998 (이전에는 결과 파일에 없었음)
+
 ## 수정 round 준비 (post hoc 추정) — 2026-11-29 (HJJ, branch `tmp`)
 
 - `results/T3_estimates.md` (결과 뒤 추가, 추정값): Cortex-M4 firmware 121–268 k cycle / page (19–42 µJ, compile한 핫 루프 명령 수 + stall 범위, cycle-accurate simulator 없음), accelerator ASIC 동적 energy 0.02–0.2 µJ / page (160 k gate 환산, 동작률 0.1–0.2, toggle당 0.5–2 fJ 가정), 손익분기 (360 Hz ECG node에서 1-page query 하루 약 350번이 하루 flash 쓰기 energy의 1 %). 논문 Table II, 4절, slide S05b에 "est."로 표기

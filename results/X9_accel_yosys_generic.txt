@@ -1,0 +1,29 @@
+
+5. Printing statistics.
+
+=== isp_accel ===
+
+   Number of wires:              69094
+   Number of wire bits:          87649
+   Number of public wires:         418
+   Number of public wire bits:    8547
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              77883
+     $_AND_                      12473
+     $_DFFE_PP_                   3472
+     $_DFF_P_                     1387
+     $_MUX_                       5473
+     $_NAND_                     28751
+     $_NOR_                        271
+     $_NOT_                        604
+     $_OR_                        1246
+     $_SDFFCE_PN0P_               1856
+     $_SDFFE_PP0N_                  32
+     $_SDFFE_PP0P_                 934
+     $_SDFF_PN0_                    17
+     $_SDFF_PP0_                    20
+     $_XNOR_                      1938
+     $_XOR_                      19409
+

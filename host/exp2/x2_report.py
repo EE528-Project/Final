@@ -25,7 +25,10 @@ DETS = ["D1", "D2", "D3", "D4", "D5", "D6", "P", "A1", "A2"]
 BASE = ["D1", "D2", "D3", "D4", "D5", "D6"]
 NAMES = {"D1": "fixed (query-start cal.)", "D2": "running mean/dev", "D3": "STA/LTA", "D4": "MAD (centred)",
          "D5": "CA-CFAR", "D6": "OS-CFAR", "P": "PACT", "A1": "abl: page MAD", "A2": "abl: sliding PACT",
-         "D7": "line-length (EEG)", "D8": "short-time energy (audio)", "D9": "kurtosis (vibration)"}
+         "D7": "line-length (EEG)", "D8": "short-time energy (audio)", "D9": "kurtosis (vibration)",
+         "R2": "page-reset running mean", "R3": "page-reset STA/LTA", "R4": "page-reset MAD", "R5": "page-reset CA-CFAR",
+         "R6": "page-reset OS-CFAR"}
+ORDER = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "R2", "R3", "R4", "R5", "R6", "P", "A1", "A2"]
 SIGS = ["ECG", "NSTDB-ECG", "Noise+inj", "EEG+inj", "Seismic+inj", "Audio+inj", "Vib+inj"]
 CFG = ["det", "struct", "knob"]
 
@@ -137,9 +140,9 @@ def main():
     a = ap.parse_args()
     df, sfx = load(a.variant)
     sigs = [s for s in SIGS if s in set(df.signal)]
-    extra = [d for d in ("D7", "D8", "D9") if d in set(df.det)]          # X16 domain detectors
-    globals()["DETS"] = DETS[:6] + extra + DETS[6:]
-    globals()["BASE"] = BASE + extra
+    present = set(df.det)                                                # X16 / X18 add detectors
+    globals()["DETS"] = [d for d in ORDER if d in present]
+    globals()["BASE"] = [d for d in globals()["DETS"] if d not in ("P", "A1", "A2")]
     df = df[df.signal.isin(sigs)]
     sel_df = df[df.curve_only == 0]
     G = group_level(sel_df)
@@ -220,7 +223,7 @@ def main():
     L += ["", "## Paired test (per-signal knob, rho <= 2): held-out recall, baseline - PACT, over all groups (Wilcoxon, Holm)", ""]
     pv = []
     pr = ps[(ps["mode"] == "rho2") & ps.feasible].set_index(["signal", "group", "det"]).recall
-    for det in BASE + ["A1", "A2"]:
+    for det in BASE + [d for d in ("A1", "A2") if d in DETS]:
         d = []
         for (sig, g, dd), v in pr.items():
             if dd == det and (sig, g, "P") in pr.index:

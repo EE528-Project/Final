@@ -40,6 +40,34 @@ FS = 360
 START = 5 * 60 * FS
 import os
 PAGED = os.environ.get("X5_PAGED") == "1"   # X17: page-scoped events for PACT
+REC44 = os.environ.get("X5_REC44") == "1"   # X20: the 44 pre-registered records (114 on its MLII channel 1)
+TAG = ("_paged" if PAGED else "") + ("44" if REC44 else "")
+
+
+def load_rec(r):
+    """MIT-BIH record r: MLII lead. Record 114 stores MLII on channel 1 (format 212, upper nibble of byte 1)."""
+    if r != "114":
+        return pt.load_full(r)
+    b = np.fromfile(ROOT / "host" / "realdata" / "mitdb" / "114.dat", dtype=np.uint8, count=3 * 650000).astype(np.int32)
+    b = b.reshape(-1, 3)
+    s1 = b[:, 2] | ((b[:, 1] & 0xF0) << 4)
+    x = np.where(s1 >= 2048, s1 - 4096, s1).astype(float)
+    import run_ecg as E
+    ann = np.array([t for t, a in E.read_atr(r) if a in E.BEATS], int)
+    return x, ann
+
+
+def host_merge(pos, peak, d=72):
+    """Post hoc (X20): the host merges events on adjacent pages closer than d samples, keeping the larger peak."""
+    out, pk = [], []
+    for p, a in zip(pos, peak):
+        if out and p // P != out[-1] // P and p - out[-1] < d:
+            if a > pk[-1]:
+                out[-1], pk[-1] = p, a
+            continue
+        out.append(p)
+        pk.append(a)
+    return np.array(out, np.int64)
 TOL = 54
 LAG = 7
 KS = np.round(np.arange(1.0, 6.0001, 0.25), 2)
@@ -72,7 +100,7 @@ def host_threshold(pos, peak):
 
 
 def run_rec(r):
-    raw, ann = pt.load_full(r)
+    raw, ann = load_rec(r)
     n = (len(raw) // P) * P
     raw, ann = raw[:n], ann[ann < n]
     x = (raw * 16).astype(np.int64)
@@ -94,6 +122,10 @@ def run_rec(r):
         det1 = pos - LAG
         tp, fn, fp = scored(det1)
         rows.append((r, "PACT only", k, tp, fn, fp, core.nbytes(pos, n), nraw))
+        if PAGED:
+            hm = host_merge(pos, s[pos])
+            tp, fn, fp = scored(hm - LAG)
+            rows.append((r, "PACT + host merge (post hoc)", k, tp, fn, fp, core.nbytes(hm, n), nraw))
         a1 = host_threshold(det1, s[pos])
         tp, fn, fp = scored(a1)
         rows.append((r, "A1' (events -> host threshold)", k, tp, fn, fp, core.REC * len(pos), nraw))
@@ -108,28 +140,38 @@ def run_rec(r):
 
 
 def main():
-    recs = pt.records()
+    recs = sorted(pt.records() + (["114"] if REC44 else []))
     with Pool(JOBS) as pool:
         out = pool.map(run_rec, recs, chunksize=1)
     df = pd.DataFrame([x for o in out for x in o], columns=["record", "method", "k", "tp", "fn", "fp", "bytes", "raw_bytes"])
-    df.to_csv(ROOT / "results" / ("X5_curves_paged.csv" if PAGED else "X5_curves.csv"), index=False)
+    df.to_csv(ROOT / "results" / f"X5_curves{TAG}.csv", index=False)
     g = df.groupby(["method", "k"], dropna=False)[["tp", "fn", "fp", "bytes", "raw_bytes"]].sum().reset_index()
     g["se"] = g.tp / (g.tp + g.fn)
     g["ppv"] = g.tp / (g.tp + g.fp)
     g["pct"] = 100 * g.bytes / g.raw_bytes
-    L = ["# X5 ECG pipelines (43 MIT-BIH records, 30 min, scored from 5 min, gross)", "",
+    L = [f"# X5 ECG pipelines ({len(recs)} MIT-BIH records, 30 min, scored from 5 min, gross)", "",
          "| method | k | Se % | +P % | bytes % of raw |", "|---|---|---|---|---|"]
     for m in ["B (PT on node)", "C (lossless raw)"]:
         r = g[g.method == m].iloc[0]
         L.append(f"| {m} | - | {100 * r.se:.2f} | {100 * r.ppv:.2f} | {r.pct:.2f} |")
-    for m in ["PACT only", "A1' (events -> host threshold)", "A2' (events + windows -> host PT)"]:
+    for m in ["PACT only"] + (["PACT + host merge (post hoc)"] if PAGED else []) + ["A1' (events -> host threshold)", "A2' (events + windows -> host PT)"]:
         for k in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0):
             r = g[(g.method == m) & (g.k == k)].iloc[0]
             L.append(f"| {m} | {k} | {100 * r.se:.2f} | {100 * r.ppv:.2f} | {r.pct:.2f} |")
     L.append("\nNote: PT in 'B' gives the beat list only (8 B/beat); C is the raw itself (any question later). "
              "Bytes for A2' include 8 B per event and the union of 128-sample windows (Q21).")
+    # record-averaged statistics and worst records (EC57 asks for both)
+    df["se"] = df.tp / (df.tp + df.fn)
+    df["ppv"] = df.tp / (df.tp + df.fp).clip(lower=1)
+    L += ["", "## Record-averaged Se / +P (%) and the three worst records by Se", "",
+          "| method | k | record-avg Se | record-avg +P | worst Se (record) |", "|---|---|---|---|---|"]
+    for m, k in [("B (PT on node)", None), ("PACT only", 4.0), ("PACT only", 2.5)] + ([("PACT + host merge (post hoc)", 4.0), ("PACT + host merge (post hoc)", 2.5)] if PAGED else []):
+        q = df[(df.method == m) & ((df.k == k) if k is not None else df.k.isna())]
+        w = q.nsmallest(3, "se")
+        L.append(f"| {m} | {k if k is not None else '-'} | {100 * q.se.mean():.2f} | {100 * q.ppv.mean():.2f} | "
+                 + ", ".join(f"{100 * a:.1f} ({b})" for a, b in zip(w.se, w.record)) + " |")
     txt = "\n".join(L) + "\n"
-    (ROOT / "results" / ("X5_report_paged.md" if PAGED else "X5_report.md")).write_text(txt)
+    (ROOT / "results" / f"X5_report{TAG}.md").write_text(txt)
     print(txt)
     import matplotlib
     matplotlib.use("Agg")
@@ -149,7 +191,7 @@ def main():
     ax.grid(alpha=0.3, lw=0.4)
     ax.legend(fontsize=5, loc="lower right")
     fig.tight_layout()
-    fig.savefig(ROOT / "results" / ("fig_X5_paged.png" if PAGED else "fig_X5.png"))
+    fig.savefig(ROOT / "results" / f"fig_X5{TAG}.png")
 
 
 if __name__ == "__main__":
