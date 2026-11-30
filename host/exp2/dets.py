@@ -773,6 +773,65 @@ def grid_sm2():
     return g
 
 
+# ---------------------------------------------------------------- SM5 (2026-12-01, go/no-go fixed before running)
+
+def _ema_lag_cov(d, Ts, ends, lags=16):
+    """SM5: R[k, j] = EMA_Ts(d[t] d[t - j]) at t = ends[k], j = 0..lags-1 (products before the trial start are 0),
+    started from the first block's mean lag products."""
+    out = np.empty((len(ends), lags))
+    for j in range(lags):
+        p = np.zeros_like(d)
+        p[j:] = d[j:] * d[:len(d) - j]
+        out[:, j] = ema(p, Ts, p[j:BLK].mean())[ends]
+    return out
+
+
+def recency_starts(y, x, h, Tb, Ts, pair):
+    """SM5: start of page k from write-time EMAs stored at the end of page k-1.
+    Baseline m0 = sum_i h_i mu[t0-1-i] / 2^15 with mu = EMA_Tb(x): the stateful baseline for any filter (FIR and EMA are
+    linear and time-invariant). Scale s0 = sqrt(2/pi) sqrt(h' R h) / 2^15 with R the EMA_Ts-weighted 16-lag
+    autocovariance of d = x - mu (pair = True, Sp, 147 values per page) or of e = x - EMA_Ts(x) (pair = False, Sr,
+    54 values per page, J3-meth M6). Page 0: own-page statistics."""
+    xs = np.asarray(x, float)
+    hs = np.asarray(h, float)
+    n = len(y) // P
+    lag = np.abs(np.subtract.outer(np.arange(len(hs)), np.arange(len(hs))))
+    mu = ema(xs, Tb, xs[:BLK].mean())
+    c = mu if pair else ema(xs, Ts, xs[:BLK].mean())
+    ends = np.arange(1, n) * P - 1
+    R = _ema_lag_cov(xs - c, Ts, ends, len(hs))
+    seg = y[:P]
+    st = [(seg.mean(), np.abs(seg - seg.mean()).mean())]
+    back = np.arange(len(hs))
+    for k, t in enumerate(ends):
+        m0 = hs @ mu[t - back] / 2.0 ** 15
+        var = hs @ R[k][lag] @ hs / 2.0 ** 30
+        st.append((m0, math.sqrt(2 / math.pi) * math.sqrt(max(var, 0.0))))
+    return st
+
+
+def d2_running_recency(y, Tb, Ts, x=None, h=None, **_):
+    """SM5 Sr: page-local running mean started from the 54-value recency-weighted write-time sketch."""
+    return _start_run(y, recency_starts(y, x, h, Tb, Ts, False))(Tb, Ts)
+
+
+def d2_running_recency_pair(y, Tb, Ts, x=None, h=None, **_):
+    """SM5 Sp: as Sr, with the scale autocovariance centred on the detector's own baseline EMA (147 values)."""
+    return _start_run(y, recency_starts(y, x, h, Tb, Ts, True))(Tb, Ts)
+
+
+def grid_sm5():
+    """SM5 smoke: recency-weighted write-time sketches (Sr, Sp) against D2, D2p, G1 and the stored sketch Sa."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("D2p", d2_running, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("G1", lookback(d2_running_pagestart, 1), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("Sa", d2_running_sketch, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("Sr", d2_running_recency, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("Sp", d2_running_recency_pair, dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]

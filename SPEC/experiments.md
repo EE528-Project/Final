@@ -803,6 +803,23 @@
 - **workload:** 한 page 질의 60개, 연속 8 page 질의, 64 page scan
 - **출력:** option × radio × workload의 요청 page당 에너지 (7 signal 기하평균과 범위), 최저 에너지 option, PHY 값과의 순위 비교, 하루 10–10,000 질의의 수명. `results/X64_node_energy.md`
 
+### SM5. smoke: 최근 가중 write-time sketch (2026-12-01 새벽, J3-meth M6 "가장 강한 읽기 없는 기준이 빠졌다" 뒤)
+
+- **가설 (원리에서):** stateful 상태는 과거만 보고 최근 sample에 무게를 둔 추정이다. 앞 page 평균 sketch (Sa)는 평균 반 page 묵은 값이라 틀렸다 (X62). filter (FIR)와 EMA는 모두 선형 시불변이라 b = EMA_Tb(h ∗ x) = h ∗ EMA_Tb(x)다. 그래서 쓸 때 raw signal의 EMA를 후보 시간 상수마다 page 끝에 저장하면, 질의 filter가 무엇이든 시작 기준선은 stateful 기준선과 같다 (고정소수점 반올림만 다름). 척도도 EMA 가중 autocovariance로 근사할 수 있다. 그러면 읽기 없이 lookback 수준이 될 것이다. 반대로 lookback이 여전히 이기면 3 slot의 근거가 강해진다
+- **기호:** x = raw sample, h = 질의 filter (16-tap, Q1.15), y = (h ∗ x) >> 15 = filter 출력, t0 = page k의 첫 sample 위치, EMA_T = 시간 상수 T인 지수 이동 평균 (dets.ema와 같은 식), C = sqrt(pi / 2)
+- **검출기 (모두 page-local running mean이고 page 시작 상태 (기준선 m0, 척도 s0)만 다르다):**
+  - **Sr (54값, 리뷰 M6 그대로):** 쓸 때 Tb ∈ {32, 128, 512}마다 mu_Tb = EMA_Tb(x), Ts ∈ {512, 2,048, 8,192}마다 nu_Ts = EMA_Ts(x)와, e = x − nu_Ts의 EMA_Ts 가중 16-lag autocovariance R_Ts[j] = EMA_Ts(e[t] · e[t − j]) (j = 0 … 15)를 계산한다. page 끝에서 3 + 3 × 17 = 54값을 저장한다. 질의 때 page k의 시작은 page k − 1 끝의 저장값으로: m0 = Σ_i h_i · mu_Tb[t0 − 1 − i] / 2^15 (mu_Tb의 마지막 16값은 page 끝 값과 이미 읽는 15-sample history로 정확히 거꾸로 계산된다), s0 = sqrt(2 / pi) · sqrt(Σ_i Σ_l h_i h_l R_Ts[|i − l|]) / 2^15
+  - **Sp (147값, 짝마다 정확):** 척도의 중심을 검출기와 같은 mu_Tb로 둔다. d = x − mu_Tb, R_Tb,Ts[j] = EMA_Ts(d[t] · d[t − j]) (9 짝 × 16 + 3 = 147값). y − b = h ∗ d / 2^15이므로, 남는 근사는 정규 분포 가정 (평균 절대편차 = sqrt(2 / pi) × RMS)과 최대 15 sample의 lag 이동뿐이다
+  - EMA는 trial 처음에서 첫 128 sample 통계로 시작한다 (D2와 같은 조건). page 0은 자기 page 통계로 시작한다 (채점은 page 16부터라 영향 없음). 계산은 float (smoke)
+  - 참고: D2 (stateful), **D2p** (stateful, page 단위 event = 쓸 때 정확한 상태를 안다고 할 때의 상한), G1, G2 (lookback), Sa (X62 17값 sketch), R2w (자기 page). 각 9개 구조 (Tb, Ts), 같은 knob grid
+- **subset (탐색용, 이미 쓴 data):** X55의 360 구간 (BirdVox, 예산 10배의 held-out recall, unit 하나씩 빼고 선택, unit별 차; D2, R2w, G1, G2, Sa는 X60 curve를 그대로 쓴다)과 설계 signal 7개 (`run_x2.py --variant sm5`, held-out recall 0.95의 byte, stateful 대비 비와 G1 대비 비의 기하평균). 모두 page 16부터 채점
+- **go/no-go (미리 적음):** Sr 또는 Sp 중 하나라도 (1) BirdVox에서 X − G1 ≥ −0.03 (6 unit 평균, 점추정)이고 (2) 설계 signal에서 X / G1 ≤ 1.03 (7 signal 기하평균, 점추정)이면 **go**다. 실행 가능성: BirdVox stateful recall ≥ 0.3 (X55 구간은 0.41로 이미 만족)
+  - go이면 겹치지 않는 data (BirdVox X62 새 구간 1,800개, 설계 signal의 새 injection seed)에서 확인 실험 규칙을 따로 고정한다. 원고의 설계 지침과 HW 기여 (3 slot)의 근거를 그 결과에 맞춰 고친다
+  - no-go이면 이유를 CHANGELOG에 적고 멈춘다. 원고에는 "최근 가중 write-time sketch도 lookback에 못 미쳤다 (탐색, smoke)"로 쓴다
+- **보고 (판정 없음):** 저장 값 수 (Sr 54, Sp 147, Sa 17), 쓸 때 sample당 곱셈 수 (Sr: lag 곱 3 × 16 = 48, Sp: 9 × 16 = 144; EMA 갱신은 2의 거듭제곱 시간 상수라 shift와 덧셈), D2p와의 차 (상한까지 남은 몫)
+- **코드 확인 (실행 전, recall · byte는 보지 않음):** 설계 signal 7개의 첫 trial에서 page 시작의 m0와 stateful 기준선의 차는 stateful 척도의 0.7 % 안이다 (식대로 같음; 차이는 >> 15 내림뿐). s0 / stateful 척도 (중앙값)는 정규에 가까운 signal (Seismic, Audio, Vib)에서 Sp 0.99–1.03이고, 꼬리가 두꺼운 signal에서는 크다 (ECG 2.5, NSTDB-ECG 1.7, EEG+inj 1.4–1.5). Sr은 Noise+inj (Tb 32, Ts 512)에서 5.9로 중심 불일치가 크다 (Sp 1.27). 평균 절대편차는 2차 moment로 정해지지 않으므로, filter와 무관한 2차 moment sketch는 꼬리가 두꺼운 signal에서 척도를 정확히 만들 수 없다. 규칙은 바꾸지 않는다
+- **출력:** `results/smoke/SM5_recency_sketch.md`
+
 ## 3. 일정 요약
 
 ```
