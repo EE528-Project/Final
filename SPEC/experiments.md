@@ -1006,6 +1006,13 @@
   - **H3 (보고):** GH1, GH2 − D2p
 - **출력:** `results/X69_datapath_birdvox.md`
 
+### X67c. 탐색 재분석: 참고래 unit 안 시간 분할 held-out 선택 (2026-12-01 04시, X67 · X67b 판정 불가 뒤; 계산 전에 고정; **탐색 (data를 합계로 이미 봄)**)
+
+- **이유:** X67의 지표는 knob을 다른 배치에서 골라 옮겨 가지 않았다. unit 안에서 시간으로 나누면 call 밀도와 배경이 같은 녹음 안에서 고르고 채점할 수 있다. X67 탐색 기술 (in-sample)은 knob이 oracle이었다
+- **절차:** X67과 같은 unit, 구간, pipeline, 검출기 (x67 run을 file별 합계를 남기도록 다시 돌린다). unit마다 file을 시각 순으로 놓고 앞 절반 A, 뒤 절반 B로 나눈다. A에서 예산 10배 (모은 rho ≤ 10) 안의 recall이 가장 큰 설정 (구조, knob)을 골라 B의 recall을 재고, B에서 골라 A를 잰 뒤 둘을 평균한다 (2-fold). 어느 절반에서 예산을 맞추는 설정이 없거나, 어느 절반의 call이 10개 미만인 unit은 뺀다
+- **보고 (판정이 아니라 읽기 기준을 미리 적음):** 검출기별 unit 평균과 D2p 대비 차 (95 % t, 부호 뒤집기 p), NEFSC unit만도 따로. page-local − D2p의 상한 < 0이고 p ≤ 0.05이면 "unit 안 held-out에서도 손실 (탐색)"으로 원고에 쓴다
+- **출력:** `results/X67c_within_unit.md`
+
 ## 3. 일정 요약
 
 ```

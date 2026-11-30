@@ -144,6 +144,19 @@ def check():
         print(f"{u}: {len(files(u))} files, {len(lab)} labels, {inside} inside a file span, {len(lab) - inside} outside")
 
 
+FILE_CURVES = ROOT / "results" / "X67c_file_curves.csv.gz"
+
+
+def run_files():
+    """X67c: the same runs with sums kept per file (for within-unit time splits)."""
+    with Pool(JOBS) as pool, gzip.open(FILE_CURVES, "wt", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["group", "file", "det", "struct", "knob", "n_truth", "M", "tp", "tp64", "bytes", "ideal", "n"])
+        for (u, acc, ns), (_, f, _) in zip(pool.imap(run_file, tasks(), chunksize=1), tasks()):
+            for (det, s, kb), v in sorted(acc.items()):
+                w.writerow([u, f.name, det, s, kb, *v.tolist()])
+
+
 def run():
     agg = defaultdict(lambda: np.zeros(7, np.int64))
     nseg = defaultdict(int)
@@ -214,4 +227,4 @@ def analyse():
 
 if __name__ == "__main__":
     a = _s.argv[1] if len(_s.argv) > 1 else ""
-    check() if a == "check" else run() if a == "run" else analyse()
+    check() if a == "check" else run() if a == "run" else run_files() if a == "files" else analyse()
