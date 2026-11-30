@@ -124,8 +124,8 @@ Table~\ref{tab:hw} lists the cost of the datapath with all three mechanisms. \to
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_v4_overview.pdf}
-\caption{Read path with lookback $L$: passes 1 and 2 start one of three state slots from page $i$'s statistics, pass 3 advances every slot, and the slot started at page $i-L$ supplies page $i$'s events; a keep bit runs larger $L$ page by page. \todo{add the reversed replay}}
+\includegraphics[width=\columnwidth]{fig_j_overview.pdf}
+\caption{Read path. Passes 1 and 2 return page $i$'s statistics; for the backward-pass start a reversed replay R of the buffered page sets the start state; pass 3 advances three state slots, and the slot started at page $i-L$ supplies page $i$'s events, so a contiguous query reads every page once; a keep bit runs larger $L$ page by page.}
 \label{fig:overview}
 \end{figure}
 
