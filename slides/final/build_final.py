@@ -412,8 +412,8 @@ TALK = {
                 look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: on the FPGA board, one page plus the history read gives the same answer on every page we tested.",
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but what does it cost in accuracy? Result two:",
-                look="Left: held-out recall against bytes; black, PACT; rose, the running mean, slightly above; dashed, page-reset detectors, below. Right: one shared knob, PACT 0.874 versus 0.873. Bottom: on ECG, slightly below Pan-Tompkins at the pre-set knob.",
-                point="Page-locality costs 4.5 to 14 percent more bytes at the same recall, depending on how much warm-up the stateful detector may read."),
+                look="X-axis: pages a one-page query reads; y-axis: bytes against a stateful detector read until it converges, up to 34 pages. Black: our lookback family. Page-local is 14 percent above; one or two pages of lookback are on the line.",
+                point="Two pages of history buy the stateful accuracy, and one control bit gives the datapath any lookback."),
     "S08": dict(time="0:40", link="And energy? Result three:",
                 look="X-axis: query length; y-axis: energy per queried page. Rose, firmware with warm-up, high on short queries. Black, accelerator, page-local, lowest everywhere. Blue, firmware page-local, flat but high: on long scans the firmware detection costs more than reading the flash.",
                 point="Page-locality pays on short queries; the accelerator pays on long scans."),
@@ -421,8 +421,8 @@ TALK = {
                 look="Fewer bytes: no, 19 percent more than a running mean. A shared knob on unseen signals: no, our held-out test failed. Savings: "
                      "five percent or less from four pages with BLE. The design changes came after results.",
                 point="Exactness is the claim; efficiency is conditional."),
-    "S10": dict(time="Q&A", head="To sum up: exact answers from any page, page-locality nearly free in accuracy, fewer reads "
-                                 "for short queries, and cheap long scans in hardware.", point="Thank you; we are happy to take questions."),
+    "S10": dict(time="Q&A", head="To sum up: exact answers from any page, two pages of lookback for the stateful accuracy, fewer "
+                                 "reads for short queries, and cheap long scans in hardware.", point="Thank you; we are happy to take questions."),
 }
 ORDER = ["S01", "S02", "S03", "S04", "S05", "S05b", "S06", "S07", "S08", "S09", "S10"]
 
@@ -676,20 +676,23 @@ def per_signal_rows():
 
 
 def s07(prs):
-    s = frame(prs, "Result 2: What Page-Locality Costs in Accuracy",
-              "Page-locality costs 4.5–14 % more bytes at recall 0.95, against a stateful warm-up of 2–4 to over 32 pages.")
-    f, fw = RES / "fig_pareto.png", 7.2
-    ecg = ["ECG (44 records, preset knob) vs Pan-Tompkins [4]:", "Se 98.88 / 99.38 %, +P 99.44 / 99.70 %"]
-    rows = per_signal_rows()
-    xt, trh = 8.1, 0.44
-    left_h = pic_h(f, fw) + 0.1 + text_h(ecg, fw)
-    right_h = trh * len(rows)
+    s = frame(prs, "Result 2: How Much History a Query Needs",
+              "Page-local costs 14 % more bytes at recall 0.95; two pages of lookback match the converged stateful detector.")
+    f, fw = RES / "fig_lookback.png", 7.0
+    hw = ["One control bit runs any lookback;", "bit-exact on the FPGA board."]
+    rows = [["Answer", "Reads", "Bytes"], ["Page-local", "1", "13.6 %"], ["1-page lookback", "2", "12.1 %"],
+            ["2-page lookback", "3", "11.8 %"], ["Stateful, converged", "5–34", "11.9 %"]]
+    note = ["Reads: one-page query.", "Bytes: % of raw at recall 0.95."]
+    xt, trh = 7.55, 0.5
+    left_h = pic_h(f, fw) + 0.1 + text_h(hw, fw)
+    right_h = trh * len(rows) + 0.15 + text_h(note, RX - xt)
     (y0,) = stack([max(left_h, right_h)])
     yl = y0 + (max(left_h, right_h) - left_h) / 2
     pic(s, f, LX, yl, w=fw)
-    text(s, LX, yl + pic_h(f, fw) + 0.1, fw, ecg)
-    table(s, rows, xt, y0 + (max(left_h, right_h) - right_h) / 2, RX - xt, col_w=[2.2, 1.05, 1.75], row_h=trh,
-          bold_rows=(len(rows) - 1,))
+    text(s, LX, yl + pic_h(f, fw) + 0.1, fw, hw, bold=True, color=NAVY)
+    yr = y0 + (max(left_h, right_h) - right_h) / 2
+    table(s, rows, xt, yr, RX - xt, col_w=[3.0, 1.15, RX - xt - 4.15], row_h=trh, bold_rows=(3,))
+    text(s, xt, yr + trh * len(rows) + 0.15, RX - xt, note)
     script(s, "S07")
 
 
@@ -747,7 +750,7 @@ def badge(slide, x, y, n, d=0.55):
 def s10(prs):
     s = frame(prs, "Summary")
     items = [["Exact answers from any page:", "0 of 13,318 pages differ, in RTL and on the FPGA board."],
-             ["Accuracy: page-locality costs 4.5–14 % more bytes at recall 0.95;", "the datapath hosts PACT and a running mean."],
+             ["Accuracy: page-local costs 14 % more bytes at recall 0.95;", "two pages of lookback match a converged detector."],
              ["Short or scattered queries: one read instead of 3–33", "saves 56–96 % per page (no radio)."],
              ["Long scans: the accelerator makes detection", "a few percent of the flash read."]]
     xt = LX + 0.85
@@ -764,10 +767,10 @@ def backup(prs):
              "B3  Why not store detector state per page?", "B4  Seismic: the gain was the band-pass",
              "B5  Node energy per query: the radio dominates", "B6  Board measurement and firmware comparison",
              "B7  Node energy vs query length", "B8  Signal-specific detectors", "B9  Memory alignment and the page register",
-             "B10 Natural seismic events (Ridgecrest)",
+             "B10 Natural seismic events (Ridgecrest)", "B11 Shared knob per signal and ECG",
              "R   References"]
-    (y0,) = stack([text_h(items, CW, size=22, spacing=1.1)])
-    text(s, LX, y0, CW, items, size=22, spacing=1.1)
+    (y0,) = stack([text_h(items, CW, size=21, spacing=1.1)])
+    text(s, LX, y0, CW, items, size=21, spacing=1.1)
     NOTES["B0"] = "Backup list."
 
     def text_slide(title, msg, lines, size=22):
@@ -872,6 +875,14 @@ def backup(prs):
                 note=["Full-scale gain leaves about one count of noise; integer PACT then meets no byte budget.",
                       "At 64 counts the hardware PACT and running mean match floating point (0.338, 0.370)."], trh=0.46)
     NOTES["B10"] = "Natural seismic events backup."
+
+    rows = per_signal_rows()                       # former S07 right panel (shared knob) and ECG line
+    table_slide("B11  Shared Knob per Signal and ECG",
+                f"One shared knob: PACT {rows[-1][1]} versus {rows[-1][2]} for the best other detector.",
+                rows[:-1], [6.27, 3.3, 3.3],             # the mean row is in the key line
+                note=["ECG (44 records, preset knob) vs Pan-Tompkins [4]: Se 98.88 / 99.38 %, +P 99.44 / 99.70 %"],
+                trh=0.47)
+    NOTES["B11"] = "Shared-knob and ECG backup (former result 2 panel)."
 
     refs = ["[1] P. Desnoyers, D. Ganesan, P. Shenoy, \"TSAR: A two tier sensor storage architecture using interval skip graphs,\" ACM SenSys, 2005.",
             "[2] Y. Diao, D. Ganesan, G. Mathur, P. Shenoy, \"Rethinking data management for storage-centric sensor networks,\" CIDR, 2007.",

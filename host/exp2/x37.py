@@ -40,7 +40,7 @@ def main():
          "signals. Effects are geometric-mean ratios over signals with 95 % t intervals (> 1: costs bytes).", "",
          "## 1. Bytes per signal", "",
          "| detector | " + " | ".join(SIGS) + " | geo. mean | recall at rho <= 2 |", "|---|" + "---|" * (len(SIGS) + 2)]
-    names = {"D2": "stateful (X2)", "D2p": "stateful, page-scoped events", "HB": "stateful baseline, restarted scale",
+    names = {"D2": "stateful", "D2p": "stateful, page-scoped events", "HB": "stateful baseline, restarted scale",
              "HS": "restarted baseline, stateful scale", "R2w": "page-restarted (L = 0)",
              "G1": "lookback L = 1 (page-stat start)", "G2": "lookback L = 2", "G4": "lookback L = 4",
              "GH1": "L = 1, HW fixed point", "GH2": "L = 2, HW fixed point", "P": "PACT"}
@@ -55,8 +55,8 @@ def main():
           "Baseline and scale effects average the two orders (restart one, then the other). The interaction is in the "
           "total, so baseline x scale = restart total / event effect exactly.", "",
           "| effect | geo. mean ratio (t interval) | " + " | ".join(SIGS) + " |", "|---|---|" + "---|" * len(SIGS)]
-    for nm, v in (("event scope (D2p / D2)", ev), ("baseline restart", base), ("scale restart", scale),
-                  ("total (R2w / D2)", tot)):
+    for nm, v in (("event scope (page-scoped / carried)", ev), ("baseline restart", base), ("scale restart", scale),
+                  ("total (page-local / stateful)", tot)):
         m, lo, hi = tint(v)
         L.append(f"| {nm} | {np.exp(m):.3f} ({np.exp(lo):.2f}-{np.exp(hi):.2f}) | " + " | ".join(f"{np.exp(x):.3f}" for x in v) + " |")
 
@@ -64,15 +64,15 @@ def main():
     F = {d: per_signal(f35, d) for d in ("F1", "F2", "F4")}
     Fr = {d: per_signal(f35, d, "rho2", "recall") for d in F}
     L += ["", "## 3. Lookback family: bytes versus L", "",
-          "G_L starts page j - L from its page statistics (the datapath keep bit); F_L (X35) starts it from its first "
+          "Page-statistics start: page j - L starts from its page statistics (the datapath keep bit); first-block start: from its first "
           "128-sample block. Ratio = page-restarted / detector (> 1: the detector needs fewer bytes); stateful / detector "
           "(> 1: the detector needs fewer bytes than the stateful running mean).", "",
           "| L | detector | bytes | page-restarted / detector | stateful / detector | recall at rho <= 2 | reads per one-page query |",
           "|---|---|---|---|---|---|---|"]
-    rows = [("0", "page-restarted", b["R2w"], r["R2w"], "1"), ("1", "G1 (page-stat start)", b["G1"], r["G1"], "2"),
-            ("1", "F1 (first-block start, X35)", F["F1"], Fr["F1"], "2"), ("2", "G2", b["G2"], r["G2"], "3"),
-            ("2", "F2 (X35)", F["F2"], Fr["F2"], "3"), ("4", "G4", b["G4"], r["G4"], "5"),
-            ("4", "F4 (X35)", F["F4"], Fr["F4"], "5"), ("exact", "stateful", b["D2"], r["D2"], "3-34")]
+    rows = [("0", "page-restarted", b["R2w"], r["R2w"], "1"), ("1", "lookback, page-statistics start", b["G1"], r["G1"], "2"),
+            ("1", "lookback, first-block start", F["F1"], Fr["F1"], "2"), ("2", "lookback, page-statistics start", b["G2"], r["G2"], "3"),
+            ("2", "lookback, first-block start", F["F2"], Fr["F2"], "3"), ("4", "lookback, page-statistics start", b["G4"], r["G4"], "5"),
+            ("4", "lookback, first-block start", F["F4"], Fr["F4"], "5"), ("converged", "stateful", b["D2"], r["D2"], "5-34")]
     for l_, nm, a, rr, rd in rows:
         m1, lo1, hi1 = tint(np.log(b["R2w"] / a))
         m2, lo2, hi2 = tint(np.log(b["D2"] / a))

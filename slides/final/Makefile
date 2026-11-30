@@ -8,6 +8,7 @@ PY   := python3
 EXP  := $(ROOT)/host/exp2
 RES  := $(ROOT)/results
 PAPER := $(ROOT)/paper/esl_v3
+PAPER4 := $(ROOT)/paper/esl_v4
 
 .PHONY: all results figures deck paper check clean
 
@@ -21,6 +22,7 @@ endif
 
 figures: results
 	cd "$(ROOT)/host" && $(PY) exp2/figs_ieee.py          # all figures, IEEE style, layout-checked
+	cd "$(ROOT)/host" && $(PY) exp2/figs_v4.py >/dev/null  # re-framed letter (bounded lookback)
 
 deck: figures
 	$(PY) build_final.py
@@ -33,6 +35,11 @@ paper: figures
 	$(PY) ../../host/exp2/supp_tables.py >/dev/null
 	cd "$(PAPER)" && latexmk -xelatex -interaction=nonstopmode -halt-on-error supplement.tex >/dev/null 2>&1 || \
 		(tail -30 "$(PAPER)/supplement.log"; exit 1)
+	cd "$(PAPER4)" && latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex >/dev/null 2>&1 || \
+		(tail -30 "$(PAPER4)/paper.log"; exit 1)
+	$(PY) ../../host/exp2/supp_v4.py >/dev/null
+	cd "$(PAPER4)" && latexmk -xelatex -interaction=nonstopmode -halt-on-error supplement.tex >/dev/null 2>&1 || \
+		(tail -30 "$(PAPER4)/supplement.log"; exit 1)
 
 check:
 	$(PY) check_final.py

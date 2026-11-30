@@ -40,6 +40,11 @@ def accuracy():
     """bytes % at recall 0.95 per signal for every family (X37 for page-local and G_L, X34 selection for stateful)."""
     lg = pd.read_csv(ROOT / "results" / "X2_logo_x37_R95.csv", dtype={"group": str})
     acc = {"PL": sig_bytes(lg, "R2w"), "G1": sig_bytes(lg, "G1"), "G2": sig_bytes(lg, "G2"), "G4": sig_bytes(lg, "G4")}
+    k39 = ROOT / "results" / "X2_logo_x39_R95.csv"            # X39: periodic restart (added 2026-11-30)
+    if k39.exists():
+        lk = pd.read_csv(k39, dtype={"group": str})
+        for K in (2, 3, 5):
+            acc[f"K{K}"] = sig_bytes(lk, f"K{K}")
     df, _ = XR.load("x28")
     df = df[df.curve_only == 0]
     for lab, ts, _ in LIMITS:
@@ -87,6 +92,14 @@ def cost(fam, pages, buf):
     if fam == "PL":
         rs = runs(req)
         return len(req), sum(a > 0 for a, _ in rs), len(req)
+    if fam.startswith("K"):                       # X39: run from the block start to the last requested page of the block
+        K = int(fam[1:])
+        iv = {}
+        for r in req:
+            b = int(r) // K
+            iv[b] = max(iv.get(b, b * K), int(r))
+        n, h = union_len([(b * K, e) for b, e in iv.items()])
+        return n, h, n
     if fam.startswith("G"):
         L = int(fam[1:])
         proc = len(req) * (L + 1)
@@ -108,7 +121,8 @@ def energy(c, nreq, nbatch, bytes_pct, e_bit):
 
 def workloads():
     """(name, list of batches of requested pages). One page far from the log start; 64-page scan; X30 hourly batches."""
-    wl = [("one page", [np.array([100])]), ("64-page scan", [np.arange(100, 164)])]
+    wl = [("one page", [np.array([j]) for j in range(100, 160)]),        # 60 separate one-page queries (all page offsets)
+          ("64-page scan", [np.arange(100, 164)])]
     batches = []
     for sta in x26.STATIONS:
         x, truth, _ = x13.load(sta)
@@ -116,18 +130,21 @@ def workloads():
         pg = truth // P
         per = int(3600 * x13.FS // P)
         batches += [pg[pg // per == b] for b in np.unique(pg // per)]
-    wl.append(("X30 hourly pick batches (6 stations)", batches))
+    wl.append(("catalog pick batches (hourly, 6 stations)", batches))
     return wl
 
 
-FAMS = ["PL", "G1", "G2", "G4", "SE4", "SE16", "SE33"]
+FAMS = ["PL", "G1", "G2", "G4", "SE4", "SE16", "SE33", "K2", "K3", "K5"]
 FNAME = {"PL": "page-local (L = 0)", "G1": "lookback L = 1", "G2": "lookback L = 2", "G4": "lookback L = 4",
          "SE4": "stateful exact, Ts <= 512 (L = 4)", "SE16": "stateful exact, Ts <= 2,048 (L = 16)",
-         "SE33": "stateful exact, all Ts (L = 33)"}
+         "SE33": "stateful exact, all Ts (L = 33)", "K2": "restart every 2 pages", "K3": "restart every 3 pages",
+         "K5": "restart every 5 pages"}
 
 
 def main():
     acc = accuracy()
+    global FAMS
+    FAMS = [f for f in FAMS if f in acc]
     B = {f: gm(acc[f]) for f in FAMS}
     L = ["# X36: energy-optimal answer family by query shape and radio (2026-11-30; exploratory, estimates)", "",
          f"Energy per requested page, uJ: page read {E_PAGE}, history read {E_HIST}, core {E_PROC} per processed page, radio "
@@ -142,6 +159,7 @@ def main():
               "| family | buffer | reads / req. page | processed / req. page | " + " | ".join(r for r, _ in RADIOS) + " |",
               "|---|---|---|---|" + "---|" * len(RADIOS)]
         best = {r: (None, np.inf) for r, _ in RADIOS}
+        best1 = {r: (None, np.inf) for r, _ in RADIOS}          # with the implemented one-page buffer only
         for f in FAMS:
             for buf in (("one", "multi") if f.startswith("G") else ("one",)):
                 c = np.sum([cost(f, b, buf) for b in batches], axis=0)
@@ -151,10 +169,13 @@ def main():
                     cells.append(f"{E:.1f}")
                     if E < best[rname][1]:
                         best[rname] = (f"{FNAME[f]}" + (f", {buf} buffer" if f.startswith("G") else ""), E)
+                    if buf == "one" and E < best1[rname][1]:
+                        best1[rname] = (FNAME[f], E)
                     rows.append(dict(workload=wname, family=f, buffer=buf, radio=rname, uJ_per_page=E))
                 bl = {"one": "4 KB (datapath)", "multi": f"{int(f[1:]) + 1 if f.startswith('G') else 1} pages"}[buf]
                 L.append(f"| {FNAME[f]} | {bl} | {(c[0] + 0) / nreq:.2f} (+{c[1] / nreq:.2f} H) | {c[2] / nreq:.2f} | " + " | ".join(cells) + " |")
         L.append("| **lowest** | | | | " + " | ".join(f"{best[r][0]}" for r, _ in RADIOS) + " |")
+        L.append("| **lowest, implemented 4 KB buffer** | | | | " + " | ".join(f"{best1[r][0]} ({best1[r][1]:.1f})" for r, _ in RADIOS) + " |")
 
     # break-even radio cost against page-local, one-page query (per page, history read for every family)
     L += ["", "## Break-even radio cost e* against page-local (one-page query)", "",
@@ -162,11 +183,11 @@ def main():
           "does. Per-signal range uses each signal's bytes (no gain: the family never wins on that signal).", "",
           "| family | extra uJ per page | bits saved per page | e* (nJ/bit) | per-signal e* (nJ/bit): median, range | signals with no byte gain |",
           "|---|---|---|---|---|---|"]
-    one = [np.array([100])]
-    cpl = np.sum([cost("PL", b, "one") for b in one], axis=0)
+    one = [np.array([j]) for j in range(100, 160)]
+    cpl = np.sum([cost("PL", b, "one") for b in one], axis=0) / len(one)
     epl = cpl[0] * E_PAGE + cpl[1] * E_HIST + cpl[2] * E_PROC
     for f in FAMS[1:]:
-        c = np.sum([cost(f, b, "one") for b in one], axis=0)
+        c = np.sum([cost(f, b, "one") for b in one], axis=0) / len(one)
         dE = c[0] * E_PAGE + c[1] * E_HIST + c[2] * E_PROC - epl
         dbits = (B["PL"] - B[f]) / 100 * PAGE_B * 8
         es = dE * 1e-6 / dbits * 1e9 if dbits > 0 else np.inf
@@ -180,7 +201,7 @@ def main():
     sweep = []
     for e in np.logspace(-10, -4, 61):
         for f in FAMS:
-            c = np.sum([cost(f, b, "one") for b in one], axis=0)
+            c = np.sum([cost(f, b, "one") for b in one], axis=0) / len(one)
             sweep.append(dict(e_J_per_bit=e, family=f, uJ_one_page=energy(c, 1, 1, B[f], e)))
     pd.DataFrame(sweep).to_csv(ROOT / "results" / "X36_sweep.csv", index=False)
     pd.DataFrame(rows).to_csv(ROOT / "results" / "X36_energy.csv", index=False)

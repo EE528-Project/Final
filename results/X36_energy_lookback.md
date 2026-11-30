@@ -11,8 +11,11 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | stateful exact, Ts <= 512 (L = 4) | 13.03 |
 | stateful exact, Ts <= 2,048 (L = 16) | 12.06 |
 | stateful exact, all Ts (L = 33) | 11.93 |
+| restart every 2 pages | 12.89 |
+| restart every 3 pages | 12.68 |
+| restart every 5 pages | 12.60 |
 
-## one page (1 requested pages, 1 batches)
+## one page (60 requested pages, 60 batches)
 
 | family | buffer | reads / req. page | processed / req. page | local | BLE (14.4 nJ/bit) | IEEE 802.15.4, CC2420 (209 nJ/bit) | LoRa SX1276 SF7 (15.9 uJ/bit) |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +29,11 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | stateful exact, Ts <= 512 (L = 4) | 4 KB (datapath) | 5.00 (+1.00 H) | 5.00 | 65.2 | 226.6 | 1056.9 | 68104.4 |
 | stateful exact, Ts <= 2,048 (L = 16) | 4 KB (datapath) | 17.00 (+1.00 H) | 17.00 | 212.6 | 369.5 | 1137.5 | 63156.9 |
 | stateful exact, all Ts (L = 33) | 4 KB (datapath) | 34.00 (+1.00 H) | 34.00 | 421.6 | 577.9 | 1338.1 | 62728.4 |
+| restart every 2 pages | 4 KB (datapath) | 1.50 (+1.00 H) | 1.50 | 22.1 | 183.0 | 1004.1 | 67317.2 |
+| restart every 3 pages | 4 KB (datapath) | 2.00 (+1.00 H) | 2.00 | 28.3 | 188.1 | 995.7 | 66214.1 |
+| restart every 5 pages | 4 KB (datapath) | 3.00 (+1.00 H) | 3.00 | 40.6 | 200.0 | 1002.7 | 65826.3 |
 | **lowest** | | | | page-local (L = 0) | page-local (L = 0) | lookback L = 2, one buffer | lookback L = 2, one buffer |
+| **lowest, implemented 4 KB buffer** | | | | page-local (L = 0) (16.0) | page-local (L = 0) (180.2) | lookback L = 2 (945.2) | lookback L = 2 (61446.3) |
 
 ## 64-page scan (64 requested pages, 1 batches)
 
@@ -42,9 +49,13 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | stateful exact, Ts <= 512 (L = 4) | 4 KB (datapath) | 1.06 (+0.02 H) | 1.06 | 13.1 | 76.2 | 906.4 | 67953.9 |
 | stateful exact, Ts <= 2,048 (L = 16) | 4 KB (datapath) | 1.25 (+0.02 H) | 1.25 | 15.4 | 73.9 | 841.9 | 62861.3 |
 | stateful exact, all Ts (L = 33) | 4 KB (datapath) | 1.52 (+0.02 H) | 1.52 | 18.7 | 76.6 | 836.7 | 62227.1 |
+| restart every 2 pages | 4 KB (datapath) | 1.00 (+0.02 H) | 1.00 | 12.3 | 74.7 | 895.9 | 67209.0 |
+| restart every 3 pages | 4 KB (datapath) | 1.02 (+0.02 H) | 1.02 | 12.5 | 73.9 | 881.5 | 66099.9 |
+| restart every 5 pages | 4 KB (datapath) | 1.00 (+0.02 H) | 1.00 | 12.3 | 73.4 | 876.1 | 65699.6 |
 | **lowest** | | | | page-local (L = 0) | lookback L = 2, multi buffer | lookback L = 2, multi buffer | lookback L = 2, multi buffer |
+| **lowest, implemented 4 KB buffer** | | | | page-local (L = 0) (12.3) | restart every 5 pages (73.4) | stateful exact, all Ts (L = 33) (836.7) | lookback L = 2 (61347.9) |
 
-## X30 hourly pick batches (6 stations) (5,942 requested pages, 266 batches)
+## catalog pick batches (hourly, 6 stations) (5,942 requested pages, 266 batches)
 
 | family | buffer | reads / req. page | processed / req. page | local | BLE (14.4 nJ/bit) | IEEE 802.15.4, CC2420 (209 nJ/bit) | LoRa SX1276 SF7 (15.9 uJ/bit) |
 |---|---|---|---|---|---|---|---|
@@ -58,7 +69,11 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | stateful exact, Ts <= 512 (L = 4) | 4 KB (datapath) | 1.59 (+0.07 H) | 1.59 | 19.8 | 85.7 | 916.0 | 67963.5 |
 | stateful exact, Ts <= 2,048 (L = 16) | 4 KB (datapath) | 2.18 (+0.04 H) | 2.18 | 26.9 | 88.3 | 856.3 | 62875.7 |
 | stateful exact, all Ts (L = 33) | 4 KB (datapath) | 2.92 (+0.04 H) | 2.92 | 36.1 | 96.9 | 857.1 | 62247.4 |
+| restart every 2 pages | 4 KB (datapath) | 1.13 (+0.22 H) | 1.13 | 14.8 | 80.1 | 901.2 | 67214.3 |
+| restart every 3 pages | 4 KB (datapath) | 1.21 (+0.19 H) | 1.21 | 15.6 | 79.9 | 887.5 | 66105.9 |
+| restart every 5 pages | 4 KB (datapath) | 1.32 (+0.13 H) | 1.32 | 16.7 | 80.6 | 883.3 | 65706.9 |
 | **lowest** | | | | page-local (L = 0) | lookback L = 1, multi buffer | lookback L = 2, multi buffer | lookback L = 2, multi buffer |
+| **lowest, implemented 4 KB buffer** | | | | page-local (L = 0) (13.4) | restart every 3 pages (79.9) | lookback L = 2 (849.7) | lookback L = 2 (61350.8) |
 
 ## Break-even radio cost e* against page-local (one-page query)
 
@@ -72,3 +87,6 @@ e* = extra (read + core) energy / payload bits saved. Below e* page-local uses l
 | stateful exact, Ts <= 512 (L = 4) | 49.2 | 190 | 258 | 176, 37-8354 | 4 |
 | stateful exact, Ts <= 2,048 (L = 16) | 196.6 | 511 | 385 | 1186, 149-1818 | 2 |
 | stateful exact, all Ts (L = 33) | 405.6 | 551 | 736 | 1661, 308-52957 | 1 |
+| restart every 2 pages | 6.1 | 237 | 26 | 46, 7-256 | 2 |
+| restart every 3 pages | 12.3 | 307 | 40 | 116, 13-415 | 2 |
+| restart every 5 pages | 24.6 | 332 | 74 | 261, 24-1408 | 2 |

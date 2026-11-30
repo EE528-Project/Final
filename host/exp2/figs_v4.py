@@ -72,32 +72,38 @@ def overview():
     S.save(fig, RES / "fig_v4_overview.pdf")
 
 
-def lookback(acc):
+def lookback(acc, out="fig_v4_lookback.pdf", size=(3.5, 2.15), slide=False):
     lg35 = pd.read_csv(RES / "X2_logo_x35_R95.csv", dtype={"group": str})
     F = {d: x36.sig_bytes(lg35, d) for d in ("F1", "F2", "F4")}
     ref = acc["SE33"]
-    fig, ax = S.figure(3.5, 2.15)
+    fig, ax = S.figure(*size)
     sers = [("Lookback $L$, page-statistics start", [("PL", 1), ("G1", 2), ("G2", 3), ("G4", 5)], acc, 0),
             ("Lookback $L$, first-block start", [("F1", 2), ("F2", 3), ("F4", 5)], F, 2),
             ("Stateful, read until converged", [("SE4", 5), ("SE16", 17), ("SE33", 34)], acc, 1)]
+    if "K2" in acc:                                    # X39: restart every K pages; reads = mean over page offsets
+        sers.append(("Restart every $K$ pages", [("K2", 1.5), ("K3", 2), ("K5", 3)], acc, 3))
     for name, pts, src, k in sers:
         xs = np.array([x for _, x in pts], float)
         r = [rel_interval(src[d], ref) for d, _ in pts]
-        off = {0: 0.97, 2: 1.03, 1: 1.0}[k]
+        off = {0: 0.97, 2: 1.03, 1: 1.0, 3: 1.0}[k]
         ln = S.series(ax, xs * off, [m for m, _, _ in r], k, name)[0]
         ax.errorbar(xs * off, [m for m, _, _ in r], yerr=[[m - lo for m, lo, _ in r], [hi - m for m, _, hi in r]],
-                    fmt="none", ecolor=ln.get_color(), elinewidth=0.6, capsize=1.5, zorder=2)
-    ax.axhline(1.0, color=S.MID, lw=0.6, ls=":", zorder=1)
+                    fmt="none", ecolor=ln.get_color(), elinewidth=1.2 if slide else 0.6, capsize=3 if slide else 1.5,
+                    zorder=2)
+    ax.axhline(1.0, color=S.MID, lw=1.2 if slide else 0.6, ls=":", zorder=1)
     ax.set_xscale("log", base=2)
-    ax.xaxis.set_major_locator(FixedLocator([1, 2, 3, 5, 17, 34]))
-    ax.set_xticklabels(["1", "2", "3", "5", "17", "34"])
+    ticks = [1, 1.5, 2, 3, 5, 17, 34] if "K2" in acc else [1, 2, 3, 5, 17, 34]
+    ax.xaxis.set_major_locator(FixedLocator(ticks))
+    ax.set_xticklabels([f"{t:g}" for t in ticks])
     ax.xaxis.set_minor_locator(NullLocator())
     ax.set_xlim(0.8, 45)
     ax.set_ylim(0.85, 1.45)
     ax.set_xlabel("Pages read for a one-page query")
-    ax.set_ylabel("Bytes at recall 0.95\n(relative to converged stateful)")
+    ax.set_ylabel("Bytes at recall 0.95\n(relative to converged stateful)" if not slide else "Bytes at recall 0.95\n(vs. converged stateful)")
+    if slide:
+        ax.set_ylim(0.85, 1.6)
     S.place_legend(ax)
-    S.save(fig, RES / "fig_v4_lookback.pdf")
+    S.save(fig, RES / out)
 
 
 def energy(acc):
@@ -136,6 +142,8 @@ def main():
     overview()
     lookback(acc)
     energy(acc)
+    S.setup("slide")                                   # deck S07: drawn at its placed size (17 pt)
+    lookback(acc, out="fig_lookback.png", size=(7.0, 3.1), slide=True)
     for f in ("PL", "G1", "G2", "G4", "SE4", "SE16", "SE33"):
         print(f, f"{x36.gm(acc[f]):.2f}", *(f"{v:.3f}" for v in rel_interval(acc[f], acc["SE33"])))
 

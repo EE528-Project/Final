@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X38 RTL, X39, X40 결과와 v4 원고 — 2026-11-30 11:40 (HJJ, branch `tmp`)
+
+- X38a RTL: L = 1 74 / 74 trial bit-exact (23,729 event), L = 2 74 / 74 (23,826); 한 page 요청 = 전체 요청 4,606 / 4,606 page (각 L). board L = 1도 74 / 74 (24,110 event), 4,678 / 4,678. X38 판정 모두 통과
+- X39 주기적 재시작 (K = 2 / 3 / 5): 12.89 / 12.68 / 12.60 % of raw (stateful 대비 1.06–1.08), 같은 평균 read의 sliding lookback보다 나쁨 (재시작 직후 page에 history가 없음). 에너지: 한 page 질의에서는 최소가 아니고, 구현된 4 KB buffer에서 BLE의 batch / scan은 최소 (79.9 / 73.4 µJ vs page-local 82.1 / 78.2)
+- X36 갱신: 한 page 질의 workload를 page 위치 60개 평균으로 (기존 family 값은 같음), "구현된 buffer만"의 최소 행 추가. 구현된 buffer에서는 64 page scan + 802.15.4에서 stateful 수렴이 1 % 차로 최소 (원고 문장 수정)
+- X40 seed 반복 (injection 5 signal, seed 0–2): L = 2 / stateful 0.989 (0.97–1.01, signal × seed 15쌍), L = 0 1.213 (1.09–1.35), L = 1 1.036, K3 1.095
+- v4 원고 (`paper/esl_v4/`): bounded lookback으로 re-framing, 4쪽 (본문 약 2,200 단어), 그림 3, supplement 20쪽; deck S07을 lookback 결과로 바꾸고 이전 표는 backup B11; `make -C slides/final` 점검에 v4 추가 (C2, C7, C8)
+
 ## X38 board 결과 — 2026-11-30 10:40 (HJJ, branch `tmp`)
 
 - Vivado (keep bit 포함): accelerator 3,509 LUT / 3,372 FF / 38 DSP / 1 BRAM, WNS 1.762 ns, 45 mW (keep bit 비용 없음)

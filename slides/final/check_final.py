@@ -39,6 +39,7 @@ RES = ROOT / "results"
 DECK = HERE / "final_16.pptx"
 PDF = HERE / "final_16.pdf"
 PAPER = ROOT / "paper" / "esl_v3"
+PAPER4 = ROOT / "paper" / "esl_v4"                 # re-framed letter (bounded lookback, 2026-11-30)
 FAIL = []
 
 
@@ -216,6 +217,10 @@ def main():
     check("C2 no placeholders in deck", not ph, str(ph))
     php = [w for w in ("\\TBD", "PLACEHOLDER", "\\PH{") if w in paper_tex]
     check("C2 no placeholders in paper", not php, str(php))
+    paper4_tex = (PAPER4 / "paper.tex").read_text()
+    php4 = sorted(set(re.findall(r"\b(?:RTLEV\d|RTLPG|BOARDEV|BOARDPG|BOARDE3|KEEPLUT|LUTROW|FFROW|DSPROW|CYC\d|SLACK|POWER)\b|TBD",
+                                 paper4_tex[paper4_tex.index("\\begin{document}"):])))
+    check("C2 no placeholders in paper v4", not php4, str(php4))
 
     nums = expected_numbers()
     miss = {k: v for k, v in nums.items() if v not in deck_text}
@@ -258,13 +263,24 @@ def main():
     undefined = re.findall(r"(?:Reference|Citation) `[^']+' .*undefined", log)
     check("C7 paper built, <= 4 pages, no undefined refs", pp.exists() and ppages is not None and ppages <= 4 and not undefined,
           f"pages {ppages}, undefined {undefined[:3]}")
+    pp4 = PAPER4 / "paper.pdf"
+    log4 = (PAPER4 / "paper.log").read_text(errors="ignore") if (PAPER4 / "paper.log").exists() else ""
+    p4 = None
+    if pp4.exists():
+        info = subprocess.run(["pdfinfo", str(pp4)], capture_output=True, text=True).stdout
+        p4 = int(re.search(r"Pages:\s+(\d+)", info).group(1))
+    und4 = re.findall(r"(?:Reference|Citation) `[^']+' .*undefined", log4)
+    check("C7 paper v4 built, <= 4 pages, no undefined refs", pp4.exists() and p4 is not None and p4 <= 4 and not und4,
+          f"pages {p4}, undefined {und4[:3]}")
 
     internal = re.compile(r"\bv2\.1\b|\bv3\b|\bX\d+[a-z]?\b|\bE10\b|\bT[12]\b|PAGE_SCOPED|PAGE_BUFFER|\bPL[01m]\b|"
                           r"\bD[1-9]w?\b|\bA[12]\b|ROBUST|golden|\bQ2[0-9]\b")
     notes = "\n".join(sl.notes_slide.notes_text_frame.text for sl in prs.slides if sl.has_notes_slide)
     body = paper_tex[paper_tex.index("\\begin{document}"):]
     found = {}
-    for name, txt in (("deck", deck_text), ("script", notes + (HERE / "SCRIPT.md").read_text()), ("paper", body)):
+    body4 = paper4_tex[paper4_tex.index("\\begin{document}"):]
+    for name, txt in (("deck", deck_text), ("script", notes + (HERE / "SCRIPT.md").read_text()), ("paper", body),
+                      ("paper v4", body4)):
         hits = sorted(set(m.group(0) for m in internal.finditer(txt)))
         if hits:
             found[name] = hits

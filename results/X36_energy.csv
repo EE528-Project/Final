@@ -1,44 +1,56 @@
 workload,family,buffer,radio,uJ_per_page
 one page,PL,one,local,15.99
-one page,PL,one,BLE (14.4 nJ/bit),180.2313842404606
-one page,PL,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",1047.4900714866785
-one page,PL,one,LoRa SX1276 SF7 (15.9 uJ/bit),71084.17975792944
+one page,PL,one,BLE (14.4 nJ/bit),180.23138424046059
+one page,PL,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",1047.4900714866787
+one page,PL,one,LoRa SX1276 SF7 (15.9 uJ/bit),71084.17975792945
 one page,G1,one,local,28.279999999999998
 one page,G1,one,BLE (14.4 nJ/bit),185.1383753288119
 one page,G1,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",952.7264422677724
-one page,G1,one,LoRa SX1276 SF7 (15.9 uJ/bit),62940.37561984005
+one page,G1,one,LoRa SX1276 SF7 (15.9 uJ/bit),62940.375619840044
 one page,G1,multi,local,28.279999999999998
 one page,G1,multi,BLE (14.4 nJ/bit),185.1383753288119
 one page,G1,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",952.7264422677724
-one page,G1,multi,LoRa SX1276 SF7 (15.9 uJ/bit),62940.37561984005
+one page,G1,multi,LoRa SX1276 SF7 (15.9 uJ/bit),62940.375619840044
 one page,G2,one,local,40.57
-one page,G2,one,BLE (14.4 nJ/bit),196.06482611032845
-one page,G2,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",945.2449785997627
+one page,G2,one,BLE (14.4 nJ/bit),196.06482611032843
+one page,G2,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",945.2449785997626
 one page,G2,one,LoRa SX1276 SF7 (15.9 uJ/bit),61446.33724871722
 one page,G2,multi,local,40.57
-one page,G2,multi,BLE (14.4 nJ/bit),196.06482611032845
-one page,G2,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",945.2449785997627
+one page,G2,multi,BLE (14.4 nJ/bit),196.06482611032843
+one page,G2,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",945.2449785997626
 one page,G2,multi,LoRa SX1276 SF7 (15.9 uJ/bit),61446.33724871722
 one page,G4,one,local,65.15
-one page,G4,one,BLE (14.4 nJ/bit),220.97918701092541
-one page,G4,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",974.6732116584185
-one page,G4,one,LoRa SX1276 SF7 (15.9 uJ/bit),61840.289548547764
+one page,G4,one,BLE (14.4 nJ/bit),220.9791870109254
+one page,G4,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",974.6732116584184
+one page,G4,one,LoRa SX1276 SF7 (15.9 uJ/bit),61840.28954854775
 one page,G4,multi,local,65.15
-one page,G4,multi,BLE (14.4 nJ/bit),220.97918701092541
-one page,G4,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",974.6732116584185
-one page,G4,multi,LoRa SX1276 SF7 (15.9 uJ/bit),61840.289548547764
+one page,G4,multi,BLE (14.4 nJ/bit),220.9791870109254
+one page,G4,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",974.6732116584184
+one page,G4,multi,LoRa SX1276 SF7 (15.9 uJ/bit),61840.28954854775
 one page,SE4,one,local,65.15
-one page,SE4,one,BLE (14.4 nJ/bit),226.6495637781983
+one page,SE4,one,BLE (14.4 nJ/bit),226.64956377819829
 one page,SE4,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",1056.8936747838752
-one page,SE4,one,LoRa SX1276 SF7 (15.9 uJ/bit),68104.41942645481
-one page,SE16,one,local,212.62999999999997
-one page,SE16,one,BLE (14.4 nJ/bit),369.5175308290397
+one page,SE4,one,LoRa SX1276 SF7 (15.9 uJ/bit),68104.4194264548
+one page,SE16,one,local,212.63
+one page,SE16,one,BLE (14.4 nJ/bit),369.51753082903974
 one page,SE16,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",1137.4991970210758
-one page,SE16,one,LoRa SX1276 SF7 (15.9 uJ/bit),63156.93403342141
-one page,SE33,one,local,421.55999999999995
-one page,SE33,one,BLE (14.4 nJ/bit),577.8705161615735
-one page,SE33,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",1338.0624843428175
-one page,SE33,one,LoRa SX1276 SF7 (15.9 uJ/bit),62728.429350187245
+one page,SE16,one,LoRa SX1276 SF7 (15.9 uJ/bit),63156.9340334214
+one page,SE33,one,local,421.56
+one page,SE33,one,BLE (14.4 nJ/bit),577.8705161615736
+one page,SE33,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",1338.062484342818
+one page,SE33,one,LoRa SX1276 SF7 (15.9 uJ/bit),62728.42935018725
+one page,K2,one,local,22.134999999999998
+one page,K2,one,BLE (14.4 nJ/bit),182.96088259129485
+one page,K2,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",1004.1102975737755
+one page,K2,one,LoRa SX1276 SF7 (15.9 uJ/bit),67317.18113684522
+one page,K3,one,local,28.279999999999998
+one page,K3,one,BLE (14.4 nJ/bit),188.101765165736
+one page,K3,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",995.6955949031718
+one page,K3,one,LoRa SX1276 SF7 (15.9 uJ/bit),66214.06616620738
+one page,K5,one,local,40.57
+one page,K5,one,BLE (14.4 nJ/bit),200.02963394729431
+one page,K5,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",1002.7346922357669
+one page,K5,one,LoRa SX1276 SF7 (15.9 uJ/bit),65826.30567957024
 64-page scan,PL,one,local,12.3478125
 64-page scan,PL,one,BLE (14.4 nJ/bit),78.1516967404606
 64-page scan,PL,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",945.4103839866785
@@ -79,43 +91,67 @@ one page,SE33,one,LoRa SX1276 SF7 (15.9 uJ/bit),62728.429350187245
 64-page scan,SE33,one,BLE (14.4 nJ/bit),76.55785991157363
 64-page scan,SE33,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",836.7498280928176
 64-page scan,SE33,one,LoRa SX1276 SF7 (15.9 uJ/bit),62227.11669393725
-X30 hourly pick batches (6 stations),PL,one,local,13.35230225513295
-X30 hourly pick batches (6 stations),PL,one,BLE (14.4 nJ/bit),82.07029369855552
-X30 hourly pick batches (6 stations),PL,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",949.3289809447734
-X30 hourly pick batches (6 stations),PL,one,LoRa SX1276 SF7 (15.9 uJ/bit),70986.01866738753
-X30 hourly pick batches (6 stations),G1,one,local,28.264676876472567
-X30 hourly pick batches (6 stations),G1,one,BLE (14.4 nJ/bit),89.59965940824642
-X30 hourly pick batches (6 stations),G1,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",857.1877263472069
-X30 hourly pick batches (6 stations),G1,one,LoRa SX1276 SF7 (15.9 uJ/bit),62844.836903919466
-X30 hourly pick batches (6 stations),G1,multi,local,16.976701447324132
-X30 hourly pick batches (6 stations),G1,multi,BLE (14.4 nJ/bit),78.31168397909799
-X30 hourly pick batches (6 stations),G1,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",845.8997509180584
-X30 hourly pick batches (6 stations),G1,multi,LoRa SX1276 SF7 (15.9 uJ/bit),62833.54892849032
-X30 hourly pick batches (6 stations),G2,one,local,40.53626220127903
-X30 hourly pick batches (6 stations),G2,one,BLE (14.4 nJ/bit),100.50769551456946
-X30 hourly pick batches (6 stations),G2,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",849.6878480040035
-X30 hourly pick batches (6 stations),G2,one,LoRa SX1276 SF7 (15.9 uJ/bit),61350.78011812146
-X30 hourly pick batches (6 stations),G2,multi,local,19.270425782564796
-X30 hourly pick batches (6 stations),G2,multi,BLE (14.4 nJ/bit),79.24185909585522
-X30 hourly pick batches (6 stations),G2,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",828.4220115852894
-X30 hourly pick batches (6 stations),G2,multi,LoRa SX1276 SF7 (15.9 uJ/bit),61329.51428170274
-X30 hourly pick batches (6 stations),G4,one,local,65.05688152137327
-X30 hourly pick batches (6 stations),G4,one,BLE (14.4 nJ/bit),125.36267573526065
-X30 hourly pick batches (6 stations),G4,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",879.0567003827537
-X30 hourly pick batches (6 stations),G4,one,LoRa SX1276 SF7 (15.9 uJ/bit),61744.673037272085
-X30 hourly pick batches (6 stations),G4,multi,local,22.96578424772804
-X30 hourly pick batches (6 stations),G4,multi,BLE (14.4 nJ/bit),83.2715784616154
-X30 hourly pick batches (6 stations),G4,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",836.9656031091084
-X30 hourly pick batches (6 stations),G4,multi,LoRa SX1276 SF7 (15.9 uJ/bit),61702.58193999844
-X30 hourly pick batches (6 stations),SE4,one,local,19.765164927633794
-X30 hourly pick batches (6 stations),SE4,one,BLE (14.4 nJ/bit),85.74133590879403
-X30 hourly pick batches (6 stations),SE4,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",915.9854469144708
-X30 hourly pick batches (6 stations),SE4,one,LoRa SX1276 SF7 (15.9 uJ/bit),67963.51119858539
-X30 hourly pick batches (6 stations),SE16,one,local,26.930811174688657
-X30 hourly pick batches (6 stations),SE16,one,BLE (14.4 nJ/bit),88.29494920669035
-X30 hourly pick batches (6 stations),SE16,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",856.2766153987264
-X30 hourly pick batches (6 stations),SE16,one,LoRa SX1276 SF7 (15.9 uJ/bit),62875.71145179905
-X30 hourly pick batches (6 stations),SE33,one,local,36.076331201615616
-X30 hourly pick batches (6 stations),SE33,one,BLE (14.4 nJ/bit),96.8634545661512
-X30 hourly pick batches (6 stations),SE33,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",857.055422747395
-X30 hourly pick batches (6 stations),SE33,one,LoRa SX1276 SF7 (15.9 uJ/bit),62247.42228859181
+64-page scan,K2,one,local,12.3478125
+64-page scan,K2,one,BLE (14.4 nJ/bit),74.73619509129486
+64-page scan,K2,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",895.8856100737753
+64-page scan,K2,one,LoRa SX1276 SF7 (15.9 uJ/bit),67208.9564493452
+64-page scan,K3,one,local,12.539843750000001
+64-page scan,K3,one,BLE (14.4 nJ/bit),73.92410891573599
+64-page scan,K3,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",881.5179386531718
+64-page scan,K3,one,LoRa SX1276 SF7 (15.9 uJ/bit),66099.88850995738
+64-page scan,K5,one,local,12.3478125
+64-page scan,K5,one,BLE (14.4 nJ/bit),73.36994644729428
+64-page scan,K5,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",876.0750047357672
+64-page scan,K5,one,LoRa SX1276 SF7 (15.9 uJ/bit),65699.64599207023
+"catalog pick batches (hourly, 6 stations)",PL,one,local,13.35230225513295
+"catalog pick batches (hourly, 6 stations)",PL,one,BLE (14.4 nJ/bit),82.07029369855552
+"catalog pick batches (hourly, 6 stations)",PL,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",949.3289809447734
+"catalog pick batches (hourly, 6 stations)",PL,one,LoRa SX1276 SF7 (15.9 uJ/bit),70986.01866738753
+"catalog pick batches (hourly, 6 stations)",G1,one,local,28.264676876472567
+"catalog pick batches (hourly, 6 stations)",G1,one,BLE (14.4 nJ/bit),89.59965940824642
+"catalog pick batches (hourly, 6 stations)",G1,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",857.1877263472069
+"catalog pick batches (hourly, 6 stations)",G1,one,LoRa SX1276 SF7 (15.9 uJ/bit),62844.836903919466
+"catalog pick batches (hourly, 6 stations)",G1,multi,local,16.976701447324132
+"catalog pick batches (hourly, 6 stations)",G1,multi,BLE (14.4 nJ/bit),78.31168397909799
+"catalog pick batches (hourly, 6 stations)",G1,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",845.8997509180584
+"catalog pick batches (hourly, 6 stations)",G1,multi,LoRa SX1276 SF7 (15.9 uJ/bit),62833.54892849032
+"catalog pick batches (hourly, 6 stations)",G2,one,local,40.53626220127903
+"catalog pick batches (hourly, 6 stations)",G2,one,BLE (14.4 nJ/bit),100.50769551456946
+"catalog pick batches (hourly, 6 stations)",G2,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",849.6878480040035
+"catalog pick batches (hourly, 6 stations)",G2,one,LoRa SX1276 SF7 (15.9 uJ/bit),61350.78011812146
+"catalog pick batches (hourly, 6 stations)",G2,multi,local,19.270425782564796
+"catalog pick batches (hourly, 6 stations)",G2,multi,BLE (14.4 nJ/bit),79.24185909585522
+"catalog pick batches (hourly, 6 stations)",G2,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",828.4220115852894
+"catalog pick batches (hourly, 6 stations)",G2,multi,LoRa SX1276 SF7 (15.9 uJ/bit),61329.51428170274
+"catalog pick batches (hourly, 6 stations)",G4,one,local,65.05688152137327
+"catalog pick batches (hourly, 6 stations)",G4,one,BLE (14.4 nJ/bit),125.36267573526065
+"catalog pick batches (hourly, 6 stations)",G4,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",879.0567003827537
+"catalog pick batches (hourly, 6 stations)",G4,one,LoRa SX1276 SF7 (15.9 uJ/bit),61744.673037272085
+"catalog pick batches (hourly, 6 stations)",G4,multi,local,22.96578424772804
+"catalog pick batches (hourly, 6 stations)",G4,multi,BLE (14.4 nJ/bit),83.2715784616154
+"catalog pick batches (hourly, 6 stations)",G4,multi,"IEEE 802.15.4, CC2420 (209 nJ/bit)",836.9656031091084
+"catalog pick batches (hourly, 6 stations)",G4,multi,LoRa SX1276 SF7 (15.9 uJ/bit),61702.58193999844
+"catalog pick batches (hourly, 6 stations)",SE4,one,local,19.765164927633794
+"catalog pick batches (hourly, 6 stations)",SE4,one,BLE (14.4 nJ/bit),85.74133590879403
+"catalog pick batches (hourly, 6 stations)",SE4,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",915.9854469144708
+"catalog pick batches (hourly, 6 stations)",SE4,one,LoRa SX1276 SF7 (15.9 uJ/bit),67963.51119858539
+"catalog pick batches (hourly, 6 stations)",SE16,one,local,26.930811174688657
+"catalog pick batches (hourly, 6 stations)",SE16,one,BLE (14.4 nJ/bit),88.29494920669035
+"catalog pick batches (hourly, 6 stations)",SE16,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",856.2766153987264
+"catalog pick batches (hourly, 6 stations)",SE16,one,LoRa SX1276 SF7 (15.9 uJ/bit),62875.71145179905
+"catalog pick batches (hourly, 6 stations)",SE33,one,local,36.076331201615616
+"catalog pick batches (hourly, 6 stations)",SE33,one,BLE (14.4 nJ/bit),96.8634545661512
+"catalog pick batches (hourly, 6 stations)",SE33,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",857.055422747395
+"catalog pick batches (hourly, 6 stations)",SE33,one,LoRa SX1276 SF7 (15.9 uJ/bit),62247.42228859181
+"catalog pick batches (hourly, 6 stations)",K2,one,local,14.760580612588353
+"catalog pick batches (hourly, 6 stations)",K2,one,BLE (14.4 nJ/bit),80.06307040684518
+"catalog pick batches (hourly, 6 stations)",K2,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",901.2124853893257
+"catalog pick batches (hourly, 6 stations)",K2,one,LoRa SX1276 SF7 (15.9 uJ/bit),67214.28332466076
+"catalog pick batches (hourly, 6 stations)",K3,one,local,15.603598115112757
+"catalog pick batches (hourly, 6 stations)",K3,one,BLE (14.4 nJ/bit),79.90197048381071
+"catalog pick batches (hourly, 6 stations)",K3,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",887.4958002212464
+"catalog pick batches (hourly, 6 stations)",K3,one,LoRa SX1276 SF7 (15.9 uJ/bit),66105.86637152547
+"catalog pick batches (hourly, 6 stations)",K5,one,local,16.65394311679569
+"catalog pick batches (hourly, 6 stations)",K5,one,BLE (14.4 nJ/bit),80.59018426705195
+"catalog pick batches (hourly, 6 stations)",K5,one,"IEEE 802.15.4, CC2420 (209 nJ/bit)",883.2952425555249
+"catalog pick batches (hourly, 6 stations)",K5,one,LoRa SX1276 SF7 (15.9 uJ/bit),65706.86622989002

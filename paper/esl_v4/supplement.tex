@@ -1,0 +1,112 @@
+% supplement.tex: supplementary material for the re-framed ESL letter (v4, bounded lookback, 2026-11-30). Build: xelatex.
+% Tables: supp_lookback.tex (host/exp2/supp_v4.py) and ../esl_v3/supp_tables.tex (host/exp2/supp_tables.py), from results/*.md.
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\usepackage{booktabs,float,graphicx,array}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../../results/}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setlength{\parskip}{3pt}
+\title{Supplementary Material\\[2pt]\large Bounded-Lookback Event Detection for Range Queries on Sensor Flash Archives}
+\author{Jeongjin Han and David Jeehwan Lee}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Definitions}
+
+\paragraph{Signals.} Two ECG sets with annotated beats: MIT-BIH (41 records, the first 64 pages; records 118 and 119 are left to NSTDB) and NSTDB (records 118 and 119 with electrode noise at 24, 18, 12 and 6 dB SNR). Five sets of real background noise with injected targets: NSTDB electrode noise (baseline wander, electrode motion, muscle; 2 channels), scalp EEG (CHB-MIT chb01\_01 and chb02\_01, 6 channels), seismic (IRIS BHZ, 6 stations), environmental audio (ESC-50, 20 clips from 16 source files) and bearing vibration (CWRU normal-baseline files 97--100). Groups, the independent units for selection and statistics, are records, original records, noise types, patients, stations, source files and files.
+
+\paragraph{Injected targets.} 16-sample half-sine pulses, 0.78 per page on average, at least 64 samples apart, peak amplitude five times the median over pages of the filter-output standard deviation; the true position is the pulse start plus 15 samples. The 16-tap front-end is a half-sine (zero-mean half-sine for ECG), i.e., matched to the injected pulse; every detector sees the same filter output. The comparison is therefore one of threshold rules on a common front-end with real background noise and synthetic targets.
+
+\paragraph{Detectors.} All detectors flag $y-b>\tau$ on the filter output $y$, report the arg-max inside each run as the event, and merge events closer than 16 samples (72 samples for ECG). Fixed threshold: mean and standard deviation of the first page. Running mean: exponential baseline (time constant $T_b\in\{32,128,512\}$) and mean absolute deviation ($T_s\in\{512,2048,8192\}$), $\tau=k\cdot$scale. STA/LTA: energy ratio, STA $\in\{8,16,32\}$, lagged LTA $\in\{256,1024,4096\}$. Centred MAD: median and MAD over a centred window $W\in\{512,2048,8192\}$ updated every 128 samples. CA-CFAR and OS-CFAR: reference cells $R\in\{64,256,1024\}$ on both sides, guard $G\in\{16,32\}$. Page median + MAD and sliding PACT are ablations of PACT. Page-reset detectors run the running mean, STA/LTA, centred MAD and CFARs on each page alone (state initialised from the page's first 128 samples, windows folded inside the page). The structure grids (2--9 variants) match the number of PACT variants tried in design. Knob grid $k=1.0$--$6.0$ (step 0.25); ratio 1.1--8.0.
+
+\paragraph{Bytes and budget.} An answer costs 8\,B per event plus the union of 128-sample windows around events (2\,B per sample). $\rho$ is the ratio of an answer's bytes to the bytes of the true events with the same window rule. The byte budget selects, on the selection groups, the configuration with the highest recall among those with mean $\rho\le2$; it is a selection constraint, and realized held-out $\rho$ can exceed it (Table~S10).
+
+\paragraph{Selection and aggregation.} Knob per signal: leave one group out within a signal. Shared knob: leave one signal out; the knob must satisfy the constraint on each of the six other signals. Results are averaged trial, then group, then signal. Matching tolerance $\pm8$ samples for injected targets ($\pm54$ samples, 150\,ms, for ECG; $\pm20$ samples, 1\,s, for the seismic picks). When no configuration satisfies a constraint on the selection groups, that fold is infeasible: per-signal tables (S2--S6) average over feasible folds only, while the paired differences (S8, S12, S24) use groups feasible for both detectors. The two can therefore rank detectors differently; for example centred MAD's EEG value excludes one infeasible fold, and on matched groups its difference to PACT is $-0.007$.
+
+\paragraph{Page-local controls.} One-pass page-reset detectors start each page from its first 128 samples; the page-restarted running mean starts from whole-page statistics (baseline = page mean, scale = page mean absolute deviation), a two-pass control. PACT with one candidate uses only the page median of block means with the same scale.
+
+\section{Bounded Lookback}
+
+\paragraph{Detectors.} Lookback $L$ with page-statistics start: the answer for page $j$ runs the running mean (Eq.~1 of the letter) over pages $j-L,\dots,j$, starting at page $j-L$ with the baseline at that page's mean $m$ and the scale at its mean $|y-m|$; only page $j$'s events are kept, each closed at the page end. First-block start: the same run started from the first 128 samples of page $j-L$. Diagnostic detectors (not page-local): stateful baseline with the scale restarted on every page from that page's mean $|y-b|$, and the reverse (baseline restarted from the page mean, stateful scale). All use the nine $(T_b,T_s)$ structures and the evaluation protocol of the letter. The datapath's integer version starts page $j-L$ with $B=S_y\cdot2^5$ and $D=S_1\cdot2^5$ and keeps both through pages $j-L+1,\dots,j$ (keep bit).
+
+\paragraph{Energy.} Energy per requested page = page reads $\times$ 11.35\,\textmu J + history reads $\times$ 3.7\,\textmu J + processed pages $\times$ 0.94\,\textmu J + returned bytes $\times$ 8 $\times$ radio cost per bit (+ 100\,\textmu J per batch when a radio is used). Returned bytes = bytes at recall 0.95 (geometric mean over signals) $\times$ 4,096\,B per requested page. Radio costs from datasheets at 3.0\,V without protocol overhead: BLE 14.4\,nJ/bit (nRF52840 at 0\,dBm, 4.8\,mA in the older specification; 19.2\,nJ/bit with the 6.4\,mA of the current one), IEEE 802.15.4 209\,nJ/bit (CC2420, 17.4\,mA, 250\,kbit/s), LoRa 15.9\,\textmu J/bit (SX1276, 29\,mA at +13\,dBm, SF7, 125\,kHz, CR 4/5: 5,469\,bit/s). A one-page buffer (the implemented datapath) reads every processed page; an $(L+1)$-page buffer (not built) reads each page once per batch.
+
+\input{supp_lookback}
+
+\section{Deviations from the Pre-Registered Protocol}
+
+Every experiment's data, baselines, knob selection and pass criteria were committed to the project's git repository before it ran (commit times available on request; some rules precede their results by minutes). Table~\ref{tab:dev} lists every point where the letter differs from those rules.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Deviations from the pre-registered protocol and their effect.}
+\label{tab:dev}
+\begin{tabular}{@{}p{0.27\linewidth}p{0.35\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Pre-registered rule & What the letter does & Effect on reported numbers \\
+\midrule
+Letter framing (exact page-local answers, earlier version) & After six rounds of fresh reviews the letter was re-framed around bounded lookback; the lookback family, the cost decomposition and the energy analysis were specified then, each rule committed before its run & Exploratory; the page-local results of the earlier version are unchanged \\
+Lookback start & The page-statistics start (the datapath's restart) was defined after the first-block start had been evaluated & Both reported (Table~S3); the page-statistics start needs 2--5\,\% fewer bytes \\
+Keep bit & Added to the datapath after the lookback results; its verification rule (RTL, board, 100\,\%) was committed before the runs & Bit-exact in RTL and on the board \\
+Radio costs & BLE value kept from the earlier energy model (older nRF52840 specification); the current specification gives 19.2\,nJ/bit & Below the break-even cost of 24--40\,nJ/bit either way \\
+Design data disclosed; held-out test on two unseen sets is decisive & PACT's baseline rule was designed on the seven signals; the unseen-data test failed and is reported in the main text & Accuracy results are on design data; unseen data in Tables~S14--S16 and S25 \\
+Primary metric: bytes at recall $\ge0.95$ & Both metrics reported; Fig.~3 shows the held-out recall--bytes curve & Running mean needs 16\,\% fewer bytes than PACT on the signal geometric means (11.9 versus 14.2\,\% of raw; Tables~S2, S7) and 14\,\% on the group log ratios of the pre-registered test (Table~S38) \\
+Statistic: group-level Wilcoxon on the log byte ratio, Holm & Signal-equal-weight recall difference with a 95\,\% t interval over the seven signals (Table~S39; chosen after the data were seen); cluster-bootstrap CI and pooled Wilcoxon in Table~S8 & Running mean +0.014 [$-0.004$, 0.032] \\
+Analyses of X21, X22 (re-analysis of existing files) & Specified after the main results were known; reported as such & No new data \\
+Cluster-bootstrap 95\,\% CI (2,000 resamples); per-group values for signals with $\le6$ groups & Cluster-bootstrap CIs in Table~S8 (the letter uses t intervals over signals, Table~S39); per-group values for the five signals with $\le6$ groups in Table~S33 & -- \\
+Non-stationarity metric (step false alarms on a synthetic set) & Not used: at the pre-registered operating point every detector needed 24--74\,\% of raw bytes ($k\approx1.75$), which we judged uninformative & PACT had fewer step false alarms than the running mean (15.5 vs 27.4; Table~S32) \\
+Sensitivity runs (SNR 3--8, pulse length 32, seeds) & Reported in Table~S9 & Running mean better at SNR 3, 4, 6 and seed 2 \\
+MIT-BIH: 44 non-paced records & Earlier draft used 43 (record 114 excluded); now 44 with record 114 on its MLII channel. 41 of the records, first 64 pages (6.07 min), are also design data, and $k=4$ was set on the design signals & $k=4$: Se 98.88\,\%, +P 99.44\,\% \\
+MIT-BIH knob fixed in advance ($k=4$) & $k=4$ is the main result; $k=2.5$, chosen on these records, is shown in Table~S17 & -- \\
+Exactness aggregated trial--group--signal & Main text uses this aggregation; pooled values in Table~S13 & Running mean 15.3\,\% (pooled 19.9\,\%) \\
+Event rule (events may span pages) & After the first exactness test (98.8\,\% of pages), events are closed at page ends; accuracy re-measured with this rule & Shared-knob recall unchanged; ECG +P falls 0.4--0.7 points \\
+Energy test of the prototype (three passes) & The pre-registered model priced one read per page and passed; a later analysis priced the three-pass prototype at $-11$\,\% (no radio) and $-3$\,\% (BLE), after which the 4\,KB buffer was added & The page buffer and the history read are post hoc design changes; both now run bit-exact on the board \\
+Running-mean mode in the datapath (X28, X28b) & Added after the accuracy results showed that the page-restarted running mean equals or beats PACT; its definition and checks were committed before it was implemented. The first definition floored the scale to whole counts and met no byte budget on the seismic data, whose noise is about one count; after that result the threshold keeps eight fraction bits (X28b, rule committed before the re-runs), and every check was repeated & Fixed point and floating point both 0.950 on the design signals, 0.325 versus 0.321 on the seismic data; bit-exact in RTL and on the board \\
+Warm-up of the accuracy-setting baselines (X32) and the accuracy--warm-up frontier (X34) & After review: the read model priced the stateful running mean at $L=2$, measured for one configuration; the configurations that set its accuracy need 8 to more than 32 warm-up pages, so the cost of page-locality is reported against stateful means limited by their warm-up (rules committed before each run) & Page-local costs 4.5\,\% more bytes at recall 0.95 against a mean exact with 2--4 pages, 14\,\% against one with over 32 \\
+Seismic scoring (X33) & The planned auxiliary tolerance ($\pm$64 samples) had not been computed for the seismic data, and segments without picks scored zero recall; both were run after review & Recall 0.40--0.56 at $\pm$64 samples with the same ordering; page-local STA/LTA loses up to 0.025 \\
+Seismic amplitude scaling (X29) & After review: the full-scale int16 scaling leaves about one count of noise, so the natural-event comparison was repeated with a gain for about 64 counts (rule committed before the run); the seismic band-pass taps rounded to $\sum|h|=32{,}768$--$32{,}770$, above the 32,767 limit of the coefficient interface, so X29 reduces the largest taps by one step & Recall stays 0.25--0.35; restarting the running mean raises recall by 0.008--0.012 and page-local STA/LTA loses up to 0.015 at 64 counts (Tables~S45, S54); integer PACT and the eight-fraction-bit running-mean mode match their floating-point versions at 64 counts, while integer PACT and the first running-mean mode meet no byte budget at one count \\
+Natural events (X26, X26b) & Three of the six stations were seen in an earlier, rejected template study; the page-local STA/LTA analysis (X26c) was added after the first natural-event result, with its rule committed before it ran & Reported as such; the three stations of the original rule give the same ordering (Table~S40), per-station values in Table~S30 \\
+Equivalence test (TOST, margin $\pm0.02$) & Planned in an earlier revision, then dropped because the margin was chosen after the data were seen & No equivalence claims \\
+Signal-specific detectors (X16) & Ran (line-length on EEG, short-time energy on audio, kurtosis on vibration, injected targets) but not reported in the letter: the injected pulses are not their native events and the energy detector's floor failed & Recall 0.65 / 0.05 / 0.66 vs PACT 0.73 / 0.95 / 0.99 \\
+Energy stop criterion & The pre-registered energy model passed; a later model of the three-pass prototype met the stop criterion ($-11$\,\% / $-3$\,\%) before the page buffer was added & Disclosed; the buffer is post hoc \\
+Overall hypothesis & The exactness claim and the read model were written after the first exactness result; other directions were tried on overlapping data and rejected & Treat the letter as a characterization, not a confirmatory test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Accuracy}
+\input{../esl_v3/supp_tables}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{fig_p_acc.pdf}
+\caption{Held-out recall at the byte budget (dot: mean of seven signals; line: range over signals).}
+\end{figure}
+
+\section{Reads, Energy and Hardware}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{fig_p_window.pdf}
+\caption{Flash energy of reading a 16\,KB range for detection versus window size (datasheet model; history read not counted; the one-read design assumes a buffer as large as the window, while the implemented buffer is 4\,KB). A three-pass detector re-reads the array once the window exceeds the page register.}
+\end{figure}
+
+\paragraph{Energy model.} SPI-2KB NAND: array read 3.7\,\textmu J, output 0.95\,nJ/B, program 20.6\,\textmu J per 2\,KB page; a 4\,KB logical page is two physical pages. BLE 14.4\,nJ/bit without protocol overhead. Core energy 156\,pJ per cycle (Cortex-M4-class MCU, whole chip). Accelerator: core share 2,998 active cycles per page (8,621 awake while polling; 431 active cycles for a running-mean query) from full-SoC simulation; own dynamic energy for an ASIC implementation 0.14--0.68\,\textmu J per page (160\,k gate equivalents from a generic Yosys synthesis, 0.1--0.2 activity, 0.5--2\,fJ per toggle, plus 7,718 flip-flops at 5--20\,fJ per clock for 3,122 cycles). Firmware statistics with the FIR offloaded to an MCU filter unit: 12.5--16.9\,\textmu J per page (Cortex-M4 estimate from compiled hot loops). Leakage: 1\,\textmu W left on costs 86.4\,mJ per day, the saving of about 4,400 one-page queries, so the datapath must be power-gated between queries. Re-scanning the archive and storing new per-page state after each filter change costs 780\,\textmu J per query without radio (863\,\textmu J with BLE) at 64 queries per filter change.
+
+\paragraph{Hardware measurements.} Cycle counts: full-SoC Verilator simulation of the RV32IM SoC on 4 synthetic pages, HW events equal to firmware events. The page-local datapath uses 8,621 cycles per page for a PACT query, of which the core polls 5,623 (running-mean query: 6,054 cycles, 431 active). The three-pass prototype ran on an Artix-7 board; its 64-page compute cycles (3,040 per page) are the run time minus modelled flash, DMA and UART time, and simulation reproduces its firmware and accelerator cycles within 1\,\%. The flash emulator delivers one 32-bit word per cycle, faster than SPI NAND; cycle counts of a real flash interface would be higher.
+
+\paragraph{SPI NAND rate.} A W25N01GV-class part in quad SPI at 104\,MHz delivers about 52\,MB/s at its interface (before the array read), about a quarter of the emulator's one 32-bit word per 50\,MHz cycle (200\,MB/s); the datapath's two-samples-per-cycle filter could therefore be time-multiplexed four ways.
+
+\paragraph{Running-mean mode.} A query can select the page-restarted running mean instead of PACT. Pass~1 gives the page sum $S_y=\sum y$ (the block sums), the firmware writes $m=\lfloor S_y/2048\rfloor$ as one location candidate, and pass~2 gives $S_1=\sum|y-m|$. Pass~3 starts the baseline $B=S_y\cdot2^{5}$ and the scale $D=S_1\cdot2^{5}$ (16 fraction bits) and, for every sample $n$ in order, computes $B\leftarrow B+\lfloor(y_n2^{16}-B)/2^{s_b}\rfloor$, $d_n=y_n-\lfloor B/2^{16}\rfloor$, $D\leftarrow D+\lfloor(|d_n|2^{16}-D)/2^{s_s}\rfloor$ and $\tau_n=\lfloor K\lfloor D/2^{8}\rfloor/2^{16}\rfloor$ (the scale keeps eight fraction bits), and opens or extends an event while $d_n>\tau_n$. Here $y_n$ is the filter output, $B$ the baseline, $D$ the mean absolute deviation, $s_b=\log_2 T_b$ and $s_s=\log_2 T_s$ the time-constant shifts, and $K=\mathrm{round}(k\sqrt{\pi/2}\cdot256)$ the knob. The order (update, then compare) is that of the evaluated floating-point detector. The two recursions run in four added pipeline stages (baseline loop, residual, scale loop, threshold multiply); the pass latency grows from 4 to 8 cycles. On the Artix-7 the mode adds 832 LUT, 421 flip-flops and 2 DSP slices; in the generic synthesis it adds 14\,k gate equivalents. A running-mean query keeps the core active for 431 cycles per page (6,054 awake). Leakage left on costs 86\,mJ per day per microwatt, so the datapath is power-gated between queries. The rules for the accuracy, bit-exactness and cost checks were fixed before the runs (X28).
+
+\section{Code and Data}
+Scripts for every table and figure, trial lists, seeds, result files, RTL, firmware and testbenches are available from the authors and will be released with the final version.
+
+\end{document}
