@@ -1022,6 +1022,13 @@
 - **보고:** 각 변수와 손실의 Spearman 상관 (unit 전체, 그리고 data별 평균 4점), unit 표. 판정 없음, 12월 확인 실험의 예측 조건 후보를 고르는 데만 쓴다
 - **출력:** `results/X70_loss_predictors.md`
 
+### X71. 자연 data byte로 node 에너지: BirdVox, 검출 call당 에너지 (2026-12-01 05시, J4 · J5 시스템 리뷰 "에너지 순위가 설계 signal byte로만" 뒤; 계산 전에 고정; **분석 (판정 없음)**)
+
+- **byte와 recall:** BirdVox 두 표본 (X55, X62), 검출기 page-local (R2w), 거꾸로 시작 (X55는 RBh, X62는 없음), L = 1, L = 2 (slot), stateful (D2p를 수렴까지 읽기, X64의 SE33 읽기 수). unit마다 R1b 선택 (예산 10배)의 held-out recall과 실현 rho, byte 비율 = rho × ideal byte / raw byte
+- **에너지:** X64 식과 parameter 그대로 (`x64.per_query`, protocol overhead를 넣은 radio 4종, ASIC datapath 1.19 µJ/page). workload: 한 page 질의, 64 page scan
+- **보고:** 요청 page당 에너지와 검출 call당 에너지 = page당 에너지 / (recall × page당 call 수), unit 평균 (기하평균), 최저 에너지 option. 설계 signal 순위 (X64)와 비교
+- **출력:** `results/X71_energy_birdvox.md`
+
 ## 3. 일정 요약
 
 ```
