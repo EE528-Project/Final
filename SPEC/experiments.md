@@ -765,6 +765,14 @@
   - **예측:** E1 재현, E2 동등, E3 stateful 수준
 - **출력:** `results/X62_sketch_start.md`
 
+### SM2. smoke: sketch가 필요할 때만 읽는 적응형 lookback (2026-11-30 밤, X62 뒤)
+
+- **가설 (X62 뒤의 원리):** 앞 page의 평균 통계가 맞는 것은 그 page 안에서 배경이 거의 안 바뀌고 event가 없을 때다. 쓸 때 page마다 반 page sketch 2개 (각각 raw 평균과 16-lag autocovariance)를 저장하고, 앞 page의 두 반쪽의 filter 출력 분산 (h' C h)이 τ배 넘게 다르면 앞 page를 읽고 (lookback L = 1), 아니면 저장 sketch로 시작한다 (읽기 없음)
+- **subset (탐색용, 이미 쓴 data):** X55의 360 구간 (BirdVox, 예산 10배 recall, unit별 D2 대비 차)과 설계 signal 7개 (`run_x2.py --variant sm2`, held-out recall 0.95의 byte, stateful 대비 비). 모두 page 16부터
+- **검출기:** Aτ (τ = 1.2, 1.5, 2.0), 참고: D2, G1 (L = 1), Sa (저장 sketch). 각 9개 구조
+- **go/no-go (미리 적음):** 어떤 τ에서 (1) BirdVox에서 Aτ − G1 ≥ −0.03 (점추정), (2) 설계 signal에서 Aτ / stateful ≤ 1.05 (점추정), (3) BirdVox에서 읽는 page 비율 ≤ 0.5이면 **go**. go이면 독립 data에서 확인 실험을 한다. 아니면 **no-go**
+- **출력:** `results/smoke/SM2_adaptive.md`
+
 ## 3. 일정 요약
 
 ```
