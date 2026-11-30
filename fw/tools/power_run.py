@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results" / "board_v3"
-NAMES = {0: "idle", 1: "hw_pact", 2: "hw_rm", 3: "hw_rm_L2", 4: "fw_pact", 5: "hw_rm_rev", 6: "hw_rm_slots"}
+NAMES = {0: "idle", 1: "hw_pact", 2: "hw_rm", 3: "hw_rm_L2", 4: "fw_pact", 5: "hw_rm_rev", 6: "hw_rm_slots", 7: "poll"}
 CPU_HZ = 50_000_000
 
 
@@ -111,7 +111,7 @@ def xadc(a):
     """X54: per-phase supply power from the on-board sensors logged over JTAG (host/tools/xadc_log.tcl)."""
     import numpy as np
     import pandas as pd
-    ph = pd.read_csv(OUT / "R4_power_phases.csv")
+    ph = pd.read_csv(a.phases or (OUT / "R4_power_phases.csv"))
     x = pd.read_csv(a.log)
     for c in x.columns[1:]:
         x[c] = x[c].map(lambda v: int(str(v), 16) >> 4)            # 12-bit results, MSB-justified
@@ -131,18 +131,19 @@ def xadc(a):
                          i_core_mA=1e3 * d.i_core_A.mean(), i_5v_mA=1e3 * d.i_5v_A.mean(), v_5v=d.v_5v.mean()))
     d = pd.DataFrame(rows)
     for k in ("core_mW", "board_mW"):
-        idle = d[d.phase == 0].set_index("rep")[k]
+        idle = d[d.phase == a.base].set_index("rep")[k]
         d["d_" + k] = d[k] - d.rep.map(idle)
     d["uJ_core"] = np.where(d.pages > 0, d.d_core_mW * 1e-3 * d.s / d.pages.clip(lower=1) * 1e6, np.nan)
     d["uJ_board"] = np.where(d.pages > 0, d.d_board_mW * 1e-3 * d.s / d.pages.clip(lower=1) * 1e6, np.nan)
-    d.to_csv(OUT / "X54_power_xadc.csv", index=False)
+    sfx = (a.tag or "") + ("" if a.base == 0 else f"_base{a.base}")
+    d.to_csv(OUT / f"X54_power_xadc{sfx}.csv", index=False)
     L = ["# X54: board power by phase from the on-board supply sensors (Arty A7-100T, XADC over JTAG; 2026-11-30)", "",
          "FPGA core = VCCINT current (10 mOhm, INA199A1, 500 mV/A) x on-chip VCCINT; board = 5 V input current (5 mOhm, "
          "250 mV/A) x 5 V input (divider 5.99); 256-sample XADC averaging, about 20 reads per second, the first and last "
-         f"{a.trim:g} s of every phase dropped. Increase = phase minus the idle phase of the same repetition (core "
-         "spinning on the cycle counter). Energy per page = increase x phase time / pages answered. Mean (min-max) over "
+         f"{a.trim:g} s of every phase dropped. Increase = phase minus the {NAMES.get(a.base, a.base)} phase of the same "
+         "repetition (idle: core spinning on the cycle counter; poll: core reading the accelerator STATUS). Energy per page = increase x phase time / pages answered. Mean (min-max) over "
          "the repetitions. FPGA prototype numbers, not an ASIC estimate.", "",
-         "| phase | FPGA core mW | core increase over idle (mW) | board mW | board increase (mW) | pages per s | "
+         f"| phase | FPGA core mW | core increase over {NAMES.get(a.base, a.base)} (mW) | board mW | board increase (mW) | pages per s | "
          "core uJ per page | board uJ per page |", "|---|---|---|---|---|---|---|---|"]
     for p, g in d.groupby("phase"):
         pps = (g.pages / g.s).mean()
@@ -150,8 +151,8 @@ def xadc(a):
         def mm(v, f="{:.1f}"):
             return f"{f.format(v.mean())} ({f.format(v.min())}-{f.format(v.max())})"
         L.append(f"| {NAMES.get(p, p)} | {mm(g.core_mW)} | {mm(g.d_core_mW)} | {mm(g.board_mW, '{:.0f}')} | "
-                 f"{mm(g.d_board_mW)} | {pps:,.0f} | " + (f"{mm(g.uJ_core, '{:.2f}')} | {mm(g.uJ_board, '{:.2f}')}" if p != 0 else "- | -") + " |")
-    (OUT / "X54_power_xadc.md").write_text("\n".join(L) + "\n")
+                 f"{mm(g.d_board_mW)} | {pps:,.0f} | " + (f"{mm(g.uJ_core, '{:.2f}')} | {mm(g.uJ_board, '{:.2f}')}" if g.pages.min() > 1 else "- | -") + " |")
+    (OUT / f"X54_power_xadc{sfx}.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
     return 0
 
@@ -169,6 +170,9 @@ def main():
     x = sub.add_parser("xadc")
     x.add_argument("--log", required=True, help="CSV from host/tools/xadc_log.tcl")
     x.add_argument("--trim", type=float, default=2.0, help="seconds dropped at each phase edge")
+    x.add_argument("--base", type=int, default=0, help="baseline phase (0 idle, 7 poll)")
+    x.add_argument("--phases", help="phase CSV (default results/board_v3/R4_power_phases.csv)")
+    x.add_argument("--tag", help="suffix of the output names, e.g. b for the second run")
     a = ap.parse_args()
     return record(a) if a.cmd == "record" else analyse(a) if a.cmd == "analyse" else xadc(a)
 

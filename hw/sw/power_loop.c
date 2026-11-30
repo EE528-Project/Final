@@ -15,6 +15,8 @@
  *   4 fw_pact   PACT in firmware (sw_detect_page, ROBUST): 64-page requests
  *   5 hw_rm_rev accelerator RUNNING with the backward-pass start (02-algorithm 3.6.3, RM_CTL.REV): 64-page requests
  *   6 hw_rm_slt accelerator RUNNING, L = 2 on the three state slots (3.6.2, history flag): pages 2 .. 63 as one run
+ *   7 poll      the core reads the accelerator STATUS register in a loop, accelerator idle (baseline of the
+ *               accelerator phases, whose core polls STATUS while the datapath works; X54, 2026-11-30)
  * Ends with "RESULT: PASS" (or "RESULT: FAIL" on an accelerator timeout).
  * NOTE: overwrites flash pages 0 .. 63.
  * ========================================================================== */
@@ -27,12 +29,13 @@
 #include "isp_hw.h"
 
 #define REG32(a)   (*((volatile uint32_t *)(a)))
+#define ACCSTAT    REG32(ISP_ADDR_ACCEL + ISP_ACCEL_STATUS)
 #define CNT        REG32(ISP_ADDR_CNT + ISP_CNT_READ)
 #define FW         ((volatile uint32_t *)ISP_ADDR_FLASH)
 #define NPG        ISP_FLASH_PAGES
 #define PHASE_S    30u
 #define NREP       3u
-#define NPHASE     7u
+#define NPHASE     8u
 #define K4         1283u                      /* k = 4.0 in Q8.8 */
 #define TAU_RM     (7u | (11u << ISP_RM_TAU_SS_LSB))                         /* Tb 128, Ts 2,048 */
 #define TAU_RM_L2  (TAU_RM | (2u << ISP_RM_TAU_L_LSB))
@@ -113,6 +116,10 @@ static uint32_t work(uint32_t ph)
         hw_begin(&hw, ISP_MODE_RUNNING, K4, (int32_t)TAU_RM_L2);
         if (hw_detect_range_staggered(2, NPG - 2, &hw, &d, no_emit)) fail();
         return NPG - 2;
+    case 7:
+        for (j = 0; j < 4096u; j++)
+            d += ACCSTAT;
+        return d == 0xFFFFFFFFu;            /* keeps the reads; answers no page */
     case 4:
         hw_close_pages();
         for (j = 0; j < SW_XPAD; j++) xb[j] = 0;

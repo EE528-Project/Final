@@ -141,7 +141,7 @@ def tint(v):
 
 
 def group_pooled(df):
-    """Deviation (SPEC/CHANGELOG, decided before any comparison was seen): 47 % of the trials have no call, so recall
+    """Deviation (SPEC/CHANGELOG, decided before any comparison was seen): 63 % of the trials have no call, so recall
     and rho are pooled over the trials of each held-out unit instead of averaging per-trial ratios."""
     G = df.groupby(["signal", "group", "det", "struct", "knob"], sort=False)[
         ["tp", "tp64", "n_truth", "M", "bytes", "ideal", "n"]].sum().reset_index()
