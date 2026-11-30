@@ -9,6 +9,8 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - **실행 중 수정:** 채점 구간을 읽는 index 오류 (`VARIANT[5:]` → `[4:]`)로 첫 실행이 시작하자마자 멈춤, 고쳐서 다시 실행 (결과 전). 고정 문턱 D0와 golden 확인도 같은 구간으로 자름
 - **에너지:** 같은 recall의 한 page 질의 에너지를 결과 파일 (X47 끝 절)에 두었다. v4.3의 "LoRa 12 % (matched recall)"는 결과 파일에 없던 수로, 이제 X47 표에서 가져온다. X36의 bootstrap 구간은 규칙 없이 계산했음을 supplement deviation에 공개
 - **기록:** X45 결과 파일에 실행 경로 (3 slot / keep bit)를 적음 (f1eb066)
+- **X48 (규칙 04b9f22):** 그림 묶음을 page 16부터 채점. 원고 v4.4 (28039f0)가 이 byte를 그림 2–3, 에너지, batch / scan에 쓴다
+- **X49 (확인용, 판정 규칙 b951cd3):** unseen set (SVDB 78 record, simulated spike 4 family × 5 noise × 2 극성)에 바꾸지 않은 절차. C1 (L = 2 = stateful) **확인** (SVDB byte 비 1.001; budget recall은 세 set 모두 0.02 안, spike에서는 L = 2가 가장 높음), C2 (page-local 비용) **결론 없음** (byte는 SVDB에서만 비교 가능, 1.001; spike는 어느 검출기도 recall 0.95에 못 닿고 budget recall 차이 0.012 이하). 분석 code가 어떤 target에서도 선택이 없는 (검출기, signal)에서 멈춰서, 규칙대로 "도달 못 함"으로 처리하도록 고쳐 저장된 curve로 분석만 다시 실행 (trial 실행은 그대로)
 
 ## 리뷰 M (v4.2, 5f45679)과 X46 — 2026-11-30 14:55 (HJJ, branch `tmp`)
 
