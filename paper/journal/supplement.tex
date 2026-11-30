@@ -36,6 +36,9 @@ X62 & 19ade7b, 11-30 22:05 & BirdVox, 1,800 fresh segments; seven design signals
 X65 & 812566d, 12-01 00:16 & X62 segments; fresh injection seed; unseen data & F1 recency sketch within 0.05 & inconclusive, $+0.030$ ($-0.041$ to $+0.100$) & Start state \\
  & & & F2 on fresh seed, upper bound $\le1.05$ & not shown, 0.987 (0.81--1.21) & Start state \\
 X66 & 02e210f, 12-01 00:50 & X62 segments & K1 call mask beats matched random mask; K2 random mask has no effect & K1 confirmed, $+0.127$ ($+0.108$ to $+0.147$, $p=0.031$); K2 confirmed, $+0.026$ ($+0.004$ to $+0.047$) & Start state \\
+X67 & 3272ad8, 12-01 01:1x & right whale upcalls: 5 DCLDE 2013 days, 6 NEFSC deployments & N1 page-local loss (held-out interpolated recall at 10$\times$) & not evaluable (budget unreachable on held-out units); exploratory in-sample $-0.049$, 8 of 10 units & Natural events \\
+X67b & a270c6c, post hoc & same & bytes at held-out recall 0.5 & not evaluable (knobs do not transfer) & Natural events \\
+X68 & a1c2d61, 12-01 02:5x & fin whale pulses, 6 days & F1 no page-local loss within 0.03 & not testable (feasibility 0.297); descriptive $-0.004$ & Natural events \\
 \midrule
 SM1 & cdce294 & X55 segments & first-block start & no-go & Start state \\
 SM2 & db8c256 & X55 segments; design signals & adaptive lookback & no-go (1.054 vs 1.05) & Start state \\
@@ -44,6 +47,8 @@ SM4 & 86b0f06 & X55 segments & lost calls weak and large page share & no-go & St
 SM5 & 68c034b & X55 segments; design signals & recency sketch within $-0.03$ / 1.03 of $L=1$ & go (147 values); 54 values fail & Start state \\
 SM6 & 597a255 & X55 segments & purely selective threshold shift at fixed setting & no-go (false alarms 0.75) & Start state \\
 SM7 & e2709c3 & X55 segments & call mask vs matched random mask & go ($+0.160$, $+0.077$ to $+0.242$) & Start state \\
+SM8 & b5e554c & right whale upcalls, 2 days & feasible and page-local $\ge0.05$ below & go ($-0.125$, in-sample) & Natural events \\
+SM9 & 22dd75f & fin whale pulses, 1 day & feasible & go (0.312; page-local $+0.000$) & Natural events \\
 \bottomrule
 \end{longtable}
 
