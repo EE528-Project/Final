@@ -2,6 +2,12 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X38 board 결과 — 2026-11-30 10:40 (HJJ, branch `tmp`)
+
+- Vivado (keep bit 포함): accelerator 3,509 LUT / 3,372 FF / 38 DSP / 1 BRAM, WNS 1.762 ns, 45 mW (keep bit 비용 없음)
+- board: E3 274 / 274 (lookback 10 run 포함), X38b L = 2 74 / 74 trial bit-exact (24,208 event), 4,678 / 4,678 page 일치, X38c 한 page 질의 8,943 / 12,723 / 16,419 / 23,811 cycle (L = 0 / 1 / 2 / 4), 240 / 240 bit-exact. X38 판정 (board 부분) 통과
+- R4 전력 program board 확인 (전류계 없이 phase 출력만)
+
 ## RUNNING lookback L (RM_CTL.KEEP, Q29) — 2026-11-30 10:00 (HJJ, branch `tmp`; 공통 SPEC / defs 변경, LJH 확인 필요)
 
 - `02` 3.6.1: tau 칸 bits[15:12] = L. L > 0이면 page a의 답을 page s = max(0, a − L)에서 page 통계로 시작해 a까지 이어 간 run에서 얻는다 (pages s … a − 1의 event와 drop은 버림, pos는 요청 기준). L = 0은 그대로
