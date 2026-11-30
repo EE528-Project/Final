@@ -1052,6 +1052,15 @@
 - **simulator:** `hw/sim/verilator/build.sh`의 tb_soc_console target과 같은 option으로 scratchpad에 build (`-j 2`)
 - **출력:** `results/X74_rtl_birdvox.md`
 
+### SM12. smoke (12월 확인 실험의 실행 가능성): DCLDE 2018 HARP WAT-OC_01 참고래 upcall (2026-12-01 08시, 12월 후보 조사 뒤; audio를 받기 전에 고정)
+
+- **목적:** 12월 확인 실험 후보 16 unit 중 9개가 HARP LF (2 kHz)다. 진폭 검출기가 이런 data에서 실행 가능한지 (D2p recall ≥ 0.3) 미리 본다. 이 unit은 smoke에 썼으므로 12월 확인 실험에서 빼고 예비 DCPP-A_01로 채운다
+- **data:** `noaa-passive-bioacoustic/dclde/2018/audio/dclde_2018_wat-oc_01_*_lf/` file 2개 (0.28 GB, 누적 9.98 GB), label `WAT_OC_LF_full.csv` (header 없음: project, site, species, 시작, 끝, 품질; Eg 행 전부, truth = (시작 + 끝) / 2). 시각은 UTC로 보고 file 시작은 이름에서. label이 file 구간 밖이면 수를 보고
+- **pipeline:** 2 kHz를 `resample_poly(x, 1, 2)`로 1 kHz (page 2.048 s), front-end `firwin(16, [50, 250], fs=1000)` (같은 양자화), match · 병합 ±2,048 sample, page 16부터, 검출기 D2, D2p, R2w, G1, G2, RB, Sp, 64 page 구간 전부
+- **지표 (smoke, in-sample):** 예산 10배 안의 최고 recall
+- **go/no-go (미리 적음):** D2p ≥ 0.3이면 "HARP LF에서 실행 가능 (go)"; 아니면 no-go이고 12월 후보에서 HARP unit의 실행 가능성을 다시 본다. page-local − D2p는 보고만
+- **출력:** `results/smoke/SM12_watoc.md`
+
 ## 3. 일정 요약
 
 ```
