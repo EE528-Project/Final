@@ -585,6 +585,12 @@
 - **X46b:** D2, R2w, G1, G2를 injection SNR 3, 8 (variant `x46snr3`, `x46snr8`; injection 5 signal, ECG 제외 — X2의 SNR 민감도와 같게)
 - **보고 (판정 없음):** X41 방식의 같은 held-out recall 0.95 byte와 stateful 대비 비 (t 구간); X2 shared knob (signal 하나 빼기) 결과도 lookback family에 대해 표로
 
+### X47. 수렴한 기준으로 채점 (warm-up 뒤 page만, 2026-11-30, 리뷰 N-meth W1 "기준이 trial 처음에서 차갑게 시작" 뒤, 결과 전에 고정; 탐색용)
+
+- **방법:** 모든 검출기 (D2, R2w, G1, G2, RB)를 trial 전체에서 계산하고, event · 정답 · byte는 page W 이후만 센다 (W = 4, 16; variant `x47w4`, `x47w16`). stateful 기준은 W page warm-up을 받는다
+- **보고 (판정 없음):** 같은 held-out recall 0.95의 byte (X41 방식)와 선택 knob의 byte, stateful 대비 비 (t 구간), 7 signal과 injection 5 signal 각각; page당 false alarm (M − tp) 비
+- **에너지 bootstrap 공개:** X36의 bootstrap 구간 (리뷰 L 뒤 추가)은 규칙 없이 계산했다. 이 절에 소급해 적고 supplement deviation에 공개한다
+
 ## 3. 일정 요약
 
 ```
