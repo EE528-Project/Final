@@ -896,6 +896,15 @@
 - **보고:** 검출기별 6 unit 평균 recall과 실현 rho, D2p 대비 차와 D2 대비 차 (95 % t), unit 6개 부호 뒤집기 정확 검정 p (양쪽, 2^6 = 64 경우). 원고의 BirdVox 보조 지표를 R1 대신 R1b로 바꾼다
 - **출력:** `results/R1b_heldout_interp.md`
 
+### SM7. smoke (기전 대조): 같은 크기를 무작위 위치에서 가린 시작 (2026-12-01 새벽, J4-meth W5 "가린 시작에 짝지은 대조군이 없다" 뒤)
+
+- **질문:** call을 가린 시작 (M, X60)이 손실 대부분을 회복하는 것이 call의 에너지를 뺐기 때문인가, 아니면 label이 가리킨 page에서 무엇이든 가리면 시작이 낮아지기 때문인가
+- **대조 Mr:** M과 같은 trial, 같은 page, 같은 길이의 구간을 가리되 위치만 무작위로 옮긴다. call 구간 (X60 정의, 앞뒤 10 ms 포함) 하나마다 같은 page 안에서 원래 가린 구간과 겹치지 않는 위치를 고른다 (`numpy.random.default_rng(7000 + trial 순번)`; 겹치지 않는 자리가 없으면 겹침이 가장 작은 자리). 남은 sample이 256개 미만일 때의 처리는 M과 같다
+- **subset (탐색용):** X55 360 구간, page 16부터. M, R2w, D2, G1은 X60 curve, D2p는 SM5 curve를 쓰고 Mr만 새로 돌린다 (9 구조, 같은 knob grid)
+- **지표:** R1b (knob까지 held-out 보간, D2p 기준)와 등록 지표 (예산 10배 held-out recall, D2 기준)
+- **go/no-go (미리 적음, R1b):** (1) M − Mr ≥ +0.10 (6 unit 평균)이고 (2) Mr − R2w ≤ +0.05이면 **go** (call 에너지 오염 지지; X62 구간에서 확인 규칙을 고정). Mr − R2w ≥ (M − R2w) / 2이면 "가린 양이나 label이 회복을 만든다"로 적고 원고의 오염 설명을 가설로 둔다. 그 밖은 결론 없음
+- **출력:** `results/smoke/SM7_random_mask.md`
+
 ## 3. 일정 요약
 
 ```
