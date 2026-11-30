@@ -497,6 +497,35 @@
 - **평가:** X2 주 seed 7 signal, held-out protocol 그대로 (variant `x35`, PACT, stateful running mean, page-restarted running mean과 같은 run). 보고: recall 0.95의 byte (per-signal, 7 signal 기하평균, signal 단위 t 구간), ρ ≤ 2 recall, 한 page 질의의 read 수 (L + 1)
 - **판정 없음.** X34 frontier에 점을 더해 re-framing 재료로 쓴다
 
+### X37. page-local 비용의 원인 분해와 datapath와 같은 lookback family (2026-11-30, 리뷰 K "비용의 원인" 뒤, 결과 전에 고정; 탐색용)
+
+- **배경:** page-restarted running mean (R2w)과 stateful running mean (D2)은 세 가지가 다르다: (1) baseline을 page마다 다시 시작, (2) scale을 page마다 다시 시작, (3) event를 page 단위로 끊음. 어느 것이 byte 비용을 만드는지 나눈다. 또 datapath에 넣을 lookback (R3, keep bit)과 같은 정의의 검출기를 평가한다 (X35의 F_L은 첫 block으로 시작해 datapath와 다르다)
+- **검출기 (float, 9 구조 Tb 32 / 128 / 512 × Ts 512 / 2,048 / 8,192, X2와 같은 knob grid):**
+  - D2: stateful, event가 page를 넘을 수 있음 (X2 그대로)
+  - D2p: D2와 같고 event만 page 단위
+  - HB: baseline은 stateful (trial 처음부터), scale은 page마다 그 page의 mean |y − b|에서 다시 시작; page 단위 event
+  - HS: baseline은 page마다 page 평균에서 다시 시작, scale은 stateful (|y − b|의 EMA를 page를 넘어 이어 감, trial 첫 block으로 시작); page 단위 event
+  - R2w: 둘 다 page마다 다시 시작 (X27 / X28 그대로)
+  - G1, G2, G4: page j의 답을, page j − L에서 그 page의 통계 (평균 m, mean |y − m|)로 시작해 page j까지 이어 간 running mean에서 얻는다 (G0 = R2w). datapath의 keep bit (R3)와 같은 정의. page 단위 event
+  - GH1, GH2: G1, G2의 Q.16 정수 model (X28b 식; page j − L에서 RM_B0 / RM_S0 = page 통계, 다음 page는 state 유지)
+  - P: PACT (기준)
+- **평가:** X2 주 seed 7 signal, held-out protocol 그대로 (variant `x37`)
+- **보고 (판정 없음):**
+  - 분해: recall 0.95의 byte (7 signal 기하평균)와 signal 단위 log 비 (t 구간). event 효과 = D2p / D2. baseline 효과 = ½ [log(R2w / HB) + log(HS / D2p)], scale 효과 = ½ [log(R2w / HS) + log(HB / D2p)] (두 순서 평균). signal별 표
+  - G_L: byte, ρ ≤ 2 recall, R2w / G_L 비 (t 구간). X35의 F_L과 나란히 (시작 방식 민감도)
+  - GH_L와 G_L의 차이 (정수와 float)
+
+### X36. 에너지가 가장 작은 lookback (2026-11-30, 사용자 결정 "re-framing", X37 run 전에 고정; 탐색용)
+
+- **질문:** 질의 형태와 무관한 답을 내는 세 family 중 요청 page당 에너지가 가장 작은 것은 무엇이고, 무선 비용에 따라 어떻게 바뀌나
+  - page-local (L = 0, R2w): 요청 page만 처리
+  - 고정 lookback G_L (L = 1, 2, 4; X37): 요청 page마다 앞 L page부터 처리 (L + 1 page). 지금 HW (4 KB page buffer 하나)는 처리하는 page마다 read; (L + 1)-page buffer면 batch 안의 page를 한 번만 read
+  - stateful exact (D2; X34의 세 제한: Ts ≤ 512 → L = 4, Ts ≤ 2,048 → 16, 전부 → 33): 연속 run마다 앞 L page부터 read·처리, 간격 ≤ L인 run은 이어 읽음 (구간 합집합)
+  - 모든 family는 처리를 시작하는 page마다 15-sample history read (H) 1회, 또는 history를 page와 저장 (H = 0)
+- **query 형태:** (a) 한 page, (b) X30 workload (Ridgecrest 6 station analyst P pick, 1시간 batch, 요청 page 정렬), (c) 연속 64 page scan
+- **에너지 (X15 / X30 model 그대로):** page read 11.35 µJ, history read 3.7 µJ, 처리한 page마다 core 0.94 µJ (RUNNING mode, polling 포함, Table II), batch마다 연결 100 µJ (모든 family 같음). 무선: 요청 page마다 bytes % × 4,096 B (byte = X34 / X37의 recall 0.95, 7 signal 기하평균). 무선 비용 e를 0 (local)부터 10⁻⁴ J/bit까지 바꾸고, 기준점은 BLE 14.4 nJ/bit (X15), IEEE 802.15.4 (CC2420, 17.4 mA, 3.0 V, 250 kbit/s) 209 nJ/bit, LoRa (SX1276, +13 dBm 29 mA, 3.0 V, SF7 / BW125 / CR4/5 5,469 bit/s) 15.9 µJ/bit
+- **보고 (판정 없음):** query 형태와 기준 무선마다 family별 요청 page당 에너지와 최소인 family; page-local보다 G_L / stateful이 나아지는 무선 비용 e* = Δ(read + 처리) / Δbit; signal별 byte로 계산한 e*의 범위. v4 그림: 한 page 질의 에너지 vs e (log 축), family별 선
+
 ## 3. 일정 요약
 
 ```

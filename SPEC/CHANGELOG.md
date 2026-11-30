@@ -2,6 +2,11 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X36 / X37 규칙 (결과 전) — 2026-11-30 09:50 (HJJ, branch `tmp`, 자동 진행 연장 09:30–22:00)
+
+- X37: page-local 비용 분해 (event 단위, baseline 재시작, scale 재시작; D2 / D2p / HB / HS / R2w)와 datapath keep bit과 같은 정의의 lookback G_L (L = 1, 2, 4), 정수 GH1 / GH2
+- X36: page-local / 고정 lookback / stateful exact 중 요청 page당 에너지가 가장 작은 family를 query 형태 (한 page, X30 batch, 64 page scan)와 무선 비용 (local, BLE, 802.15.4, LoRa)별로. 탐색용, 판정 없음
+
 ## X35 (탐색) — 2026-11-30 07:30 (HJJ, branch `tmp`)
 
 - 고정 warm-up running mean (page마다 앞 L page에서 새로 시작, 결정적): recall 0.95의 byte L = 1: 12.61 %, L = 2: 12.13 %, L = 4: 12.04 % (stateful 11.93 %, page-restarted 13.61 %). 1–2 page lookback이 stateful 정확도의 대부분을 되찾는다 → re-framing (bounded lookback) 재료. 논문에는 아직 넣지 않음
