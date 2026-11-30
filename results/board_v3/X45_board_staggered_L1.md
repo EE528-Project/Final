@@ -1,4 +1,6 @@
-# X38b: board RUNNING lookback L = 1 (RM_CTL.KEEP) on evaluation trials (one per group, 2026-11-30)
+# X45b: board RUNNING lookback L = 1 on the three-slot path (one trial per group, 2026-11-30)
+
+Path: whole requests carry the history flag with npages > 1 and L <= 2, which the firmware (`run_hw`, commit f05d33a) sends to the three-slot path; one-page requests take the keep-bit path, so "pages agree" compares the two paths. The same branch produced the three-slot rows of X45c (6,314 / 6,502 cycles per page at q = 32, against 7,358 / 13,477 on the keep-bit path).
 
 Arty A7-100T, page-local datapath with the RUNNING mode (02-algorithm 3.6); knobs cycle over Tb 32/128/512, Ts 512/2048/8192, k 2.5/4/5.5.
 

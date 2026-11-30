@@ -61,6 +61,7 @@ def run(args):
     ref = golden.detect_fast(data, h, defs.MODE_RUNNING, K=K, tau=f, npages=npg, history=lb)
     get = lambda k: int(re.search(rf"RMCHECK {k} = 0x([0-9a-f]+)", out).group(1), 16) if re.search(rf"RMCHECK {k} =", out) else -1
     return dict(trial=tid, signal=sig, group=group, K=K, tau_field=f, pages=get("pages"), events=len(hw),
+                staggered=int(get("staggered") == 1),                       # X45: path taken by the whole request
                 ref_events=len(ref.events), bitexact=int(sorted(hw) == sorted(ref.events) and get("pages") == npg),
                 agree=get("agree"), result="PASS" if "RESULT: PASS" in out else "FAIL")
 
