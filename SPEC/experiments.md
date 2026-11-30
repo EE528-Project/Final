@@ -1044,6 +1044,14 @@
 - **판정 (미리 적음):** R2w − D2p의 95 % t 구간 상한 < 0이고 5 unit 모두 음수 (부호 뒤집기 p = 0.0625, 5 unit에서 가능한 최소)이면 "ABZ에서도 손실 (원리 예측 맞음)"; 하한 > −0.03이면 "ABZ에서 손실 없음 (원리 예측 틀림, casey2014와 같음)"; 그 밖은 결론 없음. 보고: G1, G2, RB, Sp − D2p, unit별 기울기 (X70 변수)
 - **출력:** `results/X72_abz_sites.md`
 
+### X74. BirdVox page의 full-SoC RTL 검증 (2026-12-01 08시, J5 · J6 "검증 trial의 88 %가 ECG, BirdVox page 없음" 뒤; 실행 전에 고정; **검증 (판정 있음)**)
+
+- **trial:** BirdVox X55 구간 중 unit마다 annotation이 가장 많은 구간 하나 (6 trial), 처음 63 page를 flash image에 (X28과 같은 방법, 같은 front-end h). knob은 X28처럼 순환 (Tb 32 / 128 / 512, Ts 512 / 2,048 / 8,192, k 2.5 / 4 / 5.5)
+- **mode:** RUNNING L = 0, lookback L = 1, L = 2 (`hw/sw/build/rm_check_flash.hex`, X28 · X38 · X51과 같은 program), 거꾸로 시작 (REV)
+- **판정 (미리 적음):** (1) 전체 요청의 event가 golden (`golden.detect_fast`)과 같다 (bit-exact trial 수), (2) page마다 그 page만 요청한 답 = 전체 요청의 그 page. 모든 trial · mode에서 둘 다 성립하면 "BirdVox에서도 bit-exact"
+- **simulator:** `hw/sim/verilator/build.sh`의 tb_soc_console target과 같은 option으로 scratchpad에 build (`-j 2`)
+- **출력:** `results/X74_rtl_birdvox.md`
+
 ## 3. 일정 요약
 
 ```
