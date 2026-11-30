@@ -668,6 +668,68 @@ def grid_x61():
     return g
 
 
+def _start_run(y, st):
+    """Page-local running mean with a given start state (m, s0) for every page (X60 / X62)."""
+    def g(Tb, Ts):
+        zs, ss = [], []
+        for k in range(len(y) // P):
+            seg = y[k * P:(k + 1) * P]
+            m, s0 = st[k]
+            b = ema(seg, Tb, m)
+            s = ema(np.abs(seg - b), Ts, s0) * C + EPS
+            zs.append((seg - b) / s)
+            ss.append(seg - b)
+        return np.concatenate(zs), np.concatenate(ss), "k"
+    return g
+
+
+def sketch_starts(y, x, h):
+    """X62: start of page k from page k-1's write-time sketch (raw mean and 16-lag autocovariance, 17 values) and the
+    query filter h (Q15): m = sum(h) mean / 2^15, s0 = sqrt(2/pi) sqrt(h' C h) / 2^15. Page 0: own statistics."""
+    hs = np.asarray(h, float)
+    lag = np.abs(np.subtract.outer(np.arange(len(hs)), np.arange(len(hs))))
+    st = []
+    for k in range(len(y) // P):
+        if k == 0:
+            seg = y[:P]
+            st.append((seg.mean(), np.abs(seg - seg.mean()).mean()))
+            continue
+        xp = np.asarray(x[(k - 1) * P:k * P], float)
+        d = xp - xp.mean()
+        c = np.array([d[j:] @ d[:P - j] / P for j in range(len(hs))])
+        var = hs @ c[lag] @ hs / 2.0 ** 30
+        st.append((hs.sum() * xp.mean() / 2.0 ** 15, math.sqrt(2 / math.pi) * math.sqrt(max(var, 0.0))))
+    return st
+
+
+def prevpage_starts(y):
+    """X62 reference: start of page k from page k-1's filter-output statistics (oracle sketch). Page 0: own."""
+    own = [(y[k * P:(k + 1) * P].mean(), np.abs(y[k * P:(k + 1) * P] - y[k * P:(k + 1) * P].mean()).mean())
+           for k in range(len(y) // P)]
+    return [own[0]] + own[:-1]
+
+
+def d2_running_sketch(y, Tb, Ts, x=None, h=None, **_):
+    """X62 Sa: page-local running mean started from the previous page's stored 17-value sketch."""
+    return _start_run(y, sketch_starts(y, x, h))(Tb, Ts)
+
+
+def d2_running_prevpage(y, Tb, Ts, **_):
+    """X62 Sk: page-local running mean started from the previous page's statistics (oracle)."""
+    return _start_run(y, prevpage_starts(y))(Tb, Ts)
+
+
+def grid_x62():
+    """X62: stored-sketch start (Sa) and previous-page statistics (Sk) against D2, R2w, G1, G2 (run_x2 variant x62)."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [(f"G{L}", lookback(d2_running_pagestart, L), dict(Tb=a, Ts=b)) for L in (1, 2) for a, b in S]
+    g += [("Sk", d2_running_prevpage, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("Sa", d2_running_sketch, dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]
