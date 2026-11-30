@@ -947,6 +947,15 @@
 - **download:** DCLDE 나머지 5일 1.73 GB (`host/realdata/narw2013/`), NEFSC 3.71 GB (`host/realdata/narw_nefsc/`), 합계 (smoke 포함) 6.1 GB
 - **출력:** `results/X67_narw_confirm.md`
 
+### SM9. smoke (음성 대조군): 같은 MARU 녹음의 fin whale 20 Hz pulse (2026-12-01, X67 실행 중; 실행 전에 고정)
+
+- **원리의 예측 (실행 전):** fin 20 Hz pulse는 약 1 s로, 125 Hz page (16.4 s)보다 훨씬 짧고 (r ≈ 0.06), page당 약 1.4개로 촘촘하다 (앞 page에도 pulse가 있을 확률 0.94). 그래서 stateful 상태도 똑같이 pulse를 포함하고, page-local은 손실이 없어야 한다 (음성 대조군). 같은 녹음기, 장소, 날, label 기관이라 참고래 양성 결과와 짝을 이룬다
+- **data:** DCLDE 2013 MARU의 03-28 하루 (이미 받은 file), label = 같은 log의 Species = FIWH이고 Detection_Confidence = Detected인 행. truth = Start + 0.5 s
+- **pipeline:** 하루의 15분 file을 이어 붙이고 `scipy.signal.resample_poly(x, 1, 16)`로 125 Hz로 바꾼다. front-end `firwin(16, [15, 30], fs=125)` (같은 양자화). 겹치지 않는 64 page 구간 (17.5분) 전부, match · 병합 ±64 sample (0.5 s). page 16부터. 검출기 D2, D2p, R2w, G1, G2, Sp
+- **지표 (smoke, in-sample):** 예산 3배 (rho ≤ 3; pulse가 시간의 약 10 %를 차지해 10배는 포화한다)의 최고 recall
+- **go/no-go (미리 적음):** D2p 최고 recall ≥ 0.3 (실행 가능)이면 **go**: 나머지 6일 (unit = 하루)로 확인 실험 규칙을 따로 고정한다. 실행 불가면 no-go. smoke에서 page-local과 D2p의 차는 보고만 한다
+- **출력:** `results/smoke/SM9_fin_control.md`
+
 ## 3. 일정 요약
 
 ```
