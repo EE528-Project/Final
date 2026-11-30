@@ -820,6 +820,26 @@
 - **코드 확인 (실행 전, recall · byte는 보지 않음):** 설계 signal 7개의 첫 trial에서 page 시작의 m0와 stateful 기준선의 차는 stateful 척도의 0.7 % 안이다 (식대로 같음; 차이는 >> 15 내림뿐). s0 / stateful 척도 (중앙값)는 정규에 가까운 signal (Seismic, Audio, Vib)에서 Sp 0.99–1.03이고, 꼬리가 두꺼운 signal에서는 크다 (ECG 2.5, NSTDB-ECG 1.7, EEG+inj 1.4–1.5). Sr은 Noise+inj (Tb 32, Ts 512)에서 5.9로 중심 불일치가 크다 (Sp 1.27). 평균 절대편차는 2차 moment로 정해지지 않으므로, filter와 무관한 2차 moment sketch는 꼬리가 두꺼운 signal에서 척도를 정확히 만들 수 없다. 규칙은 바꾸지 않는다
 - **출력:** `results/smoke/SM5_recency_sketch.md`
 
+### R1. 재분석: 예산 recall의 보간과 page 단위 stateful 기준 (2026-12-01 새벽, J3-meth M3 뒤; 계산 전에 고정; **탐색 (판정 없음, 해석 기준만 미리 적음)**)
+
+- **배경 (J3-meth M3):** 등록한 1차 지표 (예산 10배 안에서 고른 knob의 held-out recall)는 knob grid (0.25 간격)에 따라 뛴다. rho가 몇 % 바뀌면 선택이 한 칸 움직이고 recall이 0.1–0.25 바뀐다. 또 stateful D2는 page를 넘는 event run을 하나로 합쳐, page 단위 event인 검출기와 datapath가 쓸 수 없는 낮은 knob 영역 (k ≤ 2.5)을 쓴다. 그래서 Ts = 512로 묶으면 거의 같은 검출기 (G2와 D2p)가 0.18, D2가 0.39로 갈린다
+- **지표 (정의):**
+  - curve: unit u, 검출기 d, 구조 s (Tb, Ts)마다 knob grid의 점 (rho(k), recall(k)). recall과 rho는 unit의 trial을 모아 계산한다 (X52 deviation과 같음)
+  - envelope: 점에 (0, 0)을 더하고 rho 순으로 놓은 뒤 recall의 누적 최댓값을 쓴다 (rho 이하에서 닿을 수 있는 최고 recall). 두 knob을 page마다 섞어 쓰면 byte와 recall이 선형으로 섞이므로, 이웃한 envelope 점 사이의 선형 보간은 실제로 닿을 수 있는 값이다
+  - 보간 recall R_d,s,u(ρ) = envelope를 rho에 대해 선형 보간한 값. ρ가 가장 큰 rho보다 크면 envelope의 마지막 값
+  - 구조 선택 (held-out): unit u를 뺀 unit들에서 R_d,s(ρ)의 평균이 가장 큰 구조 s*를 고르고, unit u의 R_d,s*,u(ρ)를 쓴다
+  - 1차 ρ = 10, 민감도 ρ = 3, 5, 20
+- **기준:** **D2p (stateful, page 단위 event)를 1차 기준으로** 한다 (datapath가 만들 수 있는 stateful). D2 (page를 넘는 run)는 2차
+- **data:** 모두 page 16부터 채점
+  - X55 구간 360개: X55 curve의 D2, D2p, R2w, G1, G2, RB, RBh, X60 curve의 M, Rm, P, Sk, Sa, SM5 curve의 Sr, Sp
+  - X62 새 구간 1,800개: X62 curve의 D2, R2w, G1, G2, Sk, Sa. X62 curve에 D2p가 없으므로 **D2와 D2p를 X62 구간에서 새로 돌린다** (D2가 X62 curve와 같은지 확인한다)
+- **보고:** 검출기별 6 unit 평균, D2p 대비 차와 D2 대비 차 (95 % t), ρ = 3, 5, 20의 D2p 대비 차. 등록 지표로 고른 설정의 실현 rho와 precision (J3 요구)
+- **해석 기준 (미리 적음; 탐색이라 판정이 아니라 원고 문장의 기준):**
+  - R2w − D2p의 구간 상한 < 0이 X55와 X62 모두에서 성립하면 "page-local 비용은 보간 지표와 page 단위 기준에서도 남는다"
+  - G1 − D2p, G2 − D2p의 구간이 −0.05 … +0.05 안이면 "lookback은 page 단위 stateful과 동등 (여유 0.05)"
+  - 등록 지표와 보간 지표의 결론이 다르면 원고에 둘 다 적는다. 보간 지표는 "grid 양자화를 없앤 재분석 (탐색)"으로 쓴다
+- **출력:** `results/R1_interpolated_budget.md`
+
 ## 3. 일정 요약
 
 ```
