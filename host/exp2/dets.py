@@ -501,6 +501,55 @@ def grid_x43():
     return g
 
 
+# ---------------------------------------------------------------- X44 (2026-11-30, rules fixed before results)
+
+def page_sketch(x, P=P, lags=16):
+    """X44: write-time, filter-independent page sketch: raw mean and in-page autocovariance at lags 0..15."""
+    xs = np.asarray(x, float)
+    npg = len(xs) // P
+    rows = xs[:npg * P].reshape(npg, P)
+    m = rows.mean(1)
+    d = rows - m[:, None]
+    R = np.stack([(d[:, l:] * d[:, :P - l]).mean(1) for l in range(lags)], axis=1)
+    return m, R
+
+
+def sketch_start(m, R, h):
+    """start values for any 16-tap Q1.15 filter h: baseline = sum(h) m / 2^15, scale = sqrt(2/pi) sigma_y (Gaussian MAD)."""
+    h = np.asarray(h, float)
+    idx = np.abs(np.subtract.outer(np.arange(len(h)), np.arange(len(h))))
+    var = np.einsum("i,k,pik->p", h, h, R[:, idx])
+    return h.sum() * m / 2 ** 15, np.sqrt(2 / np.pi) * np.sqrt(np.maximum(var, 0.0)) / 2 ** 15
+
+
+def d2_running_sketch(shift):
+    """S0 (shift 0) / S1 (shift 1): page j runs alone from the sketch of page j - shift (no statistics passes)."""
+    def g(y, Tb, Ts, x=None, h=None, **_):
+        m, R = page_sketch(x)
+        b0, s0 = sketch_start(m, R, h)
+        n = (len(y) // P) * P
+        zs, ss = [], []
+        for j, a in enumerate(range(0, n, P)):
+            k = max(0, j - shift)
+            yy = y[a:a + P]
+            b = ema(yy, Tb, b0[k])
+            dev = np.abs(yy - b)
+            sc = ema(dev, Ts, s0[k]) * C + EPS
+            zs.append((yy - b) / sc)
+            ss.append(yy - b)
+        return np.concatenate(zs), np.concatenate(ss), "k"
+    return g
+
+
+def grid_x44():
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [(f"G{Lw}", lookback(d2_running_pagestart, Lw), dict(Tb=a, Ts=b)) for Lw in (1, 2) for a, b in S]
+    g += [(f"S{k}", d2_running_sketch(k), dict(Tb=a, Ts=b)) for k in (0, 1) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]

@@ -2,6 +2,15 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 리뷰 L (v4, 1ef9c51)과 X41–X44 — 2026-11-30 12:15 (HJJ, branch `tmp`)
+
+- **리뷰 L:** HW 1 / 8 / 44 / 47, 방법론 2 / 8 / 50 / 40 (K: 53 / 53 reject → 47 / 40). 공통: 실현 held-out recall이 달라 byte 비교가 공정하지 않음, page-local 비용은 주입 신호에서만, 기준 stateful이 차갑게 시작, 에너지 손익분기에 불확실성 없음 (기하평균, 지진 batch에 7 signal byte), seed 구간의 가짜 반복, "match / as many" 동등 표현, HW 기여가 얇음 (keep bit = mux 하나)
+- **X41 (같은 held-out recall 0.95):** L = 2 / stateful 1.003 (0.97–1.04), L = 0 1.138 (0.91–1.43), L = 1 1.008, K3 1.040. 선택 R = 0.95의 실현 recall: L = 2 0.939, 나머지 0.945–0.948
+- **X42 (같은 시작의 기준):** page 통계로 시작한 stateful 11.79 %; L = 2 / 기준 0.998 (0.97–1.03), 같은 recall에서 0.962 (0.88–1.05); L = 0 1.155 (0.96–1.39)
+- **X43 (자연 지진, 1–9 Hz, 64 count gain):** STA/LTA page-local은 stateful보다 recall −0.014 (±20, 2×; 6 station 모두 음수), −0.025 (±64, 2×); lookback L = 1, 2는 +0.004 / +0.001 (모든 station ≥ 0)으로 회복. running mean은 page-local도 손실 없음
+- **X44 (쓰기 때 sketch 시작):** 자기 page sketch 13.87 %, 앞 page sketch 13.55 % — L = 0 (13.61 %)과 같고 L = 1 (12.05 %)에 못 미침: 이득은 앞 page를 실제로 지나가는 데서 옴
+- X40 per background 구간: L = 0 1.213 (0.95–1.56), L = 2 0.989 (0.95–1.03). X36: 손익분기 L = 2 기하 40 / 산술 67 nJ/bit, bootstrap 20–237 / 33–323
+
 ## X38 RTL, X39, X40 결과와 v4 원고 — 2026-11-30 11:40 (HJJ, branch `tmp`)
 
 - X38a RTL: L = 1 74 / 74 trial bit-exact (23,729 event), L = 2 74 / 74 (23,826); 한 page 요청 = 전체 요청 4,606 / 4,606 page (각 L). board L = 1도 74 / 74 (24,110 event), 4,678 / 4,678. X38 판정 모두 통과

@@ -79,14 +79,14 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 
 e* = extra (read + core) energy / payload bits saved. Below e* page-local uses less energy; above it the family does. Per-signal range uses each signal's bytes (no gain: the family never wins on that signal).
 
-| family | extra uJ per page | bits saved per page | e* (nJ/bit) | per-signal e* (nJ/bit): median, range | signals with no byte gain |
-|---|---|---|---|---|---|
-| lookback L = 1 | 12.3 | 513 | 24 | 38, 9-129 | 3 |
-| lookback L = 2 | 24.6 | 607 | 40 | 74, 18-249 | 2 |
-| lookback L = 4 | 49.2 | 584 | 84 | 174, 37-3202 | 1 |
-| stateful exact, Ts <= 512 (L = 4) | 49.2 | 190 | 258 | 176, 37-8354 | 4 |
-| stateful exact, Ts <= 2,048 (L = 16) | 196.6 | 511 | 385 | 1186, 149-1818 | 2 |
-| stateful exact, all Ts (L = 33) | 405.6 | 551 | 736 | 1661, 308-52957 | 1 |
-| restart every 2 pages | 6.1 | 237 | 26 | 46, 7-256 | 2 |
-| restart every 3 pages | 12.3 | 307 | 40 | 116, 13-415 | 2 |
-| restart every 5 pages | 24.6 | 332 | 74 | 261, 24-1408 | 2 |
+| family | extra uJ per page | bits saved per page | e* (nJ/bit) | e*, arithmetic-mean bytes | bootstrap 95 % (geo.) | bootstrap 95 % (arith.) | per-signal e* (nJ/bit): median, range | signals with no byte gain |
+|---|---|---|---|---|---|---|---|---|
+| lookback L = 1 | 12.3 | 513 | 24 | 45 | 11-no gain | 18-no gain | 38, 9-129 | 3 |
+| lookback L = 2 | 24.6 | 607 | 40 | 67 | 20-237 | 33-323 | 74, 18-249 | 2 |
+| lookback L = 4 | 49.2 | 584 | 84 | 136 | 42-454 | 67-630 | 174, 37-3202 | 1 |
+| stateful exact, Ts <= 512 (L = 4) | 49.2 | 190 | 258 | inf | 51-no gain | 91-no gain | 176, 37-8354 | 4 |
+| stateful exact, Ts <= 2,048 (L = 16) | 196.6 | 511 | 385 | 646 | 178-6614 | 292-5367 | 1186, 149-1818 | 2 |
+| stateful exact, all Ts (L = 33) | 405.6 | 551 | 736 | 1136 | 344-11556 | 559-6910 | 1661, 308-52957 | 1 |
+| restart every 2 pages | 6.1 | 237 | 26 | 39 | 10-no gain | 16-no gain | 46, 7-256 | 2 |
+| restart every 3 pages | 12.3 | 307 | 40 | 60 | 16-no gain | 26-1610 | 116, 13-415 | 2 |
+| restart every 5 pages | 24.6 | 332 | 74 | 124 | 31-no gain | 49-no gain | 261, 24-1408 | 2 |
