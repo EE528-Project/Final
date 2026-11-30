@@ -711,6 +711,28 @@
   - **보고:** 위 정의로 잰 BirdVox call 길이 (중앙값, IQR)와 r = 길이 / 85 ms, M에서 앞 page sample을 더한 page 비율
 - **출력:** `results/X60_mechanism_starts.md`
 
+### X61. 원리를 일반화한 개선: 읽기 없는 block-trimmed 시작 (2026-11-30 밤, X60 뒤; 실행 전에 고정; **확인용 (판정 있음)**)
+
+- **배경 (근본 원인 분석):** X60에서 call 구간을 가린 시작 (oracle)은 page-local 손실을 없앴다. 반면 중앙값 시작과 PACT는 손실을 없애지 못했다. 가설은 두 가지다
+  - (1) 손실의 원인은 page 재시작 자체가 아니라, 시작 통계에 들어간 event 에너지다
+  - (2) 시작 통계는 검출기의 running 상태와 같은 통계량 (평균 절대편차)이어야 한다. 배경의 꼬리가 정규 분포보다 두꺼우면, 중앙값 기반 척도는 낮게 잡혀 false alarm을 늘린다
+  - event는 시간적으로 몰려 있고 배경 변화는 page 전체에 퍼진다. 그래서 에너지가 가장 큰 block 몇 개만 빼면, label 없이 "가린 시작"을 근사하면서 배경 급변에도 그대로 따라갈 수 있다
+- **검출기:** 모두 page-local running mean이고 시작 상태만 다르다 (y = filter 출력, page = 128 sample block 16개)
+  - **Bk (block-trimmed, k = 1, 2, 4):** page 평균 m0으로 block별 |y − m0| 평균을 구한다. 가장 큰 k개 block을 뺀 나머지 sample로 m = 평균, s0 = |y − m| 평균. **1차는 B2**
+  - **Rt (sample-trimmed, 비교):** |y − m0|가 큰 10 % sample을 뺀 나머지로 m, s0. 분포의 꼬리를 잘라 통계량이 바뀐다
+  - 참고: D2 (stateful), R2w (자기 page), G2 (lookback L = 2). BirdVox에서는 X60의 M, Sk, Sa와 같은 표에 놓는다 (같은 구간, 같은 채점, 검출기별로 따로 선택)
+  - 각 9개 구조 (Tb ∈ {32, 128, 512}, Ts ∈ {512, 2,048, 8,192}), 같은 knob grid
+- **data와 지표:**
+  - **A. BirdVox (오염 사례):** X55의 360 구간, page 16부터, 예산 10배의 held-out recall, unit별 D2 대비 차 (6 unit, 95 % t)
+  - **B. 설계 signal 7개 (배경 급변 포함):** X47 / X48 pipeline (`run_x2.py --variant x61`), page 16부터, held-out recall 0.95의 byte, D2 (모든 Ts) 대비 비의 기하평균 (7 signal, 95 % t)
+- **판정 (미리 적음):**
+  - **T1 (A):** B2 − D2의 구간이 −0.05 … +0.05 안이면 "block trimming이 손실을 없앰", B2 − R2w의 하한 > 0이면 "손실 일부 회복"
+  - **T2 (B):** B2 / R2w 비의 구간 상한 < 1.05이면 "배경 급변에서 자기 page 시작보다 나쁘지 않음 (여유 5 %)", B2 / D2의 상한 ≤ 1.05이면 "stateful과 같은 수준"
+  - **T3 (통계량 원리, A):** Rt − D2의 상한 < 0이면 "꼬리를 자르는 trimming은 실패 (통계량 불일치)". 예측대로면 원리 (2)를 지지한다
+  - **진단 (A, 보고만):** event 없는 page (그 page와 앞뒤 page에 annotation이 없음)에서 평균 절대편차 / (1.1829 × 중앙 절대편차)의 중앙값. 1보다 크면 정규 분포보다 꼬리가 두껍다
+- **예측:** T1에서 B2 ≈ D2 (손실 회복), T2에서 B2 ≤ R2w (배경 급변 처리 유지), T3에서 Rt 실패, 진단 비 > 1
+- **출력:** `results/X61_trimmed_start.md`
+
 ## 3. 일정 요약
 
 ```
