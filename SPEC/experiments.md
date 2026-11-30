@@ -887,6 +887,15 @@
 - **보고 (판정 없음):** Rm, M, Sp, G1의 같은 양. 특히 Rm (중앙값 시작이 평균 시작만큼 잃는 M4의 모순)의 call 위치 threshold 비
 - **출력:** `results/smoke/SM6_fixed_setting.md`
 
+### R1b. 재분석: knob까지 held-out인 보간 예산 recall (2026-12-01 새벽, J4-meth W3 "R1의 knob은 test unit의 oracle" 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
+
+- **배경:** R1은 구조만 다른 unit에서 고르고, test unit의 자기 curve에서 rho = 10을 보간했다. 그래서 knob이 test unit에 맞춰진다 (oracle). 등록 지표는 knob grid 때문에 뛰고 예산에 비단조다
+- **정의:** test unit u마다, 나머지 unit들의 평균 (rho(k), recall(k)) curve를 구조 s마다 만든다 (rho, recall은 unit의 trial을 모아 계산). knob grid에서 평균 rho ≤ 10인 가장 작은 knob k+와 그보다 한 칸 작은 k−를 찾아, 평균 rho가 정확히 10이 되는 knob κ를 k−와 k+ 사이 선형 보간으로 정한다 (평균 rho가 단조가 아니면 k+에서 멈추고 κ = k+). 그 κ에서 나머지 unit 평균 recall이 가장 큰 구조 s*를 고른다. test unit의 recall과 rho는 s*의 자기 curve를 knob에 대해 κ에서 선형 보간한 값이다 (test unit의 정보는 선택에 쓰지 않는다)
+- **기준:** D2p (1차), D2 (2차). 예산 10배 (1차), 5배 · 20배 (민감도)
+- **data:** R1과 같다 (X55 360 구간: X55 · X60 · SM5 curve; X62 1,800 구간: X62 curve, R1 D2 · D2p, X65 Sp · Sr)
+- **보고:** 검출기별 6 unit 평균 recall과 실현 rho, D2p 대비 차와 D2 대비 차 (95 % t), unit 6개 부호 뒤집기 정확 검정 p (양쪽, 2^6 = 64 경우). 원고의 BirdVox 보조 지표를 R1 대신 R1b로 바꾼다
+- **출력:** `results/R1b_heldout_interp.md`
+
 ## 3. 일정 요약
 
 ```
