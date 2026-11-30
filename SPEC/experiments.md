@@ -988,6 +988,14 @@
 - **download:** 새 빈 directory `host/realdata/abz/`, git 밖
 - **출력:** `results/smoke/SM10_abz.md`
 
+### SM11. smoke (가설 시험): 운영점이 가파르면 ABZ에서도 손실이 나는가 (2026-12-01 03:3x, SM10 뒤; 계산 전에 고정)
+
+- **가설 (SM10 뒤 사후 가설):** page 통계 시작은 call이 있는 page의 threshold를 조금 올린다. recall이 포화한 운영점 (ABZ 예산 10배 0.86, 총성 0.94)에서는 이 올림이 call을 잃게 하지 않고, recall이 가파른 운영점 (BirdVox, 참고래 0.1–0.45)에서만 잃게 한다
+- **data:** SM10 curve 그대로 (casey2014, 새 run 없음). 예산 B = 0.5, 1, 2, 3, 5배에서 각 검출기의 in-sample 최고 recall (SM10과 같은 방식)
+- **예측과 판정 (미리 적음):** D2p 최고 recall이 0.2–0.5인 예산이 하나라도 있으면, 그 예산들에서 R2w − D2p의 평균이 −0.05 이하이면 "가설 지지", −0.02보다 크면 "가설 반박", 그 밖은 결론 없음. 그런 예산이 없으면 "시험 불가"
+- **보고:** 예산별 D2p, R2w, G1, G2, RB, Sp
+- **출력:** `results/smoke/SM11_abz_budget.md`
+
 ## 3. 일정 요약
 
 ```
