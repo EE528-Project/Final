@@ -24,6 +24,7 @@
 #define ISP_RM_TAU_SS_LSB            8  /* RUNNING: DETECT tau field = sb | ss << RM_TAU_SS_LSB (I1 3) */
 #define ISP_RM_TAU_L_LSB             12  /* RUNNING: lookback L in tau field bits [15:12] (02-algorithm 3.6.1, v3) */
 #define ISP_RM_L_MAX                 15  /* RUNNING: largest lookback L (pages) */
+#define ISP_RM_SLOTS                 3  /* RUNNING: state slots for the staggered lookback (02-algorithm 3.6.2, v3) */
 #define ISP_EVENT_BYTES              8  /* event record (pos u32, peak i32) */
 #define ISP_FILTER_DELAY             15  /* pulse start -> filter peak (NTAPS - 1) */
 #define ISP_MATCH_TOL                8  /* position tolerance in evaluation */
@@ -101,6 +102,9 @@
 #define ISP_ACCEL_RM_S0              0x00000030u  /* R/W: RUNNING scale state at ARM, uint32 Q.16 (RESET 0, v3) */
 #define ISP_ACCEL_RM_EN              0x00000001u  /* RM_CTL bit0 */
 #define ISP_ACCEL_RM_KEEP            0x00000002u  /* RM_CTL bit1: ARM keeps Bm, Sd (lookback, 02-algorithm 3.6.1, v3) */
+#define ISP_ACCEL_RM_LOAD_LSB        12  /* RM_CTL slot loaded at a DETECT ARM when MULTI (2 bits, 3.6.2) */
+#define ISP_ACCEL_RM_OUT_LSB         14  /* RM_CTL slot that drives d[n], tau[n] when MULTI (2 bits, 3.6.2) */
+#define ISP_ACCEL_RM_MULTI           0x00010000u  /* RM_CTL bit16: staggered lookback, RM_SLOTS state slots (3.6.2) */
 #define ISP_ACCEL_RM_SB_LSB          4  /* RM_CTL sb field LSB (4 bits) */
 #define ISP_ACCEL_RM_SS_LSB          8  /* RM_CTL ss field LSB (4 bits) */
 #define ISP_ACCEL_COEF0              0x00000040u  /* R/W: COEF[i] at 0x40 + 4i */

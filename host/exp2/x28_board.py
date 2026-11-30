@@ -30,9 +30,10 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--pages", type=int, default=defs.FLASH_PAGES)
     ap.add_argument("--L", type=int, default=0, help="X38b: lookback pages (02-algorithm 3.6.1)")
+    ap.add_argument("--stem", help="output name (X45: three-slot runs)")
     a = ap.parse_args()
     lb = a.L > 0
-    stem = "X28_board_running" if not lb else f"X38_board_lookback_L{a.L}"
+    stem = a.stem or ("X28_board_running" if not lb else f"X38_board_lookback_L{a.L}")
     dev = open_device(a.port, defs.UART_BAUD_DEFAULT, timeout=5.0)
     assert dev.ping() == defs.PROTO_VERSION
     seen, trs = set(), []

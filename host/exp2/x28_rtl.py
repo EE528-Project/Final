@@ -72,6 +72,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--L", type=int, default=0, help="X38: lookback pages (02-algorithm 3.6.1)")
     ap.add_argument("--jobs", type=int, default=JOBS)
+    ap.add_argument("--stem", help="output name (X45: three-slot runs)")
     a = ap.parse_args()
     ARGS.update(sim=a.sim, hex=a.hex)
     seen, trs = set(), []
@@ -89,7 +90,7 @@ def main():
     with Pool(min(a.jobs, JOBS), initializer=ARGS.update, initargs=(dict(sim=a.sim, hex=a.hex),)) as pool:
         rows = pool.map(run, jobs, chunksize=1)
     df = pd.DataFrame(rows)
-    stem = "X28_rtl_running" if a.L == 0 else f"X38_rtl_lookback_L{a.L}"
+    stem = a.stem or ("X28_rtl_running" if a.L == 0 else f"X38_rtl_lookback_L{a.L}")
     df.to_csv(ROOT / "results" / f"{stem}.csv", index=False)
     L = ["# X28 (b): accelerator RUNNING mode in full-SoC RTL simulation (evaluation trials, 2026-11-30)" if a.L == 0 else
          f"# X38a: RUNNING lookback L = {a.L} (RM_CTL.KEEP) in full-SoC RTL simulation (evaluation trials, 2026-11-30)", "",

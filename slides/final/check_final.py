@@ -218,7 +218,7 @@ def main():
     php = [w for w in ("\\TBD", "PLACEHOLDER", "\\PH{") if w in paper_tex]
     check("C2 no placeholders in paper", not php, str(php))
     paper4_tex = (PAPER4 / "paper.tex").read_text()
-    php4 = sorted(set(re.findall(r"\b(?:RTLEV\d|RTLPG|BOARDEV|BOARDPG|BOARDE3|KEEPLUT|LUTROW|FFROW|DSPROW|CYC\d|SLACK|POWER)\b|TBD",
+    php4 = sorted(set(re.findall(r"\b(?:RTLEV\d|RTLPG|BOARDEV|BOARDPG|BOARDE3|KEEPLUT|LUTROW|FFROW|DSPROW|CYC\d|SLACK|POWER|SLOT[A-Z]+|XS[A-Z0-9]+)\b|TBD",
                                  paper4_tex[paper4_tex.index("\\begin{document}"):])))
     check("C2 no placeholders in paper v4", not php4, str(php4))
 

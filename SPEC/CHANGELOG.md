@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## staggered lookback: RM state 3 slot (Q30) — 2026-11-30 12:30 (HJJ, branch `tmp`; 공통 SPEC / defs 변경, LJH 확인 필요)
+
+- `02` 3.6.2: history flag가 있는 연속 요청을 L ≤ 2로 한 run에 처리 (page k에서 slot (k − s) mod 3을 page 통계로 시작, page max(s, k − L)에서 시작한 slot이 page k를 답함). 3.6.1과 bit 단위로 같은 답, read는 q + L (+ history 1), page마다 pass 3회
+- I2 `RM_CTL` bits[13:12] LOAD, [15:14] OUT, bit16 MULTI (register 17 bit); state load는 DETECT ARM에서만, 갱신은 DETECT pass에서만 (기존 mode 결과는 같음). defs `RM_SLOTS`, `ACCEL_RM_LOAD_LSB`, `ACCEL_RM_OUT_LSB`, `ACCEL_RM_MULTI`
+- RTL: Bm / Sd와 R1–R3을 slot마다 (generate), OUT slot의 d / Sd만 R4로. tb: misc의 RM_CTL 폭 기대값을 상수에서 (12 → 17 bit, interface 변경 때문), 새 multi case (L = 2, 1, drop + misc), golden HIST_SETTINGS (history = True expected, 이름 끝 H)
+- firmware: `hw_detect_range_staggered` (나눗셈 없이 slot 순환), `run_hw`는 history flag와 L ≤ 2이면 이 경로, 아니면 KEEP 경로. `rm_check_flash`: 전체 요청 = 3 slot, 한 page = KEEP (두 경로 교차 확인)
+- X36 비용 model에 3 slot datapath 추가 (사후: read = 구간 합집합, 처리 = page마다 1회)
+
 ## 리뷰 L (v4, 1ef9c51)과 X41–X44 — 2026-11-30 12:15 (HJJ, branch `tmp`)
 
 - **리뷰 L:** HW 1 / 8 / 44 / 47, 방법론 2 / 8 / 50 / 40 (K: 53 / 53 reject → 47 / 40). 공통: 실현 held-out recall이 달라 byte 비교가 공정하지 않음, page-local 비용은 주입 신호에서만, 기준 stateful이 차갑게 시작, 에너지 손익분기에 불확실성 없음 (기하평균, 지진 batch에 7 signal byte), seed 구간의 가짜 반복, "match / as many" 동등 표현, HW 기여가 얇음 (keep bit = mux 하나)

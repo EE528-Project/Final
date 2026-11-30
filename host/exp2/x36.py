@@ -100,6 +100,10 @@ def cost(fam, pages, buf):
             iv[b] = max(iv.get(b, b * K), int(r))
         n, h = union_len([(b * K, e) for b, e in iv.items()])
         return n, h, n
+    if fam.startswith("G") and buf == "slots":   # three-slot datapath (02 3.6.2, L <= 2): one run per merged interval,
+        L = int(fam[1:])                          # every page read and processed once
+        n, h = union_len([(max(0, r - L), r) for r in req])
+        return n, h, n
     if fam.startswith("G"):
         L = int(fam[1:])
         proc = len(req) * (L + 1)
@@ -161,7 +165,7 @@ def main():
         best = {r: (None, np.inf) for r, _ in RADIOS}
         best1 = {r: (None, np.inf) for r, _ in RADIOS}          # with the implemented one-page buffer only
         for f in FAMS:
-            for buf in (("one", "multi") if f.startswith("G") else ("one",)):
+            for buf in ((("one", "multi", "slots") if int(f[1:]) <= 2 else ("one", "multi")) if f.startswith("G") else ("one",)):
                 c = np.sum([cost(f, b, buf) for b in batches], axis=0)
                 cells = []
                 for rname, e in RADIOS:
@@ -169,13 +173,14 @@ def main():
                     cells.append(f"{E:.1f}")
                     if E < best[rname][1]:
                         best[rname] = (f"{FNAME[f]}" + (f", {buf} buffer" if f.startswith("G") else ""), E)
-                    if buf == "one" and E < best1[rname][1]:
-                        best1[rname] = (FNAME[f], E)
+                    if buf in ("one", "slots") and E < best1[rname][1]:
+                        best1[rname] = (FNAME[f] + (" (three slots)" if buf == "slots" else ""), E)
                     rows.append(dict(workload=wname, family=f, buffer=buf, radio=rname, uJ_per_page=E))
-                bl = {"one": "4 KB (datapath)", "multi": f"{int(f[1:]) + 1 if f.startswith('G') else 1} pages"}[buf]
+                bl = {"one": "4 KB (datapath)", "multi": f"{int(f[1:]) + 1 if f.startswith('G') else 1} pages",
+                      "slots": "4 KB, three state slots (datapath)"}[buf]
                 L.append(f"| {FNAME[f]} | {bl} | {(c[0] + 0) / nreq:.2f} (+{c[1] / nreq:.2f} H) | {c[2] / nreq:.2f} | " + " | ".join(cells) + " |")
         L.append("| **lowest** | | | | " + " | ".join(f"{best[r][0]}" for r, _ in RADIOS) + " |")
-        L.append("| **lowest, implemented 4 KB buffer** | | | | " + " | ".join(f"{best1[r][0]} ({best1[r][1]:.1f})" for r, _ in RADIOS) + " |")
+        L.append("| **lowest, implemented datapath** | | | | " + " | ".join(f"{best1[r][0]} ({best1[r][1]:.1f})" for r, _ in RADIOS) + " |")
 
     # break-even radio cost against page-local, one-page query (per page, history read for every family)
     L += ["", "## Break-even radio cost e* against page-local (one-page query)", "",

@@ -145,11 +145,12 @@ module isp_accel (
     reg signed [31:0] bacc;                   // running sum of the current block
     reg        [31:0] lsum [0:NL-1];          // LSUM[c], c = 1..4 (LSUM[0] = sum)
     // RUNNING (v3): control and start values (RESET 0, written only while not BUSY), state
-    reg        [11:0] rm_ctl;                 // bit0 EN, bit1 KEEP (lookback), [7:4] sb, [11:8] ss
+    localparam NS   = `ISP_RM_SLOTS;          // state slots (staggered lookback, 02-algorithm 3.6.2)
+    reg        [16:0] rm_ctl;                 // bit0 EN, bit1 KEEP, [7:4] sb, [11:8] ss, [13:12] LOAD, [15:14] OUT, 16 MULTI
     reg        [15:0] rm_k;
     reg        [31:0] rm_b0, rm_s0;
-    reg signed [31:0] rm_b;                   // Bm (int32, Q.16)
-    reg        [31:0] rm_s;                   // Sd (uint32, Q.16)
+    reg signed [31:0] rm_b [0:NS-1];          // Bm per slot (int32, Q.16)
+    reg        [31:0] rm_s [0:NS-1];          // Sd per slot (uint32, Q.16)
     reg     [FPW-1:0] f_rd, f_wr;
     reg     [FCW-1:0] f_cnt;
 
@@ -248,20 +249,26 @@ module isp_accel (
 
     always @(posedge clk) begin
         if (rst || cmd_reset) begin
-            rm_ctl <= 12'd0;
+            rm_ctl <= 17'd0;
             rm_k   <= 16'd0;
             rm_b0  <= 32'd0;
             rm_s0  <= 32'd0;
         end else begin
-            if (wr_rmc) rm_ctl <= HWDATA[11:0];
+            if (wr_rmc) rm_ctl <= HWDATA[16:0];
             if (wr_rmk) rm_k   <= HWDATA[15:0];
             if (wr_rmb) rm_b0  <= HWDATA;
             if (wr_rms) rm_s0  <= HWDATA;
         end
     end
     wire       rm_en = rm_ctl[0];
-    wire [31:0] rm_ctl_w = {20'd0, rm_ctl};
+    wire [31:0] rm_ctl_w = {15'd0, rm_ctl};
     wire       rm_keep = |(rm_ctl_w & `ISP_ACCEL_RM_KEEP);
+    wire       rm_multi = |(rm_ctl_w & `ISP_ACCEL_RM_MULTI);
+    wire [1:0] rm_ld   = rm_ctl_w[`ISP_ACCEL_RM_LOAD_LSB +: 2];
+    wire [1:0] rm_os   = rm_ctl_w[`ISP_ACCEL_RM_OUT_LSB +: 2];
+    wire [1:0] load_slot = (rm_multi && rm_ld < NS) ? rm_ld : 2'd0;   // single mode: slot 0 only
+    wire [1:0] out_slot  = (rm_multi && rm_os < NS) ? rm_os : 2'd0;
+    wire       arm_det   = cmd_detect || cmd_rdetect;                  // the state loads only at a DETECT ARM
     wire [3:0] rm_sb = rm_ctl[`ISP_ACCEL_RM_SB_LSB +: 4];
     wire [3:0] rm_ss = rm_ctl[`ISP_ACCEL_RM_SS_LSB +: 4];
 
@@ -428,27 +435,40 @@ module isp_accel (
     //   R3  Sd = Sd + (((|d| << 16) - Sd) >>> ss), d0 then d1  (loop: Sd)
     //   R4  tau[n] = (K * (Sd >> 8)) >> 16 with the Sd after that sample (the scale keeps 8 fraction
     //       bits: data whose noise is about one count still get a fine threshold, X28b)
-    // Bm <- RM_B0 and Sd <- RM_S0 at every ARM unless KEEP (lookback, 02-algorithm 3.6.1: the state carries over
-    // to the next page); the state advances only when EN.
+    // Bm <- RM_B0 and Sd <- RM_S0 at a DETECT ARM unless KEEP (lookback, 02-algorithm 3.6.1); the state advances only
+    // during DETECT passes and only when EN (STATS passes leave it unchanged). MULTI (staggered lookback, 3.6.2): RM_SLOTS
+    // copies of the state run on the same samples; a DETECT ARM loads only slot LOAD, and slot OUT drives d[n], tau[n].
     //--------------------------------------------------------------------------
-    // R1
-    wire signed [RXW-1:0] r1_bx  = {{(RXW-32){rm_b[31]}}, rm_b};
+    genvar gs;
+    // R1 (every slot)
     wire signed [RXW-1:0] r1_y0s = {{(RXW-YW-RF){t_y0[YW-1]}}, t_y0, {RF{1'b0}}};
     wire signed [RXW-1:0] r1_y1s = {{(RXW-YW-RF){t_y1[YW-1]}}, t_y1, {RF{1'b0}}};
-    wire signed [RXW-1:0] r1_e0  = r1_y0s - r1_bx;
-    wire signed [RXW-1:0] r1_b1  = r1_bx + (r1_e0 >>> rm_sb);
-    wire signed [RXW-1:0] r1_e1  = r1_y1s - r1_b1;
-    wire signed [RXW-1:0] r1_b2  = r1_b1 + (r1_e1 >>> rm_sb);
+    wire signed [RXW-1:0] r1_b2a [0:NS-1];
+    wire signed [15:0]    r1_h1a [0:NS-1];    // Bm >>> 16 after y0
+    wire signed [15:0]    r1_h2a [0:NS-1];    // Bm >>> 16 after y1
+    generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_r1
+        wire signed [RXW-1:0] bx = {{(RXW-32){rm_b[gs][31]}}, rm_b[gs]};
+        wire signed [RXW-1:0] e0 = r1_y0s - bx;
+        wire signed [RXW-1:0] b1 = bx + (e0 >>> rm_sb);
+        wire signed [RXW-1:0] e1 = r1_y1s - b1;
+        wire signed [RXW-1:0] b2 = b1 + (e1 >>> rm_sb);
+        assign r1_b2a[gs] = b2;
+        assign r1_h1a[gs] = b1[31:16];
+        assign r1_h2a[gs] = b2[31:16];
+    end endgenerate
     reg                   x_v, x_last, x_blast;
     reg  signed [YW-1:0]  x_y0, x_y1;
     reg  [NBW-1:0]        x_blk;
     reg  signed [LW-1:0]  x_l [0:NL-1];
     reg  signed [LW-1:0]  x_ls;
-    reg  signed [15:0]    x_b1, x_b2;         // Bm >>> 16 after y0, after y1 (|Bm| < 2^31)
+    reg  signed [15:0]    x_b1 [0:NS-1];      // per slot: Bm >>> 16 after y0, after y1 (|Bm| < 2^31)
+    reg  signed [15:0]    x_b2 [0:NS-1];
     always @(posedge clk) begin
-        if (rst || cmd_reset)  rm_b <= 32'sd0;
-        else if (cmd_arm)      rm_b <= rm_keep ? rm_b : rm_b0;
-        else if (t_v && rm_en) rm_b <= r1_b2[31:0];
+        for (i = 0; i < NS; i = i + 1) begin
+            if (rst || cmd_reset)                rm_b[i] <= 32'sd0;
+            else if (arm_det)                    rm_b[i] <= (i == load_slot && (rm_multi || !rm_keep)) ? rm_b0 : rm_b[i];
+            else if (t_v && rm_en && is_detect)  rm_b[i] <= r1_b2a[i][31:0];
+        end
         if (rst || cmd_reset || cmd_arm) begin
             x_v <= 1'b0; x_last <= 1'b0;
         end else begin
@@ -456,19 +476,26 @@ module isp_accel (
         end
         x_y0 <= t_y0; x_y1 <= t_y1; x_blk <= t_blk; x_blast <= t_blast; x_ls <= t_ls;
         for (i = 0; i < NL; i = i + 1) x_l[i] <= t_l[i];
-        x_b1 <= r1_b1[31:16];
-        x_b2 <= r1_b2[31:16];
+        for (i = 0; i < NS; i = i + 1) begin
+            x_b1[i] <= r1_h1a[i];
+            x_b2[i] <= r1_h2a[i];
+        end
     end
-    // R2
-    wire signed [DW-1:0]  r2_d0 = {x_y0[YW-1], x_y0} - {{(DW-16){x_b1[15]}}, x_b1};
-    wire signed [DW-1:0]  r2_d1 = {x_y1[YW-1], x_y1} - {{(DW-16){x_b2[15]}}, x_b2};
+    // R2 (every slot's |d|; the OUT slot's d goes on to the event logic)
+    wire signed [DW-1:0]  r2_d0a [0:NS-1];
+    wire signed [DW-1:0]  r2_d1a [0:NS-1];
+    generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_r2
+        assign r2_d0a[gs] = {x_y0[YW-1], x_y0} - {{(DW-16){x_b1[gs][15]}}, x_b1[gs]};
+        assign r2_d1a[gs] = {x_y1[YW-1], x_y1} - {{(DW-16){x_b2[gs][15]}}, x_b2[gs]};
+    end endgenerate
     reg                   u_v, u_last, u_blast;
     reg  signed [YW-1:0]  u_y0, u_y1;
     reg  [NBW-1:0]        u_blk;
     reg  signed [LW-1:0]  u_l [0:NL-1];
     reg  signed [LW-1:0]  u_ls;
-    reg  signed [DW-1:0]  u_d0, u_d1;
-    reg         [DW-2:0]  u_a0, u_a1;         // |d| <= 65535
+    reg  signed [DW-1:0]  u_d0, u_d1;         // the OUT slot's residual
+    reg         [DW-2:0]  u_a0 [0:NS-1];      // per slot |d| <= 65535
+    reg         [DW-2:0]  u_a1 [0:NS-1];
     always @(posedge clk) begin
         if (rst || cmd_reset || cmd_arm) begin
             u_v <= 1'b0; u_last <= 1'b0;
@@ -477,30 +504,42 @@ module isp_accel (
         end
         u_y0 <= x_y0; u_y1 <= x_y1; u_blk <= x_blk; u_blast <= x_blast; u_ls <= x_ls;
         for (i = 0; i < NL; i = i + 1) u_l[i] <= x_l[i];
-        u_d0 <= r2_d0;
-        u_d1 <= r2_d1;
-        u_a0 <= r2_d0[DW-1] ? -r2_d0[DW-2:0] : r2_d0[DW-2:0];
-        u_a1 <= r2_d1[DW-1] ? -r2_d1[DW-2:0] : r2_d1[DW-2:0];
+        u_d0 <= r2_d0a[out_slot];
+        u_d1 <= r2_d1a[out_slot];
+        for (i = 0; i < NS; i = i + 1) begin
+            u_a0[i] <= r2_d0a[i][DW-1] ? -r2_d0a[i][DW-2:0] : r2_d0a[i][DW-2:0];
+            u_a1[i] <= r2_d1a[i][DW-1] ? -r2_d1a[i][DW-2:0] : r2_d1a[i][DW-2:0];
+        end
     end
-    // R3
-    wire signed [RXW-1:0] r3_sx  = {{(RXW-32){1'b0}}, rm_s};
-    wire signed [RXW-1:0] r3_a0s = {{(RXW-(DW-1)-RF){1'b0}}, u_a0, {RF{1'b0}}};
-    wire signed [RXW-1:0] r3_a1s = {{(RXW-(DW-1)-RF){1'b0}}, u_a1, {RF{1'b0}}};
-    wire signed [RXW-1:0] r3_e0  = r3_a0s - r3_sx;
-    wire signed [RXW-1:0] r3_s1  = r3_sx + (r3_e0 >>> rm_ss);
-    wire signed [RXW-1:0] r3_e1  = r3_a1s - r3_s1;
-    wire signed [RXW-1:0] r3_s2  = r3_s1 + (r3_e1 >>> rm_ss);
+    // R3 (every slot; the OUT slot's Sd goes on to the threshold)
+    wire signed [RXW-1:0] r3_s2a [0:NS-1];
+    wire        [23:0]    r3_h1a [0:NS-1];    // Sd >> 8 after d0
+    wire        [23:0]    r3_h2a [0:NS-1];    // Sd >> 8 after d1
+    generate for (gs = 0; gs < NS; gs = gs + 1) begin : g_r3
+        wire signed [RXW-1:0] sx  = {{(RXW-32){1'b0}}, rm_s[gs]};
+        wire signed [RXW-1:0] a0s = {{(RXW-(DW-1)-RF){1'b0}}, u_a0[gs], {RF{1'b0}}};
+        wire signed [RXW-1:0] a1s = {{(RXW-(DW-1)-RF){1'b0}}, u_a1[gs], {RF{1'b0}}};
+        wire signed [RXW-1:0] e0  = a0s - sx;
+        wire signed [RXW-1:0] s1  = sx + (e0 >>> rm_ss);
+        wire signed [RXW-1:0] e1  = a1s - s1;
+        wire signed [RXW-1:0] s2  = s1 + (e1 >>> rm_ss);
+        assign r3_s2a[gs] = s2;
+        assign r3_h1a[gs] = s1[31:8];
+        assign r3_h2a[gs] = s2[31:8];
+    end endgenerate
     reg                   v_v, v_last, v_blast;
     reg  signed [YW-1:0]  v_y0, v_y1;
     reg  [NBW-1:0]        v_blk;
     reg  signed [LW-1:0]  v_l [0:NL-1];
     reg  signed [LW-1:0]  v_ls;
     reg  signed [DW-1:0]  v_d0, v_d1;
-    reg         [23:0]    v_s1, v_s2;         // Sd >> 8 after d0, after d1 (Sd < 2^32)
+    reg         [23:0]    v_s1, v_s2;         // the OUT slot's Sd >> 8 after d0, after d1 (Sd < 2^32)
     always @(posedge clk) begin
-        if (rst || cmd_reset)  rm_s <= 32'd0;
-        else if (cmd_arm)      rm_s <= rm_keep ? rm_s : rm_s0;
-        else if (u_v && rm_en) rm_s <= r3_s2[31:0];
+        for (i = 0; i < NS; i = i + 1) begin
+            if (rst || cmd_reset)                rm_s[i] <= 32'd0;
+            else if (arm_det)                    rm_s[i] <= (i == load_slot && (rm_multi || !rm_keep)) ? rm_s0 : rm_s[i];
+            else if (u_v && rm_en && is_detect)  rm_s[i] <= r3_s2a[i][31:0];
+        end
         if (rst || cmd_reset || cmd_arm) begin
             v_v <= 1'b0; v_last <= 1'b0;
         end else begin
@@ -510,8 +549,8 @@ module isp_accel (
         for (i = 0; i < NL; i = i + 1) v_l[i] <= u_l[i];
         v_d0 <= u_d0;
         v_d1 <= u_d1;
-        v_s1 <= r3_s1[31:8];
-        v_s2 <= r3_s2[31:8];
+        v_s1 <= r3_h1a[out_slot];
+        v_s2 <= r3_h2a[out_slot];
     end
     // R4 -> S4 inputs
     wire [39:0]           r4_m0 = rm_k * v_s1;        // < 2^40 (16 x 24 bit: one DSP48)
@@ -788,7 +827,7 @@ module isp_accel (
                 `ISP_ACCEL_EV_PEAK: rmux = head_peak;
                 `ISP_ACCEL_DROP:    rmux = drop;
                 `ISP_ACCEL_NSAMP:   rmux = c_nsamp;
-                `ISP_ACCEL_RM_CTL:  rmux = {20'd0, rm_ctl};
+                `ISP_ACCEL_RM_CTL:  rmux = {15'd0, rm_ctl};
                 `ISP_ACCEL_RM_K:    rmux = {16'd0, rm_k};
                 `ISP_ACCEL_RM_B0:   rmux = rm_b0;
                 `ISP_ACCEL_RM_S0:   rmux = rm_s0;
@@ -808,8 +847,7 @@ module isp_accel (
     /* verilator lint_off UNUSEDSIGNAL */
     wire unused_ok = &{1'b0, HTRANS[0], HSIZE, s_addr, HADDR[31:AW], HADDR[1:0],
                        wr_cdif, rd_cdif, rd_bdif, rd_ldif, sel_m1, rd_lm1, sh0, sh1,
-                       r1_b1[RXW-1:32], r1_b1[15:0], r1_b2[RXW-1:32], r1_b2[15:0],
-                       r3_s1[RXW-1:32], r3_s1[7:0], r3_s2[RXW-1:32], r3_s2[7:0], r4_m0[15:0], r4_m1[15:0]};
+                       r1_b2a[0][RXW-1:32], r3_s2a[0][RXW-1:32], r4_m0[15:0], r4_m1[15:0]};
     /* verilator lint_on UNUSEDSIGNAL */
 
 endmodule

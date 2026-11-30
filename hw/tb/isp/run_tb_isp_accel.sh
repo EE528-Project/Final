@@ -16,10 +16,10 @@ iverilog -g2005 -Wall -Wno-sensitivity-entire-array -I "$RTL" -o "$OUT/tb.vvp" "
 
 cd "$ROOT"
 NPASS=0; NFAIL=0
-run() {  # SET MODE P NPAGES GAP MISC SEED [RMF]
+run() {  # SET MODE P NPAGES GAP MISC SEED [RMF] [RMM]
     local line
     line="$(vvp -n "$OUT/tb.vvp" +VDIR=vectors +SET="$1" +MODE="$2" +P="$3" +NPAGES="$4" \
-            +GAP="$5" +MISC="$6" +SEED="$7" +RMF="${8:-2823}" | grep -E '^(PASS|FAIL|FATAL|  MISMATCH)')"
+            +GAP="$5" +MISC="$6" +SEED="$7" +RMF="${8:-2823}" +RMM="${9:-0}" | grep -E '^(PASS|FAIL|FATAL|  MISMATCH)')"
     echo "$line"
     if echo "$line" | grep -q '^PASS'; then NPASS=$((NPASS+1)); else NFAIL=$((NFAIL+1)); fi
 }
@@ -27,7 +27,7 @@ run() {  # SET MODE P NPAGES GAP MISC SEED [RMF]
 TAUF=1109   # meta.json tau_fixed (same for both sets)
 case "${1:-req}" in
 one)
-    run "$2" "$3" "$4" "$5" "${6:-0}" "${7:-0}" 1 "${8:-2823}" ;;
+    run "$2" "$3" "$4" "$5" "${6:-0}" "${7:-0}" 1 "${8:-2823}" "${9:-0}" ;;
 *)
     for S in STAT NONSTAT; do
         TAUF="$(python3 -c "import json,sys;print(json.load(open('vectors/$S/meta.json'))['tau_fixed'])")"
@@ -50,6 +50,9 @@ one)
             run $S 3 1    4  $G 0 84 2823   #   K = 1: drop path
             run $S 3 1283 8  $G 0 85 64263  # v3 lookback L = 15 from page 0 (3.6.1): one RM_CTL.KEEP run
             run $S 3 1    4  $G 0 86 64263  #   K = 1: drop path
+            run $S 3 1283 8  $G 0 87 11015 1   # v3 staggered lookback (3.6.2), L = 2, three slots
+            run $S 3 642  8  $G 0 88 6405  1   #   L = 1
+            run $S 3 1    4  $G 0 89 11015 1   #   K = 1: drop path
         done
         run $S 1 642 4 0 1 21
         run $S 1 642 4 1 1 22
@@ -58,6 +61,7 @@ one)
         run $S 3 1 4 0 1 91 2823
         run $S 3 1 4 1 1 92 2823
         run $S 3 1 4 0 1 93 64263
+        run $S 3 1 4 1 1 94 11015 1
         if [ "${1:-req}" = all ]; then
             for N in 64 8; do
                 for K in 642 802 963 1123 1283 1444 1604; do run $S 1 $K $N 1 0 3$K; done

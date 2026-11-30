@@ -170,12 +170,30 @@ static uint32_t run_sw(uint32_t start, uint32_t npages, int mode, uint16_t K, in
     return total;
 }
 
+static uint32_t emit_total;                 /* staggered lookback: events sent so far */
+static void emit_page(uint32_t j, const hw_ctx_t *c)
+{
+    if (c->nev)
+        send_events(j, c->ev, c->nev);
+    emit_total += c->nev;
+}
+
 /* HW_ISP (03-architecture 4). Returns -1 on timeout. */
 static int run_hw(uint32_t start, uint32_t npages, int mode, uint16_t K, int32_t tau,
                   int hist, uint32_t *nev, uint32_t *drop)
 {
     uint32_t j, total = 0;
     hw_begin(&hw, mode, K, tau);
+    if (mode == ISP_MODE_RUNNING && hist && (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0 &&
+        (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) < ISP_RM_SLOTS) {
+        uint32_t dsum = 0;                                  /* v3 staggered lookback (3.6.2): one run, q + L reads */
+        emit_total = 0;
+        if (hw_detect_range_staggered(start, npages, &hw, &dsum, emit_page))
+            return -1;
+        *nev = emit_total;
+        *drop = dsum;
+        return 0;
+    }
     if (mode == ISP_MODE_RUNNING && (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0) {
         uint32_t dsum = 0;                                  /* v3 lookback (3.6.1): one run per requested page */
         for (j = 0; j < npages; j++) {

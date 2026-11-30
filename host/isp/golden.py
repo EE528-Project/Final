@@ -455,8 +455,8 @@ def param_tag(mode, K=None, tau=None):
     return f"K{K}" if mode in K_MODES else f"T{tau}"
 
 
-def expected_name(mode, K=None, tau=None, start_page=0, npages=64):
-    return f"expected_{MODE_NAMES[mode]}_{param_tag(mode, K, tau)}_{start_page}_{npages}"
+def expected_name(mode, K=None, tau=None, start_page=0, npages=64, history=False):
+    return f"expected_{MODE_NAMES[mode]}_{param_tag(mode, K, tau)}{'H' if history else ''}_{start_page}_{npages}"
 
 
 def write_expected(d, res, stem):
@@ -515,6 +515,13 @@ EXTRA_SETTINGS = [(defs.MODE_FIXED, None, 0, 0, 1), (defs.MODE_FIXED, None, 0, 0
                   (defs.MODE_RUNNING, 1, 7 | (11 << 8) | (15 << 12), 0, 4)]
 
 
+# Settings written with the history flag (expected names end in "H"): the staggered lookback (3.6.2) runs one filter
+# from the request start, so the accelerator testbench checks it against lookback answers with history = True.
+HIST_SETTINGS = [(defs.MODE_RUNNING, 1283, 7 | (11 << 8) | (2 << 12), 0, 8),
+                 (defs.MODE_RUNNING, 642, 5 | (9 << 8) | (1 << 12), 0, 8),
+                 (defs.MODE_RUNNING, 1, 7 | (11 << 8) | (2 << 12), 0, 4)]
+
+
 def write_all(sets=("STAT", "NONSTAT"), vdir=None):
     for name in sets:
         x, h, _, meta = load_set(name, vdir)
@@ -522,6 +529,11 @@ def write_all(sets=("STAT", "NONSTAT"), vdir=None):
         for mode, K, tau, s, n in standard_settings(meta) + EXTRA_SETTINGS:
             stem = expected_name(mode, K, tau, s, n)
             res = detect_slow(x, h, mode, K, tau, s, n)
+            write_expected(d, res, stem)
+            print(f"{name}/{stem}: {len(res.events)} events, drop {res.drop}")
+        for mode, K, tau, s, n in HIST_SETTINGS:
+            stem = expected_name(mode, K, tau, s, n, history=True)
+            res = detect_slow(x, h, mode, K, tau, s, n, history=True)
             write_expected(d, res, stem)
             print(f"{name}/{stem}: {len(res.events)} events, drop {res.drop}")
 

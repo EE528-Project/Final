@@ -143,6 +143,23 @@ tau 칸의 bits[15:12] = L (0 … RM_L_MAX = 15). L = 0이면 위와 같다 (pag
 - page a의 답은 page s … a (와 history flag가 있으면 page s 앞 15 sample)에만 의존한다. 요청이 page a 하나든 긴 범위든 같은 답 (결정적). 평가의 G_L (`host/exp2/dets.py` `lookback(d2_running_pagestart, L)`)을 고정소수점으로 옮긴 것이다 (X37: 정수 = float)
 - HW: page s는 위의 RUNNING 그대로, page s + 1 … a는 `RM_CTL.KEEP` = 1로 ARM해 Bm, Sd를 이어 간다 (I2 1, 4). page a 하나에 L + 1 page를 읽고 처리한다
 
+#### 3.6.2 staggered lookback (v3, 2026-11-30, 리뷰 L-emb W6 / Q30)
+
+연속 요청 (start_page … start_page + npages − 1)을 history flag와 함께 L ≤ RM_SLOTS − 1 (= 2)로 처리하는 같은 답의 다른 구현. state를 RM_SLOTS (= 3)개 둔다.
+
+```
+  s = max(0, start_page - L) ; filter: page s 앞 15 sample (history)부터 한 번 시작해 끝까지 이어 간다
+  page k = s, s+1, ..., in order:
+      통계 pass 1, 2 (위의 Sy, S1)        -> slot ((k - s) mod RM_SLOTS)의 Bm, Sd를 page k의 통계로 시작
+      DETECT pass                         -> 모든 slot이 sample마다 위의 갱신을 한다
+                                             event와 tau는 page max(s, k - L)에서 시작한 slot의 d[n], tau[n]
+      k < start_page: event와 drop을 버린다
+```
+
+- 각 slot은 page k − L에서 page 통계로 시작해 page k까지 이어 간 run이므로 page k의 답은 3.6.1 (history flag 있음)과 bit 단위로 같다. filter가 15 sample만 기억하므로 page s부터 이어 간 filter 출력은 page k − L에서 history로 시작한 것과 같다
+- 읽기: page마다 flash 1회 (통계 pass와 DETECT는 page buffer replay), 요청 전체로 npages + (start_page − s) page + history 1회. 처리: page마다 pass 3회 (L = 0과 같음)
+- history flag가 없으면 3.6.1의 정의 (run마다 filter를 0에서 시작)와 다르므로 firmware는 이 구현을 쓰지 않는다 (KEEP 경로)
+
 ## 4. Event
 
 ### 4.1 정의

@@ -11,6 +11,7 @@
 typedef struct {
     int       mode;            /* ISP_MODE_FIXED / ADAPTIVE / ROBUST / RUNNING (v3: tau = sb | ss << 8 | L << 12) */
     int       keep;            /* RUNNING lookback (02-algorithm 3.6.1): 1 = RM_CTL.KEEP, DETECT pass only */
+    uint32_t  multi_ctl;       /* staggered lookback (3.6.2): RM_CTL MULTI | LOAD | OUT bits for this page, else 0 */
     uint16_t  K;
     int32_t   tau;
     /* results of the last page */
@@ -53,6 +54,14 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last);
  * Events of pages s .. a - 1 are discarded; c->ev holds page a's events with pos rebased to j * PAGE_SAMPLES;
  * *drop += page a's drops. Returns 0 or -1 (timeout). */
 int hw_detect_page_lookback(uint32_t a, uint32_t j, hw_ctx_t *c, int hist, uint32_t *drop);
+
+/* v3 staggered lookback (02-algorithm 3.6.2): a contiguous request [start, start + npages) with the history flag and
+ * L = tau bits [15:12] <= ISP_RM_SLOTS - 1, one run from s = max(0, start - L): every page gets its statistics passes
+ * and one DETECT pass (one flash read); slot (k - s) mod ISP_RM_SLOTS starts at page k and the slot that started at
+ * max(s, k - L) answers page k. Pages before start are processed, their events and drops discarded; emit(j, c) is
+ * called for every requested page j with pos rebased to j * PAGE_SAMPLES. *drop += requested pages' drops. */
+int hw_detect_range_staggered(uint32_t start, uint32_t npages, hw_ctx_t *c, uint32_t *drop,
+                              void (*emit)(uint32_t j, const hw_ctx_t *c));
 
 /* events dropped since hw_begin (accelerator DROP register) */
 uint32_t hw_drop(void);

@@ -244,6 +244,10 @@ def test_running_lookback_definition(vdir):
             a = golden.detect_slow(x, h, mode, K, tau, s0, n, history=hist)
             b = golden.detect_fast(x, h, mode, K, tau, s0, n, history=hist)
             assert a.events == b.events and a.pages == b.pages, (tau, s0, n, hist)
+    for mode, K, tau, s0, n in golden.HIST_SETTINGS:                    # staggered-lookback test vectors (3.6.2)
+        a = golden.detect_slow(x, h, mode, K, tau, s0, n, history=True)
+        b = golden.detect_fast(x, h, mode, K, tau, s0, n, history=True)
+        assert a.events == b.events and a.pages == b.pages, (tau, s0, n)
     f = golden.rm_tau_field(128, 2048) | (2 << defs.RM_TAU_L_LSB)
     full = golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=f, start_page=4, npages=10, history=True)
     for j in range(10):

@@ -44,6 +44,18 @@ static hw_ctx_t hw;
 static uint32_t ref_n[MAXPG];
 static isp_event_t ref[MAXPG][MAXEV];
 
+static uint32_t ne_tot;
+static void emit_ref(uint32_t j, const hw_ctx_t *c)          /* staggered whole request: record and print */
+{
+    uint32_t e;
+    ref_n[j] = c->nev;
+    for (e = 0; e < c->nev; e++) {
+        ref[j][e] = c->ev[e];
+        puts_("RMEV "); hex_(j); puts_(" "); hex_(c->ev[e].pos); puts_(" "); hex_((uint32_t)c->ev[e].peak); puts_("\r\n");
+    }
+    ne_tot += c->nev;
+}
+
 static int same(uint32_t j, const isp_event_t *ev, uint32_t nev)
 {
     uint32_t e;
@@ -73,7 +85,15 @@ int main(void)
     hw_close_pages();
     hw_begin(&hw, ISP_MODE_RUNNING, (uint16_t)K, (int32_t)f);
     lb = ((f >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0;
-    for (j = 0; j < npg; j++) {
+    if (lb && ((f >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) < ISP_RM_SLOTS) {      /* 3.6.2: whole request, three slots */
+        ne_tot = 0;
+        if (hw_detect_range_staggered(0, npg, &hw, &dl, emit_ref)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        ne = ne_tot;
+        kv("staggered", 1);
+        j = npg;                                                              /* skip the per-page loop below */
+    } else
+        j = 0;
+    for (; j < npg; j++) {
         if (lb ? hw_detect_page_lookback(j, j, &hw, 1, &dl) : hw_detect_page(j, j, &hw, j == npg - 1)) {
             puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1);
         }

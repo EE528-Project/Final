@@ -71,6 +71,7 @@ void hw_begin(hw_ctx_t *c, int mode, uint16_t K, int32_t tau)
 {
     c->mode = mode;
     c->keep = 0;
+    c->multi_ctl = 0;
     c->K = K;
     c->tau = tau;
     c->sum = 0;
@@ -210,7 +211,7 @@ static int running_passes(uint32_t flash_page, hw_ctx_t *c)
     ACC(ISP_ACCEL_RM_B0) = (uint32_t)sy << sh;              /* page mean, Q.16 (|Sy| < 2^26) */
     ACC(ISP_ACCEL_RM_S0) = s1 << sh;                        /* mean |y - m|, Q.16 (S1 < 2^27) */
     ACC(ISP_ACCEL_RM_K) = c->K;
-    ACC(ISP_ACCEL_RM_CTL) = ctl;
+    ACC(ISP_ACCEL_RM_CTL) = ctl | c->multi_ctl;            /* 3.6.2: MULTI | LOAD | OUT, else 0 */
     return 0;
 }
 
@@ -281,6 +282,39 @@ int hw_detect_page_lookback(uint32_t a, uint32_t j, hw_ctx_t *c, int hist, uint3
     *drop += ACC(ISP_ACCEL_DROP) - d0;
     for (i = 0; i < c->nev; i++)                            /* HW pos counts from page s */
         c->ev[i].pos = c->ev[i].pos - (a - s) * ISP_PAGE_SAMPLES + j * ISP_PAGE_SAMPLES;
+    return 0;
+}
+
+int hw_detect_range_staggered(uint32_t start, uint32_t npages, hw_ctx_t *c, uint32_t *drop,
+                              void (*emit)(uint32_t j, const hw_ctx_t *c))
+{
+    const uint32_t L = ((uint32_t)c->tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX;
+    const uint32_t s = (start > L) ? start - L : 0u;
+    const uint32_t end = start + npages;
+    uint32_t k, i, d0, ld = 0, out;                         /* ld = (k - s) mod ISP_RM_SLOTS (no divider) */
+    ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_RESET;             /* one run for the whole request */
+    if (s > 0) {
+        int16_t h15[ISP_NTAPS - 1];
+        hw_read_history(s, h15);
+        hw_set_history(h15);
+    }
+    for (k = s; k < end; k++) {
+        out = (k >= s + L) ? ((ld >= L) ? ld - L : ld + ISP_RM_SLOTS - L) : 0u;   /* slot of page max(s, k - L) */
+        c->multi_ctl = ISP_ACCEL_RM_MULTI | (ld << ISP_ACCEL_RM_LOAD_LSB) | (out << ISP_ACCEL_RM_OUT_LSB);
+        d0 = ACC(ISP_ACCEL_DROP);
+        if (hw_detect_page(k, k - s, c, k == end - 1)) {
+            c->multi_ctl = 0;
+            return -1;
+        }
+        if (k >= start) {
+            *drop += ACC(ISP_ACCEL_DROP) - d0;
+            for (i = 0; i < c->nev; i++)                     /* HW pos counts from page s */
+                c->ev[i].pos = c->ev[i].pos - (k - s) * ISP_PAGE_SAMPLES + (k - start) * ISP_PAGE_SAMPLES;
+            emit(k - start, c);
+        }
+        ld = (ld + 1u == ISP_RM_SLOTS) ? 0u : ld + 1u;
+    }
+    c->multi_ctl = 0;
     return 0;
 }
 

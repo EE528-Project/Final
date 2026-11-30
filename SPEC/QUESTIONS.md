@@ -360,3 +360,10 @@
 - 바꾼 것 (tmp): `02` 3.6.1 (정의), I1 RUNNING tau 칸 bits[15:12] = L (0이면 지금과 같음), I2 `RM_CTL` bit1 `KEEP` (ARM이 Bm, Sd를 RM_B0 / RM_S0에서 다시 싣지 않음), defs `ACCEL_RM_KEEP`, `RM_TAU_L_LSB`, `RM_L_MAX`. RTL은 ARM의 load 조건 두 줄, firmware는 page마다 RESET → page s (통계) → page s + 1 … a (KEEP, DETECT만)
 - 내 안: main에 넣는다 (L = 0과 KEEP = 0이면 동작 그대로). 지환님 확인 필요: tau 칸 bits[15:12] 재사용, RM_CTL bit1
 - 결정: (LJH 확인 후)
+
+## Q30. staggered lookback (RM state 3 slot, RM_CTL LOAD / OUT / MULTI)을 넣을까? (2026-11-30, HJJ, P1/P3/P5, branch `tmp`)
+
+- 배경: 리뷰 L-emb W6 "keep bit은 mux 하나이고, range query에서 R = q + L이 되려면 (L + 1) page buffer가 필요한데 만들지 않았다". state를 3 slot으로 두면 page buffer 하나로 연속 요청을 q + L read, page마다 pass 3회로 처리한다 (`02` 3.6.2)
+- 바꾼 것 (tmp): `02` 3.6.2, I2 `RM_CTL` bits[13:12] LOAD, [15:14] OUT, bit16 MULTI; state load는 DETECT ARM에서만, 갱신은 DETECT pass에서만 (기존 mode는 결과가 같음); defs `RM_SLOTS`, `ACCEL_RM_LOAD_LSB`, `ACCEL_RM_OUT_LSB`, `ACCEL_RM_MULTI`
+- 내 안: main에 넣는다 (MULTI = 0이면 그대로). 지환님 확인 필요: RM_CTL 폭 17 bit, slot 수 3
+- 결정: (LJH 확인 후)
