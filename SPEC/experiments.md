@@ -572,6 +572,13 @@
 - **평가:** X2 주 seed 7 signal, held-out protocol (variant `x44`); X41 방식의 같은 held-out recall 0.95 byte도
 - **보고 (판정 없음):** byte와 stateful 대비 비 (t 구간). S1이 R2w와 G1 사이 어디인지
 
+### X45. staggered lookback (state 3 slot, `02` 3.6.2)의 검증과 read / cycle (2026-11-30, Q30 구현 뒤, 결과 전에 고정)
+
+- **X45a (full-SoC RTL):** X28 trial (74개), L = 1, 2. 전체 요청은 3 slot 경로 (history flag)로, golden (lookback, history = True)과 bit 단위 비교; page마다 KEEP 경로의 한 page 요청 = 전체 요청의 그 page (두 HW 경로의 교차 확인)
+- **X45b (board):** 같은 trial, L = 2 (시간이 되면 L = 1). 같은 두 판정. E3 전체 (기존 mode 회귀)
+- **X45c (board cycle):** 연속 q page 질의 (q = 1, 8, 64)의 t_dev, L = 0 / 1 / 2, 3 slot 경로와 KEEP 경로 (KEEP: q 번 run). 보고만
+- **판정:** X45a, X45b, E3 모두 100 %. 하나라도 틀리면 v4에 3 slot 결과를 쓰지 않는다
+
 ## 3. 일정 요약
 
 ```
