@@ -45,6 +45,8 @@
 
 ## 4. 부족한 것 (우선순위, 예상 시간)
 
+**11/30 밤 (X55):** 자연 data에서 page-local 손실이 확인됐다 (BirdVox 새 구간, 판정 규칙 미리 고정: recall −0.19, 거꾸로 시작도 못 고침, lookback은 유지). 논문의 중심을 "lookback (3 slot)이 필요한 경우와 그 비용"으로 옮긴다. 다음 확인: 두 번째 자연 domain (dataset 조사 결과 참고), page 길이 / event 길이를 바꾼 기전 시험
+
 **11/30 저녁 상태:** 거꾸로 시작 HW 검증 완료 (RTL / board 74/74, E3 280/280, cycle), 전력 실측 완료 (on-board sensor, X54 / X54b), 통계 보강 완료 (X53 bootstrap, 1차 / 2차 지표), 자연 data X52 (BirdVox)는 **결론 없음**: 진폭 검출기가 tonal call을 거의 못 잡음 (recall 0.02–0.11). 남은 핵심은 "검출기가 잡을 수 있는 자연 event가 비정상 배경 위에 있는 data"와 ASIC 추정
 
 1. **자연 비정상 배경의 실제 event data (가장 중요).** 리뷰어 모두의 1순위: page-local 비용이 주입 신호에서만 보인다. battery sensor node가 기록하는 signal이어야 한다. 후보:
