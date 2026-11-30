@@ -130,3 +130,31 @@ LoRa, energy saved against page-local (geo. bytes): page-local, backward-pass st
 
 LoRa, energy saved against page-local (geo. bytes): page-local, backward-pass start 13.4 %, lookback L = 1 16.2 %, lookback L = 2 17.5 %.
 
+
+## Post hoc diagnostic: folds of Noise+inj (scored from page 16, knob selected for recall 0.95)
+
+| detector | held-out fold | structure, knob chosen on the other folds | held-out recall | bytes % |
+|---|---|---|---|---|
+| stateful | bw | D2(Tb=128,Ts=8192), 4.75 | 0.984 | 5.18 |
+| stateful | em | D2(Tb=128,Ts=8192), 5 | 0.937 | 4.99 |
+| stateful | ma | D2(Tb=128,Ts=8192), 5 | 0.946 | 5.81 |
+| page-local (L = 0) | bw | R2w(Tb=32,Ts=2048), 2.25 | 0.910 | 5.01 |
+| page-local (L = 0) | em | R2w(Tb=32,Ts=8192), 1.5 | 1.000 | 14.96 |
+| page-local (L = 0) | ma | R2w(Tb=32,Ts=2048), 2.25 | 0.910 | 7.96 |
+| lookback L = 1 | bw | G1(Tb=32,Ts=512), 5.25 | 0.993 | 5.29 |
+| lookback L = 1 | em | G1(Tb=32,Ts=512), 6 | 0.882 | 4.66 |
+| lookback L = 1 | ma | G1(Tb=32,Ts=512), 5.5 | 0.957 | 6.29 |
+| lookback L = 2 | bw | G2(Tb=32,Ts=2048), 5.25 | 0.987 | 5.16 |
+| lookback L = 2 | em | G2(Tb=32,Ts=2048), 6 | 0.905 | 4.61 |
+| lookback L = 2 | ma | G2(Tb=32,Ts=2048), 5.5 | 0.961 | 5.90 |
+| page-local, backward-pass start | bw | RB(Tb=32,Ts=512), 5 | 0.997 | 5.34 |
+| page-local, backward-pass start | em | RB(Tb=32,Ts=512), 6 | 0.873 | 4.56 |
+| page-local, backward-pass start | ma | RB(Tb=32,Ts=512), 5.25 | 0.964 | 6.44 |
+
+| detector | bytes % with the knob chosen on each fold itself (mean over folds) | ratio to stateful |
+|---|---|---|
+| stateful | 5.38 | 1.00 |
+| page-local (L = 0) | 7.68 | 1.43 |
+| lookback L = 1 | 5.52 | 1.03 |
+| lookback L = 2 | 5.33 | 0.99 |
+| page-local, backward-pass start | 5.58 | 1.04 |

@@ -2,6 +2,20 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 2026-11-30 — 리뷰 O (v4.5, 62289d8)와 방향 전환: 4쪽 ESL → 긴 형식 SCI Q1 journal [P6, branch tmp]
+
+- **리뷰 O:** HW 2 / 8 / 38 / 52, 방법론 1 / 9 / 50 / 40. 두 리뷰어 모두 soundness는 인정, significance에서 막음 (plateau 확인)
+- **사용자 결정 (11/30 16:05):** "4쪽 말고 long venue로 해서 SCI Q1 도전". 원고 작업은 `paper/journal/`로 옮긴다
+- **`paper/esl_v4`는 v4.5 (62289d8)로 동결.** 리뷰 O가 찾은 v4.5의 오류는 journal 원고에서 고친다:
+  - X49를 "확인"으로 쓴 것: 판정 C1은 규칙상 확인이지만 page-local도 같은 기준을 통과해서 검출기를 구분하지 못한 시험이다. "unseen data에 비용이 없다"는 C2 "결론 없음"보다 넓다
+  - "budget recall 0.02 안": Spike-pos에서 L = 2가 0.021 높음 (기준은 한쪽 방향); "0.012 안"은 0.013
+  - X49의 spike 두 set은 같은 20개 recording의 부호만 바꾼 것이고, X1b / X23에서 이미 썼다 (원고에 없었음)
+  - "electrode noise, fold마다 knob을 고르면 1.46배": 결과 파일이 없던 수 (page 0부터 채점한 임시 계산). 사후 진단으로 X47 결과에 추가 (page 16부터 1.43배)
+  - 선택 knob (1차 지표)에서 L = 2 1.04 (0.98–1.10), K = 3 재시작 1.11 (1.00–1.22), 첫 block 시작 L = 2 1.06 (1.00–1.11)을 본문에 안 씀; 2차 지표 (budget recall)를 설계 signal에 안 씀
+  - supplement의 break-even 표가 v4.3 기준 (40 / 67 nJ/bit)으로 남음 (본문은 29 / 46)
+  - 에너지 순위가 채점 구간에 달림 (page 0부터면 거꾸로 시작이 모든 radio에서 가장 쌈)을 안 씀; 규칙 없이 계산한 bootstrap (L = 2 e* 17–90 nJ/bit)을 빼서 BLE 순위의 불확실성이 안 보임
+  - 3 slot의 선행 연구 (sliding-window aggregation의 partial state) 인용 없음
+
 ## 2026-11-30 — 리뷰 N (v4.3, 66460b9)과 X47 [P6, branch tmp]
 
 - **리뷰 N:** HW 2 / 8 / 42 / 48, 방법론 2 / 10 / 55 / 33 (major revision 권고). 두 리뷰어의 공통 1순위: "수렴한 기준"이 각 trial의 page 0에서 차갑게 시작해서 채점 구간의 앞 page가 수렴 전이다

@@ -85,6 +85,31 @@ def energy(res):
     return L
 
 
+def folds(v="x47w16", sig="Noise+inj"):
+    """Post hoc diagnostic (after review N): the knob chosen for each held-out fold of one signal, and the bytes when the
+    knob is chosen on the fold itself (oracle, fewest bytes with recall >= 0.95 on that fold)."""
+    df, _ = XR.load(v)
+    df = df[(df.curve_only == 0) & df.det.isin(DETS) & (df.signal == sig)]
+    XR.DETS = list(DETS)
+    G = XR.group_level(df)
+    ps = XR.per_signal(G, 0.95)
+    q = ps[(ps["mode"] == "R") & ps.feasible.astype(bool) & (ps.signal == sig)]
+    L = ["", f"## Post hoc diagnostic: folds of {sig} (scored from page 16, knob selected for recall 0.95)", "",
+         "| detector | held-out fold | structure, knob chosen on the other folds | held-out recall | bytes % |",
+         "|---|---|---|---|---|"]
+    for r in q.itertuples():
+        L.append(f"| {NAMES[r.det]} | {r.group} | {r.struct}, {r.knob:g} | {r.recall:.3f} | {r.pct:.2f} |")
+    L += ["", "| detector | bytes % with the knob chosen on each fold itself (mean over folds) | ratio to stateful |",
+          "|---|---|---|"]
+    orc = {}
+    for d in DETS:
+        o = [gd[gd.recall >= 0.95].pct.min() for _, gd in G[G.det == d].groupby("group")]
+        orc[d] = float(np.nanmean(o))
+    for d in DETS:
+        L.append(f"| {NAMES[d]} | {orc[d]:.2f} | {orc[d] / orc['D2']:.2f} |")
+    return L
+
+
 def main():
     res = {}
     for v, W in RUNS:
@@ -125,6 +150,7 @@ def main():
             L.append(f"| {W} | {NAMES[d]} | " + " | ".join(f"{x:.3f}" for x in fa.loc[d]) +
                      f" | {fa.loc[d].mean():.3f} | {fa.loc[d].mean() / fa.loc['D2'].mean():.2f} |")
     L += energy(res)
+    L += folds()
     txt = "\n".join(L) + "\n"
     (ROOT / "results" / "X47_warm_reference.md").write_text(txt)
     print(txt)
