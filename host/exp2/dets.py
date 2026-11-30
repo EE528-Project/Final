@@ -574,6 +574,20 @@ def grid_x46():
     return g
 
 
+def grid_x48():
+    """X48: the figure families of the letter, scored from page 16 (run_x2 variant x48)."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    for Lw in (1, 2, 4):
+        g += [(f"G{Lw}", lookback(d2_running_pagestart, Lw), dict(Tb=a, Ts=b)) for a, b in S]
+        g += [(f"F{Lw}", lookback(d2_running, Lw), dict(Tb=a, Ts=b)) for a, b in S]
+    for K in (2, 3, 5):
+        g += [(f"K{K}", periodic(d2_running_pagestart, K), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("RB", per_page(d2_running_revstart), dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]

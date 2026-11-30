@@ -591,6 +591,11 @@
 - **보고 (판정 없음):** 같은 held-out recall 0.95의 byte (X41 방식)와 선택 knob의 byte, stateful 대비 비 (t 구간), 7 signal과 injection 5 signal 각각; page당 false alarm (M − tp) 비
 - **에너지 bootstrap 공개:** X36의 bootstrap 구간 (리뷰 L 뒤 추가)은 규칙 없이 계산했다. 이 절에 소급해 적고 supplement deviation에 공개한다
 
+### X48. 그림 2–3의 검출기 묶음을 수렴한 기준으로 (2026-11-30, X47 결과 뒤, 이 실행의 결과 전에 고정; 탐색용)
+
+- **방법:** X47과 같은 채점 구간 (page 16부터). 검출기: stateful D2 (T_s ≤ 512 / ≤ 2,048 / 전체로 제한한 SE4 / SE16 / SE33), page-local R2w, page 통계 시작 lookback G1 / G2 / G4, 첫 block 시작 F1 / F2 / F4, K page마다 재시작 K2 / K3 / K5, 거꾸로 시작 RB (variant `x48`)
+- **보고 (판정 없음):** 같은 held-out recall 0.95의 byte (X41 방식)를 SE33 대비 비 (t 구간)로; 원고의 그림 2 (정확도 대 read 수)와 그림 3 (에너지)이 이 byte를 쓴다
+
 ## 3. 일정 요약
 
 ```
