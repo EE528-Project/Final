@@ -1035,6 +1035,15 @@
 - **보고:** variant별 cell 면적 (µm²), flip-flop 수, cell 수, library의 cell leakage 합 (정적 전력의 상한 쪽 추정), slot 2개가 더하는 면적 비율. 동적 전력은 활동 simulation이 없어 내지 않는다 (한계로 적음). 130 nm 결과이며 45 nm 연산 에너지 추정 (X64)과는 다른 공정임을 적는다
 - **출력:** `results/X73_asic_area.md`
 
+### X72. 확인 실험 (예측 시험): 남극 대왕고래 다른 site 5곳, unit 안 시간 분할 선택 (2026-12-01 05시, SM10 · X70 뒤; audio를 받기 전에 고정; **확인용 (판정 있음)**)
+
+- **배경:** 원리는 ABZ call에서 손실을 예측했지만 casey2014 smoke에서 손실이 없었다 (SM10). 그 site만의 예외인지 ABZ 일반인지 가른다
+- **unit (5개, SM10과 겹치지 않음):** BioDCASE 2025 Task 2의 kerguelen2014, kerguelen2015, casey2017, ballenyislands2015, maudrise2014 (해역 · 연도 · 장비가 다른 자율 계류 녹음기). HTTP range로 해당 member만 받는다 (2.9 GB; 누적 9.7 GB)
+- **pipeline:** SM10과 같다 (250 Hz, `firwin(16, [20, 30], fs=250)`, bma · bmb · bmz, truth = 중앙 시각, ±2,048, page 16부터, 검출기 D2, D2p, R2w, G1, G2, RB, Sp). file마다 64 page 구간 전부
+- **지표:** unit 안 시간 분할 2-fold (X67c와 같은 정의: 시각 순 file의 앞 · 뒤 절반, 한 절반에서 예산 10배 최고 recall 설정을 골라 다른 절반을 재고 평균). 한 절반의 call이 10개 미만이거나 예산을 맞추는 설정이 없는 unit은 뺀다
+- **판정 (미리 적음):** R2w − D2p의 95 % t 구간 상한 < 0이고 5 unit 모두 음수 (부호 뒤집기 p = 0.0625, 5 unit에서 가능한 최소)이면 "ABZ에서도 손실 (원리 예측 맞음)"; 하한 > −0.03이면 "ABZ에서 손실 없음 (원리 예측 틀림, casey2014와 같음)"; 그 밖은 결론 없음. 보고: G1, G2, RB, Sp − D2p, unit별 기울기 (X70 변수)
+- **출력:** `results/X72_abz_sites.md`
+
 ## 3. 일정 요약
 
 ```
