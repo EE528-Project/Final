@@ -855,6 +855,23 @@
   - 결과와 판정을 원고에 그대로 적는다. F1과 F2가 모두 성립하면 설계 지침을 "읽을 때 (lookback) 또는 쓸 때 (최근 가중 sketch) 같은 상태를 만든다"로 고치고, 쓰기 쪽 비용 (page당 147값 저장, sample당 곱셈 144)을 node model에 넣는 분석 규칙을 따로 고정한다
 - **출력:** `results/X65_recency_sketch_confirm.md`
 
+### X64b. 쓸 때 만드는 상태 (최근 가중 sketch) 대 읽을 때 만드는 상태 (lookback)의 node 에너지 (2026-12-01 새벽, SM5 뒤; parameter와 식을 계산 전에 고정; **분석 (판정 없음)**)
+
+- **질문:** Sp (page당 147값)는 읽기 없이 stateful 수준이지만 (SM5; 확인은 X65), 모든 page를 쓸 때 계산하고 저장한다. lookback은 질의한 page에서만 L page를 더 읽는다. 하루 쓰는 page 수 N_w와 하루 질의 수 N_q에 따라 어느 쪽이 싼가
+- **식 (X64와 같은 단위, µJ):**
+  - lookback의 질의당 추가 에너지: E_LB(L) = L × (E_PAGE + E_PROC) (X36 cost model: 3 slot에서 한 page 질의는 읽기 L개와 처리 L page가 늘고 history 읽기는 같다)
+  - sketch의 쓰기 에너지 (page당): E_SKW = E_SKC + E_SKS
+    - E_SKC (계산): ASIC = 2,048 × (144 × (E_MUL16 + 2 × E_ADD32) + 12 × E_ADD32) × 2 (제어와 register 몫, X64와 같은 2배). MCU firmware = 2,048 × n_cyc × E_CYC, n_cyc = 144 × 7 + 30 cycle/sample (추정: lag 곱 갱신마다 MUL 1, SUB 1, ASR 1, ADD 1, LDR 2, STR 1 cycle, Cortex-M4 명령 cycle 표; 30은 EMA 3개와 d 9개)
+    - E_SKS (저장): 147값 × 2 B (16-bit 부동소수점) = 294 B를 4 KB page 쓰기 에너지의 294 / 4,096만큼. E_WRITE_4KB = 2 × (I_CC3 × V × t_PP + E_XFER_2KB) + 2 × I_CC4 × V × t_BE / 64 (2 KB page 2장; block 지우기는 64 page로 나눔)
+  - sketch의 질의당 에너지: E_SKQ = E_HIST + 294 × e_o (sketch 하나를 읽는 array 읽기 1번과 294 B 전송; e_o = 0.95 nJ/B, X36)
+  - 하루 에너지 차: ΔE_day = N_w × E_SKW + N_q × E_SKQ − N_q × E_LB(L). 손익분기 질의 비율 q* = N_q / N_w = E_SKW / (E_LB(L) − E_SKQ)
+- **parameter (`host/exp2/x64_params.json`의 `x64b`, 출처):**
+  - W25N01GV: I_CC3 (page program) 25 mA typ / 35 max (datasheet PDF p.59, §9.4), t_PP 250 µs typ / 700 max (PDF p.62, §9.6), I_CC4 (block erase) 25 / 35 mA, t_BE 2 / 10 ms (같은 쪽), spare 64 B / 2 KB page (PDF p.12, 147값은 들어가지 않음). E_XFER_2KB = 2.95 µJ (quad 104 MHz, 3.0 V; `tmp/me/paper/1201-energy-sources.md` §3). V = 3.0 V
+  - E_MUL16 0.8 pJ, E_ADD32 0.1 pJ (Horowitz 45 nm; 16-bit 곱은 X64와 같은 추정), E_CYC 154.7 pJ, E_PAGE 11.35 µJ, E_PROC 1.19 µJ, E_HIST 3.7 µJ (X64와 같음)
+  - node 종류 (N_w = f_s × 86,400 / 2,048): 24 kHz 음향 (BirdVox), 1 kHz 진동 · 가속도, 250 Hz ECG patch
+  - 민감도: datasheet max 값 (I 35 mA, t_PP 700 µs, t_BE 10 ms), 32-bit 저장 (588 B)
+- **출력:** E_LB(1), E_LB(2), E_SKW (ASIC, MCU), E_SKQ, 손익분기 q* (L = 1, 2; ASIC, MCU), node 종류별 손익분기 N_q (하루 질의 수), N_q = 10 … 10,000에서 하루 에너지와 수명 (전지 27 kJ, sleep 39.5 µW, raw page 쓰기 N_w × E_WRITE_4KB를 포함; 센싱은 공통이라 뺀다). 저장 용량 증가 (7.2 %, 32-bit면 14.4 %)와 시간 상수 menu 크기의 제약 (9 짝 × 16값; 모든 2의 거듭제곱 짝이면 page를 넘음)을 글로 적는다. `results/X64b_write_vs_read.md`
+
 ## 3. 일정 요약
 
 ```

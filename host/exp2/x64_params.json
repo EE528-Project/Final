@@ -8,18 +8,101 @@
   "E_MCU_uJ": 27.5,
   "_E_MCU": "running mean in Cortex-M4 firmware, 156-199 k cycles per page (draft Table, X-est.) x 154.7 pJ = 24-31 uJ, midpoint",
   "radios": [
-    {"name": "BLE, DLE (21.4 nJ/bit)", "e_bit_J": 21.4e-9, "batch_uJ": 100.0},
-    {"name": "BLE, no DLE (73 nJ/bit)", "e_bit_J": 73e-9, "batch_uJ": 100.0},
-    {"name": "IEEE 802.15.4 + ACK (345 nJ/bit)", "e_bit_J": 345e-9, "batch_uJ": 100.0},
-    {"name": "LoRa SF7 (17.5 uJ/bit)", "e_bit_J": 17.5e-6, "batch_uJ": 0.0}
+    {
+      "name": "BLE, DLE (21.4 nJ/bit)",
+      "e_bit_J": 2.14e-08,
+      "batch_uJ": 100.0
+    },
+    {
+      "name": "BLE, no DLE (73 nJ/bit)",
+      "e_bit_J": 7.3e-08,
+      "batch_uJ": 100.0
+    },
+    {
+      "name": "IEEE 802.15.4 + ACK (345 nJ/bit)",
+      "e_bit_J": 3.45e-07,
+      "batch_uJ": 100.0
+    },
+    {
+      "name": "LoRa SF7 (17.5 uJ/bit)",
+      "e_bit_J": 1.75e-05,
+      "batch_uJ": 0.0
+    }
   ],
   "radios_phy": [
-    {"name": "BLE PHY (14.4 nJ/bit)", "e_bit_J": 14.4e-9, "batch_uJ": 100.0},
-    {"name": "IEEE 802.15.4 PHY (209 nJ/bit)", "e_bit_J": 209e-9, "batch_uJ": 100.0},
-    {"name": "LoRa PHY (15.9 uJ/bit)", "e_bit_J": 15.9e-6, "batch_uJ": 100.0}
+    {
+      "name": "BLE PHY (14.4 nJ/bit)",
+      "e_bit_J": 1.44e-08,
+      "batch_uJ": 100.0
+    },
+    {
+      "name": "IEEE 802.15.4 PHY (209 nJ/bit)",
+      "e_bit_J": 2.09e-07,
+      "batch_uJ": 100.0
+    },
+    {
+      "name": "LoRa PHY (15.9 uJ/bit)",
+      "e_bit_J": 1.59e-05,
+      "batch_uJ": 100.0
+    }
   ],
-  "scenarios": [["base (104 MHz quad SPI read, 11.35 uJ per 4 KB page)", {}], ["32 MHz QSPI read (27 uJ per 4 KB page)", {"E_PAGE_uJ": 27.0}]],
+  "scenarios": [
+    [
+      "base (104 MHz quad SPI read, 11.35 uJ per 4 KB page)",
+      {}
+    ],
+    [
+      "32 MHz QSPI read (27 uJ per 4 KB page)",
+      {
+        "E_PAGE_uJ": 27.0
+      }
+    ]
+  ],
   "battery_J": 27000.0,
-  "sleep_W": 3.95e-5,
-  "_sleep": "nRF52840 System ON with full RAM retention 3.16 uA + W25N01GV standby 10 uA (no deep power-down), x 3 V"
+  "sleep_W": 3.95e-05,
+  "_sleep": "nRF52840 System ON with full RAM retention 3.16 uA + W25N01GV standby 10 uA (no deep power-down), x 3 V",
+  "x64b": {
+    "_sources": "W25N01GV datasheet Rev R (https://www.winbond.com/resource-files/W25N01GV%20Rev%20R%20070323.pdf): ICC3 / ICC4 PDF p.59 (9.4), tPP / tBE PDF p.62 (9.6), spare area PDF p.12; E_XFER_2KB from tmp/me/paper/1201-energy-sources.md section 3; Horowitz ISSCC 2014 (45 nm) for the ASIC terms; Cortex-M4 instruction cycles for the firmware estimate",
+    "V": 3.0,
+    "I_CC3_A": [
+      0.025,
+      0.035
+    ],
+    "t_PP_s": [
+      0.00025,
+      0.0007
+    ],
+    "I_CC4_A": [
+      0.025,
+      0.035
+    ],
+    "t_BE_s": [
+      0.002,
+      0.01
+    ],
+    "E_XFER_2KB_uJ": 2.95,
+    "e_o_nJ_per_B": 0.95,
+    "E_MUL16_pJ": 0.8,
+    "E_ADD32_pJ": 0.1,
+    "E_CYC_pJ": 154.7,
+    "sketch_values": 147,
+    "bytes_per_value": [
+      2,
+      4
+    ],
+    "lag_products_per_sample": 144,
+    "cycles_per_lag_update": 7,
+    "cycles_other_per_sample": 30,
+    "node_fs_Hz": {
+      "acoustic 24 kHz": 24000,
+      "vibration 1 kHz": 1000,
+      "ECG patch 250 Hz": 250
+    },
+    "queries_per_day": [
+      10,
+      100,
+      1000,
+      10000
+    ]
+  }
 }
