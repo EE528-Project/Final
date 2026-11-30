@@ -686,6 +686,27 @@
 - **보조 분석 (원래 44.1 kHz, 시간이 남으면 실행; 규칙은 지금 고정):** page 2,048 sample = 46 ms. front-end는 같은 방법으로 44.1 kHz에서 다시 설계한다 (`firwin(16, [2000, 9000], fs=44100)`, 같은 양자화). match와 병합은 ±2,205 sample (50 ms). 검출기 D2, R2w, G1, G2, G3. 같은 선택과 지표. 예측: page-local 손실이 24 kHz보다 크거나 같고, G1은 손해 (구간 상한 < 0), G3은 stateful 근처 (보고만; X56의 43 ms 조건과 비교)
 - **출력:** `results/X57_pb_replication.md`
 
+### X60. 기전 직접 시험: call을 가린 시작, 읽기 없는 robust 시작, 앞 page 요약값 (sketch) 시작 (2026-11-30 밤, J2 리뷰 뒤; 실행 전에 고정; **확인용 (예측 있음)**)
+
+- **배경:** J2 두 리뷰어는 (1) call 오염과 page 재시작 효과를 가르는 직접 시험, (2) 추가 읽기 없는 대안 (PACT 같은 robust 시작, 쓸 때 저장한 앞 page 요약값)과의 비교를 요구했다. 앞 page 요약값으로 lookback만큼 된다면 lookback (3 slot)은 필요 없다
+- **data:** X55의 360 구간 (BirdVox 6 unit, 새로 뽑지 않음; X55 · X56과 같은 data라 원고에 그렇게 적는다). front-end, match, 병합, unit별 모음, page 16 (sample 32,768)부터 채점, 예산 10배의 held-out recall (unit 하나씩 빼고 선택), unit별 stateful 대비 차와 95 % t 구간은 X55 / X56과 같다
+- **검출기:** 모두 page-local running mean이고 page 시작 상태 (기준선 m, 척도 s0)만 다르다. 기호: y = filter 출력, 한 page = 2,048 sample, C = sqrt(pi / 2)
+  - **R2w** (지금 page-local): m = page 평균, s0 = page의 |y − m| 평균
+  - **Rm** (robust, 읽기 없음): m = page 중앙값, s0 = 1.1829 × page의 |y − m| 중앙값 (정규 분포에서 평균 절대편차 / 중앙 절대편차 = sqrt(2 / pi) / 0.6745)
+  - **P** (PACT, 읽기 없음): 기존 robust page 검출기 (02 §3.5)
+  - **M** (call을 가린 시작, oracle): R2w와 같되 page 안의 call 구간을 빼고 계산한다. call 구간 = annotation 시각 t의 ±75 ms 안에서 5 ms RMS envelope의 최댓값을 찾고, 그 둘레에서 envelope > max(최댓값 / 10, 1.413 × 바닥)인 연속 구간에 앞뒤 10 ms를 더한 것 (바닥 = trial의 envelope 중앙값; 최댓값 −20 dB, 바닥 +3 dB). 남은 sample이 256개 미만이면 앞 page의 가리지 않은 sample을 더한다
+  - **Sk** (앞 page 요약값, oracle 상한): m, s0 = 앞 page의 filter 출력 평균과 |y − m| 평균 (요약값을 공짜로 정확히 안다고 가정)
+  - **Sa** (쓸 때 저장 가능한 요약값): 앞 page의 raw 평균과 16-lag autocovariance c[j]만 저장한다고 하고, 질의 filter h에 대해 m = Σh · raw 평균 / 2^15, s0 = sqrt(2 / pi) × sqrt(Σ_i Σ_j h_i h_j c[|i − j|]) / 2^15 (질의 filter와 무관한 17개 값)
+  - 참고: D2 (stateful), G1, G2 (lookback). 각 running-mean 계열은 9개 구조 (Tb ∈ {32, 128, 512}, Ts ∈ {512, 2,048, 8,192}), 같은 knob grid
+- **판정 (미리 적음):**
+  - **M1 오염:** M − R2w의 구간 하한 > 0이면 "call을 가리면 손실 일부가 회복됨 (오염 지지)". 추가로 M − D2가 −0.05 … +0.05 안이면 "가리면 손실이 사라짐"
+  - **M2 읽기 없는 robust 시작 (Rm, P 각각):** X − D2의 구간 상한 < 0이면 "비용을 지우지 못함", −0.05 … +0.05 안이면 "동등", 그 밖은 "결론 없음"
+  - **M3 앞 page 요약값 상한 (Sk):** 상한 < 0이면 "정확한 앞 page 요약값으로도 회복 안 됨 → lookback 필요", −0.05 … +0.05 안이면 "앞 page 요약값이면 충분 (상한)", 그 밖은 "결론 없음"
+  - **M4 저장 가능한 요약값 (Sa):** M3과 같은 기준
+  - **예측:** M1 지지, M2는 손실을 줄이지만 지우지 못함 (call이 page를 절반 넘게 채우면 중앙값도 오염), M3과 M4는 lookback L = 1 근처 (앞 page에 call이 드묾)
+  - **보고:** 위 정의로 잰 BirdVox call 길이 (중앙값, IQR)와 r = 길이 / 85 ms, M에서 앞 page sample을 더한 page 비율
+- **출력:** `results/X60_mechanism_starts.md`
+
 ## 3. 일정 요약
 
 ```
