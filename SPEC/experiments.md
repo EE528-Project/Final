@@ -916,6 +916,17 @@
   - 결과와 판정을 원고에 그대로 적는다
 - **출력:** `results/X66_mask_control.md`
 
+### SM8. smoke (독립 재현 후보): 북대서양 참고래 upcall, DCLDE 2013 (2026-12-01 새벽, J3 · J4 공통 1순위 "독립 data 재현" 뒤; audio를 받기 전에 고정)
+
+- **data (battery 규칙):** NOAA NCEI `noaa-passive-bioacoustic/dclde/2013/nefsc_sbnms_200903_nopp6_ch10/` (doi:10.25921/zaea-1s39). MARU pop-up 자율 녹음기 (battery 기종, Mellinger et al. 2007), Cape Cod Bay, 2009-03-28 – 04-03, 2 kHz 16-bit mono, 15분 file 672개. label: `detections/..._allbaleen_detection_log_updated-2025-07-02.csv`의 Species = RIWH 행 전부 (Detected와 Possibly_Detected; 사람이 Raven으로 모든 upcall을 기록했다고 문서에 적힘). BirdVox와 종, 장소, 녹음기, 해, label 기관이 모두 다르다
+- **원리의 예측 (실행 전):** upcall은 0.3–1.5 s로 2 kHz page (1.024 s)만 하고 (r ≈ 0.3–1.5), page당 0.015개로 드물며 (앞 page 오염 1.4 %), 약한 call이 많고 (33 %가 Possibly_Detected) 같은 band에 humpback song이 있다. → 손실 예측 (page-local < stateful)
+- **smoke subset:** 첫 2일 (03-28, 03-29; file 192개, 0.69 GB). file마다 겹치지 않는 64 page (65.5 s) 구간 13개 중 `numpy.random.default_rng(8000)`로 600개 (smoke라 작게)
+- **pipeline (native 2 kHz):** front-end `firwin(16, [50, 250], fs=2000)` (같은 양자화), truth = Start 시각 + 0.5 s (label이 정수 초라서), match와 병합 ±2,048 sample (1 page). page 16부터 채점. 검출기 D2, D2p, R2w, G1, G2, RB (float 거꾸로 시작), Sp (SM5), 각 9 구조, 같은 knob grid
+- **지표 (smoke라 held-out 없음, SM3과 같음):** 600 구간 전체를 모아 각 검출기가 예산 10배 (rho ≤ 10) 안에서 낼 수 있는 최고 recall과 그때의 precision
+- **go/no-go (미리 적음):** D2p 최고 recall ≥ 0.3 (실행 가능)이고 R2w가 D2p보다 0.05 이상 낮으면 **go**: 나머지 5일과 독립 NEFSC 배치로 확인 실험 규칙을 따로 고정한다 (unit, held-out 지표 R1b, 검정력). 실행 가능하지만 차이가 0.05보다 작으면 "예측과 다름"으로 적고 멈춘다. 실행 불가면 no-go (1 kHz 감도 분석은 하지 않는다)
+- **download:** 새 빈 directory `host/realdata/narw2013/`, git 밖, 읽는 code는 `host/exp2/`
+- **출력:** `results/smoke/SM8_narw.md`
+
 ## 3. 일정 요약
 
 ```
