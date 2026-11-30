@@ -872,6 +872,21 @@
   - 민감도: datasheet max 값 (I 35 mA, t_PP 700 µs, t_BE 10 ms), 32-bit 저장 (588 B)
 - **출력:** E_LB(1), E_LB(2), E_SKW (ASIC, MCU), E_SKQ, 손익분기 q* (L = 1, 2; ASIC, MCU), node 종류별 손익분기 N_q (하루 질의 수), N_q = 10 … 10,000에서 하루 에너지와 수명 (전지 27 kJ, sleep 39.5 µW, raw page 쓰기 N_w × E_WRITE_4KB를 포함; 센싱은 공통이라 뺀다). 저장 용량 증가 (7.2 %, 32-bit면 14.4 %)와 시간 상수 menu 크기의 제약 (9 짝 × 16값; 모든 2의 거듭제곱 짝이면 page를 넘음)을 글로 적는다. `results/X64b_write_vs_read.md`
 
+### SM6. smoke (기전): 고정 설정에서 시작 상태별 threshold와 false alarm (2026-12-01 새벽, J3-meth M4 "기전을 고정 설정에서 직접 시험하라" 뒤)
+
+- **가설 (원리):** page 통계로 시작하면 event가 있는 page에서만 threshold가 올라간다 (선택적 올림). 그러면 고정 설정에서 (1) call 위치의 threshold가 stateful보다 높고, (2) call이 없는 page에서는 척도와 false alarm이 stateful과 같아야 한다. call을 가린 시작 (M), 최근 가중 sketch (Sp), lookback (G1)은 (1)이 1 근처여야 한다
+- **subset (탐색용):** X55의 360 구간 (BirdVox), page 16부터
+- **고정 설정:** unit마다 자기 page 시작 (R2w)이 예산 10배에서 고른 held-out 설정 (Tb, Ts, k) (X55 방식, X60 curve). 그 unit의 모든 시작에 같은 설정을 쓴다
+- **시작:** D2p (stateful, page 단위 event; 기준), R2w (자기 page), Rm (중앙값 시작, X60), M (call을 가린 시작, X60, oracle), Sp (SM5), G1 (lookback L = 1)
+- **양 (미리 정의):**
+  - call 위치: annotation ±1,200 sample (match 창) 안에서 y − b_D2p가 가장 큰 sample (b = 기준선, s = 척도, 식 (1))
+  - threshold 비 = s_X / s_D2p (같은 k이므로 기준선 위 threshold의 비). 기준선 차 (b_X − b_D2p) / s_D2p도 보고
+  - call 없는 page: 그 page와 앞뒤 page에 annotation이 없는 page (page 16부터). page마다 s_X / s_D2p의 sample 중앙값, page당 event 수
+  - 고정 설정의 recall (unit의 trial을 모은 match 비율)
+- **go/no-go (미리 적음):** R2w에서 (1) call 위치 threshold 비의 중앙값 ≥ 1.10, (2) call 없는 page의 척도 비 중앙값 (page 값들의 중앙값)이 0.95–1.05, (3) call 없는 page의 false alarm 비 (R2w의 event 합 / D2p의 event 합)가 0.8–1.25이면 **go** (선택적 올림 지지). go이면 X62 구간에서 같은 정의로 확인 실험 규칙을 고정한다. no-go이면 CHANGELOG에 적고, 원고의 기전 설명을 가설로 낮춘다
+- **보고 (판정 없음):** Rm, M, Sp, G1의 같은 양. 특히 Rm (중앙값 시작이 평균 시작만큼 잃는 M4의 모순)의 call 위치 threshold 비
+- **출력:** `results/smoke/SM6_fixed_setting.md`
+
 ## 3. 일정 요약
 
 ```
