@@ -63,7 +63,7 @@ def run_trial(tr):
     y = golden.filter_y(tr["x"], tr["h"], 0, len(tr["x"]) // P).astype(float)
     n = len(y)
     truth = tr["truth"]
-    a0 = (int(VARIANT[5:]) * P) if VARIANT.startswith("x47w") else 0       # X47: score from page W only
+    a0 = (int(VARIANT[4:]) * P) if VARIANT.startswith("x47w") else 0       # X47: score from page W only
     if a0:
         truth = np.asarray(truth)[np.asarray(truth) >= a0] - a0
     n_s = n - a0
@@ -103,19 +103,23 @@ def run_trial(tr):
     d0 = {}
     for q in np.unique(np.quantile(s, np.r_[np.linspace(0.5, 0.999, 400), np.linspace(0.999, 0.99999, 200)])):
         pos = core.events(s, s, q, q, 0, tr["dmerge"])
+        if a0:
+            pos = pos[pos >= a0] - a0
         tp = core.match(pos, truth, tr["tol"])
         rec = tp / max(1, len(truth))
-        b = core.nbytes(pos, n)
+        b = core.nbytes(pos, n_s)
         for R in (0.95, 0.99):
             if rec >= R and b < d0.get(R, (np.inf,))[0]:
                 d0[R] = (b, rec, tp, len(pos))
-    d0row = base + [len(truth), ideal, n] + [v for R in (0.95, 0.99) for v in d0.get(R, (np.nan,) * 4)]
+    d0row = base + [len(truth), ideal, n_s] + [v for R in (0.95, 0.99) for v in d0.get(R, (np.nan,) * 4)]
     # golden check (PACT only, no merge, k = 3.5, FIFO cap as in golden)
     K = golden.k_to_K(3.5)
     g = golden.detect(tr["x"], tr["h"], defs.MODE_ROBUST, K=K, npages=n // P)
     gpos = np.array(sorted(p for _, p, _ in g.events), np.int64)
     z, s, _ = D.pact(y)
     fpos = core.events(z, s, 3.5, 3.5, 0, 0)
+    if a0:
+        gpos, fpos = gpos[gpos >= a0] - a0, fpos[fpos >= a0] - a0
     chk = base + [len(truth), len(gpos), core.match(gpos, truth, tr["tol"]),
                   len(fpos), core.match(fpos, truth, tr["tol"]), g.drop]
     return rows, d0row, chk

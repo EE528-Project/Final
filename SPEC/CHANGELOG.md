@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 2026-11-30 — 리뷰 N (v4.3, 66460b9)과 X47 [P6, branch tmp]
+
+- **리뷰 N:** HW 2 / 8 / 42 / 48, 방법론 2 / 10 / 55 / 33 (major revision 권고). 두 리뷰어의 공통 1순위: "수렴한 기준"이 각 trial의 page 0에서 차갑게 시작해서 채점 구간의 앞 page가 수렴 전이다
+- **X47 (결과 전에 규칙, ec0cd60):** 모든 검출기를 trial 전체에서 돌리고 page W (4, 16) 이후만 채점. 같은 recall 0.95, 7 signal: page-local 1.14 → 1.21 (W = 4) → 1.20 (0.98–1.48, W = 16), L = 2 1.00 → 1.01 → 0.99 (0.96–1.02), 거꾸로 시작 (RB) 1.00 → 1.06 → 1.04 (0.96–1.13). page당 false alarm (선택 knob, signal 평균): page-local 1.46 → 1.94배. 원고의 기준을 W = 16으로 바꾼다 (사후, 탐색으로 표시)
+- **실행 중 수정:** 채점 구간을 읽는 index 오류 (`VARIANT[5:]` → `[4:]`)로 첫 실행이 시작하자마자 멈춤, 고쳐서 다시 실행 (결과 전). 고정 문턱 D0와 golden 확인도 같은 구간으로 자름
+- **에너지:** 같은 recall의 한 page 질의 에너지를 결과 파일 (X47 끝 절)에 두었다. v4.3의 "LoRa 12 % (matched recall)"는 결과 파일에 없던 수로, 이제 X47 표에서 가져온다. X36의 bootstrap 구간은 규칙 없이 계산했음을 supplement deviation에 공개
+- **기록:** X45 결과 파일에 실행 경로 (3 slot / keep bit)를 적음 (f1eb066)
+
 ## 리뷰 M (v4.2, 5f45679)과 X46 — 2026-11-30 14:55 (HJJ, branch `tmp`)
 
 - **리뷰 M:** HW 2 / 10 / 40 / 48, 방법론 1 / 6 / 43 / 50 (L: 47 / 40 reject) → plateau. 핵심: page-local 비용이 유의하지 않고 electrode noise 하나에서 옴, 자연 event 근거는 창 길이 STA/LTA (구조상 L = 1이면 회복) 또는 효과 없음 (HW가 실행하는 running mean), 새로움 (warm-up은 표준), 보고 오류 (17.8은 read 수, keep 경로 cycle은 history 없이, 274 run은 KEEP 경로, "20–320" 두 구간 합침, Fig. 3 "1.7배"는 L = 4에서 틀림, "one pass per page")
