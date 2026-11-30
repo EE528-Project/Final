@@ -1,0 +1,46 @@
+L,q,path,rep,t_dev,events,exact
+0,1,page-local,0,8940,0,1
+0,1,page-local,1,8940,0,1
+0,1,page-local,2,8940,0,1
+0,8,page-local,0,50814,0,1
+0,8,page-local,1,50814,0,1
+0,8,page-local,2,50814,0,1
+0,32,page-local,0,194382,0,1
+0,32,page-local,1,194382,0,1
+0,32,page-local,2,194382,0,1
+1,1,three-slot,0,12725,0,1
+1,1,three-slot,1,12725,0,1
+1,1,three-slot,2,12725,0,1
+1,1,keep bit,0,9868,0,1
+1,1,keep bit,1,9868,0,1
+1,1,keep bit,2,9868,0,1
+1,8,three-slot,0,57282,0,1
+1,8,three-slot,1,57282,0,1
+1,8,three-slot,2,57282,0,1
+1,8,keep bit,0,60807,0,1
+1,8,keep bit,1,60807,0,1
+1,8,keep bit,2,60807,0,1
+1,32,three-slot,0,202034,0,1
+1,32,three-slot,1,202034,0,1
+1,32,three-slot,2,202034,0,1
+1,32,keep bit,0,235455,0,1
+1,32,keep bit,1,235455,0,1
+1,32,keep bit,2,235455,0,1
+2,1,three-slot,0,16422,0,1
+2,1,three-slot,1,16422,0,1
+2,1,three-slot,2,16422,0,1
+2,1,keep bit,0,13565,0,1
+2,1,keep bit,1,13565,0,1
+2,1,keep bit,2,13565,0,1
+2,8,three-slot,0,63285,0,1
+2,8,three-slot,1,63285,0,1
+2,8,three-slot,2,63285,0,1
+2,8,keep bit,0,107883,0,1
+2,8,keep bit,1,107883,0,1
+2,8,keep bit,2,107883,0,1
+2,32,three-slot,0,208069,0,1
+2,32,three-slot,1,208069,0,1
+2,32,three-slot,2,208069,0,1
+2,32,keep bit,0,431259,0,1
+2,32,keep bit,1,431259,0,1
+2,32,keep bit,2,431259,0,1

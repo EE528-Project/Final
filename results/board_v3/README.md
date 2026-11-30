@@ -59,3 +59,5 @@ the keep-bit path (3.6.1).
 | test | result |
 |---|---|
 | E3 bit-exact (`E3_bitexact_slots.csv`): all modes and settings (lookback via the keep-bit path) | 274 / 274 runs bit-exact |
+| X45b (`X45_board_staggered_L2.md`): one trial per group, L = 2, whole requests on the three-slot path, one-page requests on the keep-bit path | whole requests 74 / 74 bit-exact (24,208 events, as the keep-bit path); one-page = whole on 4,678 / 4,678 pages |
+| X45c (`X45c_cycles.md`): contiguous queries from page 8, k = 8 | per page at q = 32: L = 0 6,074, three slots L = 1 / 2: 6,314 / 6,502, keep bit L = 1 / 2: 7,358 / 13,477 cycles (q = 1 always takes the keep-bit path); 45 / 45 runs bit-exact |
