@@ -47,12 +47,25 @@ def per_query(fam, pages, pct, radio, proc_uJ):
 
 
 def main():
+    out = []
+    base = dict(PRM)
+    for title, over in PRM["scenarios"]:
+        PRM.clear()
+        PRM.update(base)
+        PRM.update(over)
+        out += [f"# Scenario: {title}", ""] + report(PRM["radios"]) + ["", "### Same scenario with PHY-only radio costs (the draft's model)", ""] + report(PRM["radios_phy"], short=True)
+    PRM.clear()
+    PRM.update(base)
+    txt = "\n".join(["# X64: node-level energy per query and lifetime (model; parameters in host/exp2/x64_params.json)", ""] + out) + "\n"
+    (ROOT / "results" / "X64_node_energy.md").write_text(txt)
+    print(txt)
+
+
+def report(radios, short=False):
     B = bytes_table()
-    radios = PRM["radios"]
     work = [("one page", [np.array([j]) for j in range(100, 160)]), ("8 contiguous pages", [np.arange(100, 108)]),
             ("64-page scan", [np.arange(100, 164)])]
-    L = ["# X64: node-level energy per query and lifetime (model; parameters in host/exp2/x64_params.json)", "",
-         "Energy per requested page in uJ, geometric mean over the seven design signals (range over signals). "
+    L = ["Energy per requested page in uJ, geometric mean over the seven design signals (range over signals). "
          f"Datapath processing {PRM['E_PROC_ASIC_uJ']} uJ per page (ASIC estimate) and {PRM['E_PROC_FPGA_uJ']} uJ "
          f"(FPGA, measured); MCU software {PRM['E_MCU_uJ']:.2f} uJ per page.", ""]
     best = {}
@@ -84,6 +97,8 @@ def main():
           "|---|" + "---|" * len(radios)]
     for wname, _ in work:
         L.append(f"| {wname} | " + " | ".join(best[(wname, r["name"])] for r in radios) + " |")
+    if short:
+        return L
     E_bat = PRM["battery_J"]
     sleep_W = PRM["sleep_W"]
     L += ["", f"## Lifetime with one-page queries (battery {E_bat:.0f} J, sleep {sleep_W * 1e6:.1f} uW; sensing and "
@@ -103,9 +118,7 @@ def main():
                 days = E_bat / (sleep_W * 86400 + q * e * 1e-6)
                 cells.append(f"{days / 365:.2f} y")
             L.append(f"| {q} | {lab} | " + " | ".join(cells) + " |")
-    txt = "\n".join(L) + "\n"
-    (ROOT / "results" / "X64_node_energy.md").write_text(txt)
-    print(txt)
+    return L
 
 
 if __name__ == "__main__":

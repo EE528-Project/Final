@@ -790,6 +790,19 @@
 - **go/no-go (미리 적음):** 손실 call의 비율이 SNR 하위 1/3에서 상위 1/3보다 2배 이상 높고, page 몫 상위 1/3에서 하위 1/3보다 높으면 **go**다. go이면 X62의 새 구간 1,800개에서 같은 정의로 확인한다 (X63). 아니면 no-go다
 - **출력:** `results/smoke/SM4_missed_calls.md`
 
+### X64. node 수준 에너지와 수명 model (2026-11-30 밤, J2 · J3 시스템 리뷰 뒤; parameter와 식을 계산 전에 고정; **분석 (판정 없음)**)
+
+- **질문:** radio를 protocol overhead를 넣은 실효 비용으로 계산하면 option 순위가 바뀌는가 (J2 시스템 리뷰: "BLE와 802.15.4 순위가 뒤집힌다"). datapath 없는 node (MCU software, raw 전송)와 비교하면 어떤가. 하루 질의 수에 따른 수명은 어떤가
+- **식 (X36 비용 model 그대로):** 질의 하나의 에너지 = page 읽기 수 × E_PAGE + history 읽기 수 × E_HIST + 처리 page 수 × E_PROC + 반환 byte × 8 × e_bit + batch당 radio 비용. 반환 byte = 요청 page 수 × 4,096 B × (X48의 recall 0.95 byte 비율, signal별). 거꾸로 시작은 요청 page마다 처리 page 하나를 더한다. 수명 = 전지 에너지 / (sleep 전력 + 하루 질의 수 × 질의 에너지). 센싱과 flash 쓰기는 모든 option에 공통이라 뺀다
+- **parameter (`host/exp2/x64_params.json`, 출처 `tmp/me/paper/1201-energy-sources.md`):**
+  - E_PAGE 11.35 µJ (W25N01GV 4 KB, 104 MHz quad SPI: 9.7–16.4), 민감도 27 µJ (nRF52840 32 MHz QSPI: 23–31). E_HIST 3.7 µJ (X36)
+  - E_PROC (datapath) 1.19 µJ = MCU가 datapath를 기다리는 동안 0.94 µJ (6,054 cycle × 154.7 pJ) + datapath 0.25 µJ (Horowitz 45 nm 추정: 3 pass × 2,048 sample × (16-bit 곱 16개 × 0.8 pJ + 덧셈 16개 × 0.1 pJ) + EMA + 4 KB buffer 읽기 (64-bit당 10 pJ), 제어 몫으로 2배; leakage는 power gating을 가정해 뺀다)
+  - E_MCU (datapath 없이 Cortex-M4 firmware) 27.5 µJ / page (156–199 k cycle × 154.7 pJ의 중앙)
+  - radio 실효 e_bit: BLE (DLE) 21.4 nJ/bit (18.3–24.5), BLE (DLE 없음) 73 nJ/bit (62–84), IEEE 802.15.4 + ACK 345 nJ/bit (293–398), LoRa SF7 17.5 µJ/bit (17.0–18.1). batch 비용 100 µJ (BLE, 802.15.4; X36), LoRa 0 (preamble과 header는 e_bit에 포함). 비교용으로 X36의 PHY 값 (14.4 nJ, 209 nJ, 15.9 µJ)도 같은 표로
+  - 전지 27 kJ (2,500 mAh × 3 V), sleep 39.5 µW (nRF52840 RAM 유지 3.16 µA + W25N01GV standby 10 µA, × 3 V)
+- **workload:** 한 page 질의 60개, 연속 8 page 질의, 64 page scan
+- **출력:** option × radio × workload의 요청 page당 에너지 (7 signal 기하평균과 범위), 최저 에너지 option, PHY 값과의 순위 비교, 하루 10–10,000 질의의 수명. `results/X64_node_energy.md`
+
 ## 3. 일정 요약
 
 ```

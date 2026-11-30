@@ -1,0 +1,25 @@
+{
+  "_sources": "tmp/me/paper/1201-energy-sources.md (11/30): radio goodput and current with protocol overhead, MCU energy per cycle, W25N01GV read, battery; Horowitz ISSCC 2014 (45 nm) for the ASIC estimate; X36 for E_HIST and the batch cost",
+  "E_PAGE_uJ": 11.35,
+  "E_HIST_uJ": 3.7,
+  "E_PROC_ASIC_uJ": 1.19,
+  "_E_PROC_ASIC": "0.94 uJ MCU awake while the datapath works (6,054 cycles x 154.7 pJ, X36) + 0.25 uJ datapath (3 passes x 2,048 samples x (16 x 0.8 pJ 16-bit multiply + 16 x 0.1 pJ add) + EMA + 4 KB buffer reads at 10 pJ per 64 bit, x 2 for control; Horowitz 45 nm)",
+  "E_PROC_FPGA_uJ": 3.15,
+  "E_MCU_uJ": 27.5,
+  "_E_MCU": "running mean in Cortex-M4 firmware, 156-199 k cycles per page (draft Table, X-est.) x 154.7 pJ = 24-31 uJ, midpoint",
+  "radios": [
+    {"name": "BLE, DLE (21.4 nJ/bit)", "e_bit_J": 21.4e-9, "batch_uJ": 100.0},
+    {"name": "BLE, no DLE (73 nJ/bit)", "e_bit_J": 73e-9, "batch_uJ": 100.0},
+    {"name": "IEEE 802.15.4 + ACK (345 nJ/bit)", "e_bit_J": 345e-9, "batch_uJ": 100.0},
+    {"name": "LoRa SF7 (17.5 uJ/bit)", "e_bit_J": 17.5e-6, "batch_uJ": 0.0}
+  ],
+  "radios_phy": [
+    {"name": "BLE PHY (14.4 nJ/bit)", "e_bit_J": 14.4e-9, "batch_uJ": 100.0},
+    {"name": "IEEE 802.15.4 PHY (209 nJ/bit)", "e_bit_J": 209e-9, "batch_uJ": 100.0},
+    {"name": "LoRa PHY (15.9 uJ/bit)", "e_bit_J": 15.9e-6, "batch_uJ": 100.0}
+  ],
+  "scenarios": [["base (104 MHz quad SPI read, 11.35 uJ per 4 KB page)", {}], ["32 MHz QSPI read (27 uJ per 4 KB page)", {"E_PAGE_uJ": 27.0}]],
+  "battery_J": 27000.0,
+  "sleep_W": 3.95e-5,
+  "_sleep": "nRF52840 System ON with full RAM retention 3.16 uA + W25N01GV standby 10 uA (no deep power-down), x 3 V"
+}
