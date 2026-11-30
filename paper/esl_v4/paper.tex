@@ -132,7 +132,7 @@ We price reads with SPI NAND datasheet values~\cite{w25n} following Capsule's pe
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.86\columnwidth]{fig_v4_energy.pdf}
-\caption{Energy of a one-page query relative to page-local detection versus radio energy per payload bit (energy model; geometric-mean bytes of seven signals, arithmetic means move each crossing up by about 1.7 times; a radio connection cost, the same for every curve, is excluded). Dotted lines: BLE, IEEE 802.15.4 and LoRa.}
+\caption{Energy of a one-page query relative to page-local detection versus radio energy per payload bit (energy model; geometric-mean bytes of seven signals, arithmetic means move each crossing up by about 1.7 times; a radio connection cost, the same for every curve, is excluded). Stateful: read to convergence with $T_s\le512$ ($L=4$ warm-up pages) or any time constant ($L=33$). Dotted lines: BLE, IEEE 802.15.4 and LoRa.}
 \label{fig:energy}
 \end{figure}
 

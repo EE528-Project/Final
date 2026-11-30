@@ -113,26 +113,33 @@ def energy(acc):
     cost = {f: np.sum([x36.cost(f, b, "one") for b in one], axis=0) for f in x36.FAMS}
     E = {f: np.array([x36.energy(cost[f], 1, 0, B[f], e) for e in es]) for f in x36.FAMS}   # no connection cost
     fig, ax = S.figure(3.5, 2.15)
-    sers = [("G1", "Lookback $L=1$", 2), ("G2", "Lookback $L=2$", 0), ("SE4", r"Stateful, $T_s\leq512$ ($L=4$)", 3),
-            ("SE33", "Stateful, converged ($L=33$)", 1)]
+    YTOP = 6.5
+    sers = [("G1", "Lookback $L=1$", 2), ("G2", "Lookback $L=2$", 0), ("SE4", "Stateful, $L=4$", 3),
+            ("SE33", "Stateful, $L=33$", 1)]
     for f, name, k in sers:
         c, ls, m, _ = S.SERIES[k]
-        ax.plot(es * 1e9, E[f] / E["PL"], color=c, ls=ls, lw=1.0, label=name, zorder=4 if k == 0 else 3)
+        r = E[f] / E["PL"]
+        r = np.where(r <= YTOP, r, np.nan)          # nothing drawn (or checked) above the frame
+        ax.plot(es * 1e9, r, color=c, ls=ls, lw=1.0, label=name, zorder=4 if k == 0 else 3)
     ax.axhline(1.0, color=S.BLACK, lw=0.8, ls="--", zorder=2)
     ax.text(0.13, 1.04, "page-local ($L=0$)", fontsize=6, va="bottom")
-    for x, t in ((14.4, "BLE"), (209, "802.15.4"), (15.9e3, "LoRa")):
-        ax.axvline(x, color=S.MID, lw=0.6, ls=":", zorder=1)
-        ax.text(x * 1.15, 0.765, t, fontsize=6, va="bottom", ha="left")
+    # radio reference lines: a line collection (guides, not data, so the legend may sit beside them); each name sits
+    # just above the frame, centred on its line
+    radios = ((14.4, "BLE"), (209, "802.15.4"), (15.9e3, "LoRa"))
+    ax.vlines([x for x, _ in radios], 0, 1, transform=ax.get_xaxis_transform(), colors=S.MID, lw=0.6,
+              linestyles=":", zorder=1)
+    for x, t in radios:
+        ax.text(x, 1.015, t, transform=ax.get_xaxis_transform(), fontsize=6, va="bottom", ha="center")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.yaxis.set_major_locator(FixedLocator([0.8, 1, 2, 4]))
     ax.set_yticklabels(["0.8", "1", "2", "4"])
     ax.yaxis.set_minor_locator(NullLocator())
     ax.set_xlim(0.1, 1e5)
-    ax.set_ylim(0.75, 6.5)
+    ax.set_ylim(0.75, YTOP)
     ax.set_xlabel("Radio energy per payload bit (nJ)")
     ax.set_ylabel("One-page query energy\n(relative to page-local)")
-    S.place_legend(ax)
+    S.place_legend(ax, ncol=1)
     S.save(fig, RES / "fig_v4_energy.pdf")
 
 
