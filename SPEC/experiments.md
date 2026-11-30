@@ -667,6 +667,25 @@
   - **M2:** 거꾸로 시작도 같은 방향 (참고, 판정 없음); lookback G2는 모든 P에서 stateful의 0.05 안 (참고)
 - **출력:** `results/X56_page_size.md`
 
+### X57. 다른 녹음에서 재현: DCASE 2024 Task 5 PB / PB24 Baltic 철새 flight call (2026-11-30 밤, J2 리뷰 뒤; data 구조만 보고 실행 전에 고정; **확인용 (판정 있음)**)
+
+- **배경:** X55는 BirdVox 한 밤, 같은 녹음기 6대에서만 page-local 손실을 확인했다. J2 두 리뷰어는 독립 data에서의 재현을 요구했다. PB / PB24는 녹음 장소 (폴란드 Baltic 해안 Bukowo), 녹음기 (Wildlife Acoustics SM2 3대, BUK1 / BUK4 / BUK5, battery 기종), 해 (2016–2018), 종 (song thrush, blackbird)이 모두 다르다
+- **data:** Zenodo 10829604 `Development_set.zip`의 `Validation_Set/PB` (6 file)와 `PB24` (4 file), CC BY 4.0. PB24의 `BUK5_20180921_015906a`는 PB와 같은 file이므로 PB 것만 쓴다 → 서로 다른 recording 9개 (각 약 30분, 44.1 kHz). truth = `Q == POS`인 줄의 `Starttime`. UNK 줄은 truth에도 제외 구간에도 넣지 않는다 (UNK 근처 검출은 다른 false alarm처럼 byte로 센다)
+- **1차 분석 (X55와 같은 pipeline):** ffmpeg로 24 kHz mono로 바꾼다 (BirdVox와 같은 f_s, page 2,048 sample = 85 ms). front-end, match, 병합은 X52 / X55와 같다 (16-tap 2–9 kHz band-pass, ±1,200 sample = 50 ms, 병합 1,200 sample). trial = 각 file 처음부터 겹치지 않는 64 page 구간 **전부** (표본 추출 없음, 끝의 모자란 부분은 버림)
+- **검출기:** D2 (stateful), D2p (대조: stateful, page 단위 event), R2w (page-local, L = 0), RB (float 거꾸로 시작; X50에서 datapath 정의와 같음을 보였고 오래 걸려 RBh는 뺀다), G1, G2, **G3** (lookback L = 1, 2, 3). 각 9개 구조 (Tb ∈ {32, 128, 512}, Ts ∈ {512, 2,048, 8,192}), 같은 knob grid. page 16부터 채점 (보조: page 0부터)
+- **unit과 선택:** recall, byte, rho, precision은 recording의 trial을 모아 계산한다 (X52 deviation과 같음). knob은 **녹음기 하나씩 빼고** 고른다 (BUK1, BUK4, BUK5; 같은 녹음기의 다른 밤이 선택에 섞이지 않게). 차는 recording별 (9개)로 계산한다
+- **1차 지표:** byte 예산 10배 (rho ≤ 10)의 held-out recall, recording별 stateful 대비 차, 9개 평균과 95 % t 구간. **2차:** held-out recall 0.5의 byte 비 (X55 방식). **추가 보고 (J2-meth):** 선택된 knob의 precision
+- **실행 가능성 기준 (먼저 봄):** stateful 1차 지표의 평균 recall ≥ 0.3. 아니면 "시험 불가"로 적고 판정하지 않는다
+- **판정 (X55와 같은 기준, page 16부터):**
+  - **C2 page-local 비용:** R2w − D2의 구간 상한 < 0이면 "비용 재현", 하한 > −0.03이면 "비용 없음 (0.03 안)", 그 밖은 "결론 없음"
+  - **C1 L = 2:** G2 − D2의 구간이 −0.05 … +0.05 안이면 "동등 (여유 0.05)", 아니면 "동등 안 보임"
+  - **C3 거꾸로 시작:** RB − D2의 구간 상한 < 0이면 "비용을 지우지 못함", −0.05 … +0.05 안이면 "동등", 그 밖은 "결론 없음"
+  - **대조:** D2p − D2의 구간이 −0.03 … +0.03 안이면 "page 끝 event 닫기는 원인이 아님", 아니면 "대조 기준 못 맞춤" (차의 방향과 함께 적는다)
+  - **C1 합침 (2차, 검정력 보강):** X55의 6 unit과 X57의 9 recording의 G2 − D2를 합친 15개로 같은 ±0.05 동등 시험
+  - **설계 규칙 예측 (보고만):** PB call 길이 (Endtime − Starttime)는 평균 0.115 s, 90 % 분위 0.216 s다 (eligibility 확인 note). lookback 길이 L × 85 ms가 평균 call보다 짧은 G1은 손해, G2와 G3은 stateful 근처로 예측한다
+- **보조 분석 (원래 44.1 kHz, 시간이 남으면 실행; 규칙은 지금 고정):** page 2,048 sample = 46 ms. front-end는 같은 방법으로 44.1 kHz에서 다시 설계한다 (`firwin(16, [2000, 9000], fs=44100)`, 같은 양자화). match와 병합은 ±2,205 sample (50 ms). 검출기 D2, R2w, G1, G2, G3. 같은 선택과 지표. 예측: page-local 손실이 24 kHz보다 크거나 같고, G1은 손해 (구간 상한 < 0), G3은 stateful 근처 (보고만; X56의 43 ms 조건과 비교)
+- **출력:** `results/X57_pb_replication.md`
+
 ## 3. 일정 요약
 
 ```
