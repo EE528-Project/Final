@@ -612,6 +612,21 @@
 - **절차:** X47과 같다 (9 구조, 같은 knob grid, trial 전체 실행). page 16부터 채점 (variant `x50`)과 page 0부터 (`x50w0`)
 - **보고 (판정 없음):** 같은 held-out recall 0.95의 byte와 선택 knob의 byte, stateful 대비 비 (t 구간), RBh / RB 비. journal 원고는 RBh의 수를 쓴다
 
+### X52. 자연 비정상 배경의 실제 event: BirdVox-full-night 야간 철새 call (2026-11-30, 리뷰 N / O 공통 지적 "page-local 비용이 주입 신호에서만 보인다" 뒤, 음성 data를 받기 전에 고정; **확인용 (판정 있음)**)
+
+- **data:** BirdVox-full-night (Zenodo 1205569, CC BY 4.0). ROBIN 자율 녹음 장치 (sensor node) 6대 (unit 01, 02, 03, 05, 07, 10)의 같은 밤 약 10시간, 24 kHz mono 16 bit, 사람이 표시한 flight call 35,402개 (시각, 주파수). 바람 · 곤충 등 비정상 배경. 설계에 쓰지 않은 data
+- **trial:** unit마다 겹치지 않는 64 page 구간 (131,072 sample, 5.46 s) 중 60개를 `numpy.random.default_rng(5200 + unit 번호)`로 비복원 추출 (모두 360 trial). FLAC의 16 bit sample을 그대로 쓴다 (scaling 없음, `ffmpeg`로 구간만 decode). 정답 = 구간 안 annotation 시각에서 구간 시작을 뺀 값 × 24,000 (반올림)
+- **front-end (미리 고정):** 16-tap band-pass `scipy.signal.firwin(16, [2000, 9000], pass_zero=False, fs=24000)`를 `realdata/stress.quantize`로 Q1.15 (sum |h| <= 32767)
+- **match / merge:** 허용 오차 +-1,200 sample (50 ms), event 병합 거리 1,200 sample
+- **검출기:** D2 (stateful), R2w (L = 0), G1, G2 (page 통계 시작 lookback), RB (float 거꾸로 시작), RBh (datapath 정의, Q31); 9개 (T_b, T_s) 구조, 같은 knob grid. trial 전체 실행, page 16부터 채점 (보조: page 0부터)
+- **선택과 지표:** unit 하나씩 빼고 선택 (group = unit). 1차: 같은 held-out recall 0.95의 byte (도달 못 하면 "-"), 2차: byte 예산 2배 (rho <= 2)의 held-out recall. 통계: held-out unit별 값의 stateful 대비 차 (recall) 또는 비 (byte), 6 unit 평균과 95 % t 구간
+- **판정 (미리 적음):**
+  - **C2' 자연 비정상 배경의 page-local 비용:** R2w의 budget recall 차 (R2w − D2)의 구간 상한 < 0이면 "비용 있음"; 구간이 −0.01 … +0.01 안이면 "비용 없음"; 그 밖은 "결론 없음". 둘 다 recall 0.95에 닿으면 byte 비 구간 하한 > 1도 "비용 있음"
+  - **C1 L = 2와 stateful:** G2의 budget recall 차 구간이 −0.02 … +0.02 안이면 "확인", 아니면 "확인 안 됨"
+  - **C3 거꾸로 시작:** C2'가 "비용 있음"일 때만, RBh 차 평균의 크기가 R2w 차 평균 크기의 절반보다 작으면 "지지"
+  - 결과와 판정을 journal 원고에 그대로 적는다
+- **출력:** `results/X52_birdvox.md`
+
 ## 3. 일정 요약
 
 ```
