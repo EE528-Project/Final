@@ -62,3 +62,16 @@ the keep-bit path (3.6.1).
 | X45b (`X45_board_staggered_L2.md`): one trial per group, L = 2, whole requests on the three-slot path, one-page requests on the keep-bit path | whole requests 74 / 74 bit-exact (24,208 events, as the keep-bit path); one-page = whole on 4,678 / 4,678 pages |
 | X45b (`X45_board_staggered_L1.md`): the same, L = 1 | whole requests 74 / 74 bit-exact (24,110 events); 4,678 / 4,678 pages |
 | X45c (`X45c_cycles.md`): contiguous queries from page 8, k = 8 | per page at q = 32: L = 0 6,074, three slots L = 1 / 2: 6,314 / 6,502, keep bit L = 1 / 2: 7,358 / 13,477 cycles (q = 1 always takes the keep-bit path); 45 / 45 runs bit-exact |
+
+## X51: backward-pass start (Q31, 2026-11-30, bitstream rebuilt without incremental synthesis)
+
+Accelerator 4,670 LUT / 3,649 FF / 38 DSP / 1 RAMB36, 50 MHz with WNS 1.205 ns, vectorless 57 mW (`hw/vivado/reports_rev/`).
+The first build (16:43) reused the pre-Q31 netlist through Vivado's automatic incremental synthesis (no `rev_reg`,
+no `rm_ctl_reg[17]` in the routed design) and failed the six backward-pass E3 vectors; the rebuild was checked in the
+routed design before programming.
+
+| test | result |
+|---|---|
+| E3 bit-exact (`E3_bitexact_rev.csv`): all modes and settings, incl. six backward-pass runs | 280 / 280 runs bit-exact |
+| X51b (`X51_board_backward.md`): one trial per group, backward-pass start, knobs cycling | whole requests 74 / 74 bit-exact (23,800 events); one-page = whole on 4,678 / 4,678 pages |
+
