@@ -634,6 +634,13 @@
 - **보고 (판정 없음):** t 구간 (X48)과 나란히. journal 원고는 두 구간을 모두 쓴다
 - **출력:** `results/X53_bootstrap.md`
 
+### X54. board 전력 실측: on-board 전류 sensor (2026-11-30, R4를 USB 전류계 없이, 측정 전에 고정; 측정)
+
+- **sensor:** Arty A7의 FPGA core (VCCINT) 전류 (10 mOhm + INA199A1, 500 mV/A, XADC VAUX10), 5 V 입력 전류 (5 mOhm, 250 mV/A, VAUX9)와 전압 (1 / 5.99, VAUX1); on-chip VCCINT 전압. XADC를 FPGA_TOP에 넣고 (SoC와 무관, sequencer는 INIT 속성) JTAG로 약 20 Hz 읽음 (`host/tools/xadc_log.tcl`)
+- **phase:** `hw/sw/power_loop.c` 7개 (idle, accelerator PACT, RUNNING L = 0, L = 2 keep, firmware PACT, 거꾸로 시작, L = 2 3 slot), 각 30 s, 3회 반복. phase 앞뒤 2 s는 버림
+- **보고:** phase별 core 전력과 board 전력, 같은 반복의 idle 대비 증가, page당 에너지 = 증가 × phase 시간 / 답한 page 수 (반복의 평균과 범위). FPGA 시제품의 수이고 ASIC 추정이 아님을 적는다. 판정 없음
+- **출력:** `results/board_v3/X54_power_xadc.md`
+
 ## 3. 일정 요약
 
 ```
