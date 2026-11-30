@@ -62,7 +62,14 @@ def main():
                             ("board_v3/X38_board_lookback_L1.md", "| signal", "FPGA board, lookback L = 1."),
                             ("board_v3/X38_board_lookback_L2.md", "| signal", "FPGA board, lookback L = 2."),
                             ("board_v3/X38c_cycles.md", "| L |", "FPGA board: cycles of a one-page running-mean query versus "
-                             "lookback L (t_dev from the command to the end of processing, 50 MHz).")):
+                             "lookback L (t_dev from the command to the end of processing, 50 MHz)."),
+                            ("X45_rtl_staggered_L1.md", "| signal", "Full-SoC RTL simulation, three state slots, L = 1: whole "
+                             "requests on the three-slot path against the reference model; one-page requests on the keep-bit path."),
+                            ("X45_rtl_staggered_L2.md", "| signal", "Full-SoC RTL simulation, three state slots, L = 2."),
+                            ("board_v3/X45_board_staggered_L1.md", "| signal", "FPGA board, three state slots, L = 1."),
+                            ("board_v3/X45_board_staggered_L2.md", "| signal", "FPGA board, three state slots, L = 2."),
+                            ("board_v3/X45c_cycles.md", "| L |", "FPGA board: cycles of contiguous queries from page 8, three "
+                             "state slots against the keep bit (q = 1 always takes the keep-bit path).")):
         if (ROOT / "results" / path).exists():
             parts.append(ST.md_table(path, head, cap))
     import re

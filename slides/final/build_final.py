@@ -413,7 +413,7 @@ TALK = {
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but what does it cost in accuracy? Result two:",
                 look="X-axis: pages a one-page query reads; y-axis: bytes against a stateful detector read until it converges, up to 34 pages. Black: our lookback family. Page-local is 14 percent above; one or two pages of lookback are on the line.",
-                point="Two pages of history buy the stateful accuracy, and one control bit gives the datapath any lookback."),
+                point="Two pages of history buy the stateful accuracy, and three state slots let the datapath read every page once."),
     "S08": dict(time="0:40", link="And energy? Result three:",
                 look="X-axis: query length; y-axis: energy per queried page. Rose, firmware with warm-up, high on short queries. Black, accelerator, page-local, lowest everywhere. Blue, firmware page-local, flat but high: on long scans the firmware detection costs more than reading the flash.",
                 point="Page-locality pays on short queries; the accelerator pays on long scans."),
@@ -679,7 +679,7 @@ def s07(prs):
     s = frame(prs, "Result 2: How Much History a Query Needs",
               "Page-local costs 14 % more bytes at recall 0.95; two pages of lookback match the converged stateful detector.")
     f, fw = RES / "fig_lookback.png", 7.0
-    hw = ["One control bit runs any lookback;", "bit-exact on the FPGA board."]
+    hw = ["Three state slots read each page once;", "bit-exact on the FPGA board."]
     rows = [["Answer", "Reads", "Bytes"], ["Page-local", "1", "13.6 %"], ["1-page lookback", "2", "12.1 %"],
             ["2-page lookback", "3", "11.8 %"], ["Stateful, converged", "5–34", "11.9 %"]]
     note = ["Reads: one-page query.", "Bytes: % of raw at recall 0.95."]

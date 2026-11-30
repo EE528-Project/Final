@@ -2,6 +2,14 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X45 결과와 v4.2 — 2026-11-30 14:00 (HJJ, branch `tmp`)
+
+- X45a RTL: 3 slot 경로 L = 1 / 2 74 / 74 trial bit-exact (23,729 / 23,826 event, KEEP 경로와 같음), KEEP 경로 한 page 요청 = 전체 요청 4,606 / 4,606 page (각 L)
+- Vivado: accelerator 4,862 LUT / 3,649 FF / 38 DSP / 1 BRAM (slot 2개 추가 +1,353 LUT, +277 FF, DSP 없음), WNS 0.763 ns, 57 mW
+- X45b board: E3 274 / 274, L = 1 / 2 74 / 74 trial bit-exact (24,110 / 24,208 event), 4,678 / 4,678 page (각 L). X45c: 32 page 연속 질의의 page당 cycle L = 0 6,074, 3 slot L = 1 / 2 6,314 / 6,502, KEEP 6,314 → 7,358 / 13,477. X45 판정 모두 통과
+- firmware: 한 page 요청은 KEEP 경로 (pass가 적음), 여러 page 요청 + history flag + L ≤ 2는 3 slot 경로
+- v4.2: datapath 절을 3 slot으로, read model 문장, Table II (자원, 32 page 질의 cycle), batch / scan 에너지 (3 slot: BLE batch L = 1 77.6 vs 82.1, scan L = 2 69.8 vs 78.2 µJ), 검증 문단, 한계 ("L ≤ 2"), Fig. 1 (slot), Fig. 3 label 정렬
+
 ## staggered lookback: RM state 3 slot (Q30) — 2026-11-30 12:30 (HJJ, branch `tmp`; 공통 SPEC / defs 변경, LJH 확인 필요)
 
 - `02` 3.6.2: history flag가 있는 연속 요청을 L ≤ 2로 한 run에 처리 (page k에서 slot (k − s) mod 3을 page 통계로 시작, page max(s, k − L)에서 시작한 slot이 page k를 답함). 3.6.1과 bit 단위로 같은 답, read는 q + L (+ history 1), page마다 pass 3회

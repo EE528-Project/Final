@@ -62,7 +62,8 @@ def overview():
             color=S.VISIO_EMPH)
     box(35, 43, "4 KB\nbuffer", S.VISIO_STORE)
     arrow(12, 35, YC, r"pages $j-L \ldots j$")
-    rows = [r"page $j-L$: statistics", r"$j-L+1 \ldots j$: keep state", r"page $j$: events"]
+    ax.text(23.5, YC - 1.0, "each read once", ha="center", va="top", fontsize=5.5)
+    rows = [r"P1, P2: statistics of page $i$", r"P3: three state slots", r"events: slot from page $i-L$"]
     for k, t in enumerate(rows):
         box(46, 75, t, S.VISIO_PROC, y0=Y0 + H - (k + 1) * H / 3, h=H / 3, fs=5.6)
     arrow(43, 46, YC)

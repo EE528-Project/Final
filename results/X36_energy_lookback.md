@@ -22,8 +22,10 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | page-local (L = 0) | 4 KB (datapath) | 1.00 (+1.00 H) | 1.00 | 16.0 | 180.2 | 1047.5 | 71084.2 |
 | lookback L = 1 | 4 KB (datapath) | 2.00 (+1.00 H) | 2.00 | 28.3 | 185.1 | 952.7 | 62940.4 |
 | lookback L = 1 | 2 pages | 2.00 (+1.00 H) | 2.00 | 28.3 | 185.1 | 952.7 | 62940.4 |
+| lookback L = 1 | 4 KB, three state slots (datapath) | 2.00 (+1.00 H) | 2.00 | 28.3 | 185.1 | 952.7 | 62940.4 |
 | lookback L = 2 | 4 KB (datapath) | 3.00 (+1.00 H) | 3.00 | 40.6 | 196.1 | 945.2 | 61446.3 |
 | lookback L = 2 | 3 pages | 3.00 (+1.00 H) | 3.00 | 40.6 | 196.1 | 945.2 | 61446.3 |
+| lookback L = 2 | 4 KB, three state slots (datapath) | 3.00 (+1.00 H) | 3.00 | 40.6 | 196.1 | 945.2 | 61446.3 |
 | lookback L = 4 | 4 KB (datapath) | 5.00 (+1.00 H) | 5.00 | 65.2 | 221.0 | 974.7 | 61840.3 |
 | lookback L = 4 | 5 pages | 5.00 (+1.00 H) | 5.00 | 65.2 | 221.0 | 974.7 | 61840.3 |
 | stateful exact, Ts <= 512 (L = 4) | 4 KB (datapath) | 5.00 (+1.00 H) | 5.00 | 65.2 | 226.6 | 1056.9 | 68104.4 |
@@ -33,7 +35,7 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | restart every 3 pages | 4 KB (datapath) | 2.00 (+1.00 H) | 2.00 | 28.3 | 188.1 | 995.7 | 66214.1 |
 | restart every 5 pages | 4 KB (datapath) | 3.00 (+1.00 H) | 3.00 | 40.6 | 200.0 | 1002.7 | 65826.3 |
 | **lowest** | | | | page-local (L = 0) | page-local (L = 0) | lookback L = 2, one buffer | lookback L = 2, one buffer |
-| **lowest, implemented 4 KB buffer** | | | | page-local (L = 0) (16.0) | page-local (L = 0) (180.2) | lookback L = 2 (945.2) | lookback L = 2 (61446.3) |
+| **lowest, implemented datapath** | | | | page-local (L = 0) (16.0) | page-local (L = 0) (180.2) | lookback L = 2 (945.2) | lookback L = 2 (61446.3) |
 
 ## 64-page scan (64 requested pages, 1 batches)
 
@@ -42,8 +44,10 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | page-local (L = 0) | 4 KB (datapath) | 1.00 (+0.02 H) | 1.00 | 12.3 | 78.2 | 945.4 | 70982.1 |
 | lookback L = 1 | 4 KB (datapath) | 2.00 (+1.00 H) | 2.00 | 28.3 | 86.7 | 854.3 | 62841.9 |
 | lookback L = 1 | 2 pages | 1.02 (+0.02 H) | 2.00 | 13.5 | 71.9 | 839.5 | 62827.1 |
+| lookback L = 1 | 4 KB, three state slots (datapath) | 1.02 (+0.02 H) | 1.02 | 12.5 | 71.0 | 838.5 | 62826.2 |
 | lookback L = 2 | 4 KB (datapath) | 3.00 (+1.00 H) | 3.00 | 40.6 | 97.6 | 846.8 | 61347.9 |
 | lookback L = 2 | 3 pages | 1.03 (+0.02 H) | 3.00 | 14.6 | 71.6 | 820.8 | 61321.9 |
+| lookback L = 2 | 4 KB, three state slots (datapath) | 1.03 (+0.02 H) | 1.03 | 12.7 | 69.8 | 819.0 | 61320.1 |
 | lookback L = 4 | 4 KB (datapath) | 5.00 (+1.00 H) | 5.00 | 65.2 | 122.5 | 876.2 | 61741.9 |
 | lookback L = 4 | 5 pages | 1.06 (+0.02 H) | 5.00 | 16.8 | 74.2 | 827.9 | 61693.5 |
 | stateful exact, Ts <= 512 (L = 4) | 4 KB (datapath) | 1.06 (+0.02 H) | 1.06 | 13.1 | 76.2 | 906.4 | 67953.9 |
@@ -52,8 +56,8 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | restart every 2 pages | 4 KB (datapath) | 1.00 (+0.02 H) | 1.00 | 12.3 | 74.7 | 895.9 | 67209.0 |
 | restart every 3 pages | 4 KB (datapath) | 1.02 (+0.02 H) | 1.02 | 12.5 | 73.9 | 881.5 | 66099.9 |
 | restart every 5 pages | 4 KB (datapath) | 1.00 (+0.02 H) | 1.00 | 12.3 | 73.4 | 876.1 | 65699.6 |
-| **lowest** | | | | page-local (L = 0) | lookback L = 2, multi buffer | lookback L = 2, multi buffer | lookback L = 2, multi buffer |
-| **lowest, implemented 4 KB buffer** | | | | page-local (L = 0) (12.3) | restart every 5 pages (73.4) | stateful exact, all Ts (L = 33) (836.7) | lookback L = 2 (61347.9) |
+| **lowest** | | | | page-local (L = 0) | lookback L = 2, slots buffer | lookback L = 2, slots buffer | lookback L = 2, slots buffer |
+| **lowest, implemented datapath** | | | | page-local (L = 0) (12.3) | lookback L = 2 (three slots) (69.8) | lookback L = 2 (three slots) (819.0) | lookback L = 2 (three slots) (61320.1) |
 
 ## catalog pick batches (hourly, 6 stations) (5,942 requested pages, 266 batches)
 
@@ -62,8 +66,10 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | page-local (L = 0) | 4 KB (datapath) | 1.00 (+0.29 H) | 1.00 | 13.4 | 82.1 | 949.3 | 70986.0 |
 | lookback L = 1 | 4 KB (datapath) | 2.00 (+1.00 H) | 2.00 | 28.3 | 89.6 | 857.2 | 62844.8 |
 | lookback L = 1 | 2 pages | 1.29 (+0.13 H) | 2.00 | 17.0 | 78.3 | 845.9 | 62833.5 |
+| lookback L = 1 | 4 KB, three state slots (datapath) | 1.29 (+0.13 H) | 1.29 | 16.3 | 77.6 | 845.2 | 62832.9 |
 | lookback L = 2 | 4 KB (datapath) | 3.00 (+1.00 H) | 3.00 | 40.5 | 100.5 | 849.7 | 61350.8 |
 | lookback L = 2 | 3 pages | 1.42 (+0.09 H) | 3.00 | 19.3 | 79.2 | 828.4 | 61329.5 |
+| lookback L = 2 | 4 KB, three state slots (datapath) | 1.42 (+0.09 H) | 1.42 | 17.8 | 77.8 | 826.9 | 61328.0 |
 | lookback L = 4 | 4 KB (datapath) | 4.99 (+1.00 H) | 4.99 | 65.1 | 125.4 | 879.1 | 61744.7 |
 | lookback L = 4 | 5 pages | 1.59 (+0.07 H) | 4.99 | 23.0 | 83.3 | 837.0 | 61702.6 |
 | stateful exact, Ts <= 512 (L = 4) | 4 KB (datapath) | 1.59 (+0.07 H) | 1.59 | 19.8 | 85.7 | 916.0 | 67963.5 |
@@ -72,8 +78,8 @@ Energy per requested page, uJ: page read 11.35, history read 3.7, core 0.94 per 
 | restart every 2 pages | 4 KB (datapath) | 1.13 (+0.22 H) | 1.13 | 14.8 | 80.1 | 901.2 | 67214.3 |
 | restart every 3 pages | 4 KB (datapath) | 1.21 (+0.19 H) | 1.21 | 15.6 | 79.9 | 887.5 | 66105.9 |
 | restart every 5 pages | 4 KB (datapath) | 1.32 (+0.13 H) | 1.32 | 16.7 | 80.6 | 883.3 | 65706.9 |
-| **lowest** | | | | page-local (L = 0) | lookback L = 1, multi buffer | lookback L = 2, multi buffer | lookback L = 2, multi buffer |
-| **lowest, implemented 4 KB buffer** | | | | page-local (L = 0) (13.4) | restart every 3 pages (79.9) | lookback L = 2 (849.7) | lookback L = 2 (61350.8) |
+| **lowest** | | | | page-local (L = 0) | lookback L = 1, slots buffer | lookback L = 2, slots buffer | lookback L = 2, slots buffer |
+| **lowest, implemented datapath** | | | | page-local (L = 0) (13.4) | lookback L = 1 (three slots) (77.6) | lookback L = 2 (three slots) (826.9) | lookback L = 2 (three slots) (61328.0) |
 
 ## Break-even radio cost e* against page-local (one-page query)
 
