@@ -627,6 +627,13 @@
   - 결과와 판정을 journal 원고에 그대로 적는다
 - **출력:** `results/X52_birdvox.md`
 
+### X53. 계층 bootstrap으로 본 주 비교의 불확실성 (2026-11-30, 리뷰 N-meth / O-meth "signal 7개의 t 구간, group 2–4개" 뒤, 결과 전에 고정; 탐색용)
+
+- **대상:** X48 (page 16부터 채점)의 PL (R2w), G1, G2, RB / stateful (D2 전체 T_s). 같은 held-out recall 0.95의 byte와 선택 knob의 byte
+- **방법:** held-out group 단위의 결과 (signal 안 LOGO 선택은 X48 그대로; 같은 recall은 group마다 recall 목표 0.90–0.99 곡선에서 보간)를 두 단계로 다시 뽑는다: signal 7개를 복원 추출하고, 뽑힌 signal 안에서 group을 복원 추출. 10,000회, `numpy.random.default_rng(53)`. 비 = signal별 group 평균 byte의 비, signal에 대한 기하평균. 95 % percentile 구간
+- **보고 (판정 없음):** t 구간 (X48)과 나란히. journal 원고는 두 구간을 모두 쓴다
+- **출력:** `results/X53_bootstrap.md`
+
 ## 3. 일정 요약
 
 ```
