@@ -1,5 +1,6 @@
 /* ============================================================================
- * power_loop.c — phases for the board power measurement (R4, 2026-11-30; the user reads a USB current meter).
+ * power_loop.c — phases for the board power measurement (R4, 2026-11-30; read with the on-board current sensors
+ * through the XADC over JTAG, host/tools/xadc_log.tcl, or a USB current meter).
  *
  * Flash pages 0 .. 63: a synthetic signal (bench_page's generator over all pages). After "POWER READY" and a
  * 5-second pause, each phase runs PHASE_S seconds (cycle counter, ISP_CPU_HZ) and the cycle of phases repeats
@@ -12,6 +13,8 @@
  *   2 hw_rm     accelerator RUNNING (Tb 128, Ts 2,048, k = 4), L = 0: 64-page requests
  *   3 hw_rm_L2  accelerator RUNNING with lookback L = 2 (02-algorithm 3.6.1, history flag): one run per page
  *   4 fw_pact   PACT in firmware (sw_detect_page, ROBUST): 64-page requests
+ *   5 hw_rm_rev accelerator RUNNING with the backward-pass start (02-algorithm 3.6.3, RM_CTL.REV): 64-page requests
+ *   6 hw_rm_slt accelerator RUNNING, L = 2 on the three state slots (3.6.2, history flag): pages 2 .. 63 as one run
  * Ends with "RESULT: PASS" (or "RESULT: FAIL" on an accelerator timeout).
  * NOTE: overwrites flash pages 0 .. 63.
  * ========================================================================== */
@@ -29,10 +32,11 @@
 #define NPG        ISP_FLASH_PAGES
 #define PHASE_S    30u
 #define NREP       3u
-#define NPHASE     5u
+#define NPHASE     7u
 #define K4         1283u                      /* k = 4.0 in Q8.8 */
 #define TAU_RM     (7u | (11u << ISP_RM_TAU_SS_LSB))                         /* Tb 128, Ts 2,048 */
 #define TAU_RM_L2  (TAU_RM | (2u << ISP_RM_TAU_L_LSB))
+#define TAU_RM_REV (TAU_RM | ISP_RM_TAU_REV)
 
 static void puts_(const char *s) { uwrite_int8s((const int8_t *)s); }
 static void hex_(uint32_t v)
@@ -70,6 +74,7 @@ static sw_ctx_t sw;
 static hw_ctx_t hw;
 
 static void fail(void) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+static void no_emit(uint32_t j, const hw_ctx_t *c) { (void)j; (void)c; }
 
 static void copy_page(uint32_t pg)
 {
@@ -96,6 +101,17 @@ static uint32_t work(uint32_t ph)
         hw_begin(&hw, ISP_MODE_RUNNING, K4, (int32_t)TAU_RM_L2);
         for (j = 2; j < NPG; j++)
             if (hw_detect_page_lookback(j, j - 2, &hw, 1, &d)) fail();
+        return NPG - 2;
+    case 5:
+        hw_close_pages();
+        hw_begin(&hw, ISP_MODE_RUNNING, K4, (int32_t)TAU_RM_REV);
+        for (j = 0; j < NPG; j++)
+            if (hw_detect_page(j, j, &hw, j == NPG - 1)) fail();
+        return NPG;
+    case 6:
+        hw_close_pages();
+        hw_begin(&hw, ISP_MODE_RUNNING, K4, (int32_t)TAU_RM_L2);
+        if (hw_detect_range_staggered(2, NPG - 2, &hw, &d, no_emit)) fail();
         return NPG - 2;
     case 4:
         hw_close_pages();
