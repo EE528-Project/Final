@@ -927,6 +927,26 @@
 - **download:** 새 빈 directory `host/realdata/narw2013/`, git 밖, 읽는 code는 `host/exp2/`
 - **출력:** `results/smoke/SM8_narw.md`
 
+### X67. 확인 실험: 독립 녹음에서 page-local 손실 재현, 참고래 upcall (2026-12-01, SM8 GO 뒤; 나머지 audio를 받기 전에 고정; **확인용 (판정 있음)**)
+
+- **배경:** SM8 (DCLDE 2013 첫 2일, in-sample)에서 page-local −0.125 (D2p 대비), lookback −0.04 … −0.05, Sp −0.02
+- **unit (11개, smoke와 겹치지 않음):**
+  - DCLDE 2013 MARU의 나머지 5일 (03-30 – 04-03), unit = 하루. 하루마다 64 page 구간 1,248개 중 `numpy.random.default_rng(6700 + 날짜 순번)`로 400개
+  - NOAA NEFSC 2024 upcall 배치 6개 (`noaa-passive-bioacoustic/nefsc/products/detections/nefsc_baleen/`), unit = 배치: GA 2016 (MARU), MA-RI 2016 (MARU), NC Hatteras 2018 (MARU), SBNMS 2008 (MARU), Georges Bank 2018 (HARP, 2 kHz FLAC), NE offshore 2014 (AUH, 10 kHz → `scipy.signal.resample_poly(x, 1, 5)`로 2 kHz). 장소, 해, 장비가 서로 다르다 (battery 자율 녹음기). 배치마다 겹치지 않는 64 page 구간 **전부**
+  - label: Species = RIWH 행 전부 (Detected, Possibly_Detected). 시각은 ISO8601 (offset 포함)을 UTC로 바꾸고, file 시작 시각은 file 이름과 metadata의 시간대에서 정한다. 모든 label이 어떤 file의 구간 안에 드는지 확인하고, 밖에 있는 label 수를 보고한다
+- **pipeline:** SM8과 같다 (2 kHz, `firwin(16, [50, 250], fs=2000)`, truth = Start + 0.5 s, match · 병합 ±2,048, page 16부터). 검출기 D2, D2p, R2w, G1, G2, RB, Sp, 각 9 구조, 같은 knob grid
+- **1차 지표:** R1b (knob까지 held-out 보간, 예산 10배, D2p 기준; unit 하나씩 빼고 선택). 채점 call이 20개 미만인 unit은 unit 분석에서 뺀다 (선택에는 쓴다). **2차:** 등록 방식 지표 (예산 10배 held-out recall)
+- **실행 가능성:** D2p의 1차 지표 평균 ≥ 0.3. 아니면 시험 불가
+- **판정 (미리 적음, 1차 지표, unit별 차의 95 % t와 부호 뒤집기 정확 검정):**
+  - **N1 (1차):** R2w − D2p의 상한 < 0이고 부호 뒤집기 p ≤ 0.05이면 "독립 녹음에서 page-local 손실 재현"; 하한 > −0.03이면 "손실 없음"; 그 밖은 결론 없음
+  - **N1b (2차):** 같은 시험을 NEFSC 6 unit만으로
+  - **N2:** G1 − D2p, G2 − D2p가 −0.05 … +0.05 안이면 "lookback 동등 (여유 0.05)"
+  - **N3:** RB − D2p의 상한 < 0이면 "거꾸로 시작은 손실을 지우지 못함"
+  - **N4:** Sp − D2p가 −0.05 … +0.05 안이면 "최근 가중 sketch 동등"
+  - **예측:** N1 재현, N3 지우지 못함, N2와 N4는 SM8로 보아 불확실
+- **download:** DCLDE 나머지 5일 1.73 GB (`host/realdata/narw2013/`), NEFSC 3.71 GB (`host/realdata/narw_nefsc/`), 합계 (smoke 포함) 6.1 GB
+- **출력:** `results/X67_narw_confirm.md`
+
 ## 3. 일정 요약
 
 ```
