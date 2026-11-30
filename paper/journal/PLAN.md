@@ -73,7 +73,7 @@
 
 | 순위 | 할 일 | 끝 조건 |
 |---|---|---|
-| 1 | **독립 확인 실험 (등록 초안 `tmp/me/paper/1202-confirmatory-protocol.md`; 효과 0.07, SD 0.08 → 독립 unit 16개):** 새 녹음 (참고래 등 약한 call, 10–15 unit), **unit 안 시간 분할 선택** (앞 절반으로 고르고 뒤 절반으로 채점)과 held-out 보간 지표를 미리 등록, 검정력 계산 (unit 사이 SD 0.025–0.075 → 6–25 unit) | 12/14 |
+| 1 | **독립 확인 실험 (등록 초안 `tmp/me/paper/1202-confirmatory-protocol.md`; 효과 0.07, SD 0.08 → 독립 unit 16개; 후보 16 unit · 12.4 GB 확보 (DCLDE 2015/2018 HARP 9, SanctSound 5, BioDCASE 2), download 승인 필요):** 새 녹음 (참고래 등 약한 call, 10–15 unit), **unit 안 시간 분할 선택** (앞 절반으로 고르고 뒤 절반으로 채점)과 held-out 보간 지표를 미리 등록, 검정력 계산 (unit 사이 SD 0.025–0.075 → 6–25 unit) | 12/14 |
 | 2 | 손실 크기를 정하는 변수 비교 (call의 page 몫, precision, recall 기울기, call 길이 / page; BirdVox, 참고래, 대왕고래, 총성) → 예측 조건을 가설로 세워 1의 data에서 미리 시험 | 12/14 |
 | 3 | 실제 SPI NAND를 board에 붙여 읽기 시간과 에너지 측정, query latency 보고 | 12/20 |
 | 4 | ASIC 추정 (활동 기반 전력, slot · reversed replay · sketch 쓰기 경로) | 12/20 |
