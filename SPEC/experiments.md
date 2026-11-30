@@ -1013,6 +1013,15 @@
 - **보고 (판정이 아니라 읽기 기준을 미리 적음):** 검출기별 unit 평균과 D2p 대비 차 (95 % t, 부호 뒤집기 p), NEFSC unit만도 따로. page-local − D2p의 상한 < 0이고 p ≤ 0.05이면 "unit 안 held-out에서도 손실 (탐색)"으로 원고에 쓴다
 - **출력:** `results/X67c_within_unit.md`
 
+### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
+
+- **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
+- **unit:** BirdVox X55 6 unit, 참고래 X67 10 unit (GA2016 제외), 대왕고래 casey2014 1 unit, fin whale X68 6일 (대조). 새 run 없이 저장된 curve와 label만 쓴다
+- **손실:** unit마다 in-sample 예산 10배 최고 recall의 차 (page-local − D2p; SM8과 같은 oracle, 모든 검출기에 같음)
+- **변수 (미리 정의, 가설 방향):** (1) D2p recall (낮을수록 손실 큼), (2) 기울기 = D2p recall(20배) − recall(5배) (클수록 손실 큼), (3) D2p precision (낮을수록 손실 큼), (4) n = 채점 event 수 / 채점 page 수 (작을수록 손실 큼), (5) r = label 길이 중앙값 / page 길이 (1 근처일수록 손실 큼; label에 끝 시각이 있는 data만: 참고래, 대왕고래, fin)
+- **보고:** 각 변수와 손실의 Spearman 상관 (unit 전체, 그리고 data별 평균 4점), unit 표. 판정 없음, 12월 확인 실험의 예측 조건 후보를 고르는 데만 쓴다
+- **출력:** `results/X70_loss_predictors.md`
+
 ## 3. 일정 요약
 
 ```
