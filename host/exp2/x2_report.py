@@ -33,8 +33,10 @@ NAMES = {"D1": "fixed (query-start cal.)", "D2": "running mean/dev", "D3": "STA/
          "D2p": "running mean/dev, page-scoped events", "HB": "stateful baseline, page-restarted scale",
          "HS": "page-restarted baseline, stateful scale", "G1": "running mean, 1-page lookback (page-stat start)",
          "G2": "running mean, 2-page lookback (page-stat start)", "G4": "running mean, 4-page lookback (page-stat start)",
-         "GH1": "1-page lookback, HW fixed point", "GH2": "2-page lookback, HW fixed point"}
-ORDER = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "R2", "R3", "R4", "R5", "R6", "D2p", "HB", "HS", "R2w", "R2h", "F1", "F2", "F4", "G1", "G2", "G4", "GH1", "GH2", "C1", "P", "PH", "A1", "A2"]
+         "GH1": "1-page lookback, HW fixed point", "GH2": "2-page lookback, HW fixed point",
+         "K2": "running mean, restart every 2 pages", "K3": "running mean, restart every 3 pages",
+         "K5": "running mean, restart every 5 pages"}
+ORDER = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "R2", "R3", "R4", "R5", "R6", "D2p", "HB", "HS", "R2w", "R2h", "F1", "F2", "F4", "G1", "G2", "G4", "GH1", "GH2", "K2", "K3", "K5", "C1", "P", "PH", "A1", "A2"]
 SIGS = ["ECG", "NSTDB-ECG", "Noise+inj", "EEG+inj", "Seismic+inj", "Audio+inj", "Vib+inj"]
 CFG = ["det", "struct", "knob"]
 

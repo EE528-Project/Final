@@ -425,6 +425,31 @@ def grid_x37():
     return g
 
 
+# ---------------------------------------------------------------- X39 (2026-11-30, rules fixed before results)
+
+def periodic(fn, K):
+    """X39: periodic restart. Page j's answer comes from fn started at page K * floor(j / K) (fresh state from that
+    page) and run to page j: deterministic for every query, the datapath keep bit with a different firmware loop."""
+    def g(y, **kw):
+        n = (len(y) // P) * P
+        zs, ss, kind = [], [], "k"
+        for a in range(0, n, K * P):
+            z, s, kind = fn(y[a:min(n, a + K * P)], **kw)
+            zs.append(z)
+            ss.append(s)
+        return np.concatenate(zs), np.concatenate(ss), kind
+    return g
+
+
+def grid_x39():
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("G2", lookback(d2_running_pagestart, 2), dict(Tb=a, Ts=b)) for a, b in S]
+    for K in (2, 3, 5):
+        g += [(f"K{K}", periodic(d2_running_pagestart, K), dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]

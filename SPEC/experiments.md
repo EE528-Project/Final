@@ -534,6 +534,13 @@
 - **X38c (board cycle):** 한 page 질의 (history flag)의 device cycle (DONE의 t_dev)을 L = 0, 1, 2, 4로. 보고만
 - **판정:** (1), (2), E3 모두 100 %. 하나라도 틀리면 원인을 고치기 전까지 v4에 HW lookback을 쓰지 않는다
 
+### X39. 주기적 재시작 (keyframe) family (2026-11-30, v4 초안 뒤 예상 질문 "page마다 앞 L page 대신 K page마다 다시 시작하면?", 결과 전에 고정; 탐색용)
+
+- **검출기:** running mean (같은 9 구조)을 page 번호가 K의 배수인 page에서 그 page의 통계로 다시 시작하고 (K⌊j/K⌋), 다음 page부터는 state를 이어 간다 (`dets.periodic(d2_running_pagestart, K)`, K = 2, 3, 5). page j의 답은 page K⌊j/K⌋ … j에만 의존 (요청 형태와 무관). page 단위 event. datapath는 keep bit 그대로 (firmware만 다름)
+- **평가:** X2 주 seed 7 signal, held-out protocol 그대로 (variant `x39`; 같은 run에 R2w, G2를 기준으로)
+- **에너지 (X36 model 그대로):** 한 page 질의는 평균 (K + 1) / 2 page read와 처리 (page j mod K가 고르게 분포), batch는 block마다 시작 page부터 그 block의 마지막 요청 page까지 한 번 (구간 합집합), scan은 시작 block 앞부분만 추가. history read는 run마다 1회
+- **보고 (판정 없음):** recall 0.95의 byte (7 signal 기하평균, stateful 대비 비와 t 구간), ρ ≤ 2 recall, 세 query 형태 × 네 무선의 요청 page당 에너지를 X36 표에 추가
+
 ## 3. 일정 요약
 
 ```
