@@ -773,6 +773,15 @@
 - **go/no-go (미리 적음):** 어떤 τ에서 (1) BirdVox에서 Aτ − G1 ≥ −0.03 (점추정), (2) 설계 signal에서 Aτ / stateful ≤ 1.05 (점추정), (3) BirdVox에서 읽는 page 비율 ≤ 0.5이면 **go**. go이면 독립 data에서 확인 실험을 한다. 아니면 **no-go**
 - **출력:** `results/smoke/SM2_adaptive.md`
 
+### SM3. smoke: 숲 총성에서 원리의 예측 (2026-11-30 밤, X62 뒤)
+
+- **예측 (원리에서):** 총성은 page (8 kHz에서 256 ms) 안의 강한 event이고 숲 배경은 천천히 바뀐다. 그래서 page-local은 손해, 거꾸로 시작도 손해, 앞 page sketch와 lookback은 stateful 근처일 것이다
+- **subset (탐색용):** 사전 확인에서 이미 받은 Belize gunshot clip 40개 (scratchpad, 층별 무작위). clip마다 처음 15 page (30,720 sample)만 쓴다. onset이 그 뒤에 있는 clip은 뺀다
+- **label (실행 전에 고정):** raw clip의 DC를 빼고 10 ms RMS를 구한다. 최댓값 둘레에서 RMS > max(최댓값 / 10, 1.413 × 중앙값)인 연속 구간의 시작이 onset이다. clip마다 총성 1개로 본다
+- **pipeline:** front-end `firwin(16, [300, 3000], fs=8000)` (같은 양자화), match와 병합 ±400 sample (50 ms), page 2 (4,096 sample)부터 채점. 검출기: D2, R2w, RB, Sa, G1, G2, 각 9개 구조. **smoke라 held-out 선택 없이** 40 clip 전체에서 각 검출기가 예산 10배 안에서 낼 수 있는 최고 recall을 본다
+- **go/no-go (미리 적음):** stateful 최고 recall ≥ 0.3 (실행 가능)이고 page-local이 stateful보다 0.05 이상 낮으면 **go**다. go이면 나머지 clip (총성 707개와 배경 clip)으로 확인 실험 규칙을 따로 고정한다. 실행 가능하지만 차이가 0.05보다 작으면 "예측과 다름"으로 적는다. 실행 불가면 no-go다
+- **출력:** `results/smoke/SM3_gunshot.md`
+
 ## 3. 일정 요약
 
 ```
