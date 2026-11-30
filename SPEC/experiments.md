@@ -541,6 +541,12 @@
 - **에너지 (X36 model 그대로):** 한 page 질의는 평균 (K + 1) / 2 page read와 처리 (page j mod K가 고르게 분포), batch는 block마다 시작 page부터 그 block의 마지막 요청 page까지 한 번 (구간 합집합), scan은 시작 block 앞부분만 추가. history read는 run마다 1회
 - **보고 (판정 없음):** recall 0.95의 byte (7 signal 기하평균, stateful 대비 비와 t 구간), ρ ≤ 2 recall, 세 query 형태 × 네 무선의 요청 page당 에너지를 X36 표에 추가
 
+### X40. lookback family의 injection seed 반복 (2026-11-30, v4 주장 "L = 2 = stateful"의 견고성, 결과 전에 고정; 탐색용)
+
+- **검출기:** stateful running mean (D2), page-local (R2w), lookback G1 / G2 / G4 (page 통계 시작), 주기적 재시작 K3. 9 구조, X2 knob grid
+- **데이터:** X27의 seed 반복과 같게 injection seed 1, 2 (variant `x40rep1`, `x40rep2`; 주 seed는 X37 / X39)
+- **보고 (판정 없음):** seed 반복은 injection이 있는 5 signal만 (ECG 두 set은 seed와 무관, X27과 같음). seed마다 recall 0.95의 byte (5 signal 기하평균)와 G_L / D2, R2w / D2, K3 / D2 비 (signal 단위 t 구간); 주 seed (X37 / X39)를 더한 세 seed 합 (signal × seed 15개)의 비와 t 구간
+
 ## 3. 일정 요약
 
 ```

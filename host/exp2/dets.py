@@ -450,6 +450,17 @@ def grid_x39():
     return g
 
 
+def grid_x40():
+    """X40: seed repeats of the lookback family (X37) and periodic restart (X39)."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    for Lw in (1, 2, 4):
+        g += [(f"G{Lw}", lookback(d2_running_pagestart, Lw), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("K3", periodic(d2_running_pagestart, 3), dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]
