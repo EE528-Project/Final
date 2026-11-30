@@ -74,4 +74,5 @@ routed design before programming.
 |---|---|
 | E3 bit-exact (`E3_bitexact_rev.csv`): all modes and settings, incl. six backward-pass runs | 280 / 280 runs bit-exact |
 | X51b (`X51_board_backward.md`): one trial per group, backward-pass start, knobs cycling | whole requests 74 / 74 bit-exact (23,800 events); one-page = whole on 4,678 / 4,678 pages |
+| X51c (`X51c_cycles.md`): STAT, k = 8, history flag | one-page query: page-local 8,951, backward-pass start 10,018, L = 2 16,430 cycles; 32-page query per page: 6,079 / 7,146 / 6,506 (L = 2 on the three slots); 186 / 186 runs bit-exact |
 
