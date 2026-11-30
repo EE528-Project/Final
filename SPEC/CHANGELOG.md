@@ -2,6 +2,12 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## X36 / X37 결과 — 2026-11-30 10:40 (HJJ, branch `tmp`, 탐색용)
+
+- **X37 분해 (recall 0.95의 byte, 7 signal 기하평균):** event를 page 단위로 끊는 것은 비용 0 (D2p / D2 = 1.000). baseline 재시작 1.063 (0.94–1.20), scale 재시작 1.073 (0.99–1.17); 비용은 Noise+inj (1.74, baseline 쪽 1.42), Audio (1.28), EEG (1.09, scale 쪽)에 몰린다
+- **X37 lookback family (datapath keep bit과 같은 정의):** L = 0 13.61 %, L = 1 12.05 %, L = 2 11.76 %, L = 4 11.83 %, stateful exact 11.93 %. stateful / G2 = 1.015 (0.99–1.04): 2 page lookback이 stateful 정확도와 같다. 정수 HW model (GH1, GH2) = float (차이 ≤ 0.022 %p). X35의 첫 block 시작 (F_L)보다 page 통계 시작이 낫다 (F2 12.13 %)
+- **X36 에너지 (요청 page당, X15 / X30 model):** 한 page 질의는 local과 BLE (14.4 nJ/bit)에서 page-local이 가장 작고, 802.15.4 (209 nJ/bit)와 LoRa에서는 L = 2 lookback이 가장 작다. page-local 대비 손익분기 무선 비용 e*: L = 1 24, L = 2 40, L = 4 84 nJ/bit (signal별 L = 2: 18–249), stateful exact 258–736 nJ/bit. batch / scan은 (L + 1) page buffer가 있으면 BLE에서도 L = 1–2가 가장 작다 (X30 batch: 78.3 vs 82.1 µJ). 12개 경우 어디서도 stateful read-back이 가장 작지 않다
+
 ## X36 / X37 규칙 (결과 전) — 2026-11-30 09:50 (HJJ, branch `tmp`, 자동 진행 연장 09:30–22:00)
 
 - X37: page-local 비용 분해 (event 단위, baseline 재시작, scale 재시작; D2 / D2p / HB / HS / R2w)와 datapath keep bit과 같은 정의의 lookback G_L (L = 1, 2, 4), 정수 GH1 / GH2

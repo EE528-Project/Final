@@ -332,6 +332,99 @@ def grid_x35():
     return g
 
 
+# ---------------------------------------------------------------- X37 (2026-11-30, rules fixed before results)
+
+def _page_slices(n):
+    return [(a, min(a + P, n)) for a in range(0, n, P)]
+
+
+def d2_hyb_sb(y, Tb, Ts, **_):
+    """HB (X37): stateful baseline (from the trial start), scale restarted on every page from that page's mean
+    |y - b|. Diagnostic only (not page-local)."""
+    b = ema(y, Tb, y[:BLK].mean())
+    dev = np.abs(y - b)
+    s = np.empty_like(dev)
+    for a, e in _page_slices(len(y)):
+        s[a:e] = ema(dev[a:e], Ts, dev[a:e].mean())
+    s = s * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def d2_hyb_ss(y, Tb, Ts, **_):
+    """HS (X37): baseline restarted on every page from the page mean, stateful scale (EMA of |y - b| carried across
+    pages, started from the trial's first block). Diagnostic only (not page-local)."""
+    b = np.empty_like(y)
+    for a, e in _page_slices(len(y)):
+        b[a:e] = ema(y[a:e], Tb, y[a:e].mean())
+    dev = np.abs(y - b)
+    s = ema(dev, Ts, dev[:BLK].mean()) * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def d2_running_pagestart(y, Tb, Ts, **_):
+    """G_L building block (X37): running mean started from the first page's whole-page statistics (mean m, mean
+    |y - m|) and run on over the following pages: the datapath's RUNNING mode with the keep bit (R3). On one page it
+    equals d2_running_pageinit (G0 = R2w)."""
+    m = y[:P].mean()
+    b = ema(y, Tb, m)
+    dev = np.abs(y - b)
+    s = ema(dev, Ts, np.abs(y[:P] - m).mean()) * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def r2h_lookback_hw(L):
+    """GH_L (X37): Q.16 integer model of G_L (02 3.6, X28b). Page j - L starts from its page statistics
+    (RM_B0 = Sy << 5, RM_S0 = S1 << 5), the pages after it keep the state; only page j's answer is used."""
+    def g(y, Tb, Ts, **_):
+        F, L2 = 16, 11
+        sb, ss = int(Tb).bit_length() - 1, int(Ts).bit_length() - 1
+        n = (len(y) // P) * P
+        yp = np.asarray(y[:n]).astype(np.int64).reshape(-1, P)
+        npg = len(yp)
+        j = np.arange(npg)
+        Sy = yp.sum(axis=1)
+        S1 = np.abs(yp - (Sy >> L2)[:, None]).sum(axis=1)
+        start = np.maximum(j - L, 0)
+        Bm, Sd = Sy[start] << (F - L2), S1[start] << (F - L2)
+        for k in range(L):                                  # warm-up pages start .. j - 1 (no output)
+            idx = start + k
+            act = idx < j
+            if not act.any():
+                break
+            rows = yp[np.minimum(idx, npg - 1)]
+            for i in range(P):
+                yy = rows[:, i]
+                Bn = Bm + (((yy << F) - Bm) >> sb)
+                Sn = Sd + (((np.abs(yy - (Bn >> F)) << F) - Sd) >> ss)
+                Bm = np.where(act, Bn, Bm)
+                Sd = np.where(act, Sn, Sd)
+        d = np.empty_like(yp)
+        si = np.empty_like(yp)
+        for i in range(P):
+            Bm = Bm + (((yp[:, i] << F) - Bm) >> sb)
+            d[:, i] = yp[:, i] - (Bm >> F)
+            Sd = Sd + (((np.abs(d[:, i]) << F) - Sd) >> ss)
+            si[:, i] = Sd >> 8
+        d, si = d.reshape(-1).astype(float), si.reshape(-1).astype(float) / 256.0
+        return d / (C * si + EPS), d, "k"
+    return g
+
+
+def grid_x37():
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [("P", pact, {})]
+    g += [x for x in grid() if x[0] == "D2"]
+    g += [("D2p", d2_running, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("HB", d2_hyb_sb, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("HS", d2_hyb_ss, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    for Lw in (1, 2, 4):
+        g += [(f"G{Lw}", lookback(d2_running_pagestart, Lw), dict(Tb=a, Ts=b)) for a, b in S]
+    for Lw in (1, 2):
+        g += [(f"GH{Lw}", r2h_lookback_hw(Lw), dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]
