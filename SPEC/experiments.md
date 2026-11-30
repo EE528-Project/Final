@@ -606,6 +606,12 @@
   - SVDB는 beat 창이 byte를 정하므로 byte로는 구분이 어렵다고 예상한다 (그래도 판정에 넣는다)
 - **보고:** 결과와 판정을 원고에 그대로 적는다 (확인이든 아니든). 출력 `results/X49_unseen_lookback.md`
 
+### X50. HW 거꾸로 시작 정의의 정확도 (2026-11-30, Q31 구현과 함께, 결과 전에 고정; 탐색용)
+
+- **검출기:** RBh = datapath 정의 (`02` 3.6.3: page의 raw를 거꾸로 놓고 filter history 0으로 filter, Q.16 정수 recursion, threshold는 Sd >> 8), RB = float 정의 (앞으로 filter한 y를 거꾸로, X46a). 같은 run에 D2, R2w, G2
+- **절차:** X47과 같다 (9 구조, 같은 knob grid, trial 전체 실행). page 16부터 채점 (variant `x50`)과 page 0부터 (`x50w0`)
+- **보고 (판정 없음):** 같은 held-out recall 0.95의 byte와 선택 knob의 byte, stateful 대비 비 (t 구간), RBh / RB 비. journal 원고는 RBh의 수를 쓴다
+
 ## 3. 일정 요약
 
 ```
