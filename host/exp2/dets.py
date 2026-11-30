@@ -832,6 +832,18 @@ def grid_sm5():
     return g
 
 
+def grid_x65():
+    """X65 confirmatory: Sp (and Sr) against D2, D2p, R2w, G1 and G2 on a fresh injection seed (run_x2 variant x65)."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("D2p", d2_running, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [(f"G{L}", lookback(d2_running_pagestart, L), dict(Tb=a, Ts=b)) for L in (1, 2) for a, b in S]
+    g += [("Sr", d2_running_recency, dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("Sp", d2_running_recency_pair, dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]

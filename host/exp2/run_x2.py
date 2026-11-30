@@ -58,6 +58,7 @@ VARIANTS = {"main": (5.0, 16, 0, True), "snr3": (3.0, 16, 0, False), "snr4": (4.
             "x62": (5.0, 16, 0, True),                                      # X62: stored-sketch start
             "sm2": (5.0, 16, 0, True),                                      # SM2 smoke: adaptive lookback
             "sm5": (5.0, 16, 0, True),                                      # SM5 smoke: recency-weighted sketch
+            "x65": (5.0, 16, 3, False),                                     # X65: Sp confirmatory, fresh injection seed
             "x40rep1": (5.0, 16, 1, False), "x40rep2": (5.0, 16, 2, False), # X40 (2026-11-30): seed repeats
             "x27rep1": (5.0, 16, 1, False), "x27rep2": (5.0, 16, 2, False)} # X27 (2026-11-30)
 VARIANT = "main"
@@ -69,7 +70,7 @@ def run_trial(tr):
     y = golden.filter_y(tr["x"], tr["h"], 0, len(tr["x"]) // P).astype(float)
     n = len(y)
     truth = tr["truth"]
-    a0 = {"x47w4": 4, "x47w16": 16, "x48": 16, "x50": 16, "x61": 16, "x62": 16, "sm2": 16, "sm5": 16}.get(VARIANT, 0) * P   # X47 / X48 / X50: score from page W only
+    a0 = {"x47w4": 4, "x47w16": 16, "x48": 16, "x50": 16, "x61": 16, "x62": 16, "sm2": 16, "sm5": 16, "x65": 16}.get(VARIANT, 0) * P   # X47 / X48 / X50: score from page W only
     if a0:
         truth = np.asarray(truth)[np.asarray(truth) >= a0] - a0
     n_s = n - a0
@@ -92,6 +93,7 @@ def run_trial(tr):
                                          D.grid_x62() if VARIANT == "x62" else
                                          D.grid_sm2() if VARIANT == "sm2" else
                                          D.grid_sm5() if VARIANT == "sm5" else
+                                         D.grid_x65() if VARIANT == "x65" else
                                          D.grid_x50() if VARIANT.startswith("x50") else
                                          D.grid_x40() if VARIANT.startswith("x40") else
                                          D.grid_x27() if VARIANT.startswith("x27") else D.grid())
@@ -101,7 +103,7 @@ def run_trial(tr):
         ext = kw.get("sta", 0)
         for kb in knobs:
             off = kb if kind == "k" else 1 + (kb - 1) / 2
-            ev = core.events_paged if ((VARIANT in ("paged", "pagereset", "x23", "x28", "x31", "x35", "x37", "x39", "x42", "x44") or VARIANT.startswith(("x27", "x40", "x46", "x47", "x48", "x50", "x61", "x62", "sm2", "sm5"))) and det in PAGED_DETS) else core.events
+            ev = core.events_paged if ((VARIANT in ("paged", "pagereset", "x23", "x28", "x31", "x35", "x37", "x39", "x42", "x44") or VARIANT.startswith(("x27", "x40", "x46", "x47", "x48", "x50", "x61", "x62", "sm2", "sm5", "x65"))) and det in PAGED_DETS) else core.events
             pos = ev(z, s, kb, off, ext, tr["dmerge"])
             pos0 = ev(z, s, kb, off, ext, 0)
             if a0:                                                          # X47: drop the first W pages

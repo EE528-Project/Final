@@ -840,6 +840,21 @@
   - 등록 지표와 보간 지표의 결론이 다르면 원고에 둘 다 적는다. 보간 지표는 "grid 양자화를 없앤 재분석 (탐색)"으로 쓴다
 - **출력:** `results/R1_interpolated_budget.md`
 
+### X65. 확인 실험: 짝마다 정확한 최근 가중 write-time sketch (Sp) (2026-12-01 새벽, SM5 GO 뒤; 실행 전에 고정; **확인용 (판정 있음)**)
+
+- **배경:** SM5 smoke (탐색: X55 구간과 설계 signal 7개)에서 Sp가 go였다. BirdVox Sp − D2 −0.001 (−0.029 … +0.026), 설계 Sp / stateful 0.996 (0.95–1.04), L = 1 대비 0.989. 54값 Sr은 설계 signal에서 L = 1 대비 1.082로 기준을 못 맞췄다 (척도 중심 불일치)
+- **검출기:** Sp (SM5 정의 그대로, 바꾸지 않음). 참고: D2, D2p, R2w, G1, G2, Sr. 각 9개 구조, 같은 knob grid
+- **data와 지표 (smoke와 겹치지 않음):**
+  - **A. BirdVox X62 새 구간 1,800개** (X55 구간과 겹치지 않음; Sp, Sr을 여기서 돌린 적 없음). D2, R2w, G1, G2는 X62 curve, D2p는 R1 run을 쓰고 Sp, Sr만 새로 돌린다. 1차: 예산 10배의 held-out recall (unit 하나씩 빼고 선택), unit별 D2 대비 차 (6 unit, 95 % t). 보조: R1 방식의 보간 recall (rho = 10)의 D2p 대비 차
+  - **B. 설계 signal 중 injection이 있는 5개 (Noise, EEG, Seismic, Audio, Vib)를 새 injection seed (rep = 3)로 다시 만든 trial.** 배경은 smoke와 같고 target의 위치 · 진폭이 새롭다. ECG 두 set은 injection이 없어 smoke와 같으므로 뺀다. `run_x2.py --variant x65`, page 16부터, held-out recall 0.95의 byte, stateful (SE33 Ts 범위, X62와 같음) 대비 비의 기하평균 (5 signal, 95 % t)
+  - **C. (보고만) X49 unseen set** (SVDB-ECG 78 record, Spike-pos, Spike-neg; 설계에 쓰지 않은 data). X49 절차 그대로 (group 하나씩 빼고 선택, recall 0.95의 byte와 예산 2배의 held-out recall). D2, R2w, G1, Sr, Sp. 꼬리가 두꺼운 signal (spike, ECG)에서 정규 가정의 척도 과대가 해가 되는지 본다
+- **판정 (미리 적음):**
+  - 실행 가능성 (A): stateful recall ≥ 0.3
+  - **F1 (A):** Sp − D2의 구간이 −0.05 … +0.05 안이면 "새 구간에서 stateful 수준 (여유 0.05)", 상한 < 0이면 "회복 안 됨", 그 밖은 "결론 없음"
+  - **F2 (B):** Sp / stateful의 구간 상한 ≤ 1.05이면 "새 seed에서 stateful 수준 (여유 5 %)", 아니면 "보이지 않음". R2w / stateful도 함께 적어 새 seed에서 page-local 비용이 있는지 보인다
+  - 결과와 판정을 원고에 그대로 적는다. F1과 F2가 모두 성립하면 설계 지침을 "읽을 때 (lookback) 또는 쓸 때 (최근 가중 sketch) 같은 상태를 만든다"로 고치고, 쓰기 쪽 비용 (page당 147값 저장, sample당 곱셈 144)을 node model에 넣는 분석 규칙을 따로 고정한다
+- **출력:** `results/X65_recency_sketch_confirm.md`
+
 ## 3. 일정 요약
 
 ```
