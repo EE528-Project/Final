@@ -1,0 +1,12 @@
+# X73: logic synthesis of isp_accel with the SkyWater sky130_fd_sc_hd tt_025C_1v80 library (OpenROAD-flow-scripts copy).
+# Memories (page buffer, FIFO, ...) stay as $mem_v2 cells (SRAM macros), so the reported area is logic only.
+read_verilog -I. isp_accel.v
+synth -top isp_accel -flatten -run begin:fine
+memory -nomap
+opt -full
+techmap
+opt -fast
+dfflibmap -liberty sky130_hd_tt.lib
+abc -liberty sky130_hd_tt.lib
+opt_clean
+stat -liberty sky130_hd_tt.lib
