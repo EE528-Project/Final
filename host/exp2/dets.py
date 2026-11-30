@@ -730,6 +730,49 @@ def grid_x62():
     return g
 
 
+def half_sketch_ratio(x, h):
+    """SM2: for page k, ratio (>= 1) of the query-filter output variances of page k-1's two stored half-page sketches
+    (raw mean removed, 16-lag autocovariance each): h' C h for each half, larger over smaller. Page 0: infinity."""
+    hs = np.asarray(h, float)
+    lag = np.abs(np.subtract.outer(np.arange(len(hs)), np.arange(len(hs))))
+    H = P // 2
+    out = [np.inf]
+    for k in range(1, len(x) // P):
+        v = []
+        for a in ((k - 1) * P, (k - 1) * P + H):
+            d = np.asarray(x[a:a + H], float)
+            d = d - d.mean()
+            c = np.array([d[j:] @ d[:H - j] / H for j in range(len(hs))])
+            v.append(max(hs @ c[lag] @ hs, 1e-12))
+        out.append(max(v) / min(v))
+    return np.array(out)
+
+
+def d2_running_adaptive(y, Tb, Ts, x=None, h=None, tau=1.5, **_):
+    """SM2 A(tau): page k takes lookback L = 1 when page k-1's half-page sketches differ by more than tau (one read),
+    otherwise the stored-sketch start (no read)."""
+    za, sa, _ = d2_running_sketch(y, Tb, Ts, x=x, h=h)
+    zg, sg, _ = lookback(d2_running_pagestart, 1)(y, Tb=Tb, Ts=Ts)
+    r = half_sketch_ratio(x, h)
+    z, s = za.copy(), sa.copy()
+    for k in range(len(y) // P):
+        if r[k] > tau:
+            z[k * P:(k + 1) * P] = zg[k * P:(k + 1) * P]
+            s[k * P:(k + 1) * P] = sg[k * P:(k + 1) * P]
+    return z, s, "k"
+
+
+def grid_sm2():
+    """SM2 smoke: adaptive lookback A(tau) against D2, G1 and the stored sketch (run_x2 variant sm2)."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("G1", lookback(d2_running_pagestart, 1), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("Sa", d2_running_sketch, dict(Tb=a, Ts=b)) for a, b in S]
+    for tau, lab in ((1.2, "A12"), (1.5, "A15"), (2.0, "A20")):
+        g += [(lab, d2_running_adaptive, dict(Tb=a, Ts=b, tau=tau)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]
