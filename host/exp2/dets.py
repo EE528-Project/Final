@@ -628,6 +628,46 @@ def grid_x48():
     return g
 
 
+def d2_running_blocktrim(y, Tb, Ts, k=2, **_):
+    """X61 (one page via per_page): own-page start without the k of the 16 blocks (128 samples) with the largest mean
+    absolute deviation about the page mean; m and s0 from the remaining samples, same statistic as R2w. A label-free
+    version of the call-masked start (X60 M)."""
+    if len(y) % BLK or len(y) // BLK <= k:
+        return d2_running_pageinit(y, Tb, Ts)
+    rows = y.reshape(-1, BLK)
+    d = np.abs(rows - y.mean()).mean(1)
+    keep = np.ones(len(d), bool)
+    keep[np.argsort(d, kind="stable")[len(d) - k:]] = False
+    yk = rows[keep].reshape(-1)
+    m = yk.mean()
+    b = ema(y, Tb, m)
+    s = ema(np.abs(y - b), Ts, np.abs(yk - m).mean()) * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def d2_running_sampletrim(y, Tb, Ts, q=0.10, **_):
+    """X61 control: own-page start from the samples left after dropping the fraction q with the largest |y - mean|
+    (the tail is cut, so the statistic changes)."""
+    a = np.abs(y - y.mean())
+    yk = y[a <= np.quantile(a, 1 - q)]
+    m = yk.mean()
+    b = ema(y, Tb, m)
+    s = ema(np.abs(y - b), Ts, np.abs(yk - m).mean()) * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def grid_x61():
+    """X61: block-trimmed and sample-trimmed own-page starts against D2, R2w and G2 (run_x2 variant x61)."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    for k in (1, 2, 4):
+        g += [(f"B{k}", per_page(d2_running_blocktrim), dict(Tb=a, Ts=b, k=k)) for a, b in S]
+    g += [("Rt", per_page(d2_running_sampletrim), dict(Tb=a, Ts=b, q=0.10)) for a, b in S]
+    g += [("G2", lookback(d2_running_pagestart, 2), dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]
