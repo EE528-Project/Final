@@ -140,23 +140,33 @@ def tint(v):
     return v.mean(), v.mean() - hw, v.mean() + hw, len(v)
 
 
+def group_pooled(df):
+    """Deviation (SPEC/CHANGELOG, decided before any comparison was seen): 47 % of the trials have no call, so recall
+    and rho are pooled over the trials of each held-out unit instead of averaging per-trial ratios."""
+    G = df.groupby(["signal", "group", "det", "struct", "knob"], sort=False)[
+        ["tp", "tp64", "n_truth", "M", "bytes", "ideal", "n"]].sum().reset_index()
+    G["recall"] = G.tp / G.n_truth.clip(lower=1)
+    G["prec"] = np.where(G.M > 0, G.tp / G.M.clip(lower=1), 1.0)
+    G["pct"] = 100 * G.bytes / (2 * G.n)
+    G["rho"] = G.bytes / G.ideal.clip(lower=1)
+    G["recall64"] = G.tp64 / G.n_truth.clip(lower=1)
+    return G
+
+
 def analyse(W):
     df = pd.read_csv(CURVES, dtype={"group": str})
     df = df[df.W == W].copy()
-    df["recall"] = df.tp / df.n_truth.clip(lower=1)
-    df["prec"] = np.where(df.M > 0, df.tp / df.M.clip(lower=1), 1.0)
-    df["pct"] = 100 * df.bytes / (2 * df.n)
-    df["rho"] = df.bytes / df.ideal.clip(lower=1)
-    df["recall64"] = df.tp64 / df.n_truth.clip(lower=1)
     XR.SIGS, XR.DETS = [SIG], DETS
-    G = XR.group_level(df)
+    G = group_pooled(df)
     ps95 = XR.per_signal(G, 0.95)
-    rec = ps95[(ps95["mode"] == "rho2") & ps95.feasible.astype(bool)].set_index(["det", "group"]).recall
+    q2 = ps95[(ps95["mode"] == "rho2") & ps95.feasible.astype(bool)]
+    rec = q2.set_index(["det", "group"]).recall if len(q2) else pd.Series(dtype=float)
     pts = []
     for R in x41.RS:
         ps = XR.per_signal(G, R)
         q = ps[(ps["mode"] == "R") & ps.feasible.astype(bool)]
-        pts += [dict(det=r.det, group=r.group, R=R, recall=r.recall, pct=r.pct) for r in q.itertuples()]
+        if len(q):
+            pts += [dict(det=r.det, group=r.group, R=R, recall=r.recall, pct=r.pct) for r in q.itertuples()]
     pts = pd.DataFrame(pts)
 
     def at95(d):
