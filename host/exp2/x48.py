@@ -35,9 +35,11 @@ def frame():
     return pd.concat(parts, ignore_index=True)
 
 
-def curves(df, dets):
+def curves(df, dets, G_out=None):
     XR.DETS = list(dets)
     G = XR.group_level(df[df.det.isin(dets)])
+    if G_out is not None:
+        G_out.append(G)
     pts = []
     for R in x41.RS:
         ps = XR.per_signal(G, R)
@@ -49,7 +51,8 @@ def curves(df, dets):
 
 def main():
     dets = list(NAMES)
-    pts = curves(frame(), dets)
+    Gs = []
+    pts = curves(frame(), dets, Gs)
     B, flags = {}, []
     for d in dets:
         v = []
@@ -76,6 +79,25 @@ def main():
                  f" | {gm(a[ok]):.2f} | {np.exp(m):.3f} ({np.exp(lo):.2f}-{np.exp(hi):.2f}) |")
     if flags:
         L += ["", "Out of interpolation range: " + "; ".join(flags) + "."]
+    # added 2026-11-30 (review O): the pre-specified primary metric (knob selected for recall 0.95) and the secondary
+    # metric (held-out recall at a budget of twice the true-event bytes) from the same selections
+    p95 = pts[pts.R == 0.95]
+    sel = {d: p95[p95.det == d].set_index("signal").pct.reindex(SIGS) for d in dets}
+    rr = {d: p95[p95.det == d].recall.mean() for d in dets}
+    ps = XR.per_signal(Gs[0], 0.95)
+    r2 = ps[(ps["mode"] == "rho2") & ps.feasible.astype(bool)].groupby(["det", "signal"]).recall.mean()
+    rec2 = {d: pd.Series([r2.get((d, s), np.nan) for s in SIGS], index=SIGS) for d in dets}
+    L += ["", "## Knob selected for recall 0.95 (pre-specified primary metric) and budget recall (secondary metric)", "",
+          "| family | selected knob: bytes (geo. mean) | / stateful | realized recall | budget recall (mean over signals) | "
+          "difference to stateful (95 % t) |", "|---|---|---|---|---|---|"]
+    for d in dets:
+        a, b = sel[d], sel["SE33"]
+        ok = a.notna() & b.notna()
+        m, lo, hi = tint(np.log(a[ok] / b[ok]))
+        dr = (rec2[d] - rec2["SE33"]).dropna()
+        dm, dlo, dhi = tint(dr) if len(dr) > 1 else (np.nan, np.nan, np.nan)
+        L.append(f"| {NAMES[d]} | {gm(a[ok]):.2f} | {np.exp(m):.3f} ({np.exp(lo):.2f}-{np.exp(hi):.2f}) | {rr[d]:.3f} | "
+                 f"{rec2[d].mean():.3f} | {dm:+.3f} ({dlo:+.3f} to {dhi:+.3f}) |")
     txt = "\n".join(L) + "\n"
     (ROOT / "results" / "X48_figure_family.md").write_text(txt)
     print(txt)
