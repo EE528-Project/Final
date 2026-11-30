@@ -1,0 +1,52 @@
+% supplement.tex - ledger of every registered test (J4-meth W7). Sources: SPEC/experiments.md (rules), SPEC/CHANGELOG.md,
+% results/*.md (verdicts). Rule commits are on branch tmp of the project repository.
+\documentclass[journal,onecolumn]{IEEEtran}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\begin{document}
+\title{Supplement: Ledger of Registered Tests}
+\maketitle
+
+Every test below had its data, detectors, metric and decision criteria committed to the repository before it ran (rule commit and time given). Confirmatory tests carry verdicts; smoke tests (quick exploratory tests on data already used) carry a go/no-go decision. ``Cited'' says where the main text reports the result. BirdVox tests use the same six recording units of one night; the second and later samples are fresh segments of those units, not new recordings.
+
+\scriptsize
+\begin{longtable}{@{}p{0.9cm}p{1.6cm}p{3.4cm}p{5.6cm}p{2.6cm}p{1.6cm}@{}}
+\toprule
+Test & Rule & Data & Criterion & Verdict & Cited \\
+\midrule
+\endhead
+X49 & b951cd3, 11-30 15:30 & unseen: SVDB-ECG, simulated spikes & C1 lookback $L=2$ bytes within 0.95--1.05 of stateful & confirmed (SVDB 1.001; spikes do not reach recall 0.95) & Sec.~VII \\
+ & & & C2 page-local costs bytes & inconclusive & Sec.~VII \\
+X52 & 8212a02, 11-30 17:02 & BirdVox, 360 segments, budget 2$\times$ & C2$'$ page-local cost; C1 $L=2$ within 0.02 & inconclusive; not confirmed (all detectors near floor) & Natural events \\
+X55 & 3101c99, 11-30 19:07 & BirdVox, 360 fresh segments, budget 10$\times$ & C2$''$ page-local cost (upper bound $<0$) & confirmed, $-0.187$ ($-0.282$ to $-0.093$) & abstract, Natural events \\
+ & & & C1$'$ $L=2$ equivalent within 0.05 & not shown, $+0.046$ ($-0.017$ to $+0.109$) & Natural events \\
+ & & & C3$'$ backward start (datapath) & does not remove the cost & Natural events \\
+ & & & control: page-scoped events within $\pm0.03$ & missed, $+0.024$ ($-0.013$ to $+0.061$) & Natural events \\
+X56 & 95de928, 11-30 19:33 & X55 segments, page size 1,024--8,192 & M1 loss shrinks with page size & supported, $+0.213$ ($+0.052$ to $+0.374$) & Natural events \\
+X57 & 189c76a, 11-30 20:32 & DCASE 2024 PB/PB24 (independent site, recorders, years) & feasibility: stateful recall $\ge0.3$; C1--C3, control, M1, M3, M4 & not testable (0.148); descriptive page-local $-0.010$ ($-0.071$ to $+0.051$) & Natural events \\
+X60 & 6320d1b, 11-30 20:53 & X55 segments & M1 masking recovers loss; removal within 0.05 & contamination supported, $+0.207$; removal not shown ($+0.019$, $-0.097$ to $+0.135$) & Start state \\
+ & & & M2 median start, PACT & do not remove the cost & Start state \\
+ & & & M3 previous-page statistics; M4 17-value sketch & inconclusive; inconclusive & Start state \\
+X61 & b7a956d, 11-30 21:55 & X55 segments; seven design signals & T1 block trimming removes the loss & not removed, partial recovery $+0.039$ & Start state \\
+ & & & T2 not worse than own-page start; stateful level & yes (0.956); not shown (1.148) & Start state \\
+ & & & T3 sample trimming fails & fails ($-0.173$); tail diagnostic 1.00 rejects the stated reason & Start state \\
+X62 & 19ade7b, 11-30 22:05 & BirdVox, 1,800 fresh segments; seven design signals & E1 page-local cost replicated & replicated, $-0.125$ ($-0.249$ to $-0.001$; sign-flip $p=0.0625$) & abstract, Natural events \\
+ & & & E2 17-value sketch at stateful level; E3 on design signals & inconclusive; not shown (1.130) & Start state \\
+X65 & 812566d, 12-01 00:16 & X62 segments; fresh injection seed; unseen data & F1 recency sketch within 0.05 & inconclusive, $+0.030$ ($-0.041$ to $+0.100$) & Start state \\
+ & & & F2 on fresh seed, upper bound $\le1.05$ & not shown, 0.987 (0.81--1.21) & Start state \\
+X66 & 02e210f, 12-01 00:50 & X62 segments & K1 call mask beats matched random mask; K2 random mask has no effect & K1 confirmed, $+0.127$ ($+0.108$ to $+0.147$, $p=0.031$); K2 confirmed, $+0.026$ ($+0.004$ to $+0.047$) & Start state \\
+\midrule
+SM1 & cdce294 & X55 segments & first-block start & no-go & Start state \\
+SM2 & db8c256 & X55 segments; design signals & adaptive lookback & no-go (1.054 vs 1.05) & Start state \\
+SM3 & 284881e & 40 Belize gunshot clips & page-local loss $\ge0.05$ & differs from prediction: no loss & Start state \\
+SM4 & 86b0f06 & X55 segments & lost calls weak and large page share & no-go & Start state \\
+SM5 & 68c034b & X55 segments; design signals & recency sketch within $-0.03$ / 1.03 of $L=1$ & go (147 values); 54 values fail & Start state \\
+SM6 & 597a255 & X55 segments & purely selective threshold shift at fixed setting & no-go (false alarms 0.75) & Start state \\
+SM7 & e2709c3 & X55 segments & call mask vs matched random mask & go ($+0.160$, $+0.077$ to $+0.242$) & Start state \\
+\bottomrule
+\end{longtable}
+
+\normalsize
+Exploratory re-analyses with rules fixed before computing: R1 (82dd84f; interpolated budget recall with a knob chosen on the test unit's own curve, superseded), R1b (a185e0a; knob held out), X64 and X64b (energy models). No multiplicity correction is applied across the confirmatory family; the main text names one primary claim per data set (the page-local cost) and treats all other comparisons as secondary.
+\end{document}
