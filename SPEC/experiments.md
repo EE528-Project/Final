@@ -596,6 +596,16 @@
 - **방법:** X47과 같은 채점 구간 (page 16부터). 검출기: stateful D2 (T_s ≤ 512 / ≤ 2,048 / 전체로 제한한 SE4 / SE16 / SE33), page-local R2w, page 통계 시작 lookback G1 / G2 / G4, 첫 block 시작 F1 / F2 / F4, K page마다 재시작 K2 / K3 / K5, 거꾸로 시작 RB (variant `x48`)
 - **보고 (판정 없음):** 같은 held-out recall 0.95의 byte (X41 방식)를 SE33 대비 비 (t 구간)로; 원고의 그림 2 (정확도 대 read 수)와 그림 3 (에너지)이 이 byte를 쓴다
 
+### X49. 설계에 쓰지 않은 data에서 lookback 주장 확인 (2026-11-30, 리뷰 N-meth W5 "unseen data를 lookback에 쓰지 않음" 뒤, 결과 전에 고정; **확인용 (판정 있음)**)
+
+- **data:** X23과 같은 unseen set: SVDB-ECG (78 record, record = group), Spike-pos / Spike-neg (simulated spike, 난이도 family 4개 = group). 설계 7 signal의 결과는 쓰지 않는다
+- **절차 (원고와 같고, 바꾸지 않음):** 검출기 D2 (stateful), R2w (L = 0), G1, G2 (page 통계 시작 lookback), RB (거꾸로 시작); 9개 (T_b, T_s) 구조, 같은 knob grid; trial 전체에서 돌리고 page 16부터 채점; signal 안에서 group 하나씩 빼고 선택; 1차 지표 = 같은 held-out recall 0.95의 byte (X41 방식), 2차 = byte 예산 2배 (ρ ≤ 2)의 held-out recall
+- **판정 (미리 적음, 점 추정):**
+  - **C1 "L = 2는 stateful과 같다":** 둘 다 recall 0.95에 닿는 모든 unseen signal에서 G2 / D2 byte 비가 0.95–1.05 안이고, ρ ≤ 2 recall이 D2보다 0.02 넘게 낮지 않으면 확인. 아니면 "확인 안 됨"으로 원고에 적는다
+  - **C2 "page-local은 byte가 더 든다":** R2w / D2 비가 적어도 한 signal에서 1.05 초과이고 어느 signal에서도 0.95 미만이 아니면 지지; 모든 signal에서 1.00 이하면 반박; 그 밖은 결론 없음
+  - SVDB는 beat 창이 byte를 정하므로 byte로는 구분이 어렵다고 예상한다 (그래도 판정에 넣는다)
+- **보고:** 결과와 판정을 원고에 그대로 적는다 (확인이든 아니든). 출력 `results/X49_unseen_lookback.md`
+
 ## 3. 일정 요약
 
 ```
