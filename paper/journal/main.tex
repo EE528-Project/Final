@@ -120,7 +120,7 @@ The datapath sits beside a flash emulator on an AHB-Lite RV32IM SoC with DMA (Fi
 
 \emph{Reversed replay.} A reverse bit makes the next detection replay read the page buffer from its last word to its first, swap the two samples of each word, start the filter from a zero history, emit no events and commit nothing at the end of the pass except the detector state. The firmware runs the two statistics passes, the reverse pass, and a forward detection pass with the keep bit: four passes and one flash read per page.
 
-Table~\ref{tab:hw} lists the cost. \todo{post-route utilization, timing and power of the build with the reversed replay (reports\_rev); board cycles of the backward-pass start}
+Table~\ref{tab:hw} lists the cost of the datapath with all three mechanisms. \todo{board cycles of the backward-pass start (X51c)}
 
 \begin{figure}[t]
 \centering
@@ -140,13 +140,12 @@ Design & LUT (\%) & FF (\%) & DSP (\%) & BRAM36 & Core cycles & Core energy (\te
 \midrule
 Running mean, firmware, RV32IM (sim.) & -- & -- & -- & -- & 465,643 & 72.6 \\
 Running mean, firmware, Cortex-M4 (est.) & -- & -- & -- & -- & 156--199\,k & 24--31 \\
-Datapath: running mean (three slots), PACT (board) & 4,862 (7.7) & 3,649 (2.9) & 38 (15.8) & 1 & & \\
-\quad with the reversed replay & \todo{} & \todo{} & \todo{} & 1 & & \\
+Datapath: running mean (three slots, keep bit, reversed replay), PACT (board) & 4,670 (7.4) & 3,649 (2.9) & 38 (15.8) & 1 & & \\
 \quad one-page query, keep bit (board) & & & & & $8{,}943+3{,}740\,L$ & \\
 \quad 32-page query, $L=0$ / 2 slots / 2 keep (board) & & & & & 6,074 / 6,502 / 13,477 & \\
 \quad per page of a running-mean query, $L=0$ (sim.) & & & & & 431 active, 6,054 awake & 0.07 / 0.94 \\
 \bottomrule
-\multicolumn{7}{@{}p{0.95\textwidth}@{}}{\scriptsize Simulation: full-SoC Verilator. Board: Arty A7-100T; one-page query cycles from command to end of processing (median over pages without events), including the emulator's DMA and the history read; 32-page query: cycles per page (measured without the history flag, which adds a history read per page). Core energy = cycles $\times$ 156\,pJ (Cortex-M4-class MCU), core active / awake while polling; the accelerator's own energy is excluded (FPGA vectorless estimate 57\,mW for the datapath). Vivado 2024.2 post-route, 50\,MHz met (slack 0.76\,ns, three-slot build).}
+\multicolumn{7}{@{}p{0.95\textwidth}@{}}{\scriptsize Simulation: full-SoC Verilator. Board: Arty A7-100T; one-page query cycles from command to end of processing (median over pages without events), including the emulator's DMA and the history read; 32-page query: cycles per page (measured without the history flag, which adds a history read per page). Core energy = cycles $\times$ 156\,pJ (Cortex-M4-class MCU), core active / awake while polling; the accelerator's own energy is excluded. Vivado 2024.2 post-route without incremental synthesis, 50\,MHz met (slack 1.21\,ns); vectorless power estimate for the datapath 57\,mW.}
 \end{tabular}
 \end{table*}
 
@@ -159,7 +158,7 @@ Datapath: running mean (three slots), PACT (board) & 4,862 (7.7) & 3,649 (2.9) &
 
 \emph{Scoring window.} The stateful detector starts cold at the beginning of each trial, so every detector runs over the whole trial and is scored from page $W$ on; $W=16$ is the main window, and $W=0$ and $4$ are reported for comparison.
 
-\emph{Statistics.} Results are averaged over trials, groups, then signals; ratios are geometric means over the seven signals with 95\,\% t intervals. Several signals have only two to four groups, and the two ECG sets cannot separate detectors in bytes (the windows around their beats cover 43--47\,\% of raw), so we also report the five injected signals. \todo{group-level hierarchical bootstrap}
+\emph{Statistics.} Results are averaged over trials, groups, then signals; ratios are geometric means over the seven signals with 95\,\% t intervals. Several signals have only two to four groups, and the two ECG sets cannot separate detectors in bytes (the windows around their beats cover 43--47\,\% of raw), so we also report the five injected signals and a two-level bootstrap that resamples signals and then held-out groups within each signal (10,000 replicates).
 
 \emph{Rules.} The rules of each experiment were committed to the repository before it ran, with its date. The lookback family, the energy analysis, the matched-recall comparison, the seismic lookback, the backward-pass start and the scoring window were added after internal reviews and are exploratory; the test on data not used in design is confirmatory. The supplement lists every deviation.
 
@@ -167,7 +166,7 @@ Datapath: running mean (three slots), PACT (board) & 4,862 (7.7) & 3,649 (2.9) &
 \label{sec:results}
 \subsection{Accuracy Versus Lookback}
 % results: X47_warm_reference.md, X48_figure_family.md, X50_backward_hw.md
-Fig.~\ref{fig:lookback} and Table~\ref{tab:acc} compare the bytes each detector needs with the pages a one-page query reads. Scored from page 16 at matched held-out recall 0.95, page-local detection needs 1.20 times the bytes of the stateful detector (0.98--1.48 over the seven signals; 1.29, 0.97--1.72, on the five injected signals), one page of lookback 1.01 (0.93--1.09), two pages 0.99 (0.96--1.02) and four pages 0.99 (0.94--1.05). The backward-pass start needs 1.04 times (0.96--1.13); its datapath definition gives the same bytes as the float model (1.002, 0.99--1.01). At the knob selected for recall 0.95, page-local detection needs 1.24 times (0.99--1.54), two pages of lookback 1.04 (0.98--1.10) and the backward-pass start 1.08 (0.99--1.18), with 1.9, 1.2 and 1.4 times the false alarms per page of the stateful detector. Limiting the stateful detector to $T_s\le512$ (4 warm-up pages) costs 1.05 (0.98--1.11); restarting every 3 pages, at 2 reads on average, 1.06 (0.97--1.17); and starting page $j-L$ from its first 128 samples instead of its statistics 1.08 for $L=1$ and 1.03 for $L=2$. \todo{selected-knob values of the restart and first-block families, and the secondary metric, from an extended X48 report}
+Fig.~\ref{fig:lookback} and Table~\ref{tab:acc} compare the bytes each detector needs with the pages a one-page query reads. Scored from page 16 at matched held-out recall 0.95, page-local detection needs 1.20 times the bytes of the stateful detector (0.98--1.48 over the seven signals; 1.29, 0.97--1.72, on the five injected signals), one page of lookback 1.01 (0.93--1.09), two pages 0.99 (0.96--1.02) and four pages 0.99 (0.94--1.05). The backward-pass start needs 1.04 times (0.96--1.13); its datapath definition gives the same bytes as the float model (1.002, 0.99--1.01). At the knob selected for recall 0.95, page-local detection needs 1.24 times (0.99--1.54), two pages of lookback 1.04 (0.98--1.10) and the backward-pass start 1.08 (0.99--1.18), with 1.9, 1.2 and 1.4 times the false alarms per page of the stateful detector. The two-level bootstrap gives 1.00--1.33 for page-local detection at matched recall (point 1.15 with per-group interpolation) and 1.04--1.49 at the selected knob, 0.91--1.05 and 0.99--1.10 for two pages of lookback, and 0.90--1.11 and 1.01--1.17 for the backward-pass start. Limiting the stateful detector to $T_s\le512$ (4 warm-up pages) costs 1.05 (0.98--1.11); restarting every 3 pages, at 2 reads on average, 1.06 (0.97--1.17); and starting page $j-L$ from its first 128 samples instead of its statistics 1.08 for $L=1$ and 1.03 for $L=2$. \todo{selected-knob values of the restart and first-block families, and the secondary metric, from an extended X48 report}
 
 \begin{table}[t]
 \caption{Bytes Relative to the Stateful Running Mean by Scoring Window}
@@ -228,7 +227,7 @@ With the matched-recall bytes scored from page 16, $L=2$ uses less energy than $
 
 \subsection{Verification}
 % results: X38_*, X45_*, board_v3/*, X51_* (backward-pass start)
-The reference model's sample-by-sample and vectorized versions agree on all test settings, and the accelerator testbench passes 110 of 110 runs, including the backward-pass start with checks that the reverse pass leaves the event count, sample count, open event and drop counter unchanged. On one trial per signal group (74 trials, up to 64 pages each), lookback with $L=1$ and 2 is bit-exact with the reference model in full-SoC RTL simulation (23,729 and 23,826 events) and on the board (24,110 and 24,208 events), on both the three-slot and the keep-bit path, and every page requested alone equals the same page within the whole request. All modes are bit-exact on the reference vectors with both bitstreams (274 of 274 runs), and 240 one-page queries with $L\le4$ match the reference model. \todo{backward-pass start: 74-trial RTL and board runs (X51), reference vectors with the new bitstream}
+The reference model's sample-by-sample and vectorized versions agree on all test settings, and the accelerator testbench passes 110 of 110 runs, including the backward-pass start with checks that the reverse pass leaves the event count, sample count, open event and drop counter unchanged. On one trial per signal group (74 trials, up to 64 pages each), lookback with $L=1$ and 2 is bit-exact with the reference model in full-SoC RTL simulation (23,729 and 23,826 events) and on the board (24,110 and 24,208 events), on both the three-slot and the keep-bit path, and every page requested alone equals the same page within the whole request. With the bitstream that adds the reversed replay, all modes are bit-exact on the reference vectors (280 of 280 runs, six of them with the backward-pass start), and 240 one-page queries with $L\le4$ match the reference model. The backward-pass start is bit-exact in full-SoC RTL simulation on the same 74 trials (23,427 events), and every page requested alone equals the same page within the whole request (4,606 of 4,606). \todo{board run of the 74 trials (X51b)}
 
 \section{Discussion}
 \label{sec:discussion}
