@@ -2,6 +2,13 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 리뷰 M (v4.2, 5f45679)과 X46 — 2026-11-30 14:55 (HJJ, branch `tmp`)
+
+- **리뷰 M:** HW 2 / 10 / 40 / 48, 방법론 1 / 6 / 43 / 50 (L: 47 / 40 reject) → plateau. 핵심: page-local 비용이 유의하지 않고 electrode noise 하나에서 옴, 자연 event 근거는 창 길이 STA/LTA (구조상 L = 1이면 회복) 또는 효과 없음 (HW가 실행하는 running mean), 새로움 (warm-up은 표준), 보고 오류 (17.8은 read 수, keep 경로 cycle은 history 없이, 274 run은 KEEP 경로, "20–320" 두 구간 합침, Fig. 3 "1.7배"는 L = 4에서 틀림, "one pass per page")
+- **X46a (읽기 없는 시작):** 버퍼의 page를 거꾸로 한 번 돌려 시작값을 얻는 page-local running mean이 같은 held-out recall에서 stateful 대비 1.002 (0.94–1.07), L = 2 (1.003)와 같다 → recursive 검출기에서 page-local 비용은 시작 상태에서 오고, 추가 read 없이 없앨 수 있다. 창 길이 검출기 (STA/LTA)는 실제 과거 data가 필요. HW에는 없음 (거꾸로 replay하려면 filter 출력 저장 필요)
+- **X46b:** SNR 3에서 page-local 1.21 (0.86–1.71), L = 1 / 2 1.00; SNR 8에서 page-local 1.02. shared knob recall: page-local 0.826, stateful 0.873, L = 1 0.877, L = 2 0.852
+- X37 분해에 하나씩의 효과와 상호작용 추가: baseline만 1.023, scale만 1.032, 상호작용 1.081 (electrode noise 1.56)
+
 ## X45 결과와 v4.2 — 2026-11-30 14:00 (HJJ, branch `tmp`)
 
 - X45a RTL: 3 slot 경로 L = 1 / 2 74 / 74 trial bit-exact (23,729 / 23,826 event, KEEP 경로와 같음), KEEP 경로 한 page 요청 = 전체 요청 4,606 / 4,606 page (각 L)

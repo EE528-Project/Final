@@ -55,8 +55,12 @@ def main():
           "Baseline and scale effects average the two orders (restart one, then the other). The interaction is in the "
           "total, so baseline x scale = restart total / event effect exactly.", "",
           "| effect | geo. mean ratio (t interval) | " + " | ".join(SIGS) + " |", "|---|---|" + "---|" * len(SIGS)]
-    for nm, v in (("event scope (page-scoped / carried)", ev), ("baseline restart", base), ("scale restart", scale),
-                  ("total (page-local / stateful)", tot)):
+    b_only = np.log(b["HS"] / b["D2p"])                    # one at a time: restart the baseline only
+    s_only = np.log(b["HB"] / b["D2p"])                    # restart the scale only (around the tracked baseline)
+    inter = np.log(b["R2w"] / b["D2p"]) - b_only - s_only   # what restarting both adds beyond the two alone
+    for nm, v in (("event scope (page-scoped / carried)", ev), ("baseline restart (order-averaged)", base),
+                  ("scale restart (order-averaged)", scale), ("baseline only", b_only), ("scale only", s_only),
+                  ("interaction (both / product of the two alone)", inter), ("total (page-local / stateful)", tot)):
         m, lo, hi = tint(v)
         L.append(f"| {nm} | {np.exp(m):.3f} ({np.exp(lo):.2f}-{np.exp(hi):.2f}) | " + " | ".join(f"{np.exp(x):.3f}" for x in v) + " |")
 

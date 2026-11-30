@@ -25,8 +25,11 @@ Baseline and scale effects average the two orders (restart one, then the other).
 | effect | geo. mean ratio (t interval) | ECG | NSTDB-ECG | Noise+inj | EEG+inj | Seismic+inj | Audio+inj | Vib+inj |
 |---|---|---|---|---|---|---|---|---|
 | event scope (page-scoped / carried) | 1.000 (1.00-1.00) | 0.999 | 1.000 | 1.000 | 1.001 | 1.000 | 1.000 | 1.000 |
-| baseline restart | 1.063 (0.94-1.20) | 1.000 | 0.999 | 1.423 | 0.977 | 1.020 | 1.102 | 0.984 |
-| scale restart | 1.073 (0.99-1.17) | 1.001 | 1.010 | 1.222 | 1.118 | 1.077 | 1.163 | 0.943 |
+| baseline restart (order-averaged) | 1.063 (0.94-1.20) | 1.000 | 0.999 | 1.423 | 0.977 | 1.020 | 1.102 | 0.984 |
+| scale restart (order-averaged) | 1.073 (0.99-1.17) | 1.001 | 1.010 | 1.222 | 1.118 | 1.077 | 1.163 | 0.943 |
+| baseline only | 1.023 (0.98-1.07) | 1.000 | 1.000 | 1.139 | 1.004 | 1.007 | 1.038 | 0.981 |
+| scale only | 1.032 (0.97-1.10) | 1.001 | 1.011 | 0.978 | 1.149 | 1.064 | 1.095 | 0.940 |
+| interaction (both / product of the two alone) | 1.081 (0.92-1.27) | 1.000 | 0.999 | 1.562 | 0.947 | 1.026 | 1.128 | 1.007 |
 | total (page-local / stateful) | 1.141 (0.94-1.39) | 1.001 | 1.010 | 1.740 | 1.093 | 1.099 | 1.283 | 0.928 |
 
 ## 3. Lookback family: bytes versus L
