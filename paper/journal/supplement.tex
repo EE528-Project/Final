@@ -16,7 +16,7 @@ Every test below had its data, detectors, metric and decision criteria committed
 Test & Rule & Data & Criterion & Verdict & Cited \\
 \midrule
 \endhead
-X49 & b951cd3, 11-30 15:30 & unseen: SVDB-ECG, simulated spikes & C1 lookback $L=2$ bytes within 0.95--1.05 of stateful & confirmed (SVDB 1.001; spikes do not reach recall 0.95) & Sec.~VII \\
+X49 & b951cd3, 11-30 15:30 & unseen: SVDB-ECG, simulated spikes & C1 lookback $L=2$ bytes within 0.95--1.05 of stateful & confirmed but non-discriminating (SVDB 1.001: every detector returns about 99\,\% of raw; spikes do not reach recall 0.95) & Sec.~VII \\
  & & & C2 page-local costs bytes & inconclusive & Sec.~VII \\
 X52 & 8212a02, 11-30 17:02 & BirdVox, 360 segments, budget 2$\times$ & C2$'$ page-local cost; C1 $L=2$ within 0.02 & inconclusive; not confirmed (all detectors near floor) & Natural events \\
 X55 & 3101c99, 11-30 19:07 & BirdVox, 360 fresh segments, budget 10$\times$ & C2$''$ page-local cost (upper bound $<0$) & confirmed, $-0.187$ ($-0.282$ to $-0.093$) & abstract, Natural events \\

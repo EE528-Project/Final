@@ -5,6 +5,7 @@
 ## 1. venue와 투고 시점
 
 - **J4 판단 (12/1 01:1x, 판단 규칙 적용):** J4 가상 리뷰 (commit 64233a4) 시스템 0/5/38/57, 방법론 1/6/43/50 → reject 평균 53.5 % > 50 %. 11/30 22:48에 사용자와 정한 규칙대로 **목표 venue를 IEEE Sensors Journal로 바꾸고 원리 · 설계 지침 중심으로 쓴다** (되돌릴 수 있는 계획 변경; 투고 직전 사용자 확인). 두 리뷰어 모두 상위 3개 요구를 채우면 reject 20 % (시스템 5/30/45/20, 방법론 4/26/50/20)라고 했다. 공통 요구: 주장을 등록 판정 수준으로, 독립 data 재현 (한 밤 · 6 녹음기 한계), held-out 지표 (R1은 knob이 oracle), 시스템 시나리오 (query-time filter 동기, 저장 상태 menu 비용, 24 kHz audio는 1 Gbit NAND에 47분만 들어감), ASIC · 실제 flash. 12월에 독립 재현이 확인되면 12/14에 IoT-J 재검토
+- **J5 (12/1 04시, commit 7fa865e):** reject 평균 Sensors J 45 %, IoT-J 63.5 %. 두 리뷰어 모두 상위 3개를 채우면 Sensors J reject 15 %. 12월 1순위: unit 안 시간 분할 선택으로 미리 등록한 독립 확인 (새 녹음, 10–15 unit), 2순위: fixed-point datapath로 BirdVox 확인과 실제 SPI NAND 측정, 3순위: 자연 data byte로 에너지
 
 - **사용자 결정 (11/30 16:5x):** 자동화 동안 추천대로 진행. **투고는 2027년 1–2월, 3월로 넘기지 않는다.** journal은 상시 투고라 venue가 아니라 준비가 시점을 정한다
 - **선택: IEEE Internet of Things Journal** (상시 투고, Q1로 알려짐 — 투고 전 JCR 확인). 대안: IEEE Sensors Journal (범위가 맞지 않다는 판정을 받으면)
