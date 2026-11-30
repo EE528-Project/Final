@@ -61,6 +61,11 @@ def main():
                              "knob selected for recall 0.95 (mean over held-out groups)."),
                             ("X48_figure_family.md", "| family", "Figure families scored from page 16: bytes at matched "
                              "held-out recall 0.95 relative to the stateful running mean with all time constants (Figs. 2 and 3)."),
+                            ("X49_unseen_lookback.md", "## Bytes at matched", "Data not used in design (SVDB, simulated "
+                             "spikes), unchanged protocol scored from page 16: bytes at matched held-out recall 0.95 (- = not "
+                             "reached); criteria fixed before the run."),
+                            ("X49_unseen_lookback.md", "## Held-out recall at a budget", "The same: held-out recall at a budget "
+                             "of twice the true-event bytes."),
                             ("X36_energy_lookback_x48.md", "## catalog pick batches", "Energy per requested page (uJ) with the "
                              "X48 bytes, catalog-driven review of the seismic data."),
                             ("X36_energy_lookback_x48.md", "## 64-page scan", "Energy per requested page (uJ) with the X48 bytes, "

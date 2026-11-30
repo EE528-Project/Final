@@ -373,6 +373,40 @@ restart every 5 pages & 44.88 & 41.51 & 6.22 & 22.63 & 6.67 & 6.83 & 6.42 & 13.3
 \begin{table}[H]
 \centering
 \scriptsize
+\caption{Data not used in design (SVDB, simulated spikes), unchanged protocol scored from page 16: bytes at matched held-out recall 0.95 (- = not reached); criteria fixed before the run.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}@{}}
+\toprule
+detector & SVDB-ECG & Spike-pos & Spike-neg & ratio to stateful, SVDB-ECG & ratio to stateful, Spike-pos & ratio to stateful, Spike-neg \\
+\midrule
+stateful & 99.38 & - & - & 1.000 & - & - \\
+page-local (L = 0) & 99.52 & - & - & 1.001 & - & - \\
+lookback L = 1 & 99.50 & - & - & 1.001 & - & - \\
+lookback L = 2 & 99.50 & - & - & 1.001 & - & - \\
+page-local, backward-pass start & 99.61 & - & - & 1.002 & - & - \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{The same: held-out recall at a budget of twice the true-event bytes.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}>{\raggedright\arraybackslash}p{0.253\linewidth}@{}}
+\toprule
+detector & SVDB-ECG & Spike-pos & Spike-neg \\
+\midrule
+stateful & 0.978 & 0.706 & 0.366 \\
+page-local (L = 0) & 0.979 & 0.718 & 0.361 \\
+lookback L = 1 & 0.981 & 0.717 & 0.355 \\
+lookback L = 2 & 0.979 & 0.727 & 0.384 \\
+page-local, backward-pass start & 0.979 & 0.711 & 0.353 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
 \caption{Energy per requested page (uJ) with the X48 bytes, catalog-driven review of the seismic data.}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}@{}}
 \toprule
