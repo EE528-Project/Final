@@ -684,6 +684,10 @@
   - **C1 합침 (2차, 검정력 보강):** X55의 6 unit과 X57의 9 recording의 G2 − D2를 합친 15개로 같은 ±0.05 동등 시험
   - **설계 규칙 예측 (보고만):** PB call 길이 (Endtime − Starttime)는 평균 0.115 s, 90 % 분위 0.216 s다 (eligibility 확인 note). lookback 길이 L × 85 ms가 평균 call보다 짧은 G1은 손해, G2와 G3은 stateful 근처로 예측한다
 - **보조 분석 (원래 44.1 kHz, 시간이 남으면 실행; 규칙은 지금 고정):** page 2,048 sample = 46 ms. front-end는 같은 방법으로 44.1 kHz에서 다시 설계한다 (`firwin(16, [2000, 9000], fs=44100)`, 같은 양자화). match와 병합은 ±2,205 sample (50 ms). 검출기 D2, R2w, G1, G2, G3. 같은 선택과 지표. 예측: page-local 손실이 24 kHz보다 크거나 같고, G1은 손해 (구간 상한 < 0), G3은 stateful 근처 (보고만; X56의 43 ms 조건과 비교)
+- **추가 (2026-11-30 21:00, X60 결과를 본 뒤, X57 실행 전, PB 결과 없음):** X60에서 앞 page 요약값 시작 (Sk, Sa)이 평균으로는 lookback만큼 회복했다. 하지만 6 unit 구간이 넓어 판정은 "결론 없음"이었다. 그래서 같은 검출기를 X57에 넣어 독립 data에서 판정한다
+  - 검출기 추가 (24 kHz와 44.1 kHz 모두, X60 정의): **M** (call을 가린 시작; 가리는 구간은 annotation의 [Starttime − 10 ms, Endtime + 10 ms], POS와 UNK 모두), **Sk** (앞 page 통계, oracle 상한), **Sa** (쓸 때 저장하는 17값 sketch: raw 평균과 16-lag autocovariance)
+  - 판정 (X57 단독, 24 kHz, page 16부터, X60과 같은 기준): **M1** M − R2w의 구간 하한 > 0이면 "오염 지지". **M3** Sk − D2와 **M4** Sa − D2: 상한 < 0이면 "정확한 앞 page 통계로도 회복 안 됨 → lookback 필요", −0.05 … +0.05 안이면 "앞 page 요약값이면 충분", 그 밖은 "결론 없음"
+  - 2차: Sk − D2와 Sa − D2를 X60의 6 unit과 합친 15개로 같은 ±0.05 동등 시험 (X60 부분은 이미 본 값임을 원고에 적는다)
 - **출력:** `results/X57_pb_replication.md`
 
 ### X60. 기전 직접 시험: call을 가린 시작, 읽기 없는 robust 시작, 앞 page 요약값 (sketch) 시작 (2026-11-30 밤, J2 리뷰 뒤; 실행 전에 고정; **확인용 (예측 있음)**)
