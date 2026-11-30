@@ -45,6 +45,8 @@
 
 ## 4. 부족한 것 (우선순위, 예상 시간)
 
+**11/30 저녁 상태:** 거꾸로 시작 HW 검증 완료 (RTL / board 74/74, E3 280/280, cycle), 전력 실측 완료 (on-board sensor, X54 / X54b), 통계 보강 완료 (X53 bootstrap, 1차 / 2차 지표), 자연 data X52 (BirdVox)는 **결론 없음**: 진폭 검출기가 tonal call을 거의 못 잡음 (recall 0.02–0.11). 남은 핵심은 "검출기가 잡을 수 있는 자연 event가 비정상 배경 위에 있는 data"와 ASIC 추정
+
 1. **자연 비정상 배경의 실제 event data (가장 중요).** 리뷰어 모두의 1순위: page-local 비용이 주입 신호에서만 보인다. battery sensor node가 기록하는 signal이어야 한다. 후보:
    - BirdVox-full-night: 자율 녹음 장치 (sensor node)의 야간 철새 call, 사람 annotation, 바람 · 곤충 등 비정상 배경
    - 실제 환경 소리 event data (TUT / DCASE의 실제 녹음, annotation 있음)
