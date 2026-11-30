@@ -37,7 +37,7 @@
 
 \paragraph{Energy.} Energy per requested page = page reads $\times$ 11.35\,\textmu J + history reads $\times$ 3.7\,\textmu J + processed pages $\times$ 0.94\,\textmu J + returned bytes $\times$ 8 $\times$ radio cost per bit (+ 100\,\textmu J per batch when a radio is used). Returned bytes = bytes at recall 0.95 (geometric mean over signals) $\times$ 4,096\,B per requested page. Radio costs from datasheets at 3.0\,V without protocol overhead: BLE 14.4\,nJ/bit (nRF52840 at 0\,dBm, 4.8\,mA in the older specification; 19.2\,nJ/bit with the 6.4\,mA of the current one), IEEE 802.15.4 209\,nJ/bit (CC2420, 17.4\,mA, 250\,kbit/s), LoRa 15.9\,\textmu J/bit (SX1276, 29\,mA at +13\,dBm, SF7, 125\,kHz, CR 4/5: 5,469\,bit/s). A one-page buffer (the implemented datapath) reads every processed page; an $(L+1)$-page buffer (not built) reads each page once per batch.
 
-\input{supp_lookback}
+The tables for the bounded-lookback analyses (accuracy per signal, cost decomposition, matched recall, the reference started from page statistics, write-time sketch starts, natural seismic events, periodic restart, seed repeats, energy, and the RTL and board verification) are in Section~\ref{sec:lbtables}, after the tables of the earlier version, whose numbering they keep.
 
 \section{Deviations from the Pre-Registered Protocol}
 
@@ -53,9 +53,10 @@ Every experiment's data, baselines, knob selection and pass criteria were commit
 Pre-registered rule & What the letter does & Effect on reported numbers \\
 \midrule
 Letter framing (exact page-local answers, earlier version) & After six rounds of fresh reviews the letter was re-framed around bounded lookback; the lookback family, the cost decomposition and the energy analysis were specified then, each rule committed before its run & Exploratory; the page-local results of the earlier version are unchanged \\
-Lookback start & The page-statistics start (the datapath's restart) was defined after the first-block start had been evaluated & Both reported (Table~S3); the page-statistics start needs 2--5\,\% fewer bytes \\
+Lookback start & The page-statistics start (the datapath's restart) was defined after the first-block start had been evaluated & Both reported (Section~\ref{sec:lbtables}); the page-statistics start needs 2--5\,\% fewer bytes \\
 Keep bit & Added to the datapath after the lookback results; its verification rule (RTL, board, 100\,\%) was committed before the runs & Bit-exact in RTL and on the board \\
-Radio costs & BLE value kept from the earlier energy model (older nRF52840 specification); the current specification gives 19.2\,nJ/bit & Below the break-even cost of 24--40\,nJ/bit either way \\
+Radio costs & BLE value kept from the earlier energy model (older nRF52840 specification); the current specification gives 19.2\,nJ/bit & Below the break-even cost (bootstrap 20--320\,nJ/bit) either way \\
+Analyses after the review of the fourth version & Bytes at matched held-out recall, a stateful reference started from page statistics, lookback for STA/LTA on the seismic data, write-time sketch starts, per-background seed intervals and the energy uncertainty were specified after that review, each rule committed before its run & Reported as such; two pages of lookback are indistinguishable from the converged detector in every comparison \\
 Design data disclosed; held-out test on two unseen sets is decisive & PACT's baseline rule was designed on the seven signals; the unseen-data test failed and is reported in the main text & Accuracy results are on design data; unseen data in Tables~S14--S16 and S25 \\
 Primary metric: bytes at recall $\ge0.95$ & Both metrics reported; Fig.~3 shows the held-out recall--bytes curve & Running mean needs 16\,\% fewer bytes than PACT on the signal geometric means (11.9 versus 14.2\,\% of raw; Tables~S2, S7) and 14\,\% on the group log ratios of the pre-registered test (Table~S38) \\
 Statistic: group-level Wilcoxon on the log byte ratio, Holm & Signal-equal-weight recall difference with a 95\,\% t interval over the seven signals (Table~S39; chosen after the data were seen); cluster-bootstrap CI and pooled Wilcoxon in Table~S8 & Running mean +0.014 [$-0.004$, 0.032] \\
@@ -105,6 +106,10 @@ Overall hypothesis & The exactness claim and the read model were written after t
 \paragraph{SPI NAND rate.} A W25N01GV-class part in quad SPI at 104\,MHz delivers about 52\,MB/s at its interface (before the array read), about a quarter of the emulator's one 32-bit word per 50\,MHz cycle (200\,MB/s); the datapath's two-samples-per-cycle filter could therefore be time-multiplexed four ways.
 
 \paragraph{Running-mean mode.} A query can select the page-restarted running mean instead of PACT. Pass~1 gives the page sum $S_y=\sum y$ (the block sums), the firmware writes $m=\lfloor S_y/2048\rfloor$ as one location candidate, and pass~2 gives $S_1=\sum|y-m|$. Pass~3 starts the baseline $B=S_y\cdot2^{5}$ and the scale $D=S_1\cdot2^{5}$ (16 fraction bits) and, for every sample $n$ in order, computes $B\leftarrow B+\lfloor(y_n2^{16}-B)/2^{s_b}\rfloor$, $d_n=y_n-\lfloor B/2^{16}\rfloor$, $D\leftarrow D+\lfloor(|d_n|2^{16}-D)/2^{s_s}\rfloor$ and $\tau_n=\lfloor K\lfloor D/2^{8}\rfloor/2^{16}\rfloor$ (the scale keeps eight fraction bits), and opens or extends an event while $d_n>\tau_n$. Here $y_n$ is the filter output, $B$ the baseline, $D$ the mean absolute deviation, $s_b=\log_2 T_b$ and $s_s=\log_2 T_s$ the time-constant shifts, and $K=\mathrm{round}(k\sqrt{\pi/2}\cdot256)$ the knob. The order (update, then compare) is that of the evaluated floating-point detector. The two recursions run in four added pipeline stages (baseline loop, residual, scale loop, threshold multiply); the pass latency grows from 4 to 8 cycles. On the Artix-7 the mode adds 832 LUT, 421 flip-flops and 2 DSP slices; in the generic synthesis it adds 14\,k gate equivalents. A running-mean query keeps the core active for 431 cycles per page (6,054 awake). Leakage left on costs 86\,mJ per day per microwatt, so the datapath is power-gated between queries. The rules for the accuracy, bit-exactness and cost checks were fixed before the runs (X28).
+
+\section{Bounded-Lookback Tables}
+\label{sec:lbtables}
+\input{supp_lookback}
 
 \section{Code and Data}
 Scripts for every table and figure, trial lists, seeds, result files, RTL, firmware and testbenches are available from the authors and will be released with the final version.

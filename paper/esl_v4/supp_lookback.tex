@@ -157,19 +157,121 @@ lowest, implemented 4 KB buffer &  &  &  & page-local (L = 0) (13.4) & restart e
 \centering
 \scriptsize
 \caption{Break-even radio cost per payload bit against page-local detection, one-page query (per-signal range uses each signal's bytes).}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}@{}}
+\toprule
+family & extra uJ per page & bits saved per page & e* (nJ/bit) & e*, arithmetic-mean bytes & bootstrap 95 \% (geo.) & bootstrap 95 \% (arith.) & per-signal e* (nJ/bit): median, range & signals with no byte gain \\
+\midrule
+lookback L = 1 & 12.3 & 513 & 24 & 45 & 11-no gain & 18-no gain & 38, 9-129 & 3 \\
+lookback L = 2 & 24.6 & 607 & 40 & 67 & 20-237 & 33-323 & 74, 18-249 & 2 \\
+lookback L = 4 & 49.2 & 584 & 84 & 136 & 42-454 & 67-630 & 174, 37-3202 & 1 \\
+stateful exact, Ts <= 512 (L = 4) & 49.2 & 190 & 258 & inf & 51-no gain & 91-no gain & 176, 37-8354 & 4 \\
+stateful exact, Ts <= 2,048 (L = 16) & 196.6 & 511 & 385 & 646 & 178-6614 & 292-5367 & 1186, 149-1818 & 2 \\
+stateful exact, all Ts (L = 33) & 405.6 & 551 & 736 & 1136 & 344-11556 & 559-6910 & 1661, 308-52957 & 1 \\
+restart every 2 pages & 6.1 & 237 & 26 & 39 & 10-no gain & 16-no gain & 46, 7-256 & 2 \\
+restart every 3 pages & 12.3 & 307 & 40 & 60 & 16-no gain & 26-1610 & 116, 13-415 & 2 \\
+restart every 5 pages & 24.6 & 332 & 74 & 124 & 31-no gain & 49-no gain & 261, 24-1408 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Bytes at matched held-out recall 0.95, interpolated from selections at recall targets 0.90-0.99, and the ratio to the converged stateful running mean.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}@{}}
+\toprule
+detector & ECG & ECG+noise & Noise & EEG & Seismic & Audio & Vibration & geo. mean & detector / stateful \\
+\midrule
+stateful (converged) & 44.96 & 41.89 & 5.42 & 16.45 & 5.91 & 6.68 & 7.13 & 12.48 & 1.000 (1.00-1.00) \\
+page-local (L = 0) & 44.95 & 41.74 & 10.38 & 18.98 & 6.26 & 7.71 & 6.53 & 14.20 & 1.138 (0.91-1.43) \\
+lookback L = 1 & 44.96 & 41.82 & 5.71 & 18.44 & 5.08 & 6.31 & 7.85 & 12.58 & 1.008 (0.93-1.10) \\
+lookback L = 2 & 44.95 & 41.86 & 5.65 & 17.08 & 6.06 & 6.39 & 6.84 & 12.52 & 1.003 (0.97-1.04) \\
+lookback L = 4 & 44.95 & 41.84 & 5.76 & 17.42 & 5.24 & 6.52 & 7.53 & 12.53 & 1.004 (0.95-1.07) \\
+restart every 3 pages & 44.94 & 41.84 & 6.46 & 19.27 & 5.67 & 6.85 & 6.82 & 12.98 & 1.040 (0.96-1.13) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Reference started from page statistics (the same start as lookback): bytes at the selected knob and at matched recall.}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}@{}}
 \toprule
-family & extra uJ per page & bits saved per page & e* (nJ/bit) & per-signal e* (nJ/bit): median, range & signals with no byte gain \\
+detector & bytes at the knob selected for recall 0.95 & realized held-out recall & ratio to reference & bytes at matched held-out recall 0.95 & ratio to reference \\
 \midrule
-lookback L = 1 & 12.3 & 513 & 24 & 38, 9-129 & 3 \\
-lookback L = 2 & 24.6 & 607 & 40 & 74, 18-249 & 2 \\
-lookback L = 4 & 49.2 & 584 & 84 & 174, 37-3202 & 1 \\
-stateful exact, Ts <= 512 (L = 4) & 49.2 & 190 & 258 & 176, 37-8354 & 4 \\
-stateful exact, Ts <= 2,048 (L = 16) & 196.6 & 511 & 385 & 1186, 149-1818 & 2 \\
-stateful exact, all Ts (L = 33) & 405.6 & 551 & 736 & 1661, 308-52957 & 1 \\
-restart every 2 pages & 6.1 & 237 & 26 & 46, 7-256 & 2 \\
-restart every 3 pages & 12.3 & 307 & 40 & 116, 13-415 & 2 \\
-restart every 5 pages & 24.6 & 332 & 74 & 261, 24-1408 & 2 \\
+stateful, page-statistics start & 11.79 & 0.948 & 1.000 (1.00-1.00) & 13.02 & 1.000 (1.00-1.00) \\
+stateful, first-block start & 11.93 & 0.946 & 1.012 (0.99-1.03) & 12.48 & 0.959 (0.88-1.05) \\
+page-local (L = 0) & 13.61 & 0.945 & 1.155 (0.96-1.39) & 14.20 & 1.091 (0.86-1.38) \\
+lookback L = 2 & 11.76 & 0.939 & 0.998 (0.97-1.03) & 12.52 & 0.962 (0.88-1.05) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Write-time sketch starts (raw mean and 16 autocovariance lags of the page or of the previous page) against restarting and lookback.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}>{\raggedright\arraybackslash}p{0.152\linewidth}@{}}
+\toprule
+detector & bytes at the knob selected for recall 0.95 & realized held-out recall & ratio to reference & bytes at matched held-out recall 0.95 & ratio to reference \\
+\midrule
+stateful, first-block start & 11.93 & 0.946 & 1.000 (1.00-1.00) & 12.48 & 1.000 (1.00-1.00) \\
+page-local (L = 0) & 13.61 & 0.945 & 1.141 (0.94-1.39) & 14.20 & 1.138 (0.91-1.43) \\
+lookback L = 1 & 12.05 & 0.945 & 1.010 (0.96-1.06) & 12.58 & 1.008 (0.93-1.10) \\
+lookback L = 2 & 11.76 & 0.939 & 0.986 (0.96-1.01) & 12.52 & 1.003 (0.97-1.04) \\
+page-local, own write-time sketch & 13.87 & 0.947 & 1.162 (0.97-1.40) & 14.11 & 1.131 (0.94-1.36) \\
+page-local, previous page's write-time sketch & 13.55 & 0.947 & 1.136 (0.98-1.32) & 14.11 & 1.130 (0.90-1.41) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Natural seismic events (Ridgecrest 1-9 Hz, gain for about 64 counts), planned +-20-sample match: held-out recall (leave one station out).}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}@{}}
+\toprule
+detector & recall, bytes <= 2x & recall, bytes <= 3x \\
+\midrule
+STA/LTA, stateful & 0.347 (10.0 \% of raw) & 0.472 (14.2 \% of raw) \\
+STA/LTA, page-local (L = 0) & 0.334 (9.9 \% of raw) & 0.474 (14.4 \% of raw) \\
+STA/LTA, lookback L = 1 & 0.351 (10.0 \% of raw) & 0.472 (14.1 \% of raw) \\
+STA/LTA, lookback L = 2 & 0.351 (10.0 \% of raw) & 0.472 (14.1 \% of raw) \\
+running mean, stateful & 0.322 (9.6 \% of raw) & 0.360 (13.9 \% of raw) \\
+running mean, page-local (L = 0) & 0.330 (9.8 \% of raw) & 0.371 (14.4 \% of raw) \\
+running mean, lookback L = 2 & 0.328 (9.7 \% of raw) & 0.366 (13.6 \% of raw) \\
+difference & bytes <= 2x & bytes <= 3x \\
+STA/LTA, page-local (L = 0) - STA/LTA, stateful & -0.014 (-0.025 to -0.001) & +0.002 (-0.024 to +0.093) \\
+STA/LTA, lookback L = 1 - STA/LTA, stateful & +0.004 (+0.001 to +0.007) & +0.000 (-0.006 to +0.005) \\
+STA/LTA, lookback L = 2 - STA/LTA, stateful & +0.004 (+0.001 to +0.007) & +0.000 (-0.006 to +0.005) \\
+running mean, page-local (L = 0) - running mean, stateful & +0.008 (-0.006 to +0.018) & +0.011 (-0.014 to +0.047) \\
+running mean, lookback L = 2 - running mean, stateful & +0.006 (+0.001 to +0.011) & +0.006 (+0.002 to +0.018) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{The same with the auxiliary +-64-sample match, segments with picks only.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}>{\raggedright\arraybackslash}p{0.380\linewidth}@{}}
+\toprule
+detector & recall, bytes <= 2x & recall, bytes <= 3x \\
+\midrule
+STA/LTA, stateful & 0.584 (10.8 \% of raw) & 0.690 (15.4 \% of raw) \\
+STA/LTA, page-local (L = 0) & 0.559 (10.8 \% of raw) & 0.674 (15.6 \% of raw) \\
+STA/LTA, lookback L = 1 & 0.585 (10.9 \% of raw) & 0.689 (15.3 \% of raw) \\
+STA/LTA, lookback L = 2 & 0.585 (10.9 \% of raw) & 0.689 (15.3 \% of raw) \\
+running mean, stateful & 0.517 (10.6 \% of raw) & 0.583 (15.0 \% of raw) \\
+running mean, page-local (L = 0) & 0.523 (10.7 \% of raw) & 0.595 (15.5 \% of raw) \\
+running mean, lookback L = 2 & 0.517 (10.4 \% of raw) & 0.586 (14.8 \% of raw) \\
+difference & bytes <= 2x & bytes <= 3x \\
+STA/LTA, page-local (L = 0) - STA/LTA, stateful & -0.025 (-0.041 to -0.017) & -0.015 (-0.026 to +0.013) \\
+STA/LTA, lookback L = 1 - STA/LTA, stateful & +0.001 (+0.000 to +0.002) & -0.001 (-0.007 to +0.002) \\
+STA/LTA, lookback L = 2 - STA/LTA, stateful & +0.001 (+0.000 to +0.002) & -0.001 (-0.007 to +0.002) \\
+running mean, page-local (L = 0) - running mean, stateful & +0.005 (-0.013 to +0.027) & +0.013 (-0.022 to +0.067) \\
+running mean, lookback L = 2 - running mean, stateful & -0.000 (-0.010 to +0.010) & +0.003 (-0.001 to +0.008) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -196,16 +298,16 @@ converged stateful & 44.64 & 41.22 & 5.43 & 15.20 & 5.11 & 6.23 & 7.13 & 11.93 &
 \centering
 \scriptsize
 \caption{Injection-seed repeats (five injected signals): bytes at recall 0.95 and ratio to the stateful running mean of the same seed.}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.095\linewidth}@{}}
 \toprule
-detector & seed 0 bytes & seed 1 bytes & seed 2 bytes & seed 0 ratio & seed 1 ratio & seed 2 ratio & pooled ratio \\
+detector & seed 0 bytes & seed 1 bytes & seed 2 bytes & seed 0 ratio & seed 1 ratio & seed 2 ratio & pooled ratio & per background \\
 \midrule
-stateful running mean & 7.15 & 7.32 & 7.04 & 1 & 1 & 1 & 1 \\
-page-local (L = 0) & 8.58 & 8.72 & 8.78 & 1.200 (0.89-1.61) & 1.191 (0.97-1.46) & 1.247 (0.94-1.65) & 1.213 (1.09-1.35) \\
-lookback L = 1 & 7.24 & 7.70 & 7.35 & 1.013 (0.93-1.10) & 1.051 (0.98-1.13) & 1.044 (0.97-1.12) & 1.036 (1.00-1.07) \\
-lookback L = 2 & 7.00 & 7.31 & 6.98 & 0.979 (0.94-1.02) & 0.997 (0.93-1.07) & 0.991 (0.95-1.03) & 0.989 (0.97-1.01) \\
-lookback L = 4 & 7.06 & 7.15 & 7.03 & 0.987 (0.95-1.02) & 0.976 (0.94-1.02) & 0.998 (0.96-1.04) & 0.987 (0.97-1.00) \\
-restart every 3 pages & 7.78 & 7.96 & 7.82 & 1.088 (0.98-1.20) & 1.086 (0.99-1.19) & 1.110 (1.00-1.23) & 1.095 (1.05-1.14) \\
+stateful running mean & 7.15 & 7.32 & 7.04 & 1 & 1 & 1 & 1 & 1 \\
+page-local (L = 0) & 8.58 & 8.72 & 8.78 & 1.200 (0.89-1.61) & 1.191 (0.97-1.46) & 1.247 (0.94-1.65) & 1.213 (1.09-1.35) & 1.213 (0.95-1.56) \\
+lookback L = 1 & 7.24 & 7.70 & 7.35 & 1.013 (0.93-1.10) & 1.051 (0.98-1.13) & 1.044 (0.97-1.12) & 1.036 (1.00-1.07) & 1.036 (0.98-1.10) \\
+lookback L = 2 & 7.00 & 7.31 & 6.98 & 0.979 (0.94-1.02) & 0.997 (0.93-1.07) & 0.991 (0.95-1.03) & 0.989 (0.97-1.01) & 0.989 (0.95-1.03) \\
+lookback L = 4 & 7.06 & 7.15 & 7.03 & 0.987 (0.95-1.02) & 0.976 (0.94-1.02) & 0.998 (0.96-1.04) & 0.987 (0.97-1.00) & 0.987 (0.95-1.02) \\
+restart every 3 pages & 7.78 & 7.96 & 7.82 & 1.088 (0.98-1.20) & 1.086 (0.99-1.19) & 1.110 (1.00-1.23) & 1.095 (1.05-1.14) & 1.095 (1.00-1.19) \\
 \bottomrule
 \end{tabular}
 \end{table}

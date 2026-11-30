@@ -99,7 +99,7 @@ def lookback(acc, out="fig_v4_lookback.pdf", size=(3.5, 2.15), slide=False):
     ax.set_xlim(0.8, 45)
     ax.set_ylim(0.85, 1.45)
     ax.set_xlabel("Pages read for a one-page query")
-    ax.set_ylabel("Bytes at recall 0.95\n(relative to converged stateful)" if not slide else "Bytes at recall 0.95\n(vs. converged stateful)")
+    ax.set_ylabel("Bytes, knob for recall 0.95\n(relative to converged stateful)" if not slide else "Bytes at recall 0.95\n(vs. converged stateful)")
     if slide:
         ax.set_ylim(0.85, 1.6)
     S.place_legend(ax)
