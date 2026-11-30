@@ -39,6 +39,7 @@ X66 & 02e210f, 12-01 00:50 & X62 segments & K1 call mask beats matched random ma
 X67 & 3272ad8, 12-01 01:1x & right whale upcalls: 5 DCLDE 2013 days, 6 NEFSC deployments & N1 page-local loss (held-out interpolated recall at 10$\times$) & not evaluable (budget unreachable on held-out units); exploratory in-sample $-0.049$, 8 of 10 units & Natural events \\
 X67b & a270c6c, post hoc & same & bytes at held-out recall 0.5 & not evaluable (knobs do not transfer) & Natural events \\
 X68 & a1c2d61, 12-01 02:5x & fin whale pulses, 6 days & F1 no page-local loss within 0.03 & not testable (feasibility 0.297); descriptive $-0.004$ & Natural events \\
+X69 & b83be8f, 12-01 04:0x & BirdVox, both samples, datapath Q.16 integer definitions & H1 datapath page-local loses; H2 integer equals float within 0.03 & H1 confirmed ($-0.219$, $-0.206$); H2 confirmed (at most 0.006) & Natural events \\
 \midrule
 SM1 & cdce294 & X55 segments & first-block start & no-go & Start state \\
 SM2 & db8c256 & X55 segments; design signals & adaptive lookback & no-go (1.054 vs 1.05) & Start state \\
@@ -55,5 +56,5 @@ SM11 & ab09666 & SM10 curves at budgets 0.5--10$\times$ & loss where recall is 0
 \end{longtable}
 
 \normalsize
-Exploratory re-analyses with rules fixed before computing: R1 (82dd84f; interpolated budget recall with a knob chosen on the test unit's own curve, superseded), R1b (a185e0a; knob held out), X64 and X64b (energy models). No multiplicity correction is applied across the confirmatory family; the main text names one primary claim per data set (the page-local cost) and treats all other comparisons as secondary.
+Exploratory re-analyses with rules fixed before computing: X67c (acdcd6a; right whales, within-unit time split: $-0.025$, $-0.071$ to $+0.021$), X70 (23eb30e; loss-size variables across data sets), R1 (82dd84f; interpolated budget recall with a knob chosen on the test unit's own curve, superseded), R1b (a185e0a; knob held out), X64 and X64b (energy models). No multiplicity correction is applied across the confirmatory family; the main text names one primary claim per data set (the page-local cost) and treats all other comparisons as secondary.
 \end{document}
