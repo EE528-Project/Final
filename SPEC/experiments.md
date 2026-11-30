@@ -547,6 +547,11 @@
 - **데이터:** X27의 seed 반복과 같게 injection seed 1, 2 (variant `x40rep1`, `x40rep2`; 주 seed는 X37 / X39)
 - **보고 (판정 없음):** seed 반복은 injection이 있는 5 signal만 (ECG 두 set은 seed와 무관, X27과 같음). seed마다 recall 0.95의 byte (5 signal 기하평균)와 G_L / D2, R2w / D2, K3 / D2 비 (signal 단위 t 구간); 주 seed (X37 / X39)를 더한 세 seed 합 (signal × seed 15개)의 비와 t 구간
 
+### X41. 같은 held-out recall에서의 byte (2026-11-30, 리뷰 L-emb W2 "recall이 다른 칸끼리 비교" 뒤, 결과 전에 고정; 기존 곡선의 재분석)
+
+- **방법:** X37 곡선 (stateful D2, page-local R2w, lookback G1 / G2 / G4)과 X39 곡선 (K3)에서 recall 목표 R = 0.90 … 0.99 (0.01 간격)마다 X2와 같은 per-signal LOGO 선택을 하고, signal마다 held-out recall과 byte (group 평균)를 얻는다. held-out recall 0.95에서의 byte를 log byte의 선형 보간으로 구한다 (byte를 held-out recall 순으로 누적 최대로 단조화; 0.95가 범위 밖이면 표시)
+- **보고 (판정 없음):** signal별 보간 byte, 7 signal 기하평균, stateful 대비 비 (t 구간); 원래 표 (선택 R = 0.95)의 실현 recall 범위
+
 ## 3. 일정 요약
 
 ```
