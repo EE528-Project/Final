@@ -956,6 +956,16 @@
 - **go/no-go (미리 적음):** D2p 최고 recall ≥ 0.3 (실행 가능)이면 **go**: 나머지 6일 (unit = 하루)로 확인 실험 규칙을 따로 고정한다. 실행 불가면 no-go. smoke에서 page-local과 D2p의 차는 보고만 한다
 - **출력:** `results/smoke/SM9_fin_control.md`
 
+### X67b. X67의 사후 변경: held-out recall 0.5에서의 byte 비 (2026-12-01 03:0x, X67 실행 뒤, 이 지표를 계산하기 전에 고정; **확인용이지만 사후 변경으로 표시**)
+
+- **이유 (X67 결과에서 본 것):** 1차 지표 R1b는 다른 unit들의 평균 rho가 10이 되는 knob을 찾는다. NEFSC 배치 몇 곳은 call이 매우 드물어 (GA2016 24시간 107개) knob 최댓값 6에서도 rho가 17–171이라, 11 unit 중 10 unit에서 지표가 정의되지 않았다 (보고서의 nan). 값이 나온 unit은 GA2016 하나였고, 그 값 (D2p 0.76, R2w 0.81, G2 0.77, Sp 0.66)은 보았다. 다른 unit의 검출기 차는 보지 않았다
+- **지표:** X55에 등록했던 2차 지표를 그대로 쓴다. unit u마다, recall 목표 R = 0.40, 0.42, …, 0.60마다 다른 unit들에서 평균 recall ≥ R인 설정 중 평균 byte가 가장 작은 설정 (구조, knob)을 고르고 (`x55.target`), unit u의 (recall, byte)를 기록한다. 그 점들에서 held-out recall 0.5의 byte를 log 보간한다 (`x55.at_r`; 0.5를 둘러싸지 못하면 nan). 검출기별로 D2p 대비 log byte 비를 unit마다 구한다
+- **판정 (미리 적음):**
+  - **N1':** R2w / D2p byte 비의 기하평균 95 % t 구간 하한 > 1이고 부호 뒤집기 p ≤ 0.05이면 "독립 녹음에서 page-local은 같은 recall에 더 많은 byte가 든다 (손실 재현)"; 상한 < 1이면 반대; 그 밖은 결론 없음. 보고에 unit 수 (nan 제외)를 적는다
+  - **N1b':** 같은 시험을 NEFSC unit만으로
+  - **N2' · N3' · N4':** G1, G2, Sp는 비가 0.95–1.05 안이면 동등, RB는 하한 > 1이면 "지우지 못함"
+- **출력:** `results/X67b_narw_matched.md`
+
 ## 3. 일정 요약
 
 ```
