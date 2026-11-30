@@ -641,6 +641,22 @@
 - **보고:** phase별 core 전력과 board 전력, 같은 반복의 idle 대비 증가, page당 에너지 = 증가 × phase 시간 / 답한 page 수 (반복의 평균과 범위). FPGA 시제품의 수이고 ASIC 추정이 아님을 적는다. 판정 없음
 - **출력:** `results/board_v3/X54_power_xadc.md`
 
+### X55. BirdVox 확인 실험, 닿을 수 있는 운영점, 새로 뽑은 구간 (2026-11-30, J1-meth 리뷰가 X52 curve를 다시 분석해 예산 5–20배에서 page-local 손실을 보인 뒤; 새 구간을 뽑기 전에 고정; **확인용 (판정 있음)**)
+
+- **배경:** X52의 미리 정한 운영점 (예산 2배)에서는 모든 검출기가 바닥이었다. 리뷰어의 탐색 분석 (같은 X52 구간): 예산 5–20배에서 page-local recall −0.10 … −0.16 (구간이 0 밖), recall 약 0.5에서 page-local byte 1.53배, 거꾸로 시작 1.65배, L = 2 0.99배. 가설: page (85 ms)가 call만큼 길어 page 통계에 call이 섞인다. 이 실험은 그 탐색 결과를 새 data에서 확인한다
+- **data:** BirdVox-full-night 6 unit. unit마다 겹치지 않는 64 page 구간 중 **X52 구간을 뺀** 나머지에서 60개를 `numpy.random.default_rng(5500 + unit 번호)`로 비복원 추출 (360 trial). 같은 녹음 · 같은 밤의 다른 구간이므로 새 모집단이 아니라 같은 data 안의 반복이다 (원고에 그렇게 적는다)
+- **front-end, match, merge:** X52와 같다 (16-tap 2–9 kHz band-pass, +-1,200 sample, 병합 1,200 sample). recall, byte, rho는 unit의 trial을 모아 계산 (X52 deviation을 규칙으로)
+- **검출기:** D2 (stateful), **D2p (stateful, page 단위 event: 대조군 — page 끝에서 event를 닫는 것만의 효과)**, R2w (L = 0), G1, G2, RB (float 거꾸로 시작), RBh (datapath 거꾸로 시작). 9개 구조, 같은 knob grid. page 16부터 채점 (보조: page 0부터)
+- **1차 지표:** byte 예산 10배 (rho <= 10)의 held-out recall (unit 하나씩 빼고 선택). unit별 stateful 대비 차, 6 unit 평균과 95 % t 구간. **2차:** 같은 held-out recall 0.5의 byte (선택 목표 0.40–0.60, X41 방식), unit별 비의 기하평균과 t 구간
+- **실행 가능성 기준 (먼저 봄):** stateful의 1차 지표 평균 recall이 0.3 이상이어야 한다. 아니면 "시험 불가"로 적고 판정하지 않는다
+- **판정 (미리 적음, page 16부터):**
+  - **C2'' page-local 비용:** R2w − D2의 구간 상한 < 0이면 "비용 확인", 하한 > −0.03이면 "비용 없음 (0.03 안)", 그 밖은 "결론 없음"
+  - **C1' L = 2:** G2 − D2의 구간이 −0.05 … +0.05 안이면 "동등 (여유 0.05)", 아니면 "동등 안 보임"
+  - **C3' 거꾸로 시작:** RBh − D2의 구간 상한 < 0이면 "거꾸로 시작은 비용을 지우지 못함", 구간이 −0.05 … +0.05 안이면 "동등"
+  - **대조:** D2p − D2의 구간이 −0.03 … +0.03 안이면 "page 끝 event 닫기는 원인이 아님"
+  - 결과와 판정을 journal 원고에 그대로 적는다
+- **출력:** `results/X55_birdvox_confirm.md`
+
 ## 3. 일정 요약
 
 ```
