@@ -782,6 +782,14 @@
 - **go/no-go (미리 적음):** stateful 최고 recall ≥ 0.3 (실행 가능)이고 page-local이 stateful보다 0.05 이상 낮으면 **go**다. go이면 나머지 clip (총성 707개와 배경 clip)으로 확인 실험 규칙을 따로 고정한다. 실행 가능하지만 차이가 0.05보다 작으면 "예측과 다름"으로 적는다. 실행 불가면 no-go다
 - **출력:** `results/smoke/SM3_gunshot.md`
 
+### SM4. smoke (기전): page-local이 놓치는 call은 threshold 근처의 약한 call이고 page를 많이 채우는가 (2026-11-30 밤, SM3 뒤)
+
+- **가설 (SM3 뒤의 원리):** 오염은 threshold를 call이 page 절대편차에서 차지하는 몫만큼 올린다. 그래서 page-local이 stateful보다 더 놓치는 call은 (1) 봉우리가 threshold 근처인 약한 call이고, (2) 자기 page의 절대편차에서 큰 몫을 차지하는 call이다
+- **subset (탐색용):** X55의 360 구간, page 16부터 채점되는 call. 각 unit의 held-out 선택 설정 (예산 10배, X55 방식)으로 D2와 R2w를 다시 돌린다
+- **call별 양 (실행 전에 고정):** SNR = annotation ±75 ms 안의 5 ms RMS 최댓값 / trial의 5 ms RMS 중앙값. page 몫 = 1 − (X60 call 구간을 가린 page 절대편차 / 가리지 않은 page 절대편차). "page-local 손실 call" = D2는 잡고 R2w는 놓친 call
+- **go/no-go (미리 적음):** 손실 call의 비율이 SNR 하위 1/3에서 상위 1/3보다 2배 이상 높고, page 몫 상위 1/3에서 하위 1/3보다 높으면 **go**다. go이면 X62의 새 구간 1,800개에서 같은 정의로 확인한다 (X63). 아니면 no-go다
+- **출력:** `results/smoke/SM4_missed_calls.md`
+
 ## 3. 일정 요약
 
 ```
