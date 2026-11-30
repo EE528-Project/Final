@@ -1029,6 +1029,12 @@
 - **보고:** 요청 page당 에너지와 검출 call당 에너지 = page당 에너지 / (recall × page당 call 수), unit 평균 (기하평균), 최저 에너지 option. 설계 signal 순위 (X64)와 비교
 - **출력:** `results/X71_energy_birdvox.md`
 
+### X73. ASIC 면적 · leakage 추정: 공개 sky130 library로 datapath 합성 (2026-12-01 05시, J4 · J5 시스템 리뷰 "ASIC 추정이 연산 수 추정뿐" 뒤; 합성 전에 고정; **분석 (판정 없음)**)
+
+- **방법:** `isp_accel.v` (현재 RTL, 고치지 않음; scratchpad 복사본에서 `ISP_RM_SLOTS`만 1 또는 3으로)를 yosys로 합성한다: `synth -top isp_accel; dfflibmap -liberty L; abc -liberty L; stat -liberty L`. L = SkyWater sky130_fd_sc_hd tt_025C_1v80 (공개 PDK, 130 nm). page buffer (4 KB 메모리 배열)는 SRAM macro로 둘 것이므로 blackbox로 빼고 따로 적는다
+- **보고:** variant별 cell 면적 (µm²), flip-flop 수, cell 수, library의 cell leakage 합 (정적 전력의 상한 쪽 추정), slot 2개가 더하는 면적 비율. 동적 전력은 활동 simulation이 없어 내지 않는다 (한계로 적음). 130 nm 결과이며 45 nm 연산 에너지 추정 (X64)과는 다른 공정임을 적는다
+- **출력:** `results/X73_asic_area.md`
+
 ## 3. 일정 요약
 
 ```
