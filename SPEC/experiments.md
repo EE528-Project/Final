@@ -748,6 +748,23 @@
 - **go/no-go (미리 적음):** F0-128 또는 F0-512 중 하나라도 D2 대비 차의 점추정 ≥ −0.05이고, 자기 page 시작 (R2w)보다 0.10 이상 좋으면 **go**다. go이면 확인 실험 X62 (BirdVox 새 구간 + 설계 signal 7개)에 넣는다. 아니면 **no-go**이고, X62에서는 Sa만 시험한다
 - **출력:** `results/smoke/SM1_first_block.md`
 
+### X62. 확인 실험: 쓸 때 저장하는 17값 sketch로 시작 (읽기 없는 개선) (2026-11-30 밤, X60 · X61 · SM1 뒤; 실행 전에 고정; **확인용 (판정 있음)**)
+
+- **배경:** 시작 상태 오차는 미래를 보는 편향, 추정 분산, page 사이 시간 차의 합이다 (X61, SM1). 셋을 모두 작게 하는 것은 앞 page의 전체 통계다. 탐색 (X60, X55 구간)에서 저장 sketch 시작은 +0.027이었다 (go)
+- **검출기:**
+  - **Sa (저장 sketch 시작):** 각 page를 쓸 때 raw 평균과 16-lag autocovariance c[j] (17값)를 저장한다고 한다. 질의 때 page k의 시작은 page k − 1의 sketch와 질의 filter h (Q15)로 계산한다: m = Σh · 평균 / 2^15, s0 = sqrt(2 / pi) · sqrt(Σ_i Σ_j h_i h_j c[|i − j|]) / 2^15. trial의 첫 page는 자기 page 통계로 시작한다 (채점은 page 16부터라 영향 없음)
+  - 참고: Sk (앞 page의 filter 출력 통계, oracle), D2 (stateful), R2w (자기 page), G1, G2 (lookback). 각 9개 구조, 같은 knob grid
+- **data와 지표:**
+  - **A. BirdVox 새 구간:** unit마다 X52와 X55 구간을 뺀 나머지 64 page 구간에서 `numpy.random.default_rng(6200 + unit 번호)`로 300개를 비복원 추출한다 (1,800 trial; 검정력을 위해 X55의 5배). 같은 pipeline: front-end, match, 병합, page 16부터, 예산 10배의 held-out recall (unit 하나씩 빼고 선택), unit별 D2 대비 차 (6 unit, 95 % t)
+  - **B. 설계 signal 7개:** `run_x2.py --variant x62`, page 16부터, held-out recall 0.95의 byte, stateful (모든 Ts) 대비 비의 기하평균 (95 % t)
+- **판정 (미리 적음):**
+  - 실행 가능성 (A): stateful 평균 recall ≥ 0.3. 아니면 A의 판정은 하지 않는다
+  - **E1 (A):** R2w − D2의 구간 상한 < 0이면 "새 구간에서 page-local 비용 재현"
+  - **E2 (A):** Sa − D2의 구간이 −0.05 … +0.05 안이면 "저장 sketch가 stateful 수준", 상한 < 0이면 "저장 sketch로는 회복 안 됨", 그 밖은 "결론 없음"
+  - **E3 (B):** Sa / stateful의 구간 상한 ≤ 1.05이면 "설계 signal에서 stateful 수준", Sa / R2w의 상한 < 1.00이면 "자기 page 시작보다 좋음"
+  - **예측:** E1 재현, E2 동등, E3 stateful 수준
+- **출력:** `results/X62_sketch_start.md`
+
 ## 3. 일정 요약
 
 ```
