@@ -977,6 +977,17 @@
   - 실행 가능성: D2p의 평균 recall ≥ 0.3. 아니면 시험 불가 (SM9은 0.312로 경계)
 - **출력:** `results/X68_fin_control.md`
 
+### SM10. smoke (두 번째 독립 후보): 남극 대왕고래 ABZ call, BioDCASE 2025 Task 2 (2026-12-01 03시, X67 판정 불가 뒤; audio를 받기 전에 고정)
+
+- **data (battery 규칙):** Zenodo 15092732 (CC BY 4.0) `biodcase_development_set.zip`에서 HTTP range로 필요한 member만 꺼낸다. 남극 해역의 자율 계류 녹음기 (AAD-MAR 등, battery; Miller et al. 2021), 250 Hz로 resample됨, 무작위로 뽑은 1시간 file. label: annotation이 bma, bmb, bmz (ABZ call 성분)인 행, truth = (start + end) / 2
+- **원리의 예측 (실행 전):** ABZ call은 6–15 s로 250 Hz page (8.19 s)만 하고 (r ≈ 0.8–1.8), page당 약 0.01–0.07개로 드물며, 같은 band에 먼 고래들의 chorus가 있어 threshold에 민감하다. → 손실 예측
+- **smoke subset:** casey2014 (file 195개, 0.60 GB). file마다 겹치지 않는 64 page 구간 전부 (1시간 file에 6개)
+- **pipeline (250 Hz):** front-end `firwin(16, [20, 30], fs=250)` (같은 양자화), match와 병합 ±2,048 sample (1 page). page 16부터. 검출기 D2, D2p, R2w, G1, G2, RB, Sp (SM8과 같음)
+- **지표 (smoke, in-sample):** 모든 구간을 모아 예산 10배 안의 최고 recall
+- **go/no-go (미리 적음):** D2p ≥ 0.3이고 R2w가 D2p보다 0.05 이상 낮으면 **go**: 다른 site-year 6개로 확인 실험 규칙을 **unit 안 시간 분할 선택**으로 따로 고정한다. 실행 가능하지만 차이 < 0.05면 "예측과 다름", 실행 불가면 no-go
+- **download:** 새 빈 directory `host/realdata/abz/`, git 밖
+- **출력:** `results/smoke/SM10_abz.md`
+
 ## 3. 일정 요약
 
 ```
