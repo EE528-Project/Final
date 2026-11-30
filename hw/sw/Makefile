@@ -44,15 +44,18 @@ build/uart.s: $(LIB)/uart.c | build
 	$(CC) $(CFLAGS) -S $< -o $@
 build/ascii.s: $(LIB)/ascii.c | build
 	$(CC) $(CFLAGS) -S $< -o $@
-build/isp_sw.s: $(ISPFW)/isp_sw.c $(ISPFW)/isp_sw.h | build
+build/isp_sw.s: $(ISPFW)/isp_sw.c $(ISPFW)/isp_sw.h $(LIB)/isp_defs.h | build
 	$(CC) $(CFLAGS) -S $< -o $@
-build/isp_hw.s: $(ISPFW)/isp_hw.c $(ISPFW)/isp_hw.h | build
+build/isp_hw.s: $(ISPFW)/isp_hw.c $(ISPFW)/isp_hw.h $(LIB)/isp_defs.h | build
 	$(CC) $(CFLAGS) -S $< -o $@
-build/isp_hw_prof.s: $(ISPFW)/isp_hw.c $(ISPFW)/isp_hw.h | build
+build/isp_hw_prof.s: $(ISPFW)/isp_hw.c $(ISPFW)/isp_hw.h $(LIB)/isp_defs.h | build
 	$(CC) $(CFLAGS) -DISP_HW_PROFILE -S $< -o $@
-build/isp_v9.s: $(ISPFW)/isp_v9.c $(ISPFW)/isp_v9.h | build
+build/isp_v9.s: $(ISPFW)/isp_v9.c $(ISPFW)/isp_v9.h $(LIB)/isp_defs.h | build
 	$(CC) $(CFLAGS) -S $< -o $@
-build/%.s: %.c | build
+# programs include isp_hw.h / isp_sw.h (hw_ctx_t layout) and isp_defs.h: rebuild them when those change (2026-11-30:
+# a stale rm_check_flash.s against a grown hw_ctx_t read nev from the wrong offset)
+HDRS    := $(ISPFW)/isp_hw.h $(ISPFW)/isp_sw.h $(ISPFW)/isp_v9.h $(LIB)/isp_defs.h
+build/%.s: %.c $(HDRS) | build
 	$(CC) $(CFLAGS) -S $< -o $@
 
 build/%.fix.s: build/%.s $(TOOLS)/fix_mul_shadow.py

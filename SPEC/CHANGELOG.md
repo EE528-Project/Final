@@ -10,7 +10,8 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - **test 변경 (interface가 바뀌어서):** "L > RM_L_MAX 거부" 확인이 L = 16을 `16 << 12` (= bit 16)로 썼는데, bit 16이 이제 REV라서 bit 17 (`32 << 12`)로 바꿈. E3 계획의 RUNNING 설정 수 9 → 12. tb의 RM_CTL readback 폭 17 → 18 bit. 새 test `test_running_revstart_definition` (slow = fast, page 혼자 = 요청 안, 독립 계산과 같음, REV + L 거부)
 - **RTL:** `rev` pass flag (REPLAY_DETECT && REV), 거꾸로 읽기 주소 (`~rptr`), word 안 sample 교환, ARM 때 w_hist 0, `ev_close` 차단, pass 끝 commit 생략. tb: `rev_pass` (REV 뒤 EVCNT, NSAMP, OPEN, DROP이 그대로인지 확인), 새 경우 10개 → **110/110 PASS**. host test 66/66
 - **firmware:** `hw_ctx_t.rev`, `rev_pass` (REV REPLAY_DETECT 뒤 RM_CTL.KEEP), 요청 검사가 REV를 허용하고 REV + L > 0을 거부. check_image 통과
-- **평가:** `dets.r2h_revstart_hw` (RBh, datapath 정의의 Q.16 model; golden과 잔차가 같음을 확인), X50 실행 중
+- **평가:** `dets.r2h_revstart_hw` (RBh, datapath 정의의 Q.16 model; golden과 잔차가 같음을 확인). **X50:** datapath 정의 / float RB = 1.002 (0.99–1.01, 같은 recall), 1.005 (선택 knob); page 16부터 채점하면 RBh / stateful 1.043 (0.96–1.13)
+- **build 오류 (결과 전에 바로잡음):** `hw/sw/Makefile`의 program `.c → .s` 규칙이 `isp_hw.h`에 의존하지 않아서, `hw_ctx_t`에 `rev`를 넣은 뒤 `rm_check_flash.s`가 옛 struct 배치로 남았다. 첫 SoC 시험에서 event가 0개 (nev를 다른 offset에서 읽음). Q31 전 program으로 bit-exact (56/56)를 확인해 원인을 좁히고, header 의존을 Makefile에 넣고 깨끗이 다시 build. 잘못된 smoke 결과 파일은 지움. 다시 build한 뒤 RUNNING / REV 모두 56/56 bit-exact
 
 ## 2026-11-30 — 리뷰 O (v4.5, 62289d8)와 방향 전환: 4쪽 ESL → 긴 형식 SCI Q1 journal [P6, branch tmp]
 
