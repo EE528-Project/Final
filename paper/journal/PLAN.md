@@ -66,6 +66,21 @@
 6. 창 길이 검출기 (STA/LTA)의 lookback 경로 (firmware 또는 HW): 선택
 7. **원고:** 10–14쪽, supplement 표 재사용. 3–4일
 
+## 4b. 12/1 자동화 뒤 상태와 12월 계획 (목표 Sensors J, 12/14에 IoT-J 재검토)
+
+**12/1에 확인된 것:** page-local 손실 (BirdVox 두 표본, knob까지 held-out으로 6 unit 모두; datapath 정수 정의에서도 같음, X69), 원인 = 시작 통계 안의 call (X66: call 위치 가리기 > 무작위 가리기), 최근 가중 write-time sketch는 탐색에서 상태를 만들지만 확인은 결론 없음 (X65)이고 archival node에서는 lookback이 싸다 (X64b).
+**확인되지 않은 것:** 독립 data 재현 (참고래 X67 판정 불가 · 탐색에서 10 unit 중 8개 손실, 대왕고래 SM10 손실 없음, 총성 SM3 손실 없음), lookback 동등 (±0.05 안 보임), 선택적 올림 (SM6 no-go), 어느 data에서 손실이 날지 예측하는 조건 (SM11 반박).
+
+| 순위 | 할 일 | 끝 조건 |
+|---|---|---|
+| 1 | **독립 확인 실험:** 새 녹음 (참고래 등 약한 call, 10–15 unit), **unit 안 시간 분할 선택** (앞 절반으로 고르고 뒤 절반으로 채점)과 held-out 보간 지표를 미리 등록, 검정력 계산 (unit 사이 SD 0.025–0.075 → 6–25 unit) | 12/14 |
+| 2 | 손실 크기를 정하는 변수 비교 (call의 page 몫, precision, recall 기울기, call 길이 / page; BirdVox, 참고래, 대왕고래, 총성) → 예측 조건을 가설로 세워 1의 data에서 미리 시험 | 12/14 |
+| 3 | 실제 SPI NAND를 board에 붙여 읽기 시간과 에너지 측정, query latency 보고 | 12/20 |
+| 4 | ASIC 추정 (활동 기반 전력, slot · reversed replay · sketch 쓰기 경로) | 12/20 |
+| 5 | 자연 data byte (BirdVox, 참고래)로 에너지 순위, 검출 event당 에너지 | 12/20 |
+| 6 | 공개 등록 (OSF 또는 tagged public repo)와 code · trial list 공개 | 투고 전 |
+| 7 | 12/14 판단: 1이 확인되면 IoT-J 재검토, 아니면 Sensors J (원리 · 설계 지침, 한 data 확인) | 12/14 |
+
 ## 5. 일정 (투고 1–2월, 3월 넘기지 않음)
 
 | 기간 | 할 일 | 끝 조건 |
