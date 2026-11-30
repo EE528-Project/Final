@@ -181,9 +181,14 @@ def report(trs=None):
          "band-pass, match +-1,200 samples, merge 1,200 samples; knob chosen leaving one unit out. Per held-out unit: "
          "recall at a budget of twice the true-event bytes, and bytes at matched recall 0.95 where reached. Differences "
          "and ratios to the stateful running mean: mean over units with a 95 % t interval.", ""]
-    if trs is not None:
-        nt = pd.Series([len(t["truth"]) for t in trs])
-        L += [f"Trials: {len(trs)}; true calls per trial: mean {nt.mean():.1f}, trials without calls {int((nt == 0).sum())}.", ""]
+    c = pd.read_csv(CURVES, usecols=["W", "trial", "group", "det", "n_truth"], dtype={"group": str})
+    c = c[(c.W == 0) & (c.det == "D2")].drop_duplicates("trial")
+    c16 = pd.read_csv(CURVES, usecols=["W", "trial", "det", "n_truth"])
+    c16 = c16[(c16.W == 16) & (c16.det == "D2")].drop_duplicates("trial")
+    L += [f"Trials: {len(c)} ({c.groupby('group').size().min()}-{c.groupby('group').size().max()} per unit); true calls "
+          f"per trial: mean {c.n_truth.mean():.2f}, trials without calls {int((c.n_truth == 0).sum())}; calls scored from page "
+          f"16: {int(c16.n_truth.sum())}. Recall, bytes and rho are pooled over the trials of each held-out unit "
+          "(deviation, SPEC/CHANGELOG).", ""]
     dec = {}
     for W in WS:
         rec, byt = analyse(W)
