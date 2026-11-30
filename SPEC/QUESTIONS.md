@@ -353,3 +353,10 @@
 - 바꾼 것 (tmp): `02` 3.6 (정의), I1 mode 3 (tau 칸 = sb | ss << 8), I2 `RM_CTL` / `RM_K` / `RM_B0` / `RM_S0` (0x24–0x30, RESET 0), RTL 3 stage 추가 (DONE latency 4 → 7, 한도 32 안), firmware `hw_detect_page` RUNNING 경로 (통계는 BSUM / LSUM / LOC table 재사용). SW_ISP는 RUNNING을 받지 않는다 (BAD_PARAM)
 - 내 안: main에 넣는다 (다른 mode는 RESET이 RM_CTL = 0으로 만들어 그대로). 지환님 확인 필요: CSR 주소, tau 칸 재사용
 - 결정: (LJH 확인 후)
+
+## Q29. RUNNING에 lookback L (RM_CTL.KEEP bit)을 넣을까? (2026-11-30, HJJ, P1/P3/P5, branch `tmp`)
+
+- 배경: X37에서 page마다 앞 L page부터 다시 시작하는 running mean (L = 2)이 stateful과 같은 정확도 (recall 0.95의 byte 11.76 % vs 11.93 %)를 내고, 답은 요청 형태와 무관하다. X36: 무선이 약 40 nJ/bit보다 비싸면 (802.15.4, LoRa) L = 2가 에너지도 가장 작다. re-framing (bounded lookback)의 HW 근거
+- 바꾼 것 (tmp): `02` 3.6.1 (정의), I1 RUNNING tau 칸 bits[15:12] = L (0이면 지금과 같음), I2 `RM_CTL` bit1 `KEEP` (ARM이 Bm, Sd를 RM_B0 / RM_S0에서 다시 싣지 않음), defs `ACCEL_RM_KEEP`, `RM_TAU_L_LSB`, `RM_L_MAX`. RTL은 ARM의 load 조건 두 줄, firmware는 page마다 RESET → page s (통계) → page s + 1 … a (KEEP, DETECT만)
+- 내 안: main에 넣는다 (L = 0과 KEEP = 0이면 동작 그대로). 지환님 확인 필요: tau 칸 bits[15:12] 재사용, RM_CTL bit1
+- 결정: (LJH 확인 후)

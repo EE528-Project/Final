@@ -57,7 +57,8 @@ def run(args):
         j, pos, pk = (int(v, 16) for v in m.groups())
         hw.append((j, pos, pk - (1 << 32) if pk >= (1 << 31) else pk))
     data = np.asarray(x[:npg * P], np.int64)
-    ref = golden.detect_fast(data, h, defs.MODE_RUNNING, K=K, tau=f, npages=npg)
+    lb = golden.rm_fields(f)[2] > 0                  # X38 lookback: the firmware uses the history flag
+    ref = golden.detect_fast(data, h, defs.MODE_RUNNING, K=K, tau=f, npages=npg, history=lb)
     get = lambda k: int(re.search(rf"RMCHECK {k} = 0x([0-9a-f]+)", out).group(1), 16) if re.search(rf"RMCHECK {k} =", out) else -1
     return dict(trial=tid, signal=sig, group=group, K=K, tau_field=f, pages=get("pages"), events=len(hw),
                 ref_events=len(ref.events), bitexact=int(sorted(hw) == sorted(ref.events) and get("pages") == npg),
@@ -69,6 +70,8 @@ def main():
     ap.add_argument("--sim", required=True)
     ap.add_argument("--hex", required=True)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--L", type=int, default=0, help="X38: lookback pages (02-algorithm 3.6.1)")
+    ap.add_argument("--jobs", type=int, default=JOBS)
     a = ap.parse_args()
     ARGS.update(sim=a.sim, hex=a.hex)
     seen, trs = set(), []
@@ -81,12 +84,15 @@ def main():
     jobs = []
     for i, t in enumerate(trs):
         Tb, Ts, k = TBS[i % 3], TSS[(i // 3) % 3], KS[(i // 9) % 3]
-        jobs.append((t["tid"], t["sig"], t["group"], t["x"], t["h"], golden.k_to_K(k), golden.rm_tau_field(Tb, Ts)))
-    with Pool(JOBS, initializer=ARGS.update, initargs=(dict(sim=a.sim, hex=a.hex),)) as pool:
+        jobs.append((t["tid"], t["sig"], t["group"], t["x"], t["h"], golden.k_to_K(k),
+                     golden.rm_tau_field(Tb, Ts) | (a.L << defs.RM_TAU_L_LSB)))
+    with Pool(min(a.jobs, JOBS), initializer=ARGS.update, initargs=(dict(sim=a.sim, hex=a.hex),)) as pool:
         rows = pool.map(run, jobs, chunksize=1)
     df = pd.DataFrame(rows)
-    df.to_csv(ROOT / "results" / "X28_rtl_running.csv", index=False)
-    L = ["# X28 (b): accelerator RUNNING mode in full-SoC RTL simulation (evaluation trials, 2026-11-30)", "",
+    stem = "X28_rtl_running" if a.L == 0 else f"X38_rtl_lookback_L{a.L}"
+    df.to_csv(ROOT / "results" / f"{stem}.csv", index=False)
+    L = ["# X28 (b): accelerator RUNNING mode in full-SoC RTL simulation (evaluation trials, 2026-11-30)" if a.L == 0 else
+         f"# X38a: RUNNING lookback L = {a.L} (RM_CTL.KEEP) in full-SoC RTL simulation (evaluation trials, 2026-11-30)", "",
          "One trial per (signal, group); first min(63, pages) pages; knobs cycle over Tb 32/128/512, Ts 512/2048/8192, "
          "k 2.5/4/5.5 (02-algorithm 3.6).", "",
          f"- trials: {len(df)}, PASS {int((df.result == 'PASS').sum())}",
@@ -98,7 +104,7 @@ def main():
     for sig, d in df.groupby("signal", sort=False):
         L.append(f"| {sig} | {len(d)} | {int(d.pages.sum())} | {int(d.events.sum())} | {int(d.bitexact.sum())} | {int(d.agree.sum())} |")
     txt = "\n".join(L) + "\n"
-    (ROOT / "results" / "X28_rtl_running.md").write_text(txt)
+    (ROOT / "results" / f"{stem}.md").write_text(txt)
     print(txt)
 
 

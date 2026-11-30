@@ -9,7 +9,8 @@
 #include "isp_sw.h"            /* isp_event_t, ISP_MAX_EV_PAGE, tau_from_sum */
 
 typedef struct {
-    int       mode;            /* ISP_MODE_FIXED / ADAPTIVE / ROBUST / RUNNING (v3: tau = sb | ss << 8) */
+    int       mode;            /* ISP_MODE_FIXED / ADAPTIVE / ROBUST / RUNNING (v3: tau = sb | ss << 8 | L << 12) */
+    int       keep;            /* RUNNING lookback (02-algorithm 3.6.1): 1 = RM_CTL.KEEP, DETECT pass only */
     uint16_t  K;
     int32_t   tau;
     /* results of the last page */
@@ -45,6 +46,13 @@ void hw_read_history(uint32_t page, int16_t *hist);
  * Returns 0, or -1 when the DMA or the accelerator does not finish within
  * ISP_HW_TIMEOUT_CYCLES (caller answers ERR HW_TIMEOUT). */
 int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last);
+
+/* v3 RUNNING lookback (02-algorithm 3.6.1, I2 4), L = tau bits [15:12] > 0: the answer for flash page a (index j
+ * in the request) from a run that starts at s = max(0, a - L): CTRL = RESET, [hist, s > 0] filter history of s,
+ * page s as RUNNING (page statistics), pages s + 1 .. a with RM_CTL.KEEP (DETECT pass only, from the flash).
+ * Events of pages s .. a - 1 are discarded; c->ev holds page a's events with pos rebased to j * PAGE_SAMPLES;
+ * *drop += page a's drops. Returns 0 or -1 (timeout). */
+int hw_detect_page_lookback(uint32_t a, uint32_t j, hw_ctx_t *c, int hist, uint32_t *drop);
 
 /* events dropped since hw_begin (accelerator DROP register) */
 uint32_t hw_drop(void);

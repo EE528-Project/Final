@@ -22,6 +22,8 @@
 `define ISP_RM_FRAC_BITS             16  // RUNNING: baseline and scale state in Q.16 (02-algorithm 3.6, v3)
 `define ISP_RM_SHIFT_MAX             15  // RUNNING: largest time-constant shift (sb, ss)
 `define ISP_RM_TAU_SS_LSB            8  // RUNNING: DETECT tau field = sb | ss << RM_TAU_SS_LSB (I1 3)
+`define ISP_RM_TAU_L_LSB             12  // RUNNING: lookback L in tau field bits [15:12] (02-algorithm 3.6.1, v3)
+`define ISP_RM_L_MAX                 15  // RUNNING: largest lookback L (pages)
 `define ISP_EVENT_BYTES              8  // event record (pos u32, peak i32)
 `define ISP_FILTER_DELAY             15  // pulse start -> filter peak (NTAPS - 1)
 `define ISP_MATCH_TOL                8  // position tolerance in evaluation
@@ -98,6 +100,7 @@
 `define ISP_ACCEL_RM_B0              32'h0000002C  // R/W: RUNNING baseline state at ARM, int32 Q.16 (RESET 0, v3)
 `define ISP_ACCEL_RM_S0              32'h00000030  // R/W: RUNNING scale state at ARM, uint32 Q.16 (RESET 0, v3)
 `define ISP_ACCEL_RM_EN              32'h00000001  // RM_CTL bit0
+`define ISP_ACCEL_RM_KEEP            32'h00000002  // RM_CTL bit1: ARM keeps Bm, Sd (lookback, 02-algorithm 3.6.1, v3)
 `define ISP_ACCEL_RM_SB_LSB          4  // RM_CTL sb field LSB (4 bits)
 `define ISP_ACCEL_RM_SS_LSB          8  // RM_CTL ss field LSB (4 bits)
 `define ISP_ACCEL_COEF0              32'h00000040  // R/W: COEF[i] at 0x40 + 4i

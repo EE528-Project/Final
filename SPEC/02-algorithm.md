@@ -123,7 +123,25 @@ page마다 기저선 (running mean)과 scale (running mean absolute deviation)�
 - 모든 `>>`는 arithmetic (floor). 중간값 ((y << F) − Bm), ((\|d\| << F) − Sd)는 34 bit signed로 계산한다 (overflow 없음). Bm은 int32, Sd는 uint32 범위 안에 머문다 (EMA는 입력과 시작값 사이에 있고 floor는 입력 쪽으로만 내림)
 - 순서는 평가의 R2w와 같다: 갱신 뒤 비교 (기저선과 scale이 현재 sample을 포함). R2w의 C = √(π/2)는 K에 넣는다 (3.4와 같은 변환: K = round_half_up(k · √(π/2) · 256)). R2w의 EPS는 없다 (Sd >> F = 0이면 tau = 0)
 - page마다 다시 시작하므로 답은 그 page와 앞 15 sample (filter history)에만 의존한다 (page-local). PAGE_SCOPED_EVENTS = 1에서만 정의한다
-- 요청: DETECT의 tau 칸 = sb | (ss << 8) (I1 3), K 칸 = K
+- 요청: DETECT의 tau 칸 = sb | (ss << 8) | (L << 12) (I1 3), K 칸 = K
+
+#### 3.6.1 lookback L (v3, 2026-11-30, X37 / Q29)
+
+tau 칸의 bits[15:12] = L (0 … RM_L_MAX = 15). L = 0이면 위와 같다 (page마다 다시 시작). L > 0이면 요청의 page j (전체 log에서 page a = start_page + j)의 답을 다음 run에서 얻는다.
+
+```
+  s       = max(0, a - L)                              run의 첫 page (log 처음에서는 잘림)
+  filter  : page s에서 새로 시작 (history flag가 있고 s > 0이면 page s 앞 15 sample부터, 없으면 0부터)
+  Bm, Sd  : page s의 통계로 시작 (위의 Sy, S1, Bm, Sd 식을 page s에 적용)
+  pages s .. a, in order : 위의 sample 갱신 (Bm, Sd, d[n], tau[n])을 그대로 이어 간다 (page 사이에서 다시 시작하지 않음)
+  pages s .. a - 1       : event와 drop을 버린다 (warm-up)
+  page a                 : event rule (4.1), page 단위 event, drop은 page a의 것만
+  event pos              : 요청 기준 n = j * PAGE_SAMPLES + (page a 안의 위치)
+```
+
+- 기호: a = 답을 낼 page의 log 번호, s = run의 첫 page, L = lookback page 수
+- page a의 답은 page s … a (와 history flag가 있으면 page s 앞 15 sample)에만 의존한다. 요청이 page a 하나든 긴 범위든 같은 답 (결정적). 평가의 G_L (`host/exp2/dets.py` `lookback(d2_running_pagestart, L)`)을 고정소수점으로 옮긴 것이다 (X37: 정수 = float)
+- HW: page s는 위의 RUNNING 그대로, page s + 1 … a는 `RM_CTL.KEEP` = 1로 ARM해 Bm, Sd를 이어 간다 (I2 1, 4). page a 하나에 L + 1 page를 읽고 처리한다
 
 ## 4. Event
 

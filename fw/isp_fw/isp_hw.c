@@ -70,6 +70,7 @@ void hw_close_pages(void)
 void hw_begin(hw_ctx_t *c, int mode, uint16_t K, int32_t tau)
 {
     c->mode = mode;
+    c->keep = 0;
     c->K = K;
     c->tau = tau;
     c->sum = 0;
@@ -224,6 +225,11 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
         if (robust_passes(flash_page, c))
             return -1;
         tau = tau_from_sum(c->sum, c->K);
+    } else if (c->mode == ISP_MODE_RUNNING && c->keep) {   /* v3 lookback (3.6.1): Bm, Sd carry on */
+        ACC(ISP_ACCEL_RM_CTL) = ISP_ACCEL_RM_EN | ISP_ACCEL_RM_KEEP
+                              | (((uint32_t)c->tau & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SB_LSB)
+                              | ((((uint32_t)c->tau >> ISP_RM_TAU_SS_LSB) & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SS_LSB);
+        tau = 0;
     } else if (c->mode == ISP_MODE_RUNNING) {
         if (running_passes(flash_page, c))
             return -1;
@@ -239,7 +245,7 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
     }
     c->tau_used = tau;
     ACC(ISP_ACCEL_TAU) = tau;                               /* every page, both modes */
-    if (c->mode == ISP_MODE_FIXED) {                        /* single pass: from the flash */
+    if (c->mode == ISP_MODE_FIXED || c->keep) {             /* single pass: from the flash */
         ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_ARM_DETECT;
         if (dma_page(flash_page))
             return -1;
@@ -250,6 +256,31 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
         ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_FLUSH;
         pop_all(c);
     }
+    return 0;
+}
+
+int hw_detect_page_lookback(uint32_t a, uint32_t j, hw_ctx_t *c, int hist, uint32_t *drop)
+{
+    const uint32_t L = ((uint32_t)c->tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX;
+    const uint32_t s = (a > L) ? a - L : 0u;
+    uint32_t k, i, d0 = 0;
+    ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_RESET;             /* new run: state, positions, history, DROP */
+    if (hist && s > 0) {
+        int16_t h15[ISP_NTAPS - 1];
+        hw_read_history(s, h15);
+        hw_set_history(h15);
+    }
+    for (k = s; k <= a; k++) {
+        c->keep = (k > s);
+        if (k == a)
+            d0 = ACC(ISP_ACCEL_DROP);
+        if (hw_detect_page(k, k - s, c, k == a))            /* events of pages < a are popped and dropped */
+            return -1;
+    }
+    c->keep = 0;
+    *drop += ACC(ISP_ACCEL_DROP) - d0;
+    for (i = 0; i < c->nev; i++)                            /* HW pos counts from page s */
+        c->ev[i].pos = c->ev[i].pos - (a - s) * ISP_PAGE_SAMPLES + j * ISP_PAGE_SAMPLES;
     return 0;
 }
 

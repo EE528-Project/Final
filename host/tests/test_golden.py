@@ -227,3 +227,51 @@ def test_running_mode_matches_float_r2w_and_slow_path(vdir):
     assert worst < 2.0, worst
     with pytest.raises(AssertionError):
         golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=16 | (3 << 8), npages=1)   # sb = 16 > max
+
+
+def test_running_lookback_definition(vdir):
+    """v3 RUNNING lookback (02-algorithm 3.6.1, Q29): slow == fast with and without the history flag; page a's answer
+    is the same whether it is asked alone or inside a longer request; L = 15 from page 0 equals one run that keeps
+    Bm, Sd over every page (the accelerator's KEEP bit), computed here independently; L > RM_L_MAX is rejected."""
+    if not defs.PAGE_SCOPED_EVENTS:
+        pytest.skip("v2.1 rule")
+    P = defs.PAGE_SAMPLES
+    x, h, _, _ = gen.load_set("NONSTAT", vdir)
+    for mode, K, tau, s0, n in golden.EXTRA_SETTINGS:
+        if mode != defs.MODE_RUNNING or not golden.rm_fields(tau)[2]:
+            continue
+        for hist in (False, True):
+            a = golden.detect_slow(x, h, mode, K, tau, s0, n, history=hist)
+            b = golden.detect_fast(x, h, mode, K, tau, s0, n, history=hist)
+            assert a.events == b.events and a.pages == b.pages, (tau, s0, n, hist)
+    f = golden.rm_tau_field(128, 2048) | (2 << defs.RM_TAU_L_LSB)
+    full = golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=f, start_page=4, npages=10, history=True)
+    for j in range(10):
+        one = golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=f, start_page=4 + j, npages=1, history=True)
+        assert [(p, k) for _, p, k in one.events] == [(p - j * P, k) for jj, p, k in full.events if jj == j], j
+    # one KEEP run from page 0 (independent of the golden code)
+    yp = golden.filter_y(x, h, 0, 8).reshape(8, P).astype(np.int64)
+    Sy = int(yp[0].sum())
+    Bm, Sd = Sy << 5, int(np.abs(yp[0] - (Sy >> 11)).sum()) << 5
+    ev = []
+    for j in range(8):
+        is_open = False
+        for i in range(P):
+            v = int(yp[j, i])
+            Bm = Bm + (((v << 16) - Bm) >> 7)
+            d = v - (Bm >> 16)
+            Sd = Sd + (((abs(d) << 16) - Sd) >> 11)
+            if d > (1283 * (Sd >> 8)) >> 16:
+                if not is_open:
+                    is_open, pos, pk = True, j * P + i, d
+                elif d > pk:
+                    pos, pk = j * P + i, d
+            elif is_open:
+                ev.append((j, pos, pk))
+                is_open = False
+        if is_open:
+            ev.append((j, pos, pk))
+    f15 = golden.rm_tau_field(128, 2048) | (15 << defs.RM_TAU_L_LSB)
+    assert golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=f15, npages=8).events == ev
+    with pytest.raises(AssertionError):
+        golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=golden.rm_tau_field(128, 2048) | (16 << 12), npages=1)

@@ -48,6 +48,8 @@ one)
             run $S 3 642  64 $G 0 82 2309   #   Tb 32, Ts 512
             run $S 3 1604 8  $G 0 83 3337   #   Tb 512, Ts 8192
             run $S 3 1    4  $G 0 84 2823   #   K = 1: drop path
+            run $S 3 1283 8  $G 0 85 64263  # v3 lookback L = 15 from page 0 (3.6.1): one RM_CTL.KEEP run
+            run $S 3 1    4  $G 0 86 64263  #   K = 1: drop path
         done
         run $S 1 642 4 0 1 21
         run $S 1 642 4 1 1 22
@@ -55,6 +57,7 @@ one)
         run $S 2 642 4 1 1 62
         run $S 3 1 4 0 1 91 2823
         run $S 3 1 4 1 1 92 2823
+        run $S 3 1 4 0 1 93 64263
         if [ "${1:-req}" = all ]; then
             for N in 64 8; do
                 for K in 642 802 963 1123 1283 1444 1604; do run $S 1 $K $N 1 0 3$K; done

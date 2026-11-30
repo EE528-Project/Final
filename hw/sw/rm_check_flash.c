@@ -6,10 +6,12 @@
  *   word 0..7  : the 16 filter coefficients, two per word (low half = h[2i])
  *   word 8     : N (pages)
  *   word 9     : K (Q8.8)
- *   word 10    : RUNNING tau field sb | ss << RM_TAU_SS_LSB (02-algorithm 3.6)
+ *   word 10    : RUNNING tau field sb | ss << RM_TAU_SS_LSB | L << RM_TAU_L_LSB (02-algorithm 3.6, 3.6.1)
  * 1. HW whole request (pages 0 .. N-1, RUNNING): every event printed as "RMEV <page> <pos> <peak>" (hex) for the
  *    host's comparison with the reference model.
  * 2. For every page j: HW one-page request with the history read == page j of the whole request (pos, peak).
+ * L > 0 (lookback, 3.6.1, 2026-11-30): both use hw_detect_page_lookback with the history flag (each page from its own
+ * run starting at max(0, j - L)); 2. then checks that the answer does not depend on the request's shape.
  * ========================================================================== */
 
 #include "types.h"
@@ -53,7 +55,8 @@ static int same(uint32_t j, const isp_event_t *ev, uint32_t nev)
 
 int main(void)
 {
-    uint32_t i, j, e, ne = 0, ok = 0, npg, K, f;
+    uint32_t i, j, e, ne = 0, ok = 0, npg, K, f, dl = 0, d1 = 0;
+    int lb;
     int16_t h15[ISP_NTAPS - 1];
 
     for (i = 0; i < ISP_NTAPS / 2; i++) {
@@ -69,8 +72,11 @@ int main(void)
 
     hw_close_pages();
     hw_begin(&hw, ISP_MODE_RUNNING, (uint16_t)K, (int32_t)f);
+    lb = ((f >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0;
     for (j = 0; j < npg; j++) {
-        if (hw_detect_page(j, j, &hw, j == npg - 1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        if (lb ? hw_detect_page_lookback(j, j, &hw, 1, &dl) : hw_detect_page(j, j, &hw, j == npg - 1)) {
+            puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1);
+        }
         ref_n[j] = hw.nev;
         for (e = 0; e < hw.nev; e++) {
             ref[j][e] = hw.ev[e];
@@ -81,14 +87,18 @@ int main(void)
     for (j = 0; j < npg; j++) {
         hw_close_pages();
         hw_begin(&hw, ISP_MODE_RUNNING, (uint16_t)K, (int32_t)f);
-        if (j > 0) { hw_read_history(j, h15); hw_set_history(h15); }
-        if (hw_detect_page(j, 0, &hw, 1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        if (lb) {
+            if (hw_detect_page_lookback(j, 0, &hw, 1, &d1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        } else {
+            if (j > 0) { hw_read_history(j, h15); hw_set_history(h15); }
+            if (hw_detect_page(j, 0, &hw, 1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        }
         ok += same(j, hw.ev, hw.nev);
     }
     kv("pages", npg);
     kv("events", ne);
     kv("agree", ok);
-    kv("drop", hw_drop());
+    kv("drop", lb ? dl : hw_drop());
     puts_(ok == npg ? "RESULT: PASS\r\n" : "RESULT: FAIL\r\n");
     while (1);
     return 0;

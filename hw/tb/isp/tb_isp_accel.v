@@ -8,7 +8,8 @@
 //   +SET=STAT       data set (STAT / NONSTAT)
 //   +MODE=1         ISP_MODE_ADAPTIVE (1), ISP_MODE_FIXED (0) or ISP_MODE_ROBUST (2)
 //   +P=1283         K (ADAPTIVE, ROBUST, RUNNING) or tau (FIXED)
-//   +RMF=2823       RUNNING (MODE=3, v3): tau field sb | ss << 8 (02-algorithm 3.6)
+//   +RMF=2823       RUNNING (MODE=3, v3): tau field sb | ss << 8 (02-algorithm 3.6); with L << 12 (3.6.1, L >= NPAGES-1):
+//                   one KEEP run from page 0 (page 0 as RUNNING, pages 1.. with RM_CTL.KEEP and no STATS pass)
 //   +NPAGES=64      pages from start_page 0
 //   +GAP=0          1: random idle clocks between I5 words
 //   +SEED=1         random seed
@@ -560,16 +561,23 @@ module tb_isp_accel;
     endtask
 
     task run_request;
-        integer j, tau, lastj, dcum, deferred, b, c;
+        integer j, tau, lastj, dcum, deferred, b, c, rml, lb, keepj;
         reg [31:0] v, ns0, st0, st, n;
         begin
             lastj = npages - 1;
             dcum = 0;
             deferred = -1;
+            rml = (rmf >> `ISP_RM_TAU_L_LSB) & `ISP_RM_L_MAX;              // v3 lookback (02-algorithm 3.6.1)
+            lb = (mode == `ISP_MODE_RUNNING) && (rml != 0);
+            if (lb && rml < npages - 1) begin
+                $display("FATAL lookback in this tb needs L >= NPAGES - 1 (one KEEP run from page 0)");
+                $finish;
+            end
             for (j = 0; j < npages; j = j + 1) got_nev[j] = 0;
             for (j = 0; j < npages; j = j + 1) begin
-                // ---- pass 1 (ADAPTIVE, ROBUST)
-                if (mode != `ISP_MODE_FIXED) begin
+                keepj = lb && (j > 0);
+                // ---- pass 1 (ADAPTIVE, ROBUST; RUNNING except KEEP pages)
+                if (mode != `ISP_MODE_FIXED && !keepj) begin
                     bus_read(`ISP_ACCEL_NSAMP, ns0);
                     bus_read(`ISP_ACCEL_STATUS, st0);
                     bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_ARM_STATS);
@@ -596,6 +604,12 @@ module tb_isp_accel;
                         end
                         deferred = -1;
                     end
+                end else if (keepj) begin                                        // v3 lookback: KEEP, no STATS
+                    bus_wr_rd(`ISP_ACCEL_RM_CTL, `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_KEEP | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
+                              | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB), `ISP_ACCEL_RM_CTL, v);
+                    check(v, `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_KEEP | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
+                          | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB), "RM_CTL KEEP sw->lw");
+                    tau = exp_tau[j];                                          // record only (RM_CTL.EN)
                 end else begin
                     tau = pval;
                 end
@@ -603,7 +617,7 @@ module tb_isp_accel;
 
                 // ---- pass 2
                 bus_write(`ISP_ACCEL_TAU, tau);
-                if (`ISP_PAGE_BUFFER && mode != `ISP_MODE_FIXED) begin   // v3: detect replays the buffer
+                if (`ISP_PAGE_BUFFER && mode != `ISP_MODE_FIXED && !keepj) begin   // v3: detect replays the buffer
                     bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_REPLAY_DETECT);
                     if (misc) busy_pokes(0);
                 end else begin
@@ -644,7 +658,7 @@ module tb_isp_accel;
 
                 // misc + ADAPTIVE / ROBUST: pop after the next page's STATS pass
                 // (POP during BUSY)
-                if (misc && mode != `ISP_MODE_FIXED && j != lastj) deferred = j;
+                if (misc && mode != `ISP_MODE_FIXED && !lb && j != lastj) deferred = j;
                 else pop_all(j);
 
                 if (deferred != j && (j == lastj || `ISP_PAGE_SCOPED_EVENTS)) begin

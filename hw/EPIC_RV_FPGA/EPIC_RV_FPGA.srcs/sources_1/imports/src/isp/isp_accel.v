@@ -145,7 +145,7 @@ module isp_accel (
     reg signed [31:0] bacc;                   // running sum of the current block
     reg        [31:0] lsum [0:NL-1];          // LSUM[c], c = 1..4 (LSUM[0] = sum)
     // RUNNING (v3): control and start values (RESET 0, written only while not BUSY), state
-    reg        [11:0] rm_ctl;                 // bit0 EN, [7:4] sb, [11:8] ss
+    reg        [11:0] rm_ctl;                 // bit0 EN, bit1 KEEP (lookback), [7:4] sb, [11:8] ss
     reg        [15:0] rm_k;
     reg        [31:0] rm_b0, rm_s0;
     reg signed [31:0] rm_b;                   // Bm (int32, Q.16)
@@ -260,6 +260,8 @@ module isp_accel (
         end
     end
     wire       rm_en = rm_ctl[0];
+    wire [31:0] rm_ctl_w = {20'd0, rm_ctl};
+    wire       rm_keep = |(rm_ctl_w & `ISP_ACCEL_RM_KEEP);
     wire [3:0] rm_sb = rm_ctl[`ISP_ACCEL_RM_SB_LSB +: 4];
     wire [3:0] rm_ss = rm_ctl[`ISP_ACCEL_RM_SS_LSB +: 4];
 
@@ -426,7 +428,8 @@ module isp_accel (
     //   R3  Sd = Sd + (((|d| << 16) - Sd) >>> ss), d0 then d1  (loop: Sd)
     //   R4  tau[n] = (K * (Sd >> 8)) >> 16 with the Sd after that sample (the scale keeps 8 fraction
     //       bits: data whose noise is about one count still get a fine threshold, X28b)
-    // Bm <- RM_B0 and Sd <- RM_S0 at every ARM; the state advances only when EN.
+    // Bm <- RM_B0 and Sd <- RM_S0 at every ARM unless KEEP (lookback, 02-algorithm 3.6.1: the state carries over
+    // to the next page); the state advances only when EN.
     //--------------------------------------------------------------------------
     // R1
     wire signed [RXW-1:0] r1_bx  = {{(RXW-32){rm_b[31]}}, rm_b};
@@ -444,7 +447,7 @@ module isp_accel (
     reg  signed [15:0]    x_b1, x_b2;         // Bm >>> 16 after y0, after y1 (|Bm| < 2^31)
     always @(posedge clk) begin
         if (rst || cmd_reset)  rm_b <= 32'sd0;
-        else if (cmd_arm)      rm_b <= rm_b0;
+        else if (cmd_arm)      rm_b <= rm_keep ? rm_b : rm_b0;
         else if (t_v && rm_en) rm_b <= r1_b2[31:0];
         if (rst || cmd_reset || cmd_arm) begin
             x_v <= 1'b0; x_last <= 1'b0;
@@ -496,7 +499,7 @@ module isp_accel (
     reg         [23:0]    v_s1, v_s2;         // Sd >> 8 after d0, after d1 (Sd < 2^32)
     always @(posedge clk) begin
         if (rst || cmd_reset)  rm_s <= 32'd0;
-        else if (cmd_arm)      rm_s <= rm_s0;
+        else if (cmd_arm)      rm_s <= rm_keep ? rm_s : rm_s0;
         else if (u_v && rm_en) rm_s <= r3_s2[31:0];
         if (rst || cmd_reset || cmd_arm) begin
             v_v <= 1'b0; v_last <= 1'b0;

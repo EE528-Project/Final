@@ -526,6 +526,14 @@
 - **에너지 (X15 / X30 model 그대로):** page read 11.35 µJ, history read 3.7 µJ, 처리한 page마다 core 0.94 µJ (RUNNING mode, polling 포함, Table II), batch마다 연결 100 µJ (모든 family 같음). 무선: 요청 page마다 bytes % × 4,096 B (byte = X34 / X37의 recall 0.95, 7 signal 기하평균). 무선 비용 e를 0 (local)부터 10⁻⁴ J/bit까지 바꾸고, 기준점은 BLE 14.4 nJ/bit (X15), IEEE 802.15.4 (CC2420, 17.4 mA, 3.0 V, 250 kbit/s) 209 nJ/bit, LoRa (SX1276, +13 dBm 29 mA, 3.0 V, SF7 / BW125 / CR4/5 5,469 bit/s) 15.9 µJ/bit
 - **보고 (판정 없음):** query 형태와 기준 무선마다 family별 요청 page당 에너지와 최소인 family; page-local보다 G_L / stateful이 나아지는 무선 비용 e* = Δ(read + 처리) / Δbit; signal별 byte로 계산한 e*의 범위. v4 그림: 한 page 질의 에너지 vs e (log 축), family별 선
 
+### X38. lookback (RM_CTL.KEEP)의 RTL / board 검증 (2026-11-30, Q29 구현 뒤, 결과 전에 고정)
+
+- **대상:** `02` 3.6.1 lookback L = 1, 2 (firmware `hw_detect_page_lookback`, history flag 있음)
+- **X38a (full-SoC RTL, Verilator):** X28과 같은 trial (group마다 하나, 74개)과 knob 순환, L = 1과 L = 2 각각. (1) 전체 요청의 event가 golden (history = True)과 같다, (2) page마다 그 page 하나만 요청한 답 = 전체 요청의 그 page
+- **X38b (board):** 같은 trial, L = 2 (시간이 되면 L = 1도). 같은 두 판정. 그리고 E3 (lookback 5 설정 × STAT / NONSTAT, HW)
+- **X38c (board cycle):** 한 page 질의 (history flag)의 device cycle (DONE의 t_dev)을 L = 0, 1, 2, 4로. 보고만
+- **판정:** (1), (2), E3 모두 100 %. 하나라도 틀리면 원인을 고치기 전까지 v4에 HW lookback을 쓰지 않는다
+
 ## 3. 일정 요약
 
 ```

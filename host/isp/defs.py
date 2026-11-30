@@ -32,6 +32,8 @@ GROUPS = [
         ("RM_FRAC_BITS",       16,         "dec", "RUNNING: baseline and scale state in Q.16 (02-algorithm 3.6, v3)"),
         ("RM_SHIFT_MAX",       15,         "dec", "RUNNING: largest time-constant shift (sb, ss)"),
         ("RM_TAU_SS_LSB",      8,          "dec", "RUNNING: DETECT tau field = sb | ss << RM_TAU_SS_LSB (I1 3)"),
+        ("RM_TAU_L_LSB",       12,         "dec", "RUNNING: lookback L in tau field bits [15:12] (02-algorithm 3.6.1, v3)"),
+        ("RM_L_MAX",           15,         "dec", "RUNNING: largest lookback L (pages)"),
         ("EVENT_BYTES",        8,          "dec", "event record (pos u32, peak i32)"),
         ("FILTER_DELAY",       15,         "dec", "pulse start -> filter peak (NTAPS - 1)"),
         ("MATCH_TOL",          8,          "dec", "position tolerance in evaluation"),
@@ -108,6 +110,7 @@ GROUPS = [
         ("ACCEL_RM_B0",        0x2C, "hex", "R/W: RUNNING baseline state at ARM, int32 Q.16 (RESET 0, v3)"),
         ("ACCEL_RM_S0",        0x30, "hex", "R/W: RUNNING scale state at ARM, uint32 Q.16 (RESET 0, v3)"),
         ("ACCEL_RM_EN",        0x1,  "hex", "RM_CTL bit0"),
+        ("ACCEL_RM_KEEP",      0x2,  "hex", "RM_CTL bit1: ARM keeps Bm, Sd (lookback, 02-algorithm 3.6.1, v3)"),
         ("ACCEL_RM_SB_LSB",    4,    "dec", "RM_CTL sb field LSB (4 bits)"),
         ("ACCEL_RM_SS_LSB",    8,    "dec", "RM_CTL ss field LSB (4 bits)"),
         ("ACCEL_COEF0",        0x40, "hex", "R/W: COEF[i] at 0x40 + 4i"),
@@ -161,6 +164,7 @@ assert ACCEL_HIST0 > ACCEL_LOC_SEL and ACCEL_HIST0 + 4 * ACCEL_HIST_WORDS <= (1 
 assert 2 * ACCEL_HIST_WORDS >= NTAPS - 1                         # noqa: F821
 assert ACCEL_NSAMP < ACCEL_RM_CTL < ACCEL_RM_K < ACCEL_RM_B0 < ACCEL_RM_S0 < ACCEL_COEF0   # noqa: F821
 assert RM_SHIFT_MAX < (1 << (ACCEL_RM_SS_LSB - ACCEL_RM_SB_LSB)) and RM_FRAC_BITS > PAGE_SAMPLES_LOG2   # noqa: F821
+assert ACCEL_RM_KEEP < (1 << ACCEL_RM_SB_LSB) and RM_TAU_L_LSB >= RM_TAU_SS_LSB + 4 and RM_L_MAX < 16   # noqa: F821
 
 ROOT = Path(__file__).resolve().parents[2]
 RTL_DIR = ROOT / "hw/EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src"

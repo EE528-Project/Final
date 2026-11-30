@@ -29,7 +29,10 @@ def main():
     ap.add_argument("--port", required=True)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--pages", type=int, default=defs.FLASH_PAGES)
+    ap.add_argument("--L", type=int, default=0, help="X38b: lookback pages (02-algorithm 3.6.1)")
     a = ap.parse_args()
+    lb = a.L > 0
+    stem = "X28_board_running" if not lb else f"X38_board_lookback_L{a.L}"
     dev = open_device(a.port, defs.UART_BAUD_DEFAULT, timeout=5.0)
     assert dev.ping() == defs.PROTO_VERSION
     seen, trs = set(), []
@@ -45,7 +48,7 @@ def main():
     t0 = time.time()
     for i, t in enumerate(trs):
         Tb, Ts, k = TBS[i % 3], TSS[(i // 3) % 3], KS[(i // 9) % 3]
-        K, f = golden.k_to_K(k), golden.rm_tau_field(Tb, Ts)
+        K, f = golden.k_to_K(k), golden.rm_tau_field(Tb, Ts) | (a.L << defs.RM_TAU_L_LSB)
         x = np.asarray(t["x"], np.int64)
         npg = min(a.pages, defs.FLASH_PAGES, len(x) // P)
         data = np.zeros(defs.FLASH_PAGES * P, np.int16)
@@ -55,8 +58,8 @@ def main():
             off = pg * defs.PAGE_BYTES
             dev.write(off, raw[off:off + defs.PAGE_BYTES])
         dev.setcoef([int(v) for v in t["h"]])
-        whole = dev.detect(defs.EXEC_HW_ISP, defs.MODE_RUNNING, K=K, tau=f, start_page=0, npages=npg)
-        ref = golden.detect_fast(data, t["h"], defs.MODE_RUNNING, K=K, tau=f, npages=npg)
+        whole = dev.detect(defs.EXEC_HW_ISP, defs.MODE_RUNNING, K=K, tau=f, start_page=0, npages=npg, history=lb)
+        ref = golden.detect_fast(data, t["h"], defs.MODE_RUNNING, K=K, tau=f, npages=npg, history=lb)
         exact = sorted(whole.events) == sorted(ref.events)
         by = {j: sorted((p, kk) for jj, p, kk in whole.events if jj == j) for j in range(npg)}
         agree = 0
@@ -67,9 +70,10 @@ def main():
                          events=len(whole.events), whole_bitexact=int(exact), pages_agree=agree))
         print(f"[{i + 1}/{len(trs)}] {t['tid']}: {npg} pages, {len(whole.events)} events, bit-exact {int(exact)}, "
               f"agree {agree}/{npg} ({time.time() - t0:.0f} s)", flush=True)
-        pd.DataFrame(rows).to_csv(out / "X28_board_running.csv", index=False)
+        pd.DataFrame(rows).to_csv(out / f"{stem}.csv", index=False)
     df = pd.DataFrame(rows)
-    L = ["# X28 (b): board RUNNING mode on evaluation trials (one per group, 2026-11-30)", "",
+    L = ["# X28 (b): board RUNNING mode on evaluation trials (one per group, 2026-11-30)" if not lb else
+         f"# X38b: board RUNNING lookback L = {a.L} (RM_CTL.KEEP) on evaluation trials (one per group, 2026-11-30)", "",
          "Arty A7-100T, page-local datapath with the RUNNING mode (02-algorithm 3.6); knobs cycle over Tb 32/128/512, "
          "Ts 512/2048/8192, k 2.5/4/5.5.", "",
          f"- trials: {len(df)}; whole request bit-exact with the reference model: {int(df.whole_bitexact.sum())} / {len(df)} "
@@ -80,7 +84,7 @@ def main():
     for sig, d in df.groupby("signal", sort=False):
         L.append(f"| {sig} | {len(d)} | {int(d.pages.sum())} | {int(d.events.sum())} | {int(d.whole_bitexact.sum())} | "
                  f"{int(d.pages_agree.sum())} |")
-    (out / "X28_board_running.md").write_text("\n".join(L) + "\n")
+    (out / f"{stem}.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
 

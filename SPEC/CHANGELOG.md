@@ -2,6 +2,15 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## RUNNING lookback L (RM_CTL.KEEP, Q29) — 2026-11-30 10:00 (HJJ, branch `tmp`; 공통 SPEC / defs 변경, LJH 확인 필요)
+
+- `02` 3.6.1: tau 칸 bits[15:12] = L. L > 0이면 page a의 답을 page s = max(0, a − L)에서 page 통계로 시작해 a까지 이어 간 run에서 얻는다 (pages s … a − 1의 event와 drop은 버림, pos는 요청 기준). L = 0은 그대로
+- I1 tau 칸, I2 `RM_CTL` bit1 `KEEP` (ARM이 Bm, Sd를 다시 싣지 않음), firmware 순서 (page마다 RESET → history → page s 통계 → page s + 1 … a는 KEEP + DETECT만). defs `ACCEL_RM_KEEP`, `RM_TAU_L_LSB`, `RM_L_MAX`
+- golden: `rm_fields`, `_lookback_slow` (한 sample씩, 기준), `_running_lookback_fast`; EXTRA_SETTINGS에 lookback 5개 (E3 RUNNING 4 → 9; test_proto 개수 갱신은 계획 변경 때문). host test 65 PASS (새 test: slow = fast, 요청 형태 무관, L = 15 = KEEP 한 run)
+- RTL: ARM의 Bm / Sd load 조건 (`rm_keep`). accel tb 86 / 86 (새 10개: L = 15 from page 0 = KEEP 한 run, drop 경로, misc)
+- firmware: `hw_detect_page_lookback`, `run_hw` lookback 경로, mode 검사에 L bit 허용. SoC program `rm_check_flash`에 lookback, 새 `power_loop` (R4 전력 측정 phase)
+- X38 규칙 (검증, 결과 전), RTL smoke test 1 trial: 445 event bit-exact, 63 / 63 page 일치
+
 ## X36 / X37 결과 — 2026-11-30 10:40 (HJJ, branch `tmp`, 탐색용)
 
 - **X37 분해 (recall 0.95의 byte, 7 signal 기하평균):** event를 page 단위로 끊는 것은 비용 0 (D2p / D2 = 1.000). baseline 재시작 1.063 (0.94–1.20), scale 재시작 1.073 (0.99–1.17); 비용은 Noise+inj (1.74, baseline 쪽 1.42), Audio (1.28), EEG (1.09, scale 쪽)에 몰린다

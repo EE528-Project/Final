@@ -23,7 +23,7 @@ CFLAGS  := -O2 $(ARCH) -mcmodel=medany -ffreestanding -fno-builtin -fno-strict-a
            -Wall -Wextra -I. -I$(LIB) -I$(ISPFW)
 LDFLAGS := $(ARCH) -nostdlib -nostartfiles -static -Wl,--no-relax -T $(ISPFW)/isp_fw.ld
 
-PROGS   ?= p03_dmasort soc_selftest bench_page page_agree page_agree_flash rm_check_flash
+PROGS   ?= p03_dmasort soc_selftest bench_page page_agree page_agree_flash rm_check_flash power_loop
 COMMON  := start uart ascii
 # extra objects per program
 EXTRA_soc_selftest := isp_sw isp_hw isp_v9
@@ -31,6 +31,7 @@ EXTRA_bench_page   := isp_sw isp_hw_prof isp_v9
 EXTRA_page_agree   := isp_sw isp_hw isp_v9
 EXTRA_page_agree_flash := isp_sw isp_hw isp_v9
 EXTRA_rm_check_flash := isp_sw isp_hw isp_v9
+EXTRA_power_loop   := isp_sw isp_hw isp_v9
 
 all: $(PROGS:%=build/%.hex)
 

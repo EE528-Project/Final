@@ -6,7 +6,8 @@ Two implementations that must agree:
 
 Modes: FIXED, ADAPTIVE, ROBUST (V9, 02-algorithm 3.5: per-page location candidates,
 the one with the smallest sum |y - L| sets tau, events on d = y - L), RUNNING (v3, 02-algorithm 3.6:
-page-restarted running mean in Q.16, per-sample tau; the request's tau field carries sb | ss << 8).
+page-restarted running mean in Q.16, per-sample tau; the request's tau field carries sb | ss << 8 | L << 12,
+L > 0: lookback, 02-algorithm 3.6.1).
 
     cd host && python -m isp.golden --all
     cd host && python -m isp.golden --set STAT --mode ADAPTIVE --k 4 --npages 8
@@ -28,11 +29,17 @@ K_MODES = (defs.MODE_ADAPTIVE, defs.MODE_ROBUST, defs.MODE_RUNNING)   # modes th
 RM_F = defs.RM_FRAC_BITS
 
 
+def rm_fields(tau):
+    """RUNNING: the request's tau field -> (sb, ss, L) (I1 3; L = lookback pages, 02-algorithm 3.6.1)."""
+    S, LL = defs.RM_TAU_SS_LSB, defs.RM_TAU_L_LSB
+    sb, ss, L = tau & ((1 << S) - 1), (tau >> S) & ((1 << (LL - S)) - 1), tau >> LL
+    assert sb <= defs.RM_SHIFT_MAX and ss <= defs.RM_SHIFT_MAX and 0 <= L <= defs.RM_L_MAX, "bad RUNNING tau field"
+    return sb, ss, L
+
+
 def rm_shifts(tau):
     """RUNNING: the request's tau field -> (sb, ss) (I1 3)."""
-    S = defs.RM_TAU_SS_LSB
-    sb, ss = tau & ((1 << S) - 1), tau >> S
-    assert sb <= defs.RM_SHIFT_MAX and ss <= defs.RM_SHIFT_MAX, "bad RUNNING shifts"
+    sb, ss, _ = rm_fields(tau)
     return sb, ss
 
 
@@ -134,7 +141,8 @@ def _check_args(x, h, mode, K, tau, start_page, npages):
         assert K is not None and 1 <= K <= 0xFFFF
         if mode == defs.MODE_RUNNING:
             assert defs.PAGE_SCOPED_EVENTS, "RUNNING is defined for page-scoped events only"
-            rm_shifts(tau)
+            assert tau is not None and tau >= 0
+            rm_fields(tau)
     else:
         assert tau is not None and 0 <= tau < (1 << 31)
     assert 0 <= start_page and 1 <= npages and start_page + npages <= defs.FLASH_PAGES
@@ -143,10 +151,70 @@ def _check_args(x, h, mode, K, tau, start_page, npages):
 
 # ---------------------------------------------------------------- (a) slow
 
+def _filt(h, hist, xn):
+    """02-algorithm 2: one filter output; hist[0] = x[n-1] ... hist[14] = x[n-15], updated in place."""
+    acc = h[0] * xn
+    for i in range(1, defs.NTAPS):
+        acc += h[i] * hist[i - 1]
+    assert -(1 << 30) < acc < (1 << 30), "acc out of range"
+    hist.insert(0, xn)
+    hist.pop()
+    return acc >> 15
+
+
+def _lookback_slow(x, h, K, tau, start_page, npages, history):
+    """02-algorithm 3.6.1, one sample at a time: page a = start_page + j from a run that starts at s = max(0, a - L)
+    with page s's statistics and keeps Bm, Sd up to page a; events and drops of pages s .. a - 1 are discarded."""
+    P = defs.PAGE_SAMPLES
+    sb, ss, L = rm_fields(tau)
+    h = [int(v) for v in h]
+    res = Result()
+    for j in range(npages):
+        a = start_page + j
+        s = max(0, a - L)
+        hist = [0] * (defs.NTAPS - 1)
+        if history and s > 0:
+            hist = [int(x[s * P - 1 - k]) for k in range(defs.NTAPS - 1)]
+        is_open, pos, peak, ev = False, 0, 0, []
+        for k in range(s, a + 1):
+            xs = [int(v) for v in x[k * P:(k + 1) * P]]
+            if k == s:                                  # page statistics from the filter state at page s
+                h1 = list(hist)
+                Sy, S1, Bm, Sd = rm_page_start([_filt(h, h1, v) for v in xs])
+            if k == a:
+                t = (K * (Sd >> 8)) >> 16               # threshold at the start of page a, for the record only
+            for i, v in enumerate(xs):
+                y = _filt(h, hist, v)
+                Bm = Bm + (((y << RM_F) - Bm) >> sb)
+                d = y - (Bm >> RM_F)
+                Sd = Sd + (((abs(d) << RM_F) - Sd) >> ss)
+                if k < a:                               # warm-up page: no events
+                    continue
+                tn = (K * (Sd >> 8)) >> 16
+                n = j * P + i
+                if d > tn:
+                    if not is_open:
+                        is_open, pos, peak = True, n, d
+                    elif d > peak:
+                        pos, peak = n, d
+                elif is_open:
+                    ev.append((pos, peak))
+                    is_open = False
+        drop = max(0, len(ev) - defs.FIFO_DEPTH)
+        ev = ev[:defs.FIFO_DEPTH]
+        if is_open:                                     # page-scoped: flushed at the page end, never dropped
+            ev.append((pos, peak))
+        res.events += [(j, p, k) for p, k in ev]
+        res.pages.append(dict(page=j, sum=S1, tau=t, n_events=len(ev), drop=drop, rm_sy=Sy, rm_s1=S1))
+    return res
+
+
 def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=False):
     """02-algorithm 5, one sample at a time. history=True (v3, request flag DETECT_FLAG_HISTORY): the filter starts
     from the NTAPS - 1 samples before start_page instead of zeros (exact one-page answers)."""
     _check_args(x, h, mode, K, tau, start_page, npages)
+    if mode == defs.MODE_RUNNING and rm_fields(tau)[2]:
+        return _lookback_slow(x, h, K, tau, start_page, npages, history)
     P = defs.PAGE_SAMPLES
     base = start_page * P
     xs = [int(v) for v in x[base:base + npages * P]]
@@ -261,6 +329,47 @@ def _running_fast(y, K, tau, npages):
     return d.reshape(-1), th.reshape(-1), [int(v) for v in S1], taus, extras
 
 
+def _running_lookback_fast(x, h, K, tau, start_page, npages, history):
+    """RUNNING with lookback L > 0 (3.6.1), vectorised across the requested pages: row j holds pages s_j .. a_j
+    (right-aligned, own filter start), warm-up slots advance Bm, Sd only where the row has started."""
+    P = defs.PAGE_SAMPLES
+    sb, ss, L = rm_fields(tau)
+    sh = RM_F - defs.PAGE_SAMPLES_LOG2
+    a = start_page + np.arange(npages)
+    s = np.maximum(a - L, 0)
+    nw = a - s
+    W = int(nw.max())
+    Y = np.zeros((npages, (W + 1) * P), np.int64)
+    for j in range(npages):
+        Y[j, (W - nw[j]) * P:] = filter_y(x, h, int(s[j]), int(nw[j]) + 1, history)
+    first = np.stack([Y[j, (W - nw[j]) * P:(W - nw[j] + 1) * P] for j in range(npages)])
+    Sy = first.sum(axis=1)
+    m = Sy >> defs.PAGE_SAMPLES_LOG2
+    S1 = np.abs(first - m[:, None]).sum(axis=1)
+    Bm, Sd = Sy << sh, S1 << sh
+    for k in range(W):
+        act = k >= (W - nw)
+        if not act.any():
+            continue
+        for i in range(P):
+            yy = Y[:, k * P + i]
+            Bn = Bm + (((yy << RM_F) - Bm) >> sb)
+            Sn = Sd + (((np.abs(yy - (Bn >> RM_F)) << RM_F) - Sd) >> ss)
+            Bm = np.where(act, Bn, Bm)
+            Sd = np.where(act, Sn, Sd)
+    taus = [int(v) for v in (K * (Sd >> 8)) >> 16]
+    yp = Y[:, W * P:]
+    d = np.empty_like(yp)
+    th = np.empty_like(yp)
+    for i in range(P):
+        Bm = Bm + (((yp[:, i] << RM_F) - Bm) >> sb)
+        d[:, i] = yp[:, i] - (Bm >> RM_F)
+        Sd = Sd + (((np.abs(d[:, i]) << RM_F) - Sd) >> ss)
+        th[:, i] = (K * (Sd >> 8)) >> 16
+    extras = [dict(rm_sy=int(u), rm_s1=int(v)) for u, v in zip(Sy, S1)]
+    return d.reshape(-1), th.reshape(-1), [int(v) for v in S1], taus, extras
+
+
 def _robust_fast(y, K, npages):
     """ROBUST per page with numpy: d = y - L_c*[b], tau, page extras, block sums."""
     P = defs.PAGE_SAMPLES
@@ -292,6 +401,8 @@ def detect_fast(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=F
         y, sums, taus, extras, blocks = _robust_fast(y, K, npages)       # y -> d
     elif mode == defs.MODE_ADAPTIVE:
         taus = [tau_from_sum(s, K) for s in sums]
+    elif mode == defs.MODE_RUNNING and rm_fields(tau)[2]:               # 3.6.1 lookback: own filter runs
+        y, thr, sums, taus, extras = _running_lookback_fast(x, h, K, tau, start_page, npages, history)
     elif mode == defs.MODE_RUNNING:
         y, thr, sums, taus, extras = _running_fast(y, K, tau, npages)   # y -> d, per-sample tau
     else:
@@ -394,7 +505,14 @@ EXTRA_SETTINGS = [(defs.MODE_FIXED, None, 0, 0, 1), (defs.MODE_FIXED, None, 0, 0
                   (defs.MODE_ROBUST, 1, None, 0, 1), (defs.MODE_ROBUST, 1, None, 0, 4),
                   # v3 RUNNING (3.6): the knob grid's corners and the middle, K = 1 for the drop path
                   (defs.MODE_RUNNING, 1283, 7 | (11 << 8), 0, 64), (defs.MODE_RUNNING, 642, 5 | (9 << 8), 0, 64),
-                  (defs.MODE_RUNNING, 1604, 9 | (13 << 8), 0, 8), (defs.MODE_RUNNING, 1, 7 | (11 << 8), 0, 4)]
+                  (defs.MODE_RUNNING, 1604, 9 | (13 << 8), 0, 8), (defs.MODE_RUNNING, 1, 7 | (11 << 8), 0, 4),
+                  # v3 RUNNING lookback (3.6.1, Q29): L = 1, 2 from inside the log, K = 1 near the log start (drops),
+                  # and L = 15 from page 0 (one KEEP run: the accelerator testbench's case)
+                  (defs.MODE_RUNNING, 1283, 7 | (11 << 8) | (1 << 12), 8, 8),
+                  (defs.MODE_RUNNING, 642, 5 | (9 << 8) | (2 << 12), 4, 8),
+                  (defs.MODE_RUNNING, 1, 7 | (11 << 8) | (2 << 12), 1, 4),
+                  (defs.MODE_RUNNING, 1283, 7 | (11 << 8) | (15 << 12), 0, 8),
+                  (defs.MODE_RUNNING, 1, 7 | (11 << 8) | (15 << 12), 0, 4)]
 
 
 def write_all(sets=("STAT", "NONSTAT"), vdir=None):

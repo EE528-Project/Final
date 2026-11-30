@@ -176,6 +176,19 @@ static int run_hw(uint32_t start, uint32_t npages, int mode, uint16_t K, int32_t
 {
     uint32_t j, total = 0;
     hw_begin(&hw, mode, K, tau);
+    if (mode == ISP_MODE_RUNNING && (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0) {
+        uint32_t dsum = 0;                                  /* v3 lookback (3.6.1): one run per requested page */
+        for (j = 0; j < npages; j++) {
+            if (hw_detect_page_lookback(start + j, j, &hw, hist, &dsum))
+                return -1;
+            if (hw.nev)
+                send_events(j, hw.ev, hw.nev);
+            total += hw.nev;
+        }
+        *nev = total;
+        *drop = dsum;
+        return 0;
+    }
     if (hist && start > 0) {                                /* v3: filter history from page start - 1 (H read) */
         int16_t h15[ISP_NTAPS - 1];
         hw_read_history(start, h15);
@@ -222,7 +235,8 @@ static void cmd_detect(const uint8_t *p, uint16_t len)
         if ((mode != ISP_MODE_FIXED && mode != ISP_MODE_ADAPTIVE &&
              mode != ISP_MODE_ROBUST && mode != ISP_MODE_RUNNING) ||   /* ROBUST: V9 (02-alg 3.5) */
             (mode == ISP_MODE_RUNNING && (ex != ISP_EXEC_HW_ISP ||      /* v3 RUNNING (3.6): HW only */
-                                          (tau & ~(ISP_RM_SHIFT_MAX | (ISP_RM_SHIFT_MAX << ISP_RM_TAU_SS_LSB))) != 0)) ||
+                                          (tau & ~(ISP_RM_SHIFT_MAX | (ISP_RM_SHIFT_MAX << ISP_RM_TAU_SS_LSB) |
+                                                   (ISP_RM_L_MAX << ISP_RM_TAU_L_LSB))) != 0)) ||
             (mode != ISP_MODE_FIXED && K < 1) ||
             (mode == ISP_MODE_FIXED && tau < 0) ||
             !coef_valid) {

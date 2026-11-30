@@ -21,7 +21,7 @@
 | 0x18 | `EV_PEAK` | R | FIFO 맨 앞 event의 peak (EVCNT = 0이면 0) |
 | 0x1C | `DROP` | R | RESET 이후 버린 event 수 |
 | 0x20 | `NSAMP` | R | 확정된 sample 수 = 다음 확정 sample의 n (debug) |
-| 0x24 | `RM_CTL` | R/W | **v3 RUNNING (2026-11-30, Q28).** bit0 `EN`, bits[7:4] sb, bits[11:8] ss (`02` 3.6). EN = 1이면 DETECT가 d[n]과 τ[n]을 RUNNING으로 만든다 (LOC_SEL, TAU 대신). RESET이 0으로. BUSY 중 쓰기 무시 |
+| 0x24 | `RM_CTL` | R/W | **v3 RUNNING (2026-11-30, Q28).** bit0 `EN`, bit1 `KEEP` (lookback, 2026-11-30, Q29), bits[7:4] sb, bits[11:8] ss (`02` 3.6). EN = 1이면 DETECT가 d[n]과 τ[n]을 RUNNING으로 만든다 (LOC_SEL, TAU 대신). KEEP = 1이면 ARM이 Bm, Sd를 RM_B0 / RM_S0에서 다시 싣지 않고 이어 간다 (`02` 3.6.1). RESET이 0으로. BUSY 중 쓰기 무시 |
 | 0x28 | `RM_K` | R/W | v3. RUNNING K (bits[15:0], Q8.8). RESET 0. BUSY 중 쓰기 무시 |
 | 0x2C | `RM_B0` | R/W | v3. ARM 때 기저선 상태 Bm에 넣는 값 (int32, Q.16). RESET 0. BUSY 중 쓰기 무시 |
 | 0x30 | `RM_S0` | R/W | v3. ARM 때 scale 상태 Sd에 넣는 값 (uint32, Q.16). RESET 0. BUSY 중 쓰기 무시 |
@@ -61,7 +61,8 @@ reset 값: 모두 0 (LOC table 포함).
                  every pass (02-algorithm 3.5, b = block of n in the pass):
                               BSUM[b] = sum of y over block b
                               LSUM[c] += |y[n] - L_c[b]|, c = 1..4 (L from the LOC table)
-                 every pass (v3): Bm <- RM_B0, Sd <- RM_S0 at ARM; if RM_CTL.EN, Bm, Sd per 02-algorithm 3.6
+                 every pass (v3): Bm <- RM_B0, Sd <- RM_S0 at ARM unless RM_CTL.KEEP (then Bm, Sd unchanged);
+                              if RM_CTL.EN, Bm, Sd per 02-algorithm 3.6
                  DETECT only: d[n] = y[n] - L_LOC_SEL[b]  (LOC_SEL = 0: d = y),
                               RM_CTL.EN = 1 (v3): d[n], tau[n] per 02-algorithm 3.6,
                               compare d with TAU (EN: tau[n]), event open/update/close (peak = d),
@@ -98,6 +99,12 @@ reset 값: 모두 0 (LOC table 포함).
   [RUNNING]  LOC_IDX = 0 ; LOC_DATA x 16 = m (L_1)
   [RUNNING]  CTRL = REPLAY_STATS ; wait ; S1 = LSUM[1]
   [RUNNING]  RM_B0 = Sy << 5 ; RM_S0 = S1 << 5 ; RM_K = K ; RM_CTL = EN | sb << 4 | ss << 8
+  [RUNNING, L > 0 (02 3.6.1), per requested page a, s = max(0, a - L)]
+             CTRL = RESET ; [history flag, s > 0] HIST = page s - 1 tail
+             page s      : as [RUNNING] above, then DETECT ; events popped and dropped ; FLUSH
+             pages s+1..a: RM_CTL = EN | KEEP | sb << 4 | ss << 8 ; TAU = 0 ; CTRL = ARM_DETECT ; start DMA ; wait
+                           (no STATS pass) ; pages < a: events popped and dropped ; FLUSH
+             page a      : events kept (pos - (a - s) * PAGE_SAMPLES + j * PAGE_SAMPLES), drop = DROP after - before
   [FIXED]    tau = TAU from request
   TAU = tau                                   (every page, all modes)
   CTRL = ARM_DETECT ; start DMA ; wait DMA idle ; wait STATUS.DONE
