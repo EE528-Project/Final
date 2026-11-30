@@ -367,3 +367,10 @@
 - 바꾼 것 (tmp): `02` 3.6.2, I2 `RM_CTL` bits[13:12] LOAD, [15:14] OUT, bit16 MULTI; state load는 DETECT ARM에서만, 갱신은 DETECT pass에서만 (기존 mode는 결과가 같음); defs `RM_SLOTS`, `ACCEL_RM_LOAD_LSB`, `ACCEL_RM_OUT_LSB`, `ACCEL_RM_MULTI`
 - 내 안: main에 넣는다 (MULTI = 0이면 그대로). 지환님 확인 필요: RM_CTL 폭 17 bit, slot 수 3
 - 결정: (LJH 확인 후)
+
+## Q31. 거꾸로 시작 (backward-pass start, RM_CTL REV, tau bit 16)을 넣을까? (2026-11-30, HJJ, P1/P3/P5, branch `tmp`)
+
+- 배경: 리뷰 N-emb / O-emb "에너지 model이 BLE에서 가장 싸다고 한 설계 (읽기 없는 거꾸로 시작, 1.04배)를 만들지 않았다". page buffer를 거꾸로 replay하는 pass 하나로 page-local 비용 대부분을 읽기 없이 지운다 (`02` 3.6.3)
+- 바꾼 것 (tmp): `02` 3.6.3, I1 tau 칸 bit 16, I2 `RM_CTL` bit17 REV (거꾸로 읽기, word 안 sample 순서 교환, filter history 0, event 없음, pass 끝 commit 없음); defs `RM_TAU_REV`, `ACCEL_RM_REV`
+- 내 안: main에 넣는다 (REV = 0이면 그대로). 지환님 확인 필요: RM_CTL 폭 18 bit, 거꾸로 pass에서 filter history를 0으로 두는 정의 (page 끝 15 sample 근처만 앞으로 filter한 것과 다름)
+- 결정: (LJH 확인 후)

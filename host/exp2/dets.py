@@ -410,6 +410,46 @@ def r2h_lookback_hw(L):
     return g
 
 
+def r2h_revstart_hw(y, x, h, Tb, Ts, **_):
+    """RBh (X50): Q.16 integer model of the datapath's backward-pass start (02 3.6.3). Page statistics start Bm, Sd;
+    a backward pass runs over the page's raw samples reversed and filtered from a zero history; detection runs
+    forward from there. y = forward filter output of the whole trial (filter from zeros at the trial start)."""
+    F, L2 = 16, 11
+    sb, ss = int(Tb).bit_length() - 1, int(Ts).bit_length() - 1
+    n = (len(y) // P) * P
+    yp = np.asarray(y[:n]).astype(np.int64).reshape(-1, P)
+    npg = len(yp)
+    Sy = yp.sum(axis=1)
+    S1 = np.abs(yp - (Sy >> L2)[:, None]).sum(axis=1)
+    Bm, Sd = Sy << (F - L2), S1 << (F - L2)
+    xr = np.asarray(x[:n], np.int64).reshape(-1, P)[:, ::-1]
+    hh = np.asarray(h, np.int64)
+    yr = np.stack([np.convolve(xr[j], hh)[:P] >> 15 for j in range(npg)])
+    for i in range(P):                                  # backward pass: state only
+        Bm = Bm + (((yr[:, i] << F) - Bm) >> sb)
+        Sd = Sd + (((np.abs(yr[:, i] - (Bm >> F)) << F) - Sd) >> ss)
+    d = np.empty_like(yp)
+    si = np.empty_like(yp)
+    for i in range(P):
+        Bm = Bm + (((yp[:, i] << F) - Bm) >> sb)
+        d[:, i] = yp[:, i] - (Bm >> F)
+        Sd = Sd + (((np.abs(d[:, i]) << F) - Sd) >> ss)
+        si[:, i] = Sd >> 8
+    d, si = d.reshape(-1).astype(float), si.reshape(-1).astype(float) / 256.0
+    return d / (C * si + EPS), d, "k"
+
+
+def grid_x50():
+    """X50: the datapath's backward-pass start (RBh) against the float model (RB), with D2, R2w and G2."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("G2", lookback(d2_running_pagestart, 2), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("RB", per_page(d2_running_revstart), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("RBh", r2h_revstart_hw, dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x37():
     S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
     g = [("P", pact, {})]

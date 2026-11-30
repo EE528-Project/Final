@@ -160,6 +160,22 @@ tau 칸의 bits[15:12] = L (0 … RM_L_MAX = 15). L = 0이면 위와 같다 (pag
 - 읽기: page마다 flash 1회 (통계 pass와 DETECT는 page buffer replay), 요청 전체로 npages + (start_page − s) page + history 1회. 처리: page마다 pass 3회 (L = 0과 같음)
 - history flag가 없으면 3.6.1의 정의 (run마다 filter를 0에서 시작)와 다르므로 firmware는 이 구현을 쓰지 않는다 (KEEP 경로). 한 page 요청도 KEEP 경로가 pass가 적어 그쪽을 쓴다 (답은 같음)
 
+#### 3.6.3 거꾸로 시작 (backward-pass start, v3, 2026-11-30, 리뷰 N-emb / O-emb, Q31)
+
+tau 칸의 bit 16 (`RM_TAU_REV`) = 1이면 (L = 0이어야 한다) 요청의 page j (log page a)의 답을 다음으로 얻는다. page마다 다시 시작하지만 시작값을 page 전체를 거꾸로 한 번 돌린 recursion의 끝값으로 잡는다.
+
+```
+  Sy, S1, Bm, Sd : 3.6과 같이 page a의 통계로 시작 (filter는 history flag 규칙 그대로)
+  x_r[i] = x[a * P + P - 1 - i],  i = 0 .. P - 1            page a의 raw sample을 거꾸로
+  y_r    = 3.2의 filter를 x_r에 적용, 앞 15 sample은 0 (history 없음)
+  for i = 0 .. P - 1, in order : Bm, Sd를 3.6의 식으로 y_r[i]에 대해 갱신 (event 없음)
+  for n in P(a), in order      : 3.6의 sample 갱신과 event rule을 y[n]에 대해, Bm, Sd를 위의 끝값에서 이어 간다
+```
+
+- 기호: P = PAGE_SAMPLES, x_r = page a의 raw sample을 거꾸로 놓은 열, y_r = x_r의 filter 출력 (history 0)
+- page a의 답은 page a (와 history flag가 있으면 앞 15 sample)에만 의존한다 (page-local, flash 읽기 1 page). 평가의 RB (`host/exp2/dets.py` `d2_running_revstart`, X46a)는 앞으로 filter한 y를 거꾸로 돌리지만, HW의 page buffer에는 raw만 있으므로 raw를 거꾸로 filter한다. filter가 대칭이면 y_r[i]는 y[P - 1 - i + 15]와 같다 (page 끝 15 sample 근처 제외). 이 정의의 정확도는 X50에서 따로 잰다
+- HW: 통계 pass 2회 뒤 `RM_CTL.REV` = 1로 REPLAY_DETECT (I2 1, 4), 이어서 `RM_CTL.KEEP` = 1로 REPLAY_DETECT. page마다 pass 4회, flash 읽기 1회
+
 ## 4. Event
 
 ### 4.1 정의

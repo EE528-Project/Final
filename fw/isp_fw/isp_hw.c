@@ -72,6 +72,7 @@ void hw_begin(hw_ctx_t *c, int mode, uint16_t K, int32_t tau)
     c->mode = mode;
     c->keep = 0;
     c->multi_ctl = 0;
+    c->rev = (mode == ISP_MODE_RUNNING) && (((uint32_t)tau & ISP_RM_TAU_REV) != 0u);
     c->K = K;
     c->tau = tau;
     c->sum = 0;
@@ -215,6 +216,20 @@ static int running_passes(uint32_t flash_page, hw_ctx_t *c)
     return 0;
 }
 
+/* 02-algorithm 3.6.3: after the statistics passes, one backward REPLAY_DETECT (RM_CTL.REV: page buffer read from the
+   end, filter history 0, no events, nothing committed) leaves Bm, Sd at the start values; detection keeps them */
+static int rev_pass(uint32_t flash_page, hw_ctx_t *c)
+{
+    const uint32_t f = (((uint32_t)c->tau & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SB_LSB)
+                     | ((((uint32_t)c->tau >> ISP_RM_TAU_SS_LSB) & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SS_LSB);
+    ACC(ISP_ACCEL_RM_CTL) = ISP_ACCEL_RM_EN | ISP_ACCEL_RM_REV | f;
+    ACC(ISP_ACCEL_TAU) = 0;
+    if (pass_again(flash_page, ISP_ACCEL_CTRL_ARM_DETECT))
+        return -1;
+    ACC(ISP_ACCEL_RM_CTL) = ISP_ACCEL_RM_EN | ISP_ACCEL_RM_KEEP | f;
+    return 0;
+}
+
 int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
 {
     uint32_t tau;
@@ -233,6 +248,8 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
         tau = 0;
     } else if (c->mode == ISP_MODE_RUNNING) {
         if (running_passes(flash_page, c))
+            return -1;
+        if (c->rev && rev_pass(flash_page, c))              /* 3.6.3: backward pass, then RM_CTL.KEEP */
             return -1;
         tau = 0;                                            /* not used: RM_CTL.EN gives tau[n] */
     } else if (c->mode == ISP_MODE_ADAPTIVE) {

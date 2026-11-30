@@ -35,6 +35,7 @@ GROUPS = [
         ("RM_TAU_L_LSB",       12,         "dec", "RUNNING: lookback L in tau field bits [15:12] (02-algorithm 3.6.1, v3)"),
         ("RM_L_MAX",           15,         "dec", "RUNNING: largest lookback L (pages)"),
         ("RM_SLOTS",           3,          "dec", "RUNNING: state slots for the staggered lookback (02-algorithm 3.6.2, v3)"),
+        ("RM_TAU_REV",         0x10000,    "hex", "RUNNING: tau field bit16 = backward-pass start (02-algorithm 3.6.3, v3; L = 0)"),
         ("EVENT_BYTES",        8,          "dec", "event record (pos u32, peak i32)"),
         ("FILTER_DELAY",       15,         "dec", "pulse start -> filter peak (NTAPS - 1)"),
         ("MATCH_TOL",          8,          "dec", "position tolerance in evaluation"),
@@ -115,6 +116,7 @@ GROUPS = [
         ("ACCEL_RM_LOAD_LSB",  12,   "dec", "RM_CTL slot loaded at a DETECT ARM when MULTI (2 bits, 3.6.2)"),
         ("ACCEL_RM_OUT_LSB",   14,   "dec", "RM_CTL slot that drives d[n], tau[n] when MULTI (2 bits, 3.6.2)"),
         ("ACCEL_RM_MULTI",     0x10000, "hex", "RM_CTL bit16: staggered lookback, RM_SLOTS state slots (3.6.2)"),
+        ("ACCEL_RM_REV",       0x20000, "hex", "RM_CTL bit17: REPLAY_DETECT runs the page buffer backward (3.6.3)"),
         ("ACCEL_RM_SB_LSB",    4,    "dec", "RM_CTL sb field LSB (4 bits)"),
         ("ACCEL_RM_SS_LSB",    8,    "dec", "RM_CTL ss field LSB (4 bits)"),
         ("ACCEL_COEF0",        0x40, "hex", "R/W: COEF[i] at 0x40 + 4i"),
@@ -170,7 +172,8 @@ assert ACCEL_NSAMP < ACCEL_RM_CTL < ACCEL_RM_K < ACCEL_RM_B0 < ACCEL_RM_S0 < ACC
 assert RM_SHIFT_MAX < (1 << (ACCEL_RM_SS_LSB - ACCEL_RM_SB_LSB)) and RM_FRAC_BITS > PAGE_SAMPLES_LOG2   # noqa: F821
 assert ACCEL_RM_KEEP < (1 << ACCEL_RM_SB_LSB) and RM_TAU_L_LSB >= RM_TAU_SS_LSB + 4 and RM_L_MAX < 16   # noqa: F821
 assert ACCEL_RM_LOAD_LSB >= ACCEL_RM_SS_LSB + 4 and ACCEL_RM_OUT_LSB == ACCEL_RM_LOAD_LSB + 2 and RM_SLOTS <= 4  # noqa: F821
-assert ACCEL_RM_MULTI == 1 << (ACCEL_RM_OUT_LSB + 2)                                                         # noqa: F821
+assert ACCEL_RM_MULTI == 1 << (ACCEL_RM_OUT_LSB + 2) and ACCEL_RM_REV == ACCEL_RM_MULTI << 1                 # noqa: F821
+assert RM_TAU_REV == 1 << (RM_TAU_L_LSB + 4)                                                                 # noqa: F821
 
 ROOT = Path(__file__).resolve().parents[2]
 RTL_DIR = ROOT / "hw/EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src"

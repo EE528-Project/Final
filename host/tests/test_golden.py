@@ -277,5 +277,62 @@ def test_running_lookback_definition(vdir):
             ev.append((j, pos, pk))
     f15 = golden.rm_tau_field(128, 2048) | (15 << defs.RM_TAU_L_LSB)
     assert golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=f15, npages=8).events == ev
+    with pytest.raises(AssertionError):                                 # Q31: bit 16 is now REV, so L >= 16 sets bit 17
+        golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=golden.rm_tau_field(128, 2048) | (32 << 12), npages=1)
+
+
+def test_running_revstart_definition(vdir):
+    """v3 RUNNING backward-pass start (02-algorithm 3.6.3, Q31): slow == fast with and without the history flag; a
+    page's answer is the same alone or inside a longer request; the first pages match an independent computation
+    (reversed raw page, zero filter history, recursion from the page statistics, then forward); REV with L > 0 is
+    rejected."""
+    if not defs.PAGE_SCOPED_EVENTS:
+        pytest.skip("v2.1 rule")
+    P, F = defs.PAGE_SAMPLES, defs.RM_FRAC_BITS
+    x, h, _, _ = gen.load_set("NONSTAT", vdir)
+    sets = [st for st in golden.EXTRA_SETTINGS + golden.HIST_SETTINGS
+            if st[0] == defs.MODE_RUNNING and golden.rm_rev(st[2])]
+    assert len(sets) >= 3
+    for mode, K, tau, s0, n in sets:
+        for hist in (False, True):
+            a = golden.detect_slow(x, h, mode, K, tau, s0, n, history=hist)
+            b = golden.detect_fast(x, h, mode, K, tau, s0, n, history=hist)
+            assert a.events == b.events and a.pages == b.pages, (tau, s0, n, hist)
+    f = golden.rm_tau_field(128, 2048) | defs.RM_TAU_REV
+    full = golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=f, start_page=4, npages=6, history=True)
+    for j in range(6):
+        one = golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=f, start_page=4 + j, npages=1, history=True)
+        assert [(p, k) for _, p, k in one.events] == [(p - j * P, k) for jj, p, k in full.events if jj == j], j
+    # independent computation for pages 0 and 1 of a request from page 0 (no history flag)
+    sb, ss, _ = golden.rm_fields(f)
+    res = golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=f, start_page=0, npages=2)
+    y = golden.filter_y(x, h, 0, 2)
+    hh = np.asarray(h, np.int64)
+    for j in range(2):
+        yp = y[j * P:(j + 1) * P].astype(np.int64)
+        Sy = int(yp.sum())
+        Bm, Sd = Sy << (F - defs.PAGE_SAMPLES_LOG2), int(np.abs(yp - (Sy >> defs.PAGE_SAMPLES_LOG2)).sum()) << (F - defs.PAGE_SAMPLES_LOG2)
+        yr = np.convolve(np.asarray(x[j * P:(j + 1) * P], np.int64)[::-1], hh)[:P] >> 15
+        for v in yr:
+            v = int(v)
+            Bm = Bm + (((v << F) - Bm) >> sb)
+            Sd = Sd + (((abs(v - (Bm >> F)) << F) - Sd) >> ss)
+        ev, is_open = [], False
+        for i, v in enumerate(yp):
+            v = int(v)
+            Bm = Bm + (((v << F) - Bm) >> sb)
+            d = v - (Bm >> F)
+            Sd = Sd + (((abs(d) << F) - Sd) >> ss)
+            t = (1283 * (Sd >> 8)) >> 16
+            if d > t:
+                if not is_open:
+                    is_open, pos, peak = True, j * P + i, d
+                elif d > peak:
+                    pos, peak = j * P + i, d
+            elif is_open:
+                ev.append((pos, peak))
+                is_open = False
+        ev = ev[:defs.FIFO_DEPTH] + ([(pos, peak)] if is_open else [])
+        assert ev == [(p, k) for jj, p, k in res.events if jj == j], j
     with pytest.raises(AssertionError):
-        golden.detect_fast(x, h, defs.MODE_RUNNING, K=1283, tau=golden.rm_tau_field(128, 2048) | (16 << 12), npages=1)
+        golden.rm_fields(f | (1 << defs.RM_TAU_L_LSB))

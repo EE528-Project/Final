@@ -21,7 +21,7 @@
 | 0x18 | `EV_PEAK` | R | FIFO 맨 앞 event의 peak (EVCNT = 0이면 0) |
 | 0x1C | `DROP` | R | RESET 이후 버린 event 수 |
 | 0x20 | `NSAMP` | R | 확정된 sample 수 = 다음 확정 sample의 n (debug) |
-| 0x24 | `RM_CTL` | R/W | **v3 RUNNING (2026-11-30, Q28).** bit0 `EN`, bit1 `KEEP` (lookback, 2026-11-30, Q29), bits[7:4] sb, bits[11:8] ss (`02` 3.6), bits[13:12] `LOAD`, bits[15:14] `OUT`, bit16 `MULTI` (staggered lookback, `02` 3.6.2, Q30). EN = 1이면 DETECT가 d[n]과 τ[n]을 RUNNING으로 만든다 (LOC_SEL, TAU 대신). state는 DETECT ARM에서만 싣고 DETECT pass에서만 갱신한다. MULTI = 0: slot 0만 쓴다 (KEEP = 1이면 다시 싣지 않음, `02` 3.6.1). MULTI = 1: DETECT ARM에서 slot LOAD만 RM_B0 / RM_S0을 싣고 (KEEP 무시), 모든 slot이 갱신되며 slot OUT이 d[n], τ[n]을 낸다. RESET이 0으로. BUSY 중 쓰기 무시 |
+| 0x24 | `RM_CTL` | R/W | **v3 RUNNING (2026-11-30, Q28).** bit0 `EN`, bit1 `KEEP` (lookback, 2026-11-30, Q29), bits[7:4] sb, bits[11:8] ss (`02` 3.6), bits[13:12] `LOAD`, bits[15:14] `OUT`, bit16 `MULTI` (staggered lookback, `02` 3.6.2, Q30), bit17 `REV` (backward-pass start, `02` 3.6.3, Q31). EN = 1이면 DETECT가 d[n]과 τ[n]을 RUNNING으로 만든다 (LOC_SEL, TAU 대신). state는 DETECT ARM에서만 싣고 DETECT pass에서만 갱신한다. MULTI = 0: slot 0만 쓴다 (KEEP = 1이면 다시 싣지 않음, `02` 3.6.1). MULTI = 1: DETECT ARM에서 slot LOAD만 RM_B0 / RM_S0을 싣고 (KEEP 무시), 모든 slot이 갱신되며 slot OUT이 d[n], τ[n]을 낸다. REV = 1이면 REPLAY_DETECT가 page buffer를 끝 word부터 거꾸로 읽고 word 안 두 sample의 순서를 바꾸며, filter working history를 0으로 시작하고, event를 FIFO에 넣지 않으며 (DROP도 세지 않음), pass 끝에 history · 열린 event · sample 수를 commit하지 않는다 (Bm, Sd만 위의 규칙대로 바뀜). ARM_DETECT (stream)에는 영향 없음. RESET이 0으로. BUSY 중 쓰기 무시 |
 | 0x28 | `RM_K` | R/W | v3. RUNNING K (bits[15:0], Q8.8). RESET 0. BUSY 중 쓰기 무시 |
 | 0x2C | `RM_B0` | R/W | v3. ARM 때 기저선 상태 Bm에 넣는 값 (int32, Q.16). RESET 0. BUSY 중 쓰기 무시 |
 | 0x30 | `RM_S0` | R/W | v3. ARM 때 scale 상태 Sd에 넣는 값 (uint32, Q.16). RESET 0. BUSY 중 쓰기 무시 |
@@ -110,6 +110,10 @@ reset 값: 모두 0 (LOC table 포함).
              CTRL = RESET ; [s > 0] HIST = page s - 1 tail ; for k = s .. last:
              passes 1, 2 as [RUNNING] ; RM_CTL = EN | MULTI | ((k - s) mod 3) << 12 | (slot of page max(s, k - L)) << 14 | sb << 4 | ss << 8
              TAU = 0 ; CTRL = REPLAY_DETECT ; wait ; pop, FLUSH, pop (k < start: dropped; else pos rebased, drop counted)
+  [RUNNING, backward-pass start (02 3.6.3), per requested page a]
+             passes 1, 2 as [RUNNING] (history flag rule unchanged)
+             RM_CTL = EN | REV | sb << 4 | ss << 8 ; TAU = 0 ; CTRL = REPLAY_DETECT ; wait     (no events, nothing committed)
+             RM_CTL = EN | KEEP | sb << 4 | ss << 8 ; CTRL = REPLAY_DETECT ; wait ; pop, FLUSH, pop
   [FIXED]    tau = TAU from request
   TAU = tau                                   (every page, all modes)
   CTRL = ARM_DETECT ; start DMA ; wait DMA idle ; wait STATUS.DONE

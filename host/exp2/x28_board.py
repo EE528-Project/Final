@@ -31,9 +31,10 @@ def main():
     ap.add_argument("--pages", type=int, default=defs.FLASH_PAGES)
     ap.add_argument("--L", type=int, default=0, help="X38b: lookback pages (02-algorithm 3.6.1)")
     ap.add_argument("--stem", help="output name (X45: three-slot runs)")
+    ap.add_argument("--rev", action="store_true", help="X51: backward-pass start (02-algorithm 3.6.3, needs L = 0)")
     a = ap.parse_args()
     lb = a.L > 0
-    stem = a.stem or ("X28_board_running" if not lb else f"X38_board_lookback_L{a.L}")
+    stem = a.stem or ("X51_board_backward" if a.rev else "X28_board_running" if not lb else f"X38_board_lookback_L{a.L}")
     dev = open_device(a.port, defs.UART_BAUD_DEFAULT, timeout=5.0)
     assert dev.ping() == defs.PROTO_VERSION
     seen, trs = set(), []
@@ -49,7 +50,7 @@ def main():
     t0 = time.time()
     for i, t in enumerate(trs):
         Tb, Ts, k = TBS[i % 3], TSS[(i // 3) % 3], KS[(i // 9) % 3]
-        K, f = golden.k_to_K(k), golden.rm_tau_field(Tb, Ts) | (a.L << defs.RM_TAU_L_LSB)
+        K, f = golden.k_to_K(k), golden.rm_tau_field(Tb, Ts) | (a.L << defs.RM_TAU_L_LSB) | (defs.RM_TAU_REV if a.rev else 0)
         x = np.asarray(t["x"], np.int64)
         npg = min(a.pages, defs.FLASH_PAGES, len(x) // P)
         data = np.zeros(defs.FLASH_PAGES * P, np.int16)

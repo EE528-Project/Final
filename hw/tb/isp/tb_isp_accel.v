@@ -10,6 +10,8 @@
 //   +P=1283         K (ADAPTIVE, ROBUST, RUNNING) or tau (FIXED)
 //   +RMF=2823       RUNNING (MODE=3, v3): tau field sb | ss << 8 (02-algorithm 3.6); with L << 12 (3.6.1, L >= NPAGES-1):
 //                   one KEEP run from page 0 (page 0 as RUNNING, pages 1.. with RM_CTL.KEEP and no STATS pass)
+//                   with RM_TAU_REV (3.6.3): every page adds a backward REPLAY_DETECT (RM_CTL.REV) before the
+//                   forward one (RM_CTL.KEEP); the backward pass must leave EVCNT, NSAMP, OPEN and DROP unchanged
 //   +NPAGES=64      pages from start_page 0
 //   +GAP=0          1: random idle clocks between I5 words
 //   +SEED=1         random seed
@@ -562,6 +564,35 @@ module tb_isp_accel;
         end
     endtask
 
+    task rev_pass;                              // 02 3.6.3: backward pass, then KEEP for the forward DETECT
+        input integer j;
+        reg [31:0] v, w, ns0, st0, d0;
+        begin
+            w = `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_REV | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
+                | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB);
+            bus_wr_rd(`ISP_ACCEL_RM_CTL, w, `ISP_ACCEL_RM_CTL, v);
+            check(v, w, "RM_CTL REV sw->lw");
+            bus_read(`ISP_ACCEL_NSAMP, ns0);
+            bus_read(`ISP_ACCEL_STATUS, st0);
+            bus_read(`ISP_ACCEL_DROP, d0);
+            bus_write(`ISP_ACCEL_TAU, 0);
+            bus_write(`ISP_ACCEL_CTRL, `ISP_ACCEL_CTRL_REPLAY_DETECT);
+            poll_done;
+            bus_read(`ISP_ACCEL_EVCNT, v);
+            check(v, 0, "REV pass: no events");
+            bus_read(`ISP_ACCEL_NSAMP, v);
+            check(v, ns0, "REV pass: NSAMP not committed");
+            bus_read(`ISP_ACCEL_STATUS, v);
+            check(v & `ISP_ACCEL_ST_OPEN, st0 & `ISP_ACCEL_ST_OPEN, "REV pass: OPEN not committed");
+            bus_read(`ISP_ACCEL_DROP, v);
+            check(v, d0, "REV pass: no drops");
+            w = `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_KEEP | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
+                | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB);
+            bus_wr_rd(`ISP_ACCEL_RM_CTL, w, `ISP_ACCEL_RM_CTL, v);
+            check(v, w, "RM_CTL KEEP after REV sw->lw");
+        end
+    endtask
+
     task run_request;
         integer j, tau, lastj, dcum, deferred, b, c, rml, lb, keepj;
         reg [31:0] v, ns0, st0, st, n;
@@ -617,6 +648,7 @@ module tb_isp_accel;
                         end
                         deferred = -1;
                     end
+                    if (mode == `ISP_MODE_RUNNING && (rmf & `ISP_RM_TAU_REV)) rev_pass(j);   // 3.6.3 (FIFO empty here)
                 end else if (keepj) begin                                        // v3 lookback: KEEP, no STATS
                     bus_wr_rd(`ISP_ACCEL_RM_CTL, `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_KEEP | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
                               | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB), `ISP_ACCEL_RM_CTL, v);
@@ -732,13 +764,13 @@ module tb_isp_accel;
                 bus_read(`ISP_ACCEL_HIST0 + 4 * k, v);
                 check(v, 0, "HIST cleared by RESET");
             end
-            // v3 RUNNING CSRs: reset 0, write / read back (RM_CTL up to MULTI = 17 bits since Q30, RM_K 16 bits), cleared by RESET
+            // v3 RUNNING CSRs: reset 0, write / read back (RM_CTL up to REV = 18 bits since Q31, RM_K 16 bits), cleared by RESET
             for (k = `ISP_ACCEL_RM_CTL; k <= `ISP_ACCEL_RM_S0; k = k + 4) begin
                 bus_read(k, v);
                 check(v, 0, "reset RM_*");
             end
             bus_wr_rd(`ISP_ACCEL_RM_CTL, 32'hFFFF_FFFF, `ISP_ACCEL_RM_CTL, v);
-            check(v, (`ISP_ACCEL_RM_MULTI << 1) - 1, "RM_CTL bits");
+            check(v, (`ISP_ACCEL_RM_REV << 1) - 1, "RM_CTL bits");
             bus_wr_rd(`ISP_ACCEL_RM_K, 32'hFFFF_1234, `ISP_ACCEL_RM_K, v);
             check(v, 32'h0000_1234, "RM_K 16 bits");
             bus_wr_rd(`ISP_ACCEL_RM_B0, 32'h8765_4321, `ISP_ACCEL_RM_B0, v);

@@ -146,7 +146,7 @@ module isp_accel (
     reg        [31:0] lsum [0:NL-1];          // LSUM[c], c = 1..4 (LSUM[0] = sum)
     // RUNNING (v3): control and start values (RESET 0, written only while not BUSY), state
     localparam NS   = `ISP_RM_SLOTS;          // state slots (staggered lookback, 02-algorithm 3.6.2)
-    reg        [16:0] rm_ctl;                 // bit0 EN, bit1 KEEP, [7:4] sb, [11:8] ss, [13:12] LOAD, [15:14] OUT, 16 MULTI
+    reg        [17:0] rm_ctl;                 // bit0 EN, bit1 KEEP, [7:4] sb, [11:8] ss, [13:12] LOAD, [15:14] OUT, 16 MULTI, 17 REV
     reg        [15:0] rm_k;
     reg        [31:0] rm_b0, rm_s0;
     reg signed [31:0] rm_b [0:NS-1];          // Bm per slot (int32, Q.16)
@@ -249,21 +249,22 @@ module isp_accel (
 
     always @(posedge clk) begin
         if (rst || cmd_reset) begin
-            rm_ctl <= 17'd0;
+            rm_ctl <= 18'd0;
             rm_k   <= 16'd0;
             rm_b0  <= 32'd0;
             rm_s0  <= 32'd0;
         end else begin
-            if (wr_rmc) rm_ctl <= HWDATA[16:0];
+            if (wr_rmc) rm_ctl <= HWDATA[17:0];
             if (wr_rmk) rm_k   <= HWDATA[15:0];
             if (wr_rmb) rm_b0  <= HWDATA;
             if (wr_rms) rm_s0  <= HWDATA;
         end
     end
     wire       rm_en = rm_ctl[0];
-    wire [31:0] rm_ctl_w = {15'd0, rm_ctl};
+    wire [31:0] rm_ctl_w = {14'd0, rm_ctl};
     wire       rm_keep = |(rm_ctl_w & `ISP_ACCEL_RM_KEEP);
     wire       rm_multi = |(rm_ctl_w & `ISP_ACCEL_RM_MULTI);
+    wire       rm_rev   = |(rm_ctl_w & `ISP_ACCEL_RM_REV);   // 02 3.6.3: next REPLAY_DETECT runs the buffer backward
     wire [1:0] rm_ld   = rm_ctl_w[`ISP_ACCEL_RM_LOAD_LSB +: 2];
     wire [1:0] rm_os   = rm_ctl_w[`ISP_ACCEL_RM_OUT_LSB +: 2];
     wire [1:0] load_slot = (rm_multi && rm_ld < NS) ? rm_ld : 2'd0;   // single mode: slot 0 only
@@ -278,6 +279,7 @@ module isp_accel (
     // v3: words come from the stream (DMA) or, in a REPLAY pass, from the page buffer.
     // Every stream word taken is also written to the buffer (1 RAMB36 for 1,024 x 32).
     reg               replay;                 // this pass replays the buffer
+    reg               rev;                    // 02 3.6.3: this REPLAY_DETECT reads the buffer backward, emits and commits nothing
     reg     [WCW-1:0] rptr;                   // next buffer word to read
     reg               r_v;                    // r_din valid this clock
     reg        [31:0] r_din;
@@ -287,14 +289,14 @@ module isp_accel (
     wire take     = take_ext || take_int;
     wire rd_en    = busy && replay && (rptr != WC_FULL);
     wire [31:0] din = replay ? r_din : s_din;
-    wire signed [15:0] x0 = din[15:0];        // smaller n
-    wire signed [15:0] x1 = din[31:16];
+    wire signed [15:0] x0 = rev ? din[31:16] : din[15:0];   // smaller n (REV: of the reversed stream)
+    wire signed [15:0] x1 = rev ? din[15:0]  : din[31:16];
 
     always @(posedge clk) begin               // buffer write port (no reset: BRAM)
         if (take_ext) pbuf[wcnt[WCW-2:0]] <= s_din;
     end
     always @(posedge clk) begin               // buffer read port (no reset: BRAM)
-        if (rd_en) r_din <= pbuf[rptr[WCW-2:0]];
+        if (rd_en) r_din <= pbuf[rev ? ~rptr[WCW-2:0] : rptr[WCW-2:0]];   // REV: last word first
     end
     always @(posedge clk) begin
         if (rst || cmd_reset || cmd_arm) begin
@@ -312,8 +314,8 @@ module isp_accel (
     always @(posedge clk) begin
         if (rst || cmd_reset) begin
             for (i = 0; i < NH; i = i + 1) w_hist[i] <= 16'sd0;
-        end else if (cmd_arm) begin
-            for (i = 0; i < NH; i = i + 1) w_hist[i] <= c_hist[i];
+        end else if (cmd_arm) begin                // REV: the backward pass starts the filter from zeros
+            for (i = 0; i < NH; i = i + 1) w_hist[i] <= (cmd_rdetect && rm_rev) ? 16'sd0 : c_hist[i];
         end else if (take) begin
             w_hist[0] <= x1;
             w_hist[1] <= x0;
@@ -674,7 +676,7 @@ module isp_accel (
         end
     end
 
-    wire ev_close = d_v && is_detect && m_close;
+    wire ev_close = d_v && is_detect && m_close && !rev;    // REV: no events, no drops
     // FIFO is empty at ARM_DETECT and POP is ignored while BUSY,
     // so "FIFO full" == "closed_count > FIFO_DEPTH" (I2 3)
     wire ev_push  = ev_close && (f_cnt != FC_FULL);
@@ -691,6 +693,7 @@ module isp_accel (
             done      <= 1'b0;
             is_detect <= 1'b0;
             replay    <= 1'b0;
+            rev       <= 1'b0;
             wcnt      <= {WCW{1'b0}};
             sum       <= 32'd0;
             drop      <= 32'd0;
@@ -708,6 +711,7 @@ module isp_accel (
             done      <= 1'b0;
             is_detect <= cmd_detect || cmd_rdetect;
             replay    <= cmd_rstats || cmd_rdetect;
+            rev       <= cmd_rdetect && rm_rev;
             wcnt      <= {WCW{1'b0}};
             sum       <= 32'd0;
             w_open    <= c_open;
@@ -729,7 +733,7 @@ module isp_accel (
             if (pass_end) begin
                 busy <= 1'b0;
                 done <= 1'b1;
-                if (is_detect) begin                 // commit (I2 3)
+                if (is_detect && !rev) begin         // commit (I2 3); REV commits nothing (Bm, Sd only)
                     c_open  <= m_open;
                     c_pos   <= m_pos;
                     c_peak  <= m_peak;
@@ -827,7 +831,7 @@ module isp_accel (
                 `ISP_ACCEL_EV_PEAK: rmux = head_peak;
                 `ISP_ACCEL_DROP:    rmux = drop;
                 `ISP_ACCEL_NSAMP:   rmux = c_nsamp;
-                `ISP_ACCEL_RM_CTL:  rmux = {15'd0, rm_ctl};
+                `ISP_ACCEL_RM_CTL:  rmux = {14'd0, rm_ctl};
                 `ISP_ACCEL_RM_K:    rmux = {16'd0, rm_k};
                 `ISP_ACCEL_RM_B0:   rmux = rm_b0;
                 `ISP_ACCEL_RM_S0:   rmux = rm_s0;

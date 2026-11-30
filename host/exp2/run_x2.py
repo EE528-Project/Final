@@ -53,18 +53,19 @@ VARIANTS = {"main": (5.0, 16, 0, True), "snr3": (3.0, 16, 0, False), "snr4": (4.
             "x46snr3": (3.0, 16, 0, False), "x46snr8": (8.0, 16, 0, False), # X46b: SNR sensitivity of the lookback family
             "x47w4": (5.0, 16, 0, True), "x47w16": (5.0, 16, 0, True),      # X47: score from page 4 / 16 only
             "x48": (5.0, 16, 0, True),                                      # X48: figure families, from page 16
+            "x50": (5.0, 16, 0, True), "x50w0": (5.0, 16, 0, True),         # X50: datapath backward start (RBh)
             "x40rep1": (5.0, 16, 1, False), "x40rep2": (5.0, 16, 2, False), # X40 (2026-11-30): seed repeats
             "x27rep1": (5.0, 16, 1, False), "x27rep2": (5.0, 16, 2, False)} # X27 (2026-11-30)
 VARIANT = "main"
 PAGED_DETS = ("P", "A1", "R2", "R3", "R4", "R5", "R6", "C1", "R2w", "R2h", "PH", "F1", "F2", "F4",
-              "D2p", "HB", "HS", "G1", "G2", "G4", "GH1", "GH2", "K2", "K3", "K5", "S0", "S1", "RB")   # X17 / X18 / X23: page-local, page-scoped events
+              "D2p", "HB", "HS", "G1", "G2", "G4", "GH1", "GH2", "K2", "K3", "K5", "S0", "S1", "RB", "RBh")   # X17 / X18 / X23: page-local, page-scoped events
 
 
 def run_trial(tr):
     y = golden.filter_y(tr["x"], tr["h"], 0, len(tr["x"]) // P).astype(float)
     n = len(y)
     truth = tr["truth"]
-    a0 = {"x47w4": 4, "x47w16": 16, "x48": 16}.get(VARIANT, 0) * P            # X47 / X48: score from page W only
+    a0 = {"x47w4": 4, "x47w16": 16, "x48": 16, "x50": 16}.get(VARIANT, 0) * P   # X47 / X48 / X50: score from page W only
     if a0:
         truth = np.asarray(truth)[np.asarray(truth) >= a0] - a0
     n_s = n - a0
@@ -83,15 +84,16 @@ def run_trial(tr):
                                          D.grid_x44() if VARIANT == "x44" else
                                          D.grid_x46() if VARIANT.startswith(("x46", "x47")) else
                                          D.grid_x48() if VARIANT == "x48" else
+                                         D.grid_x50() if VARIANT.startswith("x50") else
                                          D.grid_x40() if VARIANT.startswith("x40") else
                                          D.grid_x27() if VARIANT.startswith("x27") else D.grid())
     for det, fn, kw in grid:
-        z, s, kind = fn(y, x=tr["x"], h=tr["h"], **kw) if det in ("S0", "S1") else fn(y, **kw)   # X44: raw sketch
+        z, s, kind = fn(y, x=tr["x"], h=tr["h"], **kw) if det in ("S0", "S1", "RBh") else fn(y, **kw)   # X44 / X50: raw
         knobs = D.KGRID if kind == "k" else D.RGRID
         ext = kw.get("sta", 0)
         for kb in knobs:
             off = kb if kind == "k" else 1 + (kb - 1) / 2
-            ev = core.events_paged if ((VARIANT in ("paged", "pagereset", "x23", "x28", "x31", "x35", "x37", "x39", "x42", "x44") or VARIANT.startswith(("x27", "x40", "x46", "x47", "x48"))) and det in PAGED_DETS) else core.events
+            ev = core.events_paged if ((VARIANT in ("paged", "pagereset", "x23", "x28", "x31", "x35", "x37", "x39", "x42", "x44") or VARIANT.startswith(("x27", "x40", "x46", "x47", "x48", "x50"))) and det in PAGED_DETS) else core.events
             pos = ev(z, s, kb, off, ext, tr["dmerge"])
             pos0 = ev(z, s, kb, off, ext, 0)
             if a0:                                                          # X47: drop the first W pages

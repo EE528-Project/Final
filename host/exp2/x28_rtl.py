@@ -74,6 +74,7 @@ def main():
     ap.add_argument("--L", type=int, default=0, help="X38: lookback pages (02-algorithm 3.6.1)")
     ap.add_argument("--jobs", type=int, default=JOBS)
     ap.add_argument("--stem", help="output name (X45: three-slot runs)")
+    ap.add_argument("--rev", action="store_true", help="X51: backward-pass start (02-algorithm 3.6.3, needs L = 0)")
     a = ap.parse_args()
     ARGS.update(sim=a.sim, hex=a.hex)
     seen, trs = set(), []
@@ -87,11 +88,11 @@ def main():
     for i, t in enumerate(trs):
         Tb, Ts, k = TBS[i % 3], TSS[(i // 3) % 3], KS[(i // 9) % 3]
         jobs.append((t["tid"], t["sig"], t["group"], t["x"], t["h"], golden.k_to_K(k),
-                     golden.rm_tau_field(Tb, Ts) | (a.L << defs.RM_TAU_L_LSB)))
+                     golden.rm_tau_field(Tb, Ts) | (a.L << defs.RM_TAU_L_LSB) | (defs.RM_TAU_REV if a.rev else 0)))
     with Pool(min(a.jobs, JOBS), initializer=ARGS.update, initargs=(dict(sim=a.sim, hex=a.hex),)) as pool:
         rows = pool.map(run, jobs, chunksize=1)
     df = pd.DataFrame(rows)
-    stem = a.stem or ("X28_rtl_running" if a.L == 0 else f"X38_rtl_lookback_L{a.L}")
+    stem = a.stem or ("X51_rtl_backward" if a.rev else "X28_rtl_running" if a.L == 0 else f"X38_rtl_lookback_L{a.L}")
     df.to_csv(ROOT / "results" / f"{stem}.csv", index=False)
     L = ["# X28 (b): accelerator RUNNING mode in full-SoC RTL simulation (evaluation trials, 2026-11-30)" if a.L == 0 else
          f"# X38a: RUNNING lookback L = {a.L} (RM_CTL.KEEP) in full-SoC RTL simulation (evaluation trials, 2026-11-30)", "",

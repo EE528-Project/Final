@@ -53,6 +53,8 @@ one)
             run $S 3 1283 8  $G 0 87 11015 1   # v3 staggered lookback (3.6.2), L = 2, three slots
             run $S 3 642  8  $G 0 88 6405  1   #   L = 1
             run $S 3 1    4  $G 0 89 11015 1   #   K = 1: drop path
+            run $S 3 1283 8  $G 0 90 68359     # v3 backward-pass start (3.6.3, Q31): REV then KEEP per page
+            run $S 3 1    4  $G 0 95 68359     #   K = 1: drop path
         done
         run $S 1 642 4 0 1 21
         run $S 1 642 4 1 1 22
@@ -62,6 +64,7 @@ one)
         run $S 3 1 4 1 1 92 2823
         run $S 3 1 4 0 1 93 64263
         run $S 3 1 4 1 1 94 11015 1
+        run $S 3 1 4 1 1 96 68359
         if [ "${1:-req}" = all ]; then
             for N in 64 8; do
                 for K in 642 802 963 1123 1283 1444 1604; do run $S 1 $K $N 1 0 3$K; done

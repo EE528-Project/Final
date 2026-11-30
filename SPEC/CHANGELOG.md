@@ -2,6 +2,16 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 2026-11-30 — Q31 거꾸로 시작 (backward-pass start) 구현 [P1/P3/P5/P6, branch tmp]
+
+- **SPEC:** `02` 3.6.3 (page의 raw를 거꾸로 놓고 filter history 0으로 filter, page 통계에서 시작한 Bm, Sd를 거꾸로 갱신한 뒤 앞으로 검출), I1 tau 칸 bit 16 (`RM_TAU_REV`, L = 0일 때만), I2 `RM_CTL` bit17 `REV` (REPLAY_DETECT를 page buffer 끝 word부터 읽고 word 안 두 sample 순서를 바꿈, filter working history 0, event · drop 없음, pass 끝 commit 없음), firmware 순서. QUESTIONS Q31
+- **defs:** `RM_TAU_REV` = 0x10000, `ACCEL_RM_REV` = 0x20000 (RM_CTL 18 bit)
+- **golden:** `rm_fields`가 REV bit를 빼고 L을 읽고 REV + L > 0을 거부, `rm_rev`; slow (sample마다)와 fast (`_reverse_pages`, `_running_fast(yrev)`) 경로; test 설정 EXTRA 3개 (page 0부터 K = 1283, page 4부터 K = 642, page 0부터 K = 1), HIST 1개
+- **test 변경 (interface가 바뀌어서):** "L > RM_L_MAX 거부" 확인이 L = 16을 `16 << 12` (= bit 16)로 썼는데, bit 16이 이제 REV라서 bit 17 (`32 << 12`)로 바꿈. E3 계획의 RUNNING 설정 수 9 → 12. tb의 RM_CTL readback 폭 17 → 18 bit. 새 test `test_running_revstart_definition` (slow = fast, page 혼자 = 요청 안, 독립 계산과 같음, REV + L 거부)
+- **RTL:** `rev` pass flag (REPLAY_DETECT && REV), 거꾸로 읽기 주소 (`~rptr`), word 안 sample 교환, ARM 때 w_hist 0, `ev_close` 차단, pass 끝 commit 생략. tb: `rev_pass` (REV 뒤 EVCNT, NSAMP, OPEN, DROP이 그대로인지 확인), 새 경우 10개 → **110/110 PASS**. host test 66/66
+- **firmware:** `hw_ctx_t.rev`, `rev_pass` (REV REPLAY_DETECT 뒤 RM_CTL.KEEP), 요청 검사가 REV를 허용하고 REV + L > 0을 거부. check_image 통과
+- **평가:** `dets.r2h_revstart_hw` (RBh, datapath 정의의 Q.16 model; golden과 잔차가 같음을 확인), X50 실행 중
+
 ## 2026-11-30 — 리뷰 O (v4.5, 62289d8)와 방향 전환: 4쪽 ESL → 긴 형식 SCI Q1 journal [P6, branch tmp]
 
 - **리뷰 O:** HW 2 / 8 / 38 / 52, 방법론 1 / 9 / 50 / 40. 두 리뷰어 모두 soundness는 인정, significance에서 막음 (plateau 확인)

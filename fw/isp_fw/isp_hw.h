@@ -12,6 +12,7 @@ typedef struct {
     int       mode;            /* ISP_MODE_FIXED / ADAPTIVE / ROBUST / RUNNING (v3: tau = sb | ss << 8 | L << 12) */
     int       keep;            /* RUNNING lookback (02-algorithm 3.6.1): 1 = RM_CTL.KEEP, DETECT pass only */
     uint32_t  multi_ctl;       /* staggered lookback (3.6.2): RM_CTL MULTI | LOAD | OUT bits for this page, else 0 */
+    int       rev;             /* RUNNING backward-pass start (3.6.3): a backward REPLAY_DETECT before detection */
     uint16_t  K;
     int32_t   tau;
     /* results of the last page */
