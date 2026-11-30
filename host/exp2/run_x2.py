@@ -49,11 +49,13 @@ VARIANTS = {"main": (5.0, 16, 0, True), "snr3": (3.0, 16, 0, False), "snr4": (4.
             "x39": (5.0, 16, 0, True),                                      # X39 (2026-11-30): periodic restart
             "x42": (5.0, 16, 0, True),                                      # X42 (2026-11-30): fair stateful start
             "x44": (5.0, 16, 0, True),                                      # X44 (2026-11-30): write-time sketch start
+            "x46": (5.0, 16, 0, True),                                      # X46a (2026-11-30): zero-read reverse start
+            "x46snr3": (3.0, 16, 0, False), "x46snr8": (8.0, 16, 0, False), # X46b: SNR sensitivity of the lookback family
             "x40rep1": (5.0, 16, 1, False), "x40rep2": (5.0, 16, 2, False), # X40 (2026-11-30): seed repeats
             "x27rep1": (5.0, 16, 1, False), "x27rep2": (5.0, 16, 2, False)} # X27 (2026-11-30)
 VARIANT = "main"
 PAGED_DETS = ("P", "A1", "R2", "R3", "R4", "R5", "R6", "C1", "R2w", "R2h", "PH", "F1", "F2", "F4",
-              "D2p", "HB", "HS", "G1", "G2", "G4", "GH1", "GH2", "K2", "K3", "K5", "S0", "S1")   # X17 / X18 / X23: page-local, page-scoped events
+              "D2p", "HB", "HS", "G1", "G2", "G4", "GH1", "GH2", "K2", "K3", "K5", "S0", "S1", "RB")   # X17 / X18 / X23: page-local, page-scoped events
 
 
 def run_trial(tr):
@@ -73,6 +75,7 @@ def run_trial(tr):
                                          D.grid_x39() if VARIANT == "x39" else
                                          D.grid_x42() if VARIANT == "x42" else
                                          D.grid_x44() if VARIANT == "x44" else
+                                         D.grid_x46() if VARIANT.startswith("x46") else
                                          D.grid_x40() if VARIANT.startswith("x40") else
                                          D.grid_x27() if VARIANT.startswith("x27") else D.grid())
     for det, fn, kw in grid:
@@ -81,7 +84,7 @@ def run_trial(tr):
         ext = kw.get("sta", 0)
         for kb in knobs:
             off = kb if kind == "k" else 1 + (kb - 1) / 2
-            ev = core.events_paged if ((VARIANT in ("paged", "pagereset", "x23", "x28", "x31", "x35", "x37", "x39", "x42", "x44") or VARIANT.startswith(("x27", "x40"))) and det in PAGED_DETS) else core.events
+            ev = core.events_paged if ((VARIANT in ("paged", "pagereset", "x23", "x28", "x31", "x35", "x37", "x39", "x42", "x44") or VARIANT.startswith(("x27", "x40", "x46"))) and det in PAGED_DETS) else core.events
             pos = ev(z, s, kb, off, ext, tr["dmerge"])
             pos0 = ev(z, s, kb, off, ext, 0)
             rows.append(base + [det, D.sname(det, kw), float(kb), len(truth), len(pos),

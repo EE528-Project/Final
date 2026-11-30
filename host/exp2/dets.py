@@ -550,6 +550,30 @@ def grid_x44():
     return g
 
 
+# ---------------------------------------------------------------- X46 (2026-11-30, rules fixed before results)
+
+def d2_running_revstart(y, Tb, Ts, **_):
+    """RB (X46a, via per_page): zero-read page-local start. The recursion runs backward over the buffered page from its
+    page statistics, giving start values at the page beginning, then runs forward as usual."""
+    m = y.mean()
+    br = ema(y[::-1], Tb, m)[::-1]
+    sr = ema(np.abs(y - br)[::-1], Ts, np.abs(y - m).mean())[::-1]
+    b0, s0 = br[0], sr[0]
+    b = ema(y, Tb, b0)
+    dev = np.abs(y - b)
+    s = ema(dev, Ts, s0) * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def grid_x46():
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [(f"G{Lw}", lookback(d2_running_pagestart, Lw), dict(Tb=a, Ts=b)) for Lw in (1, 2) for a, b in S]
+    g += [("RB", per_page(d2_running_revstart), dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]

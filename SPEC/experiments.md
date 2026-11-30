@@ -579,6 +579,12 @@
 - **X45c (board cycle):** 연속 q page 질의 (q = 1, 8, 64)의 t_dev, L = 0 / 1 / 2, 3 slot 경로와 KEEP 경로 (KEEP: q 번 run). 보고만
 - **판정:** X45a, X45b, E3 모두 100 %. 하나라도 틀리면 v4에 3 slot 결과를 쓰지 않는다
 
+### X46. 읽기 없는 page-local 기준 (역방향 pass로 시작)과 SNR 민감도 (2026-11-30, 리뷰 M-meth W8 / M-emb 5 뒤, 결과 전에 고정; 탐색용)
+
+- **X46a 검출기:** RB = page j 하나만으로, 같은 recursion을 page 끝에서 처음으로 거꾸로 돌려 (시작은 page 통계) page 시작의 baseline과 scale을 얻은 뒤 앞으로 돌린다 (page buffer replay, 추가 flash read 없음). 기준: D2, R2w, G1, G2 (같은 run). 9 구조, X2 주 seed, held-out protocol (variant `x46`)
+- **X46b:** D2, R2w, G1, G2를 injection SNR 3, 8 (variant `x46snr3`, `x46snr8`; injection 5 signal, ECG 제외 — X2의 SNR 민감도와 같게)
+- **보고 (판정 없음):** X41 방식의 같은 held-out recall 0.95 byte와 stateful 대비 비 (t 구간); X2 shared knob (signal 하나 빼기) 결과도 lookback family에 대해 표로
+
 ## 3. 일정 요약
 
 ```
