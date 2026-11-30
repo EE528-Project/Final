@@ -22,7 +22,12 @@ module FPGA_TOP #(
     input wire [1:0] SWITCHES,
     output wire [3:0] LEDS,
     input wire usb_uart_rxd,
-    output wire usb_uart_txd
+    output wire usb_uart_txd,
+    // On-board supply sensors (Arty A7 reference manual 3.1-3.2), XADC auxiliary inputs for the power measurement
+    // (R4, 2026-11-30): VAUX1 = 5 V supply / 5.99, VAUX9 = 5 V current x 0.25 V/A, VAUX10 = VCCINT current x 0.5 V/A
+    input wire vauxp1, input wire vauxn1,
+    input wire vauxp9, input wire vauxn9,
+    input wire vauxp10, input wire vauxn10
 );
     wire FPGA_SERIAL_RX;
     wire FPGA_SERIAL_TX;
@@ -97,6 +102,21 @@ module FPGA_TOP #(
         .TEST_BIOS(SWITCHES[1])
     );
 
+
+    // XADC: continuous sequence (calibration, temperature, VCCINT, VAUX1, VAUX9, VAUX10), 256-sample averaging,
+    // ADCCLK = 100 MHz / 8. Read over JTAG only (host/tools/xadc_log.tcl); the DRP port is unused. Independent of the SoC.
+    XADC #(
+        .INIT_40(16'h3000), .INIT_41(16'h2FFF), .INIT_42(16'h0800),
+        .INIT_48(16'h0301), .INIT_49(16'h0602), .INIT_4A(16'h0300), .INIT_4B(16'h0602),
+        .INIT_4C(16'h0000), .INIT_4D(16'h0000), .INIT_4E(16'h0000), .INIT_4F(16'h0000),
+        .SIM_MONITOR_FILE("design.txt")
+    ) u_xadc (
+        .DCLK(clk), .DEN(1'b0), .DADDR(7'd0), .DWE(1'b0), .DI(16'd0), .DO(), .DRDY(),
+        .RESET(1'b0), .CONVST(1'b0), .CONVSTCLK(1'b0), .VP(1'b0), .VN(1'b0),
+        .VAUXP({5'd0, vauxp10, vauxp9, 7'd0, vauxp1, 1'b0}),
+        .VAUXN({5'd0, vauxn10, vauxn9, 7'd0, vauxn1, 1'b0}),
+        .ALM(), .OT(), .BUSY(), .CHANNEL(), .EOC(), .EOS(), .JTAGBUSY(), .JTAGLOCKED(), .JTAGMODIFIED(), .MUXADDR()
+    );
 
     (* IOB = "true" *) reg fpga_serial_tx_iob;
     (* IOB = "true" *) reg fpga_serial_rx_iob;
