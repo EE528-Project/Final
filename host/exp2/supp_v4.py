@@ -52,6 +52,12 @@ def main():
                              "64 counts), planned +-20-sample match: held-out recall (leave one station out)."),
                             ("X43_seismic_lookback.md", "## auxiliary", "The same with the auxiliary +-64-sample match, segments "
                              "with picks only."),
+                            ("X46_backward_snr.md", "## X46a", "Zero-read start from a backward pass over the buffered page "
+                             "(bytes at matched held-out recall 0.95)."),
+                            ("X46_backward_snr.md", "## X46b: injection SNR 3", "Lookback family at injection SNR 3 (five "
+                             "injected signals; - = recall 0.95 not reached)."),
+                            ("X46_backward_snr.md", "## X46b: injection SNR 8", "Lookback family at injection SNR 8."),
+                            ("X46_backward_snr.md", "## Shared knob", "Shared knob (leave one signal out) for the lookback family."),
                             ("X39_periodic.md", "| detector", "Restarting every K pages against sliding lookback and "
                              "the converged stateful running mean (bytes at recall 0.95; reads = mean over page offsets)."),
                             ("X40_seeds.md", "| detector", "Injection-seed repeats (five injected signals): bytes at recall "
