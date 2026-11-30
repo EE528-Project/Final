@@ -996,6 +996,16 @@
 - **보고:** 예산별 D2p, R2w, G1, G2, RB, Sp
 - **출력:** `results/smoke/SM11_abz_budget.md`
 
+### X69. 확인: datapath 정의 (Q.16 정수 model)로 BirdVox 결과 (2026-12-01 04시, J5-sys "flight call 정확도는 float model뿐" 뒤; 실행 전에 고정; **확인용 (판정 있음)**)
+
+- **검출기:** R2h (datapath의 page-local RUNNING mode, X28), GH1, GH2 (datapath의 lookback L = 1, 2, X37), RBh (datapath 거꾸로 시작, 이미 X55 curve에 있음). 기준 D2p (float stateful, page 단위 event). 모두 X28b event 규칙 (threshold 8 fraction bit)
+- **data:** X55 구간 360개와 X62 구간 1,800개 (page 16부터). 지표: R1b (knob까지 held-out 보간, 예산 10배, D2p 기준)와 등록 지표 (예산 10배 held-out recall, D2 기준)
+- **판정 (미리 적음):**
+  - **H1:** R2h − D2p의 상한 < 0이 두 표본 모두에서 성립하면 "datapath의 page-local도 손실" (float 결과와 같은 결론)
+  - **H2:** 같은 검출기의 float 대비 차 (R2h − R2w, GH2 − G2)가 두 표본 모두 −0.03 … +0.03 안이면 "정수 datapath와 float model은 같은 결론 (여유 0.03)"
+  - **H3 (보고):** GH1, GH2 − D2p
+- **출력:** `results/X69_datapath_birdvox.md`
+
 ## 3. 일정 요약
 
 ```
