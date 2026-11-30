@@ -181,8 +181,10 @@ def main():
     L += ["", "## Break-even radio cost e* against page-local (one-page query)", "",
           "e* = extra (read + core) energy / payload bits saved. Below e* page-local uses less energy; above it the family "
           "does. Per-signal range uses each signal's bytes (no gain: the family never wins on that signal).", "",
-          "| family | extra uJ per page | bits saved per page | e* (nJ/bit) | per-signal e* (nJ/bit): median, range | signals with no byte gain |",
-          "|---|---|---|---|---|---|"]
+          "| family | extra uJ per page | bits saved per page | e* (nJ/bit) | e*, arithmetic-mean bytes | bootstrap 95 % (geo.) | bootstrap 95 % (arith.) | per-signal e* (nJ/bit): median, range | signals with no byte gain |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    rng = np.random.default_rng(20261130)
+    boot = rng.integers(0, len(SIGS), size=(10000, len(SIGS)))
     one = [np.array([j]) for j in range(100, 160)]
     cpl = np.sum([cost("PL", b, "one") for b in one], axis=0) / len(one)
     epl = cpl[0] * E_PAGE + cpl[1] * E_HIST + cpl[2] * E_PROC
@@ -196,8 +198,20 @@ def main():
             db = (acc["PL"][s] - acc[f][s]) / 100 * PAGE_B * 8
             per.append(dE * 1e-6 / db * 1e9 if db > 0 else np.inf)
         fin = [v for v in per if np.isfinite(v)]
-        L.append(f"| {FNAME[f]} | {dE:.1f} | {dbits:.0f} | {es:.0f} | {np.median(fin):.0f}, {min(fin):.0f}-{max(fin):.0f} | "
-                 f"{sum(not np.isfinite(v) for v in per)} |")
+        a_pl, a_f = acc["PL"].to_numpy(), acc[f].to_numpy()
+        da = (a_pl.mean() - a_f.mean()) / 100 * PAGE_B * 8
+        ea = dE * 1e-6 / da * 1e9 if da > 0 else np.inf
+
+        def bci(fn):
+            v = []
+            for idx in boot:
+                db = fn(a_pl[idx]) - fn(a_f[idx])
+                v.append(dE * 1e-6 / (db / 100 * PAGE_B * 8) * 1e9 if db > 0 else np.inf)
+            lo, hi = np.percentile(v, [2.5, 97.5])
+            return f"{lo:.0f}-" + (f"{hi:.0f}" if np.isfinite(hi) else "no gain")
+        gmean = lambda v: float(np.exp(np.log(v).mean()))
+        L.append(f"| {FNAME[f]} | {dE:.1f} | {dbits:.0f} | {es:.0f} | {ea:.0f} | {bci(gmean)} | {bci(np.mean)} | "
+                 f"{np.median(fin):.0f}, {min(fin):.0f}-{max(fin):.0f} | {sum(not np.isfinite(v) for v in per)} |")
     sweep = []
     for e in np.logspace(-10, -4, 61):
         for f in FAMS:

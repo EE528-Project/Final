@@ -36,10 +36,11 @@ def main():
     L = ["# X40: injection-seed repeats of the lookback family (2026-11-30)", "",
          "Five injected signals (the ECG sets do not depend on the injection seed). Bytes = % of raw at held-out recall "
          ">= 0.95 (knob per signal), geometric mean over the five signals; ratio = detector / stateful running mean of the same "
-         "seed, geometric mean with a 95 % t interval over signals (pooled: over the 15 signal x seed pairs).", "",
-         "| detector | seed 0 bytes | seed 1 bytes | seed 2 bytes | seed 0 ratio | seed 1 ratio | seed 2 ratio | pooled ratio |",
-         "|---|---|---|---|---|---|---|---|"]
-    L.append("| stateful running mean | " + " | ".join(f"{gm(seeds[k]['D2']):.2f}" for k in (0, 1, 2)) + " | 1 | 1 | 1 | 1 |")
+         "seed, geometric mean with a 95 % t interval over signals (pooled: over the 15 signal x seed pairs, which share five "
+         "backgrounds; per background: seeds averaged per signal first, t interval over the five backgrounds).", "",
+         "| detector | seed 0 bytes | seed 1 bytes | seed 2 bytes | seed 0 ratio | seed 1 ratio | seed 2 ratio | pooled ratio | per background |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    L.append("| stateful running mean | " + " | ".join(f"{gm(seeds[k]['D2']):.2f}" for k in (0, 1, 2)) + " | 1 | 1 | 1 | 1 | 1 |")
     for d, name in DETS:
         cells = [f"{gm(seeds[k][d]):.2f}" for k in (0, 1, 2)]
         rat = []
@@ -50,7 +51,10 @@ def main():
             rat.append(f"{np.exp(m):.3f} ({np.exp(lo):.2f}-{np.exp(hi):.2f})")
             pool += list(lr)
         m, lo, hi = tint(pool)
-        L.append(f"| {name} | " + " | ".join(cells) + " | " + " | ".join(rat) + f" | {np.exp(m):.3f} ({np.exp(lo):.2f}-{np.exp(hi):.2f}) |")
+        bg = np.mean([np.log(seeds[k][d] / seeds[k]["D2"]) for k in (0, 1, 2)], axis=0)   # seeds averaged per background
+        mb, lb, hb = tint(bg)
+        L.append(f"| {name} | " + " | ".join(cells) + " | " + " | ".join(rat) + f" | {np.exp(m):.3f} ({np.exp(lo):.2f}-{np.exp(hi):.2f}) | "
+                 f"{np.exp(mb):.3f} ({np.exp(lb):.2f}-{np.exp(hb):.2f}) |")
     txt = "\n".join(L) + "\n"
     (res / "X40_seeds.md").write_text(txt)
     print(txt)

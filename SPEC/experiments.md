@@ -564,6 +564,14 @@
 - **선택:** station 하나 빼기, byte 예산 ρ ≤ 2, 3 (X26과 같음)
 - **보고 (판정 없음):** 검출기별 held-out recall (station 평균), 짝 차이 (R3L1 / R3L2 / R3w − D3, G2 / R2w − D2)
 
+### X44. 쓰기 때 저장한 filter 무관 page sketch로 시작 (2026-11-30, 리뷰 L-emb W8 뒤, 결과 전에 고정; 탐색용)
+
+- **sketch (쓰기 때, page k마다):** raw 평균 m_k와 page 안 autocovariance R_k[l] = mean_n (x[n] − m_k)(x[n − l] − m_k), l = 0 … 15 (17개 값, page 안 sample만)
+- **질의 때 시작값 (임의의 16-tap h):** b0 = (Σ h) m / 2^15, s0 = √(2/π) √(Σ_i Σ_k h_i h_k R[|i − k|]) / 2^15 (Gaussian 가정의 평균 절대 편차)
+- **검출기 (running mean, 9 구조, page 단위 event):** S0 = page j 자신의 sketch로 시작 (통계 pass 없이, page j만 read), S1 = page j − 1의 sketch로 시작 (page j의 spare 영역에 저장했다고 보면 추가 read 없음). 기준: R2w (L = 0), G1, G2, D2 (같은 run)
+- **평가:** X2 주 seed 7 signal, held-out protocol (variant `x44`); X41 방식의 같은 held-out recall 0.95 byte도
+- **보고 (판정 없음):** byte와 stateful 대비 비 (t 구간). S1이 R2w와 G1 사이 어디인지
+
 ## 3. 일정 요약
 
 ```

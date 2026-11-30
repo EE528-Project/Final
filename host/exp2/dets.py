@@ -461,6 +461,46 @@ def grid_x40():
     return g
 
 
+# ---------------------------------------------------------------- X42 / X43 (2026-11-30, rules fixed before results)
+
+def grid_x42():
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("D2s", d2_running_pagestart, dict(Tb=a, Ts=b)) for a, b in S]          # stateful, page-statistics start
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("G2", lookback(d2_running_pagestart, 2), dict(Tb=a, Ts=b)) for a, b in S]
+    return g
+
+
+def d3_stalta_pagestart(y, sta, lta, **_):
+    """X43 building block: STA/LTA whose missing LTA history at the start is filled with the first page's mean
+    characteristic value, then run on over the following pages. On one page it equals d3_stalta_pageinit (R3w)."""
+    b = ema(y, 128, y[:BLK].mean())
+    c = (y - b) ** 2
+    cs = np.concatenate(([0.0], np.cumsum(c)))
+    n = len(y)
+    i = np.arange(n)
+    s_lo = np.maximum(i - sta + 1, 0)
+    STA = (cs[i + 1] - cs[s_lo]) / (i + 1 - s_lo)
+    l_hi = s_lo
+    l_lo = np.maximum(l_hi - lta, 0)
+    cnt = l_hi - l_lo
+    mc = c[:P].mean()
+    LTA = np.where(cnt > 0, (cs[l_hi] - cs[l_lo] + (lta - cnt) * mc) / lta, mc)
+    return STA / (LTA + EPS), y - b, "ratio"
+
+
+def grid_x43():
+    S3 = [(a, b) for a in (8, 16, 32) for b in (256, 1024, 4096)]
+    S2 = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] in ("D3", "D2")]
+    g += [("R3w", per_page(d3_stalta_pageinit), dict(sta=a, lta=b)) for a, b in S3]
+    g += [(f"R3L{Lw}", lookback(d3_stalta_pagestart, Lw), dict(sta=a, lta=b)) for Lw in (1, 2) for a, b in S3]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S2]
+    g += [("G2", lookback(d2_running_pagestart, 2), dict(Tb=a, Ts=b)) for a, b in S2]
+    return g
+
+
 def grid_x28():
     g = [("P", pact, {})]
     g += [x for x in grid() if x[0] == "D2"]
