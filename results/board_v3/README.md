@@ -48,3 +48,14 @@ with WNS 1.762 ns, vectorless 45 mW (`hw/vivado/reports_lookback/`). Firmware `f
 | X38b (`X38_board_lookback_L1.md`): the same, L = 1 | whole requests 74 / 74 bit-exact (24,110 events); 4,678 / 4,678 pages |
 | X38c (`X38c_cycles.md`): one-page query cycles, STAT, k = 8 | L = 0 / 1 / 2 / 4: 8,943 / 12,723 / 16,419 / 23,811 (about 3,740 per lookback page); 240 / 240 bit-exact |
 | R4 power program (`hw/sw/power_loop.hex`, check run, no meter) | phases print as designed; accelerator PACT 175,424 pages in 30 s (8,553 cycles per page) |
+
+## X45: staggered lookback with three state slots (2026-11-30, bitstream from commit c6b59a2)
+
+Accelerator 4,862 LUT / 3,649 FF / 38 DSP / 1 RAMB36 (two extra slots: +1,353 LUT, +277 FF, no DSP), 50 MHz with
+WNS 0.763 ns, vectorless 57 mW (`hw/vivado/reports_slots/`). Firmware: multi-page RUNNING requests with the history flag
+and L <= 2 take the three-slot path (02-algorithm 3.6.2); one-page requests and requests without the history flag take
+the keep-bit path (3.6.1).
+
+| test | result |
+|---|---|
+| E3 bit-exact (`E3_bitexact_slots.csv`): all modes and settings (lookback via the keep-bit path) | 274 / 274 runs bit-exact |

@@ -184,9 +184,10 @@ static int run_hw(uint32_t start, uint32_t npages, int mode, uint16_t K, int32_t
 {
     uint32_t j, total = 0;
     hw_begin(&hw, mode, K, tau);
-    if (mode == ISP_MODE_RUNNING && hist && (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0 &&
+    if (mode == ISP_MODE_RUNNING && hist && npages > 1 && (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0 &&
         (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) < ISP_RM_SLOTS) {
-        uint32_t dsum = 0;                                  /* v3 staggered lookback (3.6.2): one run, q + L reads */
+        uint32_t dsum = 0;                                  /* v3 staggered lookback (3.6.2): one run, q + L reads;
+                                                               a one-page query takes the keep-bit path (fewer passes) */
         emit_total = 0;
         if (hw_detect_range_staggered(start, npages, &hw, &dsum, emit_page))
             return -1;

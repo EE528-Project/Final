@@ -158,7 +158,7 @@ tau 칸의 bits[15:12] = L (0 … RM_L_MAX = 15). L = 0이면 위와 같다 (pag
 
 - 각 slot은 page k − L에서 page 통계로 시작해 page k까지 이어 간 run이므로 page k의 답은 3.6.1 (history flag 있음)과 bit 단위로 같다. filter가 15 sample만 기억하므로 page s부터 이어 간 filter 출력은 page k − L에서 history로 시작한 것과 같다
 - 읽기: page마다 flash 1회 (통계 pass와 DETECT는 page buffer replay), 요청 전체로 npages + (start_page − s) page + history 1회. 처리: page마다 pass 3회 (L = 0과 같음)
-- history flag가 없으면 3.6.1의 정의 (run마다 filter를 0에서 시작)와 다르므로 firmware는 이 구현을 쓰지 않는다 (KEEP 경로)
+- history flag가 없으면 3.6.1의 정의 (run마다 filter를 0에서 시작)와 다르므로 firmware는 이 구현을 쓰지 않는다 (KEEP 경로). 한 page 요청도 KEEP 경로가 pass가 적어 그쪽을 쓴다 (답은 같음)
 
 ## 4. Event
 
