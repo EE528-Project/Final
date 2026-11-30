@@ -657,6 +657,16 @@
   - 결과와 판정을 journal 원고에 그대로 적는다
 - **출력:** `results/X55_birdvox_confirm.md`
 
+### X56. 기전 시험: page 크기를 바꾸면 page-local 손실이 줄어드는가 (2026-11-30, X55 뒤, 실행 전에 고정; **확인용 (예측 있음)**)
+
+- **가설 (X55의 설명):** call 길이 (약 50–150 ms)가 page (2,048 sample = 85 ms)와 비슷해서, call이 든 page의 통계가 call로 부풀어 page-local 시작이 틀린다. 그러면 page가 길수록 (call의 비중이 작아져) page-local 손실이 줄고, 짧을수록 커져야 한다
+- **절차:** X55와 같은 구간 360개 (새로 뽑지 않음; 같은 front-end, match, merge, unit별 모음), page 크기 P = 1,024 / 2,048 / 4,096 / 8,192 sample을 software model에서만 바꾼다 (datapath는 2,048 고정). 검출기: D2 (stateful, P와 무관), D2p (page 단위 event), R2w (page-local), RB (거꾸로 시작), G1, G2 (L page = L × P sample). 채점은 sample 32,768 (= 2,048 × 16)부터로 모든 P에서 같게
+- **지표:** byte 예산 10배의 held-out recall (unit 하나씩 빼고 선택), unit별 stateful 대비 차
+- **예측과 판정 (미리 적음):**
+  - **M1:** page-local 차 (R2w − D2)가 P = 1,024 → 8,192로 갈수록 0에 가까워진다: 네 P의 평균 차가 단조 증가하고, P = 8,192와 1,024의 page-local 차의 unit별 차이 (8,192 − 1,024)의 95 % t 구간 하한 > 0이면 "기전 지지", 상한 < 0이면 "기전 반박", 그 밖은 "결론 없음"
+  - **M2:** 거꾸로 시작도 같은 방향 (참고, 판정 없음); lookback G2는 모든 P에서 stateful의 0.05 안 (참고)
+- **출력:** `results/X56_page_size.md`
+
 ## 3. 일정 요약
 
 ```
