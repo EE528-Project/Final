@@ -3,7 +3,7 @@ results; exploratory). Families give the same answer for every query shape: page
 (L = 1, 2, 4; X37) and the stateful running mean read back to exactness (X34: Ts <= 512 -> L = 4, <= 2,048 -> 16,
 all -> 33). Energy: X15 / X30 datasheet model; radio per payload bit from datasheets.
 
-    cd host && python exp2/x36.py      # -> results/X36_energy_lookback.md, X36_sweep.csv
+    cd host && python exp2/x36.py [--bytes x48]   # -> results/X36_energy_lookback[_x48].md, X36_sweep[_x48].csv
 """
 
 import sys as _s, pathlib as _p
@@ -145,15 +145,28 @@ FNAME = {"PL": "page-local (L = 0)", "G1": "lookback L = 1", "G2": "lookback L =
          "K5": "restart every 5 pages"}
 
 
+def matched_x48():
+    """X48: bytes at matched held-out recall 0.95, every detector scored from page 16 (warmed stateful reference)."""
+    b = pd.read_csv(ROOT / "results" / "X48_matched_bytes.csv", index_col="signal").reindex(SIGS)
+    return {c: b[c] for c in b.columns}
+
+
 def main():
-    acc = accuracy()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bytes", default="x37", choices=["x37", "x48"])
+    a = ap.parse_args()
+    acc = accuracy() if a.bytes == "x37" else matched_x48()
+    sfx = "" if a.bytes == "x37" else "_x48"
+    src = ("X37 for page-local and lookback, X34 selection for stateful exact" if a.bytes == "x37" else
+           "X48: matched held-out recall 0.95, every detector scored from page 16")
     global FAMS
     FAMS = [f for f in FAMS if f in acc]
     B = {f: gm(acc[f]) for f in FAMS}
     L = ["# X36: energy-optimal answer family by query shape and radio (2026-11-30; exploratory, estimates)", "",
          f"Energy per requested page, uJ: page read {E_PAGE}, history read {E_HIST}, core {E_PROC} per processed page, radio "
          f"= bytes at recall 0.95 x 4,096 B x 8 x e per requested page + {CONN:.0f} uJ per batch (radio cases). Bytes = "
-         "geometric mean over the seven signals (X37 for page-local and lookback, X34 selection for stateful exact).", "",
+         f"geometric mean over the seven signals ({src}).", "",
          "| family | bytes at recall 0.95 (%) |", "|---|---|"]
     L += [f"| {FNAME[f]} | {B[f]:.2f} |" for f in FAMS]
     rows = []
@@ -222,10 +235,10 @@ def main():
         for f in FAMS:
             c = np.sum([cost(f, b, "one") for b in one], axis=0) / len(one)
             sweep.append(dict(e_J_per_bit=e, family=f, uJ_one_page=energy(c, 1, 1, B[f], e)))
-    pd.DataFrame(sweep).to_csv(ROOT / "results" / "X36_sweep.csv", index=False)
-    pd.DataFrame(rows).to_csv(ROOT / "results" / "X36_energy.csv", index=False)
+    pd.DataFrame(sweep).to_csv(ROOT / "results" / f"X36_sweep{sfx}.csv", index=False)
+    pd.DataFrame(rows).to_csv(ROOT / "results" / f"X36_energy{sfx}.csv", index=False)
     txt = "\n".join(L) + "\n"
-    (ROOT / "results" / "X36_energy_lookback.md").write_text(txt)
+    (ROOT / "results" / f"X36_energy_lookback{sfx}.md").write_text(txt)
     print(txt)
 
 

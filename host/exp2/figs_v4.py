@@ -2,8 +2,9 @@
 
     cd host && python exp2/figs_v4.py
     -> results/fig_v4_overview.pdf  read path with lookback L (Visio style)
-       results/fig_v4_lookback.pdf  bytes at recall 0.95 versus pages read per one-page query (X37, X35, X34)
-       results/fig_v4_energy.pdf    one-page query energy relative to page-local versus radio cost per bit (X36)
+       results/fig_v4_lookback.pdf  bytes at matched recall 0.95 versus pages read per one-page query (X48)
+       results/fig_v4_energy.pdf    one-page query energy relative to page-local versus radio cost per bit (X36 model,
+                                    X48 bytes)
 """
 
 import sys as _s, pathlib as _p
@@ -73,9 +74,19 @@ def overview():
     S.save(fig, RES / "fig_v4_overview.pdf")
 
 
+def matched_bytes():
+    """X48: per-signal bytes at matched held-out recall 0.95, scored from page 16 (stateful reference warmed up)."""
+    b = pd.read_csv(RES / "X48_matched_bytes.csv", index_col="signal").reindex(SIGS)
+    return {c: b[c] for c in b.columns}
+
+
+# one-page query of the backward-pass start (not built): one page read, the history read, and the backward pass over the
+# buffered page charged as one more processed page
+RB_COST = (1, 1, 2)
+
+
 def lookback(acc, out="fig_v4_lookback.pdf", size=(3.5, 2.15), slide=False):
-    lg35 = pd.read_csv(RES / "X2_logo_x35_R95.csv", dtype={"group": str})
-    F = {d: x36.sig_bytes(lg35, d) for d in ("F1", "F2", "F4")}
+    F = acc
     ref = acc["SE33"]
     fig, ax = S.figure(*size)
     sers = [("Lookback $L$, page-statistics start", [("PL", 1), ("G1", 2), ("G2", 3), ("G4", 5)], acc, 0),
@@ -83,10 +94,12 @@ def lookback(acc, out="fig_v4_lookback.pdf", size=(3.5, 2.15), slide=False):
             ("Stateful, read until converged", [("SE4", 5), ("SE16", 17), ("SE33", 34)], acc, 1)]
     if "K2" in acc:                                    # X39: restart every K pages; reads = mean over page offsets
         sers.append(("Restart every $K$ pages", [("K2", 1.5), ("K3", 2), ("K5", 3)], acc, 3))
+    if "RB" in acc:                                    # X46 / X48: zero extra reads (not built)
+        sers.append(("Backward-pass start (not built)", [("RB", 1)], acc, 4))
     for name, pts, src, k in sers:
         xs = np.array([x for _, x in pts], float)
         r = [rel_interval(src[d], ref) for d, _ in pts]
-        off = {0: 0.97, 2: 1.03, 1: 1.0, 3: 1.0}[k]
+        off = {0: 0.97, 2: 1.03, 1: 1.0, 3: 1.0, 4: 1.07}[k]
         ln = S.series(ax, xs * off, [m for m, _, _ in r], k, name)[0]
         ax.errorbar(xs * off, [m for m, _, _ in r], yerr=[[m - lo for m, lo, _ in r], [hi - m for m, _, hi in r]],
                     fmt="none", ecolor=ln.get_color(), elinewidth=1.2 if slide else 0.6, capsize=3 if slide else 1.5,
@@ -98,11 +111,11 @@ def lookback(acc, out="fig_v4_lookback.pdf", size=(3.5, 2.15), slide=False):
     ax.set_xticklabels([f"{t:g}" for t in ticks])
     ax.xaxis.set_minor_locator(NullLocator())
     ax.set_xlim(0.8, 45)
-    ax.set_ylim(0.85, 1.45)
+    ax.set_ylim(0.85, 1.6)
     ax.set_xlabel("Pages read for a one-page query")
-    ax.set_ylabel("Bytes, knob for recall 0.95\n(relative to converged stateful)" if not slide else "Bytes at recall 0.95\n(vs. converged stateful)")
+    ax.set_ylabel("Bytes at matched recall 0.95\n(relative to stateful)" if not slide else "Bytes at recall 0.95\n(vs. stateful)")
     if slide:
-        ax.set_ylim(0.85, 1.6)
+        ax.set_ylim(0.85, 1.75)
     S.place_legend(ax)
     S.save(fig, RES / out)
 
@@ -113,17 +126,19 @@ def energy(acc):
     es = np.logspace(-10, -4, 241)
     cost = {f: np.sum([x36.cost(f, b, "one") for b in one], axis=0) for f in x36.FAMS}
     E = {f: np.array([x36.energy(cost[f], 1, 0, B[f], e) for e in es]) for f in x36.FAMS}   # no connection cost
+    if "RB" in acc:
+        E["RB"] = np.array([x36.energy(RB_COST, 1, 0, x36.gm(acc["RB"]), e) for e in es])
     fig, ax = S.figure(3.5, 2.15)
     YTOP = 6.5
     sers = [("G1", "Lookback $L=1$", 2), ("G2", "Lookback $L=2$", 0), ("SE4", "Stateful, $L=4$", 3),
-            ("SE33", "Stateful, $L=33$", 1)]
+            ("SE33", "Stateful, $L=33$", 1)] + ([("RB", "Backward start (est.)", 4)] if "RB" in acc else [])
     for f, name, k in sers:
         c, ls, m, _ = S.SERIES[k]
         r = E[f] / E["PL"]
         r = np.where(r <= YTOP, r, np.nan)          # nothing drawn (or checked) above the frame
         ax.plot(es * 1e9, r, color=c, ls=ls, lw=1.0, label=name, zorder=4 if k == 0 else 3)
     ax.axhline(1.0, color=S.BLACK, lw=0.8, ls="--", zorder=2)
-    ax.text(0.13, 1.04, "page-local ($L=0$)", fontsize=6, va="bottom")
+    ax.text(0.13, 0.97, "page-local ($L=0$)", fontsize=6, va="top")   # below the line: no curve is under 1 there
     # radio reference lines: a line collection (guides, not data, so the legend may sit beside them); each name sits
     # just above the frame, centred on its line
     radios = ((14.4, "BLE"), (209, "802.15.4"), (15.9e3, "LoRa"))
@@ -146,13 +161,13 @@ def energy(acc):
 
 def main():
     S.setup("paper")
-    acc = x36.accuracy()
+    acc = matched_bytes()
     overview()
     lookback(acc)
     energy(acc)
     S.setup("slide")                                   # deck S07: drawn at its placed size (17 pt)
     lookback(acc, out="fig_lookback.png", size=(7.0, 3.1), slide=True)
-    for f in ("PL", "G1", "G2", "G4", "SE4", "SE16", "SE33"):
+    for f in ("PL", "RB", "G1", "G2", "G4", "SE4", "SE16", "SE33"):
         print(f, f"{x36.gm(acc[f]):.2f}", *(f"{v:.3f}" for v in rel_interval(acc[f], acc["SE33"])))
 
 

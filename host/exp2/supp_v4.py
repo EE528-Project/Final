@@ -52,6 +52,19 @@ def main():
                              "64 counts), planned +-20-sample match: held-out recall (leave one station out)."),
                             ("X43_seismic_lookback.md", "## auxiliary", "The same with the auxiliary +-64-sample match, segments "
                              "with picks only."),
+                            ("X47_warm_reference.md", "## Bytes at matched held-out recall 0.95", "Stateful reference warmed "
+                             "up: every detector scored from page W (W = 0 is the run from page 0); bytes at matched held-out "
+                             "recall 0.95 relative to the stateful running mean."),
+                            ("X47_warm_reference.md", "## Bytes at the knob selected", "The same at the knob selected for "
+                             "recall 0.95 (leave one group out)."),
+                            ("X47_warm_reference.md", "## False alarms per scored page", "False alarms per scored page at the "
+                             "knob selected for recall 0.95 (mean over held-out groups)."),
+                            ("X48_figure_family.md", "| family", "Figure families scored from page 16: bytes at matched "
+                             "held-out recall 0.95 relative to the stateful running mean with all time constants (Figs. 2 and 3)."),
+                            ("X36_energy_lookback_x48.md", "## catalog pick batches", "Energy per requested page (uJ) with the "
+                             "X48 bytes, catalog-driven review of the seismic data."),
+                            ("X36_energy_lookback_x48.md", "## 64-page scan", "Energy per requested page (uJ) with the X48 bytes, "
+                             "64-page scan."),
                             ("X46_backward_snr.md", "## X46a", "Zero-read start from a backward pass over the buffered page "
                              "(bytes at matched held-out recall 0.95)."),
                             ("X46_backward_snr.md", "## X46b: injection SNR 3", "Lookback family at injection SNR 3 (five "

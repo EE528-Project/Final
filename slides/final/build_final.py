@@ -412,7 +412,7 @@ TALK = {
                 look="X-axis: warm-up pages; y-axis: pages that differ. STA/LTA starts at 72 percent, running mean at 15, OS-CFAR stays near 3; PACT is zero. Box: on the FPGA board, one page plus the history read gives the same answer on every page we tested.",
                 point="Any page, no warm-up, the same answer."),
     "S07": dict(time="0:30", link="Exact, but what does it cost in accuracy? Result two:",
-                look="X-axis: pages a one-page query reads; y-axis: bytes against a stateful detector read until it converges, up to 34 pages. Black: our lookback family. Page-local is 14 percent above; one or two pages of lookback are on the line.",
+                look="X-axis: pages a one-page query reads; y-axis: bytes against a stateful detector read until it converges, up to 34 pages, all scored after its warm-up. Black: our lookback family. Page-local is about 20 percent above; one or two pages of lookback are on the line.",
                 point="Two pages of history buy the stateful accuracy, and three state slots let the datapath read every page once."),
     "S08": dict(time="0:40", link="And energy? Result three:",
                 look="X-axis: query length; y-axis: energy per queried page. Rose, firmware with warm-up, high on short queries. Black, accelerator, page-local, lowest everywhere. Blue, firmware page-local, flat but high: on long scans the firmware detection costs more than reading the flash.",
@@ -677,12 +677,12 @@ def per_signal_rows():
 
 def s07(prs):
     s = frame(prs, "Result 2: How Much History a Query Needs",
-              "Page-local costs 14 % more bytes at recall 0.95; two pages of lookback match the converged stateful detector.")
+              "Page-local costs about 20 % more bytes at recall 0.95; two pages of lookback match the stateful detector.")
     f, fw = RES / "fig_lookback.png", 7.0
     hw = ["Three state slots read each page once;", "bit-exact on the FPGA board."]
-    rows = [["Answer", "Reads", "Bytes"], ["Page-local", "1", "13.6 %"], ["1-page lookback", "2", "12.1 %"],
-            ["2-page lookback", "3", "11.8 %"], ["Stateful, converged", "5–34", "11.9 %"]]
-    note = ["Reads: one-page query.", "Bytes: % of raw at recall 0.95."]
+    rows = [["Answer", "Reads", "Bytes"], ["Page-local", "1", "14.9 %"], ["1-page lookback", "2", "12.5 %"],
+            ["2-page lookback", "3", "12.3 %"], ["Stateful, converged", "5–34", "12.4 %"]]
+    note = ["Reads: one-page query.", "Bytes: % of raw at recall 0.95,", "scored after the warm-up."]
     xt, trh = 7.55, 0.5
     left_h = pic_h(f, fw) + 0.1 + text_h(hw, fw)
     right_h = trh * len(rows) + 0.15 + text_h(note, RX - xt)
@@ -750,7 +750,7 @@ def badge(slide, x, y, n, d=0.55):
 def s10(prs):
     s = frame(prs, "Summary")
     items = [["Exact answers from any page:", "0 of 13,318 pages differ, in RTL and on the FPGA board."],
-             ["Accuracy: page-local costs 14 % more bytes at recall 0.95;", "two pages of lookback match a converged detector."],
+             ["Accuracy: page-local costs about 20 % more bytes at recall 0.95;", "two pages of lookback match a converged detector."],
              ["Short or scattered queries: one read instead of 3–33", "saves 56–96 % per page (no radio)."],
              ["Long scans: the accelerator makes detection", "a few percent of the flash read."]]
     xt = LX + 0.85

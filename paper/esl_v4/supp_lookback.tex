@@ -288,6 +288,149 @@ running mean, lookback L = 2 - running mean, stateful & -0.000 (-0.010 to +0.010
 \begin{table}[H]
 \centering
 \scriptsize
+\caption{Stateful reference warmed up: every detector scored from page W (W = 0 is the run from page 0); bytes at matched held-out recall 0.95 relative to the stateful running mean.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}@{}}
+\toprule
+detector & 7 signals, W = 0 & 7 signals, W = 4 & 7 signals, W = 16 & 5 injected, W = 0 & 5 injected, W = 4 & 5 injected, W = 16 \\
+\midrule
+page-local (L = 0) & 1.138 (0.91-1.43) & 1.208 (0.96-1.53) & 1.201 (0.98-1.48) & 1.199 (0.85-1.70) & 1.304 (0.94-1.81) & 1.293 (0.97-1.72) \\
+lookback L = 1 & 1.008 (0.93-1.10) & 1.030 (0.96-1.10) & 1.007 (0.93-1.09) & 1.011 (0.88-1.16) & 1.042 (0.93-1.17) & 1.009 (0.89-1.15) \\
+lookback L = 2 & 1.003 (0.97-1.04) & 1.011 (0.98-1.04) & 0.990 (0.96-1.02) & 1.004 (0.95-1.06) & 1.015 (0.96-1.07) & 0.986 (0.94-1.03) \\
+page-local, backward-pass start & 1.002 (0.94-1.07) & 1.055 (0.99-1.13) & 1.040 (0.96-1.13) & 1.003 (0.91-1.11) & 1.078 (0.98-1.18) & 1.057 (0.93-1.21) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{The same at the knob selected for recall 0.95 (leave one group out).}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}>{\raggedright\arraybackslash}p{0.127\linewidth}@{}}
+\toprule
+detector & 7 signals, W = 0 & 7 signals, W = 4 & 7 signals, W = 16 & 5 injected, W = 0 & 5 injected, W = 4 & 5 injected, W = 16 \\
+\midrule
+page-local (L = 0) & 1.141 (0.94-1.39) & 1.183 (0.96-1.46) & 1.236 (0.99-1.54) & 1.200 (0.89-1.61) & 1.264 (0.94-1.71) & 1.347 (1.02-1.78) \\
+lookback L = 1 & 1.010 (0.96-1.06) & 1.037 (0.98-1.09) & 1.050 (0.98-1.12) & 1.013 (0.93-1.10) & 1.053 (0.98-1.14) & 1.072 (0.98-1.18) \\
+lookback L = 2 & 0.986 (0.96-1.01) & 1.020 (0.98-1.06) & 1.039 (0.98-1.10) & 0.979 (0.94-1.02) & 1.028 (0.97-1.09) & 1.056 (0.96-1.16) \\
+page-local, backward-pass start & 1.027 (0.96-1.10) & 1.066 (0.98-1.16) & 1.080 (0.99-1.18) & 1.040 (0.93-1.16) & 1.091 (0.97-1.23) & 1.114 (0.98-1.26) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{False alarms per scored page at the knob selected for recall 0.95 (mean over held-out groups).}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}>{\raggedright\arraybackslash}p{0.076\linewidth}@{}}
+\toprule
+W & detector & ECG & ECG+noise & Noise & EEG & Seismic & Audio & Vibration & mean & mean / stateful \\
+\midrule
+0 & stateful & 0.013 & 0.113 & 0.133 & 1.734 & 0.059 & 0.308 & 0.379 & 0.391 & 1.00 \\
+0 & page-local (L = 0) & 0.037 & 0.113 & 0.835 & 1.983 & 0.153 & 0.563 & 0.302 & 0.569 & 1.46 \\
+0 & lookback L = 1 & 0.036 & 0.120 & 0.125 & 2.072 & 0.037 & 0.331 & 0.341 & 0.437 & 1.12 \\
+0 & lookback L = 2 & 0.036 & 0.132 & 0.100 & 1.801 & 0.049 & 0.305 & 0.339 & 0.394 & 1.01 \\
+0 & page-local, backward-pass start & 0.039 & 0.109 & 0.131 & 2.084 & 0.140 & 0.344 & 0.296 & 0.449 & 1.15 \\
+4 & stateful & 0.006 & 0.108 & 0.124 & 1.673 & 0.041 & 0.302 & 0.324 & 0.368 & 1.00 \\
+4 & page-local (L = 0) & 0.033 & 0.103 & 0.840 & 1.985 & 0.150 & 0.784 & 0.300 & 0.599 & 1.63 \\
+4 & lookback L = 1 & 0.033 & 0.111 & 0.126 & 2.075 & 0.055 & 0.389 & 0.331 & 0.446 & 1.21 \\
+4 & lookback L = 2 & 0.036 & 0.115 & 0.081 & 1.888 & 0.107 & 0.345 & 0.312 & 0.412 & 1.12 \\
+4 & page-local, backward-pass start & 0.033 & 0.112 & 0.131 & 2.085 & 0.193 & 0.397 & 0.292 & 0.463 & 1.26 \\
+16 & stateful & 0.008 & 0.093 & 0.124 & 1.550 & 0.021 & 0.322 & 0.262 & 0.340 & 1.00 \\
+16 & page-local (L = 0) & 0.031 & 0.106 & 0.814 & 2.268 & 0.229 & 0.915 & 0.248 & 0.659 & 1.94 \\
+16 & lookback L = 1 & 0.034 & 0.114 & 0.131 & 2.073 & 0.042 & 0.399 & 0.299 & 0.442 & 1.30 \\
+16 & lookback L = 2 & 0.034 & 0.110 & 0.091 & 1.887 & 0.132 & 0.366 & 0.252 & 0.410 & 1.21 \\
+16 & page-local, backward-pass start & 0.032 & 0.121 & 0.142 & 2.199 & 0.156 & 0.415 & 0.267 & 0.476 & 1.40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Figure families scored from page 16: bytes at matched held-out recall 0.95 relative to the stateful running mean with all time constants (Figs. 2 and 3).}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}@{}}
+\toprule
+family & ECG & ECG+noise & Noise & EEG & Seismic & Audio & Vibration & geo. mean & family / stateful \\
+\midrule
+stateful, all T\_s (reference) & 44.88 & 41.51 & 5.32 & 16.86 & 5.95 & 6.98 & 6.52 & 12.40 & 1.000 (1.00-1.00) \\
+stateful, T\_s <= 2,048 & 44.88 & 41.51 & 5.43 & 18.64 & 5.30 & 6.44 & 6.52 & 12.27 & 0.990 (0.93-1.06) \\
+stateful, T\_s <= 512 & 44.87 & 41.56 & 5.60 & 19.59 & 6.72 & 6.80 & 6.62 & 12.97 & 1.046 (0.98-1.11) \\
+page-local (L = 0) & 44.89 & 41.52 & 9.83 & 20.51 & 7.87 & 8.60 & 6.42 & 14.90 & 1.201 (0.98-1.48) \\
+page-local, backward-pass start (no extra read) & 44.88 & 41.51 & 5.73 & 21.33 & 5.88 & 6.97 & 6.39 & 12.91 & 1.040 (0.96-1.13) \\
+lookback L = 1, page-statistics start & 44.91 & 41.53 & 5.55 & 19.14 & 5.09 & 6.89 & 6.81 & 12.49 & 1.007 (0.93-1.09) \\
+lookback L = 2, page-statistics start & 44.90 & 41.53 & 5.20 & 17.63 & 5.89 & 6.55 & 6.40 & 12.28 & 0.990 (0.96-1.02) \\
+lookback L = 4, page-statistics start & 44.89 & 41.52 & 5.35 & 18.23 & 5.81 & 6.19 & 6.58 & 12.32 & 0.993 (0.94-1.05) \\
+lookback L = 1, first-block start & 44.88 & 41.57 & 5.62 & 18.82 & 7.31 & 7.44 & 6.99 & 13.33 & 1.075 (1.01-1.15) \\
+lookback L = 2, first-block start & 44.89 & 41.57 & 5.47 & 18.80 & 6.42 & 6.56 & 6.69 & 12.73 & 1.026 (0.97-1.08) \\
+lookback L = 4, first-block start & 44.91 & 41.52 & 5.44 & 18.49 & 5.30 & 6.96 & 6.34 & 12.35 & 0.996 (0.94-1.05) \\
+restart every 2 pages & 44.89 & 41.55 & 8.84 & 19.32 & 6.71 & 8.13 & 6.67 & 14.19 & 1.144 (0.97-1.35) \\
+restart every 3 pages & 44.88 & 41.48 & 6.58 & 20.53 & 6.22 & 6.68 & 6.67 & 13.20 & 1.064 (0.97-1.17) \\
+restart every 5 pages & 44.88 & 41.51 & 6.22 & 22.63 & 6.67 & 6.83 & 6.42 & 13.38 & 1.078 (0.97-1.20) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Energy per requested page (uJ) with the X48 bytes, catalog-driven review of the seismic data.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}@{}}
+\toprule
+family & buffer & reads / req. page & processed / req. page & local & BLE (14.4 nJ/bit) & IEEE 802.15.4, CC2420 (209 nJ/bit) & LoRa SX1276 SF7 (15.9 uJ/bit) \\
+\midrule
+page-local (L = 0) & 4 KB (datapath) & 1.00 (+0.29 H) & 1.00 & 13.4 & 88.1 & 1037.4 & 77692.4 \\
+lookback L = 1 & 4 KB (datapath) & 2.00 (+1.00 H) & 2.00 & 28.3 & 91.7 & 887.0 & 65117.8 \\
+lookback L = 1 & 2 pages & 1.29 (+0.13 H) & 2.00 & 17.0 & 80.4 & 875.7 & 65106.6 \\
+lookback L = 1 & 4 KB, three state slots (datapath) & 1.29 (+0.13 H) & 1.29 & 16.3 & 79.7 & 875.1 & 65105.9 \\
+lookback L = 2 & 4 KB (datapath) & 3.00 (+1.00 H) & 3.00 & 40.5 & 103.0 & 885.4 & 64070.4 \\
+lookback L = 2 & 3 pages & 1.42 (+0.09 H) & 3.00 & 19.3 & 81.7 & 864.1 & 64049.1 \\
+lookback L = 2 & 4 KB, three state slots (datapath) & 1.42 (+0.09 H) & 1.42 & 17.8 & 80.2 & 862.6 & 64047.7 \\
+lookback L = 4 & 4 KB (datapath) & 4.99 (+1.00 H) & 4.99 & 65.1 & 127.7 & 912.4 & 64281.2 \\
+lookback L = 4 & 5 pages & 1.59 (+0.07 H) & 4.99 & 23.0 & 85.6 & 870.3 & 64239.1 \\
+stateful exact, Ts <= 512 (L = 4) & 4 KB (datapath) & 1.59 (+0.07 H) & 1.59 & 19.8 & 85.5 & 911.9 & 67653.1 \\
+stateful exact, Ts <= 2,048 (L = 16) & 4 KB (datapath) & 2.18 (+0.04 H) & 2.18 & 26.9 & 89.3 & 871.2 & 64012.5 \\
+stateful exact, all Ts (L = 33) & 4 KB (datapath) & 2.92 (+0.04 H) & 2.92 & 36.1 & 99.1 & 889.2 & 64697.6 \\
+restart every 2 pages & 4 KB (datapath) & 1.13 (+0.22 H) & 1.13 & 14.8 & 86.2 & 990.2 & 73992.7 \\
+restart every 3 pages & 4 KB (datapath) & 1.21 (+0.19 H) & 1.21 & 15.6 & 82.3 & 922.9 & 68805.6 \\
+restart every 5 pages & 4 KB (datapath) & 1.32 (+0.13 H) & 1.32 & 16.7 & 84.3 & 936.4 & 69751.7 \\
+lowest &  &  &  & page-local (L = 0) & lookback L = 1, slots buffer & lookback L = 2, slots buffer & stateful exact, Ts <= 2,048 (L = 16) \\
+lowest, implemented datapath &  &  &  & page-local (L = 0) (13.4) & lookback L = 1 (three slots) (79.7) & lookback L = 2 (three slots) (862.6) & stateful exact, Ts <= 2,048 (L = 16) (64012.5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Energy per requested page (uJ) with the X48 bytes, 64-page scan.}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}>{\raggedright\arraybackslash}p{0.109\linewidth}@{}}
+\toprule
+family & buffer & reads / req. page & processed / req. page & local & BLE (14.4 nJ/bit) & IEEE 802.15.4, CC2420 (209 nJ/bit) & LoRa SX1276 SF7 (15.9 uJ/bit) \\
+\midrule
+page-local (L = 0) & 4 KB (datapath) & 1.00 (+0.02 H) & 1.00 & 12.3 & 84.2 & 1033.4 & 77688.5 \\
+lookback L = 1 & 4 KB (datapath) & 2.00 (+1.00 H) & 2.00 & 28.3 & 88.8 & 884.1 & 65114.9 \\
+lookback L = 1 & 2 pages & 1.02 (+0.02 H) & 2.00 & 13.5 & 73.9 & 869.3 & 65100.1 \\
+lookback L = 1 & 4 KB, three state slots (datapath) & 1.02 (+0.02 H) & 1.02 & 12.5 & 73.0 & 868.4 & 65099.2 \\
+lookback L = 2 & 4 KB (datapath) & 3.00 (+1.00 H) & 3.00 & 40.6 & 100.1 & 882.5 & 64067.5 \\
+lookback L = 2 & 3 pages & 1.03 (+0.02 H) & 3.00 & 14.6 & 74.1 & 856.5 & 64041.5 \\
+lookback L = 2 & 4 KB, three state slots (datapath) & 1.03 (+0.02 H) & 1.03 & 12.7 & 72.3 & 854.7 & 64039.7 \\
+lookback L = 4 & 4 KB (datapath) & 5.00 (+1.00 H) & 5.00 & 65.2 & 124.8 & 909.5 & 64278.4 \\
+lookback L = 4 & 5 pages & 1.06 (+0.02 H) & 5.00 & 16.8 & 76.5 & 861.2 & 64230.1 \\
+stateful exact, Ts <= 512 (L = 4) & 4 KB (datapath) & 1.06 (+0.02 H) & 1.06 & 13.1 & 75.9 & 902.3 & 67643.5 \\
+stateful exact, Ts <= 2,048 (L = 16) & 4 KB (datapath) & 1.25 (+0.02 H) & 1.25 & 15.4 & 74.9 & 856.8 & 63998.1 \\
+stateful exact, all Ts (L = 33) & 4 KB (datapath) & 1.52 (+0.02 H) & 1.52 & 18.7 & 78.8 & 868.9 & 64677.3 \\
+restart every 2 pages & 4 KB (datapath) & 1.00 (+0.02 H) & 1.00 & 12.3 & 80.9 & 984.9 & 73987.3 \\
+restart every 3 pages & 4 KB (datapath) & 1.02 (+0.02 H) & 1.02 & 12.5 & 76.4 & 917.0 & 68799.6 \\
+restart every 5 pages & 4 KB (datapath) & 1.00 (+0.02 H) & 1.00 & 12.3 & 77.0 & 929.2 & 69744.5 \\
+lowest &  &  &  & page-local (L = 0) & lookback L = 2, slots buffer & lookback L = 2, slots buffer & stateful exact, Ts <= 2,048 (L = 16) \\
+lowest, implemented datapath &  &  &  & page-local (L = 0) (12.3) & lookback L = 2 (three slots) (72.3) & lookback L = 2 (three slots) (854.7) & stateful exact, Ts <= 2,048 (L = 16) (63998.1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
 \caption{Zero-read start from a backward pass over the buffered page (bytes at matched held-out recall 0.95).}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}>{\raggedright\arraybackslash}p{0.084\linewidth}@{}}
 \toprule
