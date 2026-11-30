@@ -733,6 +733,21 @@
 - **예측:** T1에서 B2 ≈ D2 (손실 회복), T2에서 B2 ≤ R2w (배경 급변 처리 유지), T3에서 Rt 실패, 진단 비 > 1
 - **출력:** `results/X61_trimmed_start.md`
 
+### Smoke 규칙 (2026-11-30 밤, 사용자 제안: 작게 돌려 go/no-go를 빨리 판단)
+
+- smoke는 **탐색용**이다. 이미 쓴 data나 따로 떼어 둔 작은 subset에서 몇 분 안에 끝낸다
+- 돌리기 전에 subset, 검출기, **go/no-go 기준**을 여기에 적고 commit한다
+- go이면 smoke와 **겹치지 않는 data**에서 규칙을 고정한 확인 실험을 한다. no-go이면 이유를 `SPEC/CHANGELOG.md`에 적고 멈춘다
+- smoke 결과는 원고에 "탐색 (smoke)"으로만 쓴다. 결과는 `results/smoke/`에 둔다
+
+### SM1. smoke: 읽기 없는 인과적 시작 = page 첫 block 시작 (2026-11-30 밤, X61 뒤)
+
+- **가설 (X61 뒤의 원리):** page 전체 통계는 page의 미래를 본다. page의 **첫 부분만** 쓰는 시작은 거의 인과적이고, 추가 읽기도 저장도 없다
+- **subset:** X55의 360 구간 (X56, X60, X61에서 이미 탐색에 썼다), page 16부터, 예산 10배의 held-out recall, unit별 D2 대비 차
+- **검출기:** F0-128 (page 첫 128 sample의 평균과 |y − m| 평균으로 시작), F0-512 (첫 512 sample), 참고: D2, R2w, G1, Sa (X60 정의). 각 9개 구조
+- **go/no-go (미리 적음):** F0-128 또는 F0-512 중 하나라도 D2 대비 차의 점추정 ≥ −0.05이고, 자기 page 시작 (R2w)보다 0.10 이상 좋으면 **go**다. go이면 확인 실험 X62 (BirdVox 새 구간 + 설계 signal 7개)에 넣는다. 아니면 **no-go**이고, X62에서는 Sa만 시험한다
+- **출력:** `results/smoke/SM1_first_block.md`
+
 ## 3. 일정 요약
 
 ```
