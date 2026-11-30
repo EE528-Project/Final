@@ -59,9 +59,38 @@ def overview():
     S.save(fig, RES / "fig_j_overview.pdf")
 
 
+def lookback_energy():
+    """Figs. 2 and 3 of the journal: the letter's plots (figs_v4) with labels for the built backward-pass start."""
+    import figs_v4 as F
+    acc = F.matched_bytes()
+    orig = S.series
+
+    def series(ax, x, y, k, label, **kw):
+        return orig(ax, x, y, k, label.replace("Backward-pass start (not built)", "Backward-pass start (one read)"), **kw)
+    S.series = series
+    F.lookback(acc, out="fig_j_lookback.pdf")
+    S.series = orig
+    import matplotlib.axes
+    plot = matplotlib.axes.Axes.plot
+
+    def plot2(self, *a, **kw):
+        if kw.get("label") == "Backward start (est.)":
+            kw["label"] = "Backward start (model)"
+        return plot(self, *a, **kw)
+    matplotlib.axes.Axes.plot = plot2
+    import pathlib
+    out = RES / "fig_v4_energy.pdf"
+    keep = out.read_bytes()
+    F.energy(acc)
+    (RES / "fig_j_energy.pdf").write_bytes(out.read_bytes())
+    out.write_bytes(keep)                          # the frozen letter keeps its own figure
+    matplotlib.axes.Axes.plot = plot
+
+
 def main():
     S.setup("paper")
     overview()
+    lookback_energy()
 
 
 if __name__ == "__main__":

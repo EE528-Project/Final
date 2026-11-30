@@ -2,6 +2,13 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 2026-11-30 — journal 초안 리뷰 J1 (7155c31)과 X55 [P6, branch tmp]
+
+- **J1 (IoT-J 기준, 완성본 가정):** 시스템 2 / 8 / 32 / 58, 방법론 1 / 6 / 38 / 55 (L = 2 중심 재구성 + 확인된 자연 data + node 수준 에너지면 약 3 / 17 / 50 / 30). 공통 지적: 실제 이득 (stakes, workload, node 수명)이 안 보임, 강한 대안 (필터 고정 시 page당 상태 저장), datapath 에너지의 ASIC 추정, 자연 data에서 검증
+- **방법론 리뷰어의 X52 재분석 (탐색):** 같은 X52 curve로 예산 5–20배에서 page-local recall −0.10 … −0.16 (구간이 0 밖), recall 약 0.5에서 page-local byte 1.53배 (1.19–1.97), 거꾸로 시작 1.65배, L = 2 0.99배 (0.86–1.15). 미리 정한 예산 2배에서는 모두 바닥이었다. → X55 (새 구간에서 확인, 규칙 3101c99)
+- **공개 (X52):** BirdVox annotation 파일은 X52 규칙 commit (17:02) 2–3분 전에 받아 형식과 개수만 봤다 (검출기 결과는 보지 않음); 음성은 규칙 뒤에 받았다
+- **원고에서 고칠 것 (J1):** 전력 "spread < 1 mW"는 첫 run에서 틀림 (1.3–1.4 mW), 240 / 240 한 page 질의는 keep-bit bitstream (거꾸로 시작 bitstream에서는 186 / 186), X50 규칙대로 거꾸로 시작은 datapath 정의 (RBh) 수를 쓴다, 그림 2의 "(not built)" 표시, 표 II / III 넘침, 그림 1의 "j ¡ L"
+
 ## 2026-11-30 — Q31 거꾸로 시작 (backward-pass start) 구현 [P1/P3/P5/P6, branch tmp]
 
 - **SPEC:** `02` 3.6.3 (page의 raw를 거꾸로 놓고 filter history 0으로 filter, page 통계에서 시작한 Bm, Sd를 거꾸로 갱신한 뒤 앞으로 검출), I1 tau 칸 bit 16 (`RM_TAU_REV`, L = 0일 때만), I2 `RM_CTL` bit17 `REV` (REPLAY_DETECT를 page buffer 끝 word부터 읽고 word 안 두 sample 순서를 바꿈, filter working history 0, event · drop 없음, pass 끝 commit 없음), firmware 순서. QUESTIONS Q31
