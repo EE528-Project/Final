@@ -45,15 +45,17 @@
 
 ## 4. 부족한 것 (우선순위, 예상 시간)
 
-**11/30 밤 (X55):** 자연 data에서 page-local 손실이 확인됐다 (BirdVox 새 구간, 판정 규칙 미리 고정: recall −0.19, 거꾸로 시작도 못 고침, lookback은 유지). 논문의 중심을 "lookback (3 slot)이 필요한 경우와 그 비용"으로 옮긴다. 다음 확인: 두 번째 자연 domain (dataset 조사 결과 참고), page 길이 / event 길이를 바꾼 기전 시험
+**11/30 밤 (X55, X56):** 자연 data에서 page-local 손실이 확인됐다 (BirdVox 새 구간, 판정 규칙 미리 고정: recall −0.19, 거꾸로 시작도 못 고침, lookback은 유지). page 크기만 바꾼 기전 시험 (X56, 예측 미리 고정)에서는 page가 길수록 손실이 단조로 줄어 설명이 지지됐다 (43 ms −0.23 → 341 ms −0.02). 논문의 중심을 "lookback (3 slot)이 필요한 경우와 그 비용"으로 옮긴다. 설계 규칙: lookback 길이 L × P가 event 길이를 덮어야 한다 (L: lookback page 수, P: page당 sample 수). 다음 확인은 아래 1번의 dataset 계획 (조사 보고서는 git 밖 local: `tmp/reports/페이지 로컬 검출 데이터셋 후보.md`)
 
 **11/30 저녁 상태:** 거꾸로 시작 HW 검증 완료 (RTL / board 74/74, E3 280/280, cycle), 전력 실측 완료 (on-board sensor, X54 / X54b), 통계 보강 완료 (X53 bootstrap, 1차 / 2차 지표), 자연 data X52 (BirdVox)는 **결론 없음**: 진폭 검출기가 tonal call을 거의 못 잡음 (recall 0.02–0.11). 남은 핵심은 "검출기가 잡을 수 있는 자연 event가 비정상 배경 위에 있는 data"와 ASIC 추정
 
-1. **자연 비정상 배경의 실제 event data (가장 중요).** 리뷰어 모두의 1순위: page-local 비용이 주입 신호에서만 보인다. battery sensor node가 기록하는 signal이어야 한다. 후보:
-   - BirdVox-full-night: 자율 녹음 장치 (sensor node)의 야간 철새 call, 사람 annotation, 바람 · 곤충 등 비정상 배경
-   - 실제 환경 소리 event data (TUT / DCASE의 실제 녹음, annotation 있음)
-   - wearable EEG의 seizure (CHB-MIT): event가 길어서 검출 정의를 따로 정해야 함
-   - 예상: data 받기 + trial 생성 + 실행 1–2일. 큰 download는 사용자 확인 뒤
+1. **두 번째 자연 domain과 음성 대조군 (가장 중요).** 리뷰어 모두의 1순위였던 "주입 신호에서만 보인다"는 X55로 답했고, 남은 요구는 다른 data에서의 재현이다. battery sensor node나 wearable이 기록한 signal이어야 한다. 후보는 손실이 날 조건으로 미리 나눈다. r = d / T_page, n = λ × T_page (d: event envelope 길이 [s], T_page = 2,048 / f_s: page 길이 [s], f_s: sampling rate [Hz], λ: event 발생률 [1/s], n: page당 평균 event 수). 예측: r ≳ 1이고 n ≪ 1이면 page-local 손실, n ≳ 1 (촘촘한 주기 event)이면 현재 page와 앞 page가 똑같이 오염돼 손실 없음
+   - **양성 재현:** DCASE 2024 Task 5 PB / PB24 (Baltic 철새 flight call, 44.1 kHz → page 46 ms, onset label 있음; 녹음기 전원과 licence 확인 중), 숲 총성 (Belize AudioMoth clip으로 pilot → Congo ELP SWIFT 연속 녹음으로 확인, 8 kHz → page 256 ms; 총성 envelope 길이 r 확인 중)
+   - **음성 대조군 (손실 없음 예측):** CinC 2016 심음 (2 kHz → page 1.02 s, page마다 심장 주기 약 1개), Icentia11k (battery chest patch ECG, 250 Hz → page 8.2 s). 여기서 손실이 나오면 설명이 틀린 것이다
+   - **밀도 dose-response (선택):** Kīlauea 2018 summit 지진 (100 Hz → page 20.5 s, collapse 62회마다 1–3일 crescendo로 n이 오름)
+   - **page 단위 배경 전환 (선택, supplement 또는 후속):** BUT QDB (Faros 180 wearable ECG, 잡음 수준 전환 label, beat label 없음), SINGA:PURA (node 전원 확인 중)
+   - 모든 시험은 X55 틀을 쓴다: 규칙 미리 고정, feasibility (stateful recall ≥ 0.3), unit별 차의 95 % t, equivalence margin 0.05. 대조군은 event가 모든 page에 있어 byte 예산 지표가 포화할 수 있으므로 지표를 따로 정한다
+   - 큰 download (Icentia11k subset 약 20 GB, Congo site-day 약 1.4 GB 단위)는 사용자 확인 뒤
 2. **board 전력 실측 (사용자).** 절차와 program 준비됨: `results/board_v3/R4_power_procedure.md`. 0.5일
 3. **거꾸로 시작 HW (Q31).** page buffer를 거꾸로 replay하는 pass. 예상 3–4시간 + 평가. **11/30 시작**
 4. **ASIC 추정 (3 slot datapath).** 지금 추정은 이전 PACT datapath 기준. 0.5일
@@ -65,16 +67,18 @@
 
 | 기간 | 할 일 | 끝 조건 |
 |---|---|---|
-| 11/30 | 거꾸로 시작 HW (Q31) RTL / board 검증, 자연 data X52 (BirdVox) 규칙과 첫 실행 | 결과 파일 |
-| 12/1–12/12 | 전력 실측 (사용자), 통계 보강, ASIC 추정 (가능하면), 그림 1 갱신 | 실험 동결 후보 |
+| 11/30 | Q31 HW 검증, 전력 실측 (X54), 통계 보강 (X53), BirdVox X52 / X55 / X56, dataset 조사 | 완료 |
+| 12/1–12/5 | 음성 대조군 (CinC 2016, Icentia11k subset) 규칙과 실행, 11/30 사전 확인 반영 (총성 r, PB 전원) | 결과 파일 |
+| 12/6–12/12 | PB / PB24 재현 (battery 규칙 통과 시), 총성 pilot (Belize), ASIC 추정 | 결과 파일 |
+| 12/13–12/20 | 총성 확인 (Congo, 시각 확보 시) 또는 Kīlauea density sweep. **12/14 판단** (IoT-J 유지 / Sensors J) | **12/20 실험 동결** |
 | 12/16 | 수업 발표 (deck은 그대로) | |
 | 12/17–1/10 | 전체 초고 (10–14쪽), 지환님 검토, 가상 리뷰 2회 | 초고 완성 |
 | 1/11–1/31 | 수정, supplement, cover letter | **목표 투고 1/31** |
 | 2/1–2/28 | 여유 (늦어도 2/28 투고) | 3월로 넘기지 않음 |
 
-- 범위를 맞추려고 뺄 수 있는 것: ASIC 추정 (없으면 FPGA 수와 한계로), STA/LTA HW 경로 (빼기로 함). 빼면 안 되는 것: 자연 data (X52), 전력 실측, 거꾸로 시작 HW 검증
+- 범위를 맞추려고 뺄 수 있는 것: ASIC 추정 (없으면 FPGA 수와 한계로), Kīlauea, BUT QDB / SINGA:PURA, STA/LTA HW 경로 (빼기로 함). 빼면 안 되는 것: 두 번째 자연 domain 재현 1개 (PB 또는 총성), 음성 대조군 1개
 
 ## 6. 결정할 것
 
-- 사용자: venue 확정, 자연 data 후보 선택 (특히 큰 download), 전력 측정 일정
+- 사용자: 큰 download 승인 (Icentia11k subset, Congo site-day), 투고 전 최종 확인
 - 지환님: Q25–Q31 검토, merge 시점, 원고 공저 범위
