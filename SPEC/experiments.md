@@ -1221,6 +1221,16 @@
 - **측정 (예측, 미리 적음):** 4 KB page 하나를 순차로 읽는 clock = 16,464 ± 1 % (I9 설계값). 이 값은 board QSPI (quad 25 MHz SCK)의 page 읽기 시간 329 µs가 된다 → 가속기 page 처리 (병렬 137 µs, folding 178 µs)보다 길어, board flash에서는 읽기 경로가 flash에 묶인다 (folding의 시간 비용이 드러나지 않음)
 - **출력:** `results/X88_qspi_sim.md`
 
+### X89. 측정 (N2 1단계): sky130 place & route (2026-12-01 19시 반, 사용자 "설치도 병행" → ORFS docker; 실행 전에 고정)
+
+- **대상:** `isp_accel` 기본 build (3 slot, 병렬)와 folding build (3 slot). page buffer `pbuf` (1,024 × 32)는 ASIC 전용 build 선택 `ISP_ASIC_SRAM`으로 OpenRAM macro `sky130_sram_1rw1r_128x256_8` 하나에 넣는다 (port 0 쓰기 · byte mask로 lane 선택, port 1 읽기 · lane 선택, 읽기 data 유지 register로 원래 의미를 그대로). 나머지 작은 배열은 flop
+- **기능 확인 (판정):** `ISP_ASIC_SRAM` build가 OpenRAM 행동 모델과 함께 단위 regression 110 / 0 (기본 build와 같은 답)
+- **흐름:** OpenROAD-flow-scripts (`openroad/orfs:latest`), platform sky130hd, clock 20 ns (50 MHz), core utilization 40 %, 나머지 ORFS 기본값
+- **측정:** 배치 · 배선 뒤 면적 (std cell, macro, die), 20 ns에서 WNS, 배선 DRC 수, OpenROAD `report_power` (기본 활동률 — vectorless로 표시, 활동 기반 아님)
+- **예측 (미리 적음):** Q1 두 build 모두 20 ns에서 WNS ≥ 0, 배선 DRC 0. Q2 std cell 면적은 X73 logic 면적 (3 slot 524,736 µm²)의 ±30 % 안 (flop이 된 작은 배열과 buffer · 배선 최적화 때문에 더 클 수 있음). Q3 folding build의 std cell 면적이 기본 build보다 작다 (X87 FPGA와 같은 방향). 전력은 예측 없음 (보고만)
+- **해석 한계:** post-layout 추정이지 silicon이 아니다. OpenRAM macro의 timing / 전력 모델은 PDK 표준이 아니라 compiler 출력
+- **출력:** `results/X89_sky130_pnr.md`, report는 `hw/asic/reports/`
+
 ## 3. 일정 요약
 
 ```
