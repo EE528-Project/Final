@@ -15,7 +15,14 @@ FLASH = {"quad SPI 104 MHz": ((129e-6, 199e-6), (9.7e-6, 16.4e-6)),     # result
          "quad SPI 32 MHz": ((306e-6, 376e-6), (23e-6, 31e-6))}
 COMPUTE = {"firmware, SoC RV32IM 50 MHz (measured)": ((465782 / 50e6,) * 2, (72.7e-6,) * 2),   # results/T2_bench_page.md
            "firmware, Cortex-M4 64 MHz (estimate)": ((156e3 / 64e6, 199e3 / 64e6), (24e-6, 31e-6)),  # results/T3_estimates.md
-           "accelerator, SoC 50 MHz (measured)": ((8601 / 50e6,) * 2, (1.19e-6, 1.34e-6))}          # T2, x64_params
+           # 12/1 correction (J9 review): running-mean board cycles per page of a 32-page query (page-local / backward start;
+           # Table IV), not PACT's 8,601 of T2. Energy: (a) 45 nm datapath estimate 0.25 uJ + waiting core 0.94 uJ;
+           # (b) sky130 post-layout power from simulated activity (X90, 76.0 mW) while busy, clock gated while waiting
+           "accelerator, running mean, board cycles; 45 nm estimate": ((6079 / 50e6, 7146 / 50e6), (1.19e-6, 1.19e-6)),
+           "accelerator, running mean, board cycles; sky130 (X90), gated idle": ((6079 / 50e6, 7146 / 50e6),
+                                                                          (76.0e-3 * 6079 / 50e6 + 0.94e-6,
+                                                                           76.0e-3 * 7146 / 50e6 + 0.94e-6))}
+P_ACC, P_IDLE = 76.0e-3, 60.4e-3                      # X90 parallel build: busy total, activity-independent part (seq + clock + macro)
 BYTES_FRAC = 0.008                                    # natural BirdVox bytes, 0.8 % of raw (X71)
 E_BIT, GOODPUT = 21.4e-9, 702.8e3                     # BLE with DLE (X64 sources)
 DAY_J = 27000 / 365                                   # battery budget per day (x64_params)
@@ -50,13 +57,17 @@ def main():
             e0 = PAGES * (fe0 + ce0) + rad_e
             e1 = PAGES * (fe1 + ce1) + rad_e
             L.append(f"| {fk} | {ck} | {rng(t0, t1)} | {bott}{ratio} | {rng(e0, e1)} | {rng(100 * e0 / DAY_J, 100 * e1 / DAY_J, '{:.0f}')} % |")
+    L += ["", "Ungated clock (X90 design as built): while the accelerator waits for a slower read it still draws the "
+          f"activity-independent {P_IDLE * 1e3:.1f} mW, so per page it costs " +
+          ", ".join(f"{(P_ACC * 6079 / 50e6 + P_IDLE * max(0.0, ft - 6079 / 50e6)) * 1e6:.1f}" for ft in (129e-6, 199e-6, 306e-6, 376e-6)) +
+          " uJ (page-local, + 0.94 uJ core) at reads of 129 / 199 / 306 / 376 us."]
     L += ["", f"Radio stage (reported in addition to the rule's pipelined time): sending the detected events takes {rad_t / 60:.1f} min "
           f"for the night ({rad_t / PAGES * 1e6:.0f} µs per page), longer than the accelerated flash-bound scan; after acceleration the "
           "radio, not the read path, sets the scan time unless the events are kept on the node until requested."]
-    L += ["", "## Q2: point queries (extra reads of lookback; quad SPI 104 MHz, accelerator)", "",
+    L += ["", "## Q2: point queries (extra reads of lookback; quad SPI 104 MHz, accelerator, sky130 gated idle)", "",
           "| query | L = 0 time (ms) / energy (µJ) | L = 2 (three slots) | L = 2 extra |", "|---|---|---|---|"]
     (ft0, ft1), (fe0, fe1) = FLASH["quad SPI 104 MHz"]
-    (ct, _), (ce, _) = COMPUTE["accelerator, SoC 50 MHz (measured)"]
+    (ct, _), (ce, _) = COMPUTE["accelerator, running mean, board cycles; sky130 (X90), gated idle"]
     for name, q in (("one page (85 ms of audio)", 1), ("one minute (703 pages)", 703), ("one hour (42,188 pages)", 42188)):
         def cost(Lb):
             n = q + Lb
