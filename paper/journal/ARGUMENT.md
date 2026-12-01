@@ -157,3 +157,29 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 | 혼합 저장 (기본 설정 하나의 상태만 저장) | 3.2 (정확한 상태는 저장뿐) | 기본 설정 질의는 L = 0으로 정확, 나머지는 lookback | 비용 계산 (X64b 확장) |
 
 순서: 위 표의 예측을 원고 Discussion의 "general principle"로 먼저 쓰고, 각 개선은 smoke (go/no-go를 미리 정함) → 겹치지 않는 data로 확인.
+
+## 9. 선행 연구 확인 뒤의 새로움 (2026-12-01 17시, PDF 전문 확인; 근거 `tmp/me/paper/1201-gap-systems.md` 26편, `1201-gap-signal.md` 16편)
+
+| 주장 | 판정 | 이미 있는 것 (반드시 인용) | 남는 새로움 |
+|---|---|---|---|
+| 조합: R1 + R2 + R4를 node flash 읽기 경로에서 | **찾은 범위에서 새로움** | Summarizer는 page를 넘는 data를 "more complex strategy"로 미룸, INSIDER는 요청 단위 상태 | R2 (질의 모양 무관)를 요구 조건으로 세운 문헌 없음 |
+| (a) 창 함수 → 정확한 상태는 저장뿐 | 부분 선행 | TiLT (ASPLOS 2023): 유한 lineage 연산자는 겹쳐 읽으면 partition 무관; Blelloch 1990, Nehab 2011: 선형 recursion은 block 경계를 scan으로 정확히 넘음 | **비선형 상태 (s = EMA\|y − b\|)는 associative 결합이 없어 scan이 안 되므로**, 정확한 답은 write-time 저장뿐이고 R1 때문에 그마저 sketch만 가능하다는 dichotomy. 원고에 "선형 EMA는 scan으로 정확하지만 우리 검출기는 아니다" 문단 필수 |
+| (b) 인과적 수렴 대 비인과적 자기 가림 | 부분 선행 | 수렴: TA-Lib "unstable period", Belletti 2015, TIIR, ObsPy warm-up; 자기 가림: Rohling 1983 (p.610), Trnkoczy NMSOP-2 §4.3 (LTA가 event를 포함하면 ratio가 깎임; frozen LTA), Gurakan 2012 (lagging window), Bello 2005 | **"검출 결정에는 수렴이 아니라 인과성"** 의 분리 (못 찾음), L이라는 손잡이가 인과적 쪽에만 있다는 대비, page 전체가 참조가 되는 경우의 닫힌 형태 조건 |
+| (c) 엇갈린 slot | 부분 선행 | **Glacier (PVLDB 2009, §4.4):** 겹치는 창마다 회로 복사본 ⌈k/l⌉+1개, cyclic shift register로 가장 오래된 창을 닫음; **TIIR (TSP 1997):** 보조 상태를 N step 앞서 시작해 넘겨받음; pane / Two-Stacks / DABA는 associative 결합 전제 | recursive 적응형 검출기의 **warm-up**에 적용 (seed → L page 버림 → 마지막 page만 출력), filter · buffer를 공유해 slot 비용이 상태 차원 d에 비례, flash 읽기 q + L이 목적 함수, bit-exact. **associative가 아니라서 pane식 공유가 불가능 → 복사본 방식이 필연**이라는 논리 |
+
+**원고에서 쓰지 않을 문장:** "first to propose lookback / staggered slots", "causal starts do not self-mask" (인과적 상태도 event에 끌려감 — STA/LTA의 LTA, 우리 검출기는 trigger 중 갱신을 멈추지 않음을 명시), "novel" 단독. 쓸 문장: "known effects, quantified and resolved for a new setting; replicated per-window state as in Glacier, applied to the warm-up of a non-associative recursive detector".
+
+**제출 전 확인할 것:** TS-CSD (NVMSA 2025, paywall, 기능상 가장 가까움), Active Flash (FAST'13), Gandhi & Kassam 1988, Nitzberg 1986 원문. Rohling 1983 · Pan-Tompkins 1985 PDF는 강의 페이지의 IEEE 사본이라 개인 참고용 (repo에 넣지 않음).
+
+## 10. FPGA만으로 하는 실험 계획 (12/1 사용자: "SCI급 주제를 지금 장비만으로 실험 가능하게")
+
+장비: Arty A7-100T 하나. 모든 실험은 위 표의 "남는 새로움"이나 6절 증거 지도의 빈칸 하나를 채운다. 각 실험은 시작 전에 명제 · 예측 · go/no-go를 `SPEC/experiments.md`에 commit한다.
+
+| # | 실험 | 채우는 것 | 예측 |
+|---|---|---|---|
+| E1 | 같은 FPGA에 5개 설계: firmware, page-local datapath, keep-bit lookback, 3-slot lookback, **TIIR / Glacier식 복사본 기준선** (가장 가까운 선행의 공정한 적용) | (c)의 새로움, trade-off 표 | 3-slot은 keep bit보다 읽기 · cycle이 작고, 복사본 기준선과 면적이 비슷하되 filter · buffer 공유로 더 작음 |
+| E2 | board의 실제 QSPI flash에서 page 읽기 → end-to-end 질의 지연 · 처리량 | R5, "emulator" 지적 | bit-exact, page 처리 ≤ flash 읽기 |
+| E3 | XADC 전력: mode별 (page-local, slot, keep bit, 거꾸로) | 비용 축 | slot 증분 전력이 작음 |
+| E4 | slot 수 L = 1, 2, 3에 따른 LUT · FF · Fmax | 정확도 대 면적 | 면적이 L에 선형, Fmax 거의 그대로 |
+| E5 | 두 번째 연산자 (recursive STA/LTA)를 같은 slot 틀로 | 8절 일반화 | LP ≥ W이면 정확, slot 비용 ∝ d |
+| E6 | (분석, 실험 아님) 선형 EMA scan 대 비선형 상태: scan으로 b는 정확, s는 불가함을 식과 작은 수치로 | (a)의 남는 새로움 | b는 exact, s는 page 통계 근사 오차 |
