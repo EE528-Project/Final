@@ -1240,6 +1240,20 @@
 - **해석 한계:** 지연 0 functional 시뮬레이션이라 glitch 전력 없음. 시험 87은 짧은 합성 workload. post-layout 추정, silicon 아님
 - **출력:** `results/X90_activity_power.md`
 
+### X91. 확인 분석: 무작위 event 기준선 (chance) 대비 X55 (2026-12-01 22시, J9 방법론 리뷰 M2 뒤; 실행 전에 고정)
+
+- **질문:** X55의 운영점 (byte 예산 10배, held-out knob)에서 검출기들이 무작위 event보다 나은가, 그리고 stateful − page-local 손실이 event 수 차이만으로 설명되는가
+- **data:** X55의 저장된 curve (`results/X55_birdvox_curves.csv.gz`, page 16부터 채점 W = 16)와 같은 360 trial. 정답 위치는 annotation과 trial의 구간 번호에서 다시 계산 (X55 `unit_trials`와 같은 식; 오디오 불필요). 검증: 다시 계산한 trial별 정답 수가 curve의 `n_truth`와 모두 같아야 한다 (아니면 분석 중단)
+- **기준선:** 검출기 d와 unit g마다 X55와 같은 held-out 선택 (`held_out(G, d, budget)`)으로 고른 (struct, knob)의 trial별 event 수 M을 그대로 쓰고, 그 trial의 채점 구간 [0, n_s)에 M개의 위치를 균일 무작위로 놓아 같은 `core.match` (±1,200 sample)로 채점. unit의 trial을 모아 recall과 precision. 1,000번 반복 (`numpy.random.default_rng(9100)`), 평균을 chance 값으로
+- **판정 (미리 적음; unit 6개, 95 % t 구간, 정확 sign-flip p도 보고):**
+  - **A1:** D2 (stateful)의 관측 recall − chance recall: 구간 하한 > 0이면 "chance 위"
+  - **A2:** R2w (page-local)도 같은 기준
+  - **A3 (핵심):** (D2 − R2w)관측 − (D2 − R2w)chance: 구간 하한 > 0이면 "손실은 event 수로 설명되지 않음", 상한 < 0이면 "손실은 event 수 차이의 산물", 그 밖은 "결론 없음"
+  - 보고만: G2 (L = 2)의 A1, 각 검출기의 precision / chance precision 비
+- **예측 (미리 적음):** A1 충족, A2 충족 (작은 차), A3 충족
+- **해석 한계:** 무작위 위치는 검출기 event의 병합 (1,200 sample)과 군집을 따르지 않는다. unit 6개
+- **출력:** `results/X91_chance_baseline.md`
+
 ## 3. 일정 요약
 
 ```
