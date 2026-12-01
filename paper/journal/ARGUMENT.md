@@ -223,3 +223,11 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - 아키텍처 자문 (잘 실행 시): accept 2 / minor 13 / major 45 / reject 40 % (지금 원고 그대로: reject 72 %)
 - 방법론 자문 (잘 실행 시): desk 10 / reject 35 / major 45 / minor 10 % (지금 그대로: reject 55–65 %)
 - 공통 위험: "알려진 효과 (Rohling, warm-up, Glacier / TIIR) + 작은 FPGA + 큰 효과는 BirdVox 하나"로 읽힘. 방어선: R2를 요구로 세운 문제 정의, 명제 C와 그 **사전 등록 확인 (T-A)**, programmable stagger의 Pareto (E1)
+
+## 12. 첫 등록 확인 (X81, 12/1 17시)
+
+명제 C를 실험 전에 고정한 뒤의 첫 등록 시험 (`results/X81_exogeneity.md`):
+- **H-A 지지 (F1 기각):** 시작 오차 크기를 page-local과 같게 맞춘 외생적 surrogate는 page-local이 놓치는 것의 30 % (0.18–0.41)만 놓친다 → 손실을 정하는 것은 크기가 아니라 외생성
+- **H-B 지지 (F3 기각):** 다음 page 통계 (lookahead, 비인과 · 외생) 0.314 ≈ 앞 page 통계 0.322 ≪ page-local 0.775 → 시간 방향은 무관, 외생성이면 충분
+- **H-E 결론 없음:** L = 1의 miss가 page j−1에 call이 있을 때 1.64배 (1.30–2.12), 예측 2배에 못 미침
+- 증거 지도 갱신: 명제 C의 (ii) (외생 시작의 δ는 event와 독립, 내생 시작의 δ는 event 에너지로 커짐)는 **확인**, (iii) (필요한 history는 수렴과 별개)는 L = 2 0.163 · 앞 page 통계 (recursion 0) 0.322로 뒷받침 (수렴 16.8 page 대비)

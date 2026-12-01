@@ -47,6 +47,7 @@ X75 & d7c558a, 12-01 10:1x & 16 new battery-recorder units (HARP 9, SoundTrap bl
 X76 & 2cf953c, 12-01 12:4x & up to 12 new units of feasible kinds (cod 2, gibbon 6, fin whale 4), within-unit time split & as X75, judged alone & not run: SM14 no-go for gibbon and fin left 2 units $<8$ & Natural events \\
 X77 & 145a990, post hoc & pooled independent units (X67c 8, X72 5, X75 7) & exploratory description & $-0.054$ ($-0.087$ to $-0.020$), 16 of 20 negative & Natural events \\
 X79 & 171e82e, post hoc & X75 units with call durations (5) & exploratory: which calls page-local detection misses & weaker calls in every unit with misses ($-0.26$ to $-0.43$); page share / $\rho^*$ in 1 of 3 & Analysis, Natural events \\
+X81 & fa82e56, 12-01 17:1x & BirdVox, 1,800 unused segments, conditional miss at a fixed configuration & H-A exogeneity sets the loss; H-B lookahead start as good as previous page; H-E residual misses at page $j-L$ events & H-A supported (0.30, 0.18--0.41); H-B supported ($-0.235$); H-E inconclusive (1.64) & Analysis \\
 X78 & df106c8, post hoc & BirdVox, 300 segments, nine settings & exploratory: contraction bound vs decision disagreements & 0 of 388,800 pages outside the bound; bound 2--5$\times$ observed; Spearman $+0.6$ to $+0.8$ & Analysis \\
 T1 & 9553a23 & synthetic bursts, evaluation code & checks of Propositions 2--3 (not a test) & first page-local miss at $\rho^*(n_{\rm on})$ within 0.01 in 15 of 15; lookback fails only with an event in page $j-L$ & Analysis \\
 X74 & 6328059, 12-01 07:5x & BirdVox, 6 segments, full-SoC RTL & bit-exact with the reference model and one-page = whole request & 24 / 24 runs, 1,512 / 1,512 pages & Verification \\
@@ -65,6 +66,7 @@ SM11 & ab09666 & SM10 curves at budgets 0.5--10$\times$ & loss where recall is 0
 SM12 & 221075b & right whale upcalls, DCLDE 2018 HARP WAT-OC\_01 (feasibility for the next test) & stateful recall $\ge0.3$ & go (0.570; page-local 0.199, in-sample) & not in main text \\
 SM13 & d7c558a & SoundTrap 48\,kHz pipeline, MB01\_02 and SB01\_01 (stateful detector only) & labels inside files, $\ge10$ calls per half & go (122 / 122, 84 / 84; D2p 0.93, 0.79) & Natural events \\
 SM14 & 2cf953c & Hainan gibbon C (2\,h) and fin whale CINMS20C (stateful detector only) & labels inside window, $\ge10$ calls per half, stateful recall $\ge0.3$ & no-go for both (budget unreachable: dawn chorus; 64$\times$ bytes in one half) & Natural events \\
+SM15 & fa82e56 & X81 pipeline, unit 01, X62 segments & pipeline runs, $\ge30$ reference calls & go (39 calls) & Analysis \\
 \bottomrule
 \end{longtable}
 
