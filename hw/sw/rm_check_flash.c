@@ -39,6 +39,19 @@ static void kv(const char *k, uint32_t v)
     puts_("RMCHECK "); puts_(k); puts_(" = "); hex_(v); puts_("\r\n");
 }
 
+/* shift-subtract divide (the core has no divider; 3.6.4 schedule only) */
+static uint32_t udiv_(uint32_t n, uint32_t d, uint32_t *rem)
+{
+    uint32_t q = 0, r = 0;
+    int b;
+    for (b = 31; b >= 0; b--) {
+        r = (r << 1) | ((n >> b) & 1u);
+        if (r >= d) { r -= d; q |= 1u << b; }
+    }
+    if (rem) *rem = r;
+    return q;
+}
+
 static int16_t coef[ISP_NTAPS];
 static hw_ctx_t hw;
 static uint32_t ref_n[MAXPG];
@@ -67,7 +80,7 @@ static int same(uint32_t j, const isp_event_t *ev, uint32_t nev)
 
 int main(void)
 {
-    uint32_t i, j, e, ne = 0, ok = 0, npg, K, f, dl = 0, d1 = 0;
+    uint32_t i, j, e, ne = 0, ok = 0, npg, K, f, dl = 0, d1 = 0, st, L0;
     int lb;
     int16_t h15[ISP_NTAPS - 1];
 
@@ -79,13 +92,21 @@ int main(void)
     npg = FW[META * ISP_PAGE_WORDS + 8];
     K = FW[META * ISP_PAGE_WORDS + 9];
     f = FW[META * ISP_PAGE_WORDS + 10];
+    st = FW[META * ISP_PAGE_WORDS + 11];                                      /* 3.6.4 stagger (0, 1: off) */
+    L0 = (f >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX;
     if (npg < 1 || npg > MAXPG) { puts_("bad metadata\r\nRESULT: FAIL\r\n"); while (1); }
     hw_set_coef(coef);
 
     hw_close_pages();
     hw_begin(&hw, ISP_MODE_RUNNING, (uint16_t)K, (int32_t)f);
     lb = ((f >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0;
-    if (lb && ((f >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) < ISP_RM_SLOTS) {      /* 3.6.2: whole request, three slots */
+    if (lb && st >= 2u) {                                                    /* 3.6.4: whole request, stagger st */
+        ne_tot = 0;
+        if (hw_detect_range_stagger(0, npg, &hw, st, &dl, emit_ref)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        ne = ne_tot;
+        kv("stagger", st);
+        j = npg;
+    } else if (lb && ((f >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) < ISP_RM_SLOTS) {      /* 3.6.2: whole request, three slots */
         ne_tot = 0;
         if (hw_detect_range_staggered(0, npg, &hw, &dl, emit_ref)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
         ne = ne_tot;
@@ -107,7 +128,11 @@ int main(void)
     for (j = 0; j < npg; j++) {
         hw_close_pages();
         hw_begin(&hw, ISP_MODE_RUNNING, (uint16_t)K, (int32_t)f);
-        if (lb) {
+        if (lb && st >= 2u) {                                                /* 3.6.4 page j == lookback L_j = j - c(j) */
+            uint32_t cj = (j >= L0) ? st * udiv_(j - L0, st, 0) : 0u;
+            hw.tau = (int32_t)(((uint32_t)hw.tau & ~((uint32_t)ISP_RM_L_MAX << ISP_RM_TAU_L_LSB)) | ((j - cj) << ISP_RM_TAU_L_LSB));
+            if (hw_detect_page_lookback(j, 0, &hw, 1, &d1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        } else if (lb) {
             if (hw_detect_page_lookback(j, 0, &hw, 1, &d1)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
         } else {
             if (j > 0) { hw_read_history(j, h15); hw_set_history(h15); }

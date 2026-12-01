@@ -63,6 +63,8 @@ int hw_detect_page_lookback(uint32_t a, uint32_t j, hw_ctx_t *c, int hist, uint3
  * called for every requested page j with pos rebased to j * PAGE_SAMPLES. *drop += requested pages' drops. */
 int hw_detect_range_staggered(uint32_t start, uint32_t npages, hw_ctx_t *c, uint32_t *drop,
                               void (*emit)(uint32_t j, const hw_ctx_t *c));
+int hw_detect_range_stagger(uint32_t start, uint32_t npages, hw_ctx_t *c, uint32_t st, uint32_t *drop,
+                            void (*emit)(uint32_t j, const hw_ctx_t *c));   /* 3.6.4 */
 
 /* events dropped since hw_begin (accelerator DROP register) */
 uint32_t hw_drop(void);

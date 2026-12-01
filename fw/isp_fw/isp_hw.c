@@ -335,6 +335,61 @@ int hw_detect_range_staggered(uint32_t start, uint32_t npages, hw_ctx_t *c, uint
     return 0;
 }
 
+/* shift-subtract divide (the core has no divider; 3.6.4 schedule only) */
+static uint32_t udiv_(uint32_t n, uint32_t d, uint32_t *rem)
+{
+    uint32_t q = 0, r = 0;
+    int b;
+    for (b = 31; b >= 0; b--) {
+        r = (r << 1) | ((n >> b) & 1u);
+        if (r >= d) { r -= d; q |= 1u << b; }
+    }
+    if (rem) *rem = r;
+    return q;
+}
+
+/* 02-algorithm 3.6.4 (v4, 2026-12-01): programmable stagger. Slots start at log pages that are multiples of st (a fixed
+   function of the page number, so the answer does not depend on the request's shape); page k's answer comes from the
+   slot started at c(k) = st * floor((k - L) / st), warm-up L .. L + st - 1. Needs (ISP_RM_SLOTS - 1) * st >= L. Pages that
+   start no slot use RM_CTL LOAD = ISP_RM_SLOTS (no-load). */
+int hw_detect_range_stagger(uint32_t start, uint32_t npages, hw_ctx_t *c, uint32_t st, uint32_t *drop,
+                            void (*emit)(uint32_t j, const hw_ctx_t *c))
+{
+    const uint32_t L = ((uint32_t)c->tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX;
+    const uint32_t end = start + npages;
+    uint32_t c0, k, i, d0, ld, ck, out, r;
+    if (st == 0u || (ISP_RM_SLOTS - 1u) * st < L)
+        return -1;
+    c0 = (start >= L) ? st * udiv_(start - L, st, 0) : 0u;
+    ACC(ISP_ACCEL_CTRL) = ISP_ACCEL_CTRL_RESET;             /* one run for the whole request */
+    if (c0 > 0) {
+        int16_t h15[ISP_NTAPS - 1];
+        hw_read_history(c0, h15);
+        hw_set_history(h15);
+    }
+    for (k = c0; k < end; k++) {
+        { uint32_t q = udiv_(k, st, &r); udiv_(q, ISP_RM_SLOTS, &ld); if (r != 0u) ld = ISP_RM_SLOTS; }   /* no-load between start pages */
+        ck = (k >= L) ? st * udiv_(k - L, st, 0) : 0u;
+        if (ck < c0)
+            ck = c0;                                                          /* warm-up pages: output dropped */
+        udiv_(udiv_(ck, st, 0), ISP_RM_SLOTS, &out);
+        c->multi_ctl = ISP_ACCEL_RM_MULTI | (ld << ISP_ACCEL_RM_LOAD_LSB) | (out << ISP_ACCEL_RM_OUT_LSB);
+        d0 = ACC(ISP_ACCEL_DROP);
+        if (hw_detect_page(k, k - c0, c, k == end - 1)) {
+            c->multi_ctl = 0;
+            return -1;
+        }
+        if (k >= start) {
+            *drop += ACC(ISP_ACCEL_DROP) - d0;
+            for (i = 0; i < c->nev; i++)                     /* HW pos counts from page c0 */
+                c->ev[i].pos = c->ev[i].pos - (k - c0) * ISP_PAGE_SAMPLES + (k - start) * ISP_PAGE_SAMPLES;
+            emit(k - start, c);
+        }
+    }
+    c->multi_ctl = 0;
+    return 0;
+}
+
 uint32_t hw_drop(void)
 {
     return ACC(ISP_ACCEL_DROP);
