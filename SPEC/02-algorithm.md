@@ -162,7 +162,7 @@ tau 칸의 bits[15:12] = L (0 … RM_L_MAX = 15). L = 0이면 위와 같다 (pag
 
 #### 3.6.4 programmable stagger (v4, 2026-12-01, IEEE 아키텍처 자문, ARGUMENT 3.5 · 11절)
 
-slot m개 (m = RM_SLOTS)로 lookback L보다 큰 warm-up을 허용하는 다른 답 정의. 시작 간격 s = ⌈L / (m − 1)⌉ (m ≥ 2).
+slot m개 (m = RM_SLOTS)로 lookback L보다 큰 warm-up을 허용하는 다른 답 정의. 시작 간격 s = max(1, ⌈L / (m − 1)⌉) (m ≥ 2).
 
 ```
   시작 page   : log page 번호가 s의 배수인 page (질의 시작과 무관한 고정 함수 -> 질의 모양 무관 (R2))

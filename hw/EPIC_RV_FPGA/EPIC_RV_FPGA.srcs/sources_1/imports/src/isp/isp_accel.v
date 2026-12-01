@@ -268,6 +268,7 @@ module isp_accel (
     wire [1:0] rm_ld   = rm_ctl_w[`ISP_ACCEL_RM_LOAD_LSB +: 2];
     wire [1:0] rm_os   = rm_ctl_w[`ISP_ACCEL_RM_OUT_LSB +: 2];
     wire [1:0] load_slot = (rm_multi && rm_ld < NS) ? rm_ld : 2'd0;   // single mode: slot 0 only
+    wire       load_any  = rm_multi ? (rm_ld < NS) : !rm_keep;            // v4 (02 3.6.4): MULTI with LOAD >= NS loads no slot
     wire [1:0] out_slot  = (rm_multi && rm_os < NS) ? rm_os : 2'd0;
     wire       arm_det   = cmd_detect || cmd_rdetect;                  // the state loads only at a DETECT ARM
     wire [3:0] rm_sb = rm_ctl[`ISP_ACCEL_RM_SB_LSB +: 4];
@@ -468,7 +469,7 @@ module isp_accel (
     always @(posedge clk) begin
         for (i = 0; i < NS; i = i + 1) begin
             if (rst || cmd_reset)                rm_b[i] <= 32'sd0;
-            else if (arm_det)                    rm_b[i] <= (i == load_slot && (rm_multi || !rm_keep)) ? rm_b0 : rm_b[i];
+            else if (arm_det)                    rm_b[i] <= (i == load_slot && load_any) ? rm_b0 : rm_b[i];
             else if (t_v && rm_en && is_detect)  rm_b[i] <= r1_b2a[i][31:0];
         end
         if (rst || cmd_reset || cmd_arm) begin
@@ -539,7 +540,7 @@ module isp_accel (
     always @(posedge clk) begin
         for (i = 0; i < NS; i = i + 1) begin
             if (rst || cmd_reset)                rm_s[i] <= 32'd0;
-            else if (arm_det)                    rm_s[i] <= (i == load_slot && (rm_multi || !rm_keep)) ? rm_s0 : rm_s[i];
+            else if (arm_det)                    rm_s[i] <= (i == load_slot && load_any) ? rm_s0 : rm_s[i];
             else if (u_v && rm_en && is_detect)  rm_s[i] <= r3_s2a[i][31:0];
         end
         if (rst || cmd_reset || cmd_arm) begin
