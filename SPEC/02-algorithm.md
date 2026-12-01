@@ -182,6 +182,20 @@ slot m개 (m = RM_SLOTS)로 lookback L보다 큰 warm-up을 허용하는 다른 
 - 답은 3.6.1 (lookback L)과 다르다 (warm-up이 page마다 W(k)). 기준 model은 이 정의로 따로 둔다
 - **no-load (I2 RM_CTL):** MULTI = 1이고 LOAD ≥ RM_SLOTS이면 DETECT ARM에서 어떤 slot도 싣지 않는다 (RM_SLOTS = 3이면 LOAD = 3). 기존 firmware (LOAD 0–2)는 영향 없음
 
+#### 3.6.5 folding (구현 선택, v4, 2026-12-01, IEEE 아키텍처 자문 V5)
+
+답의 정의는 3.6.2 / 3.6.4와 같고 (bit 단위로 같은 event), 하드웨어 구현만 다른 build 선택 (`ISP_RM_FOLD`).
+
+```
+  MULTI = 1인 REPLAY_DETECT pass: page buffer에서 RM_SLOTS clock마다 한 word를 읽는다
+  word마다 slot 0, 1, ..., RM_SLOTS - 1의 순서로 갱신기 하나 (R1 - R3)가 한 clock씩 slot의 Bm, Sd를 갱신한다
+  event · tau · SUM은 slot OUT의 차례에서만 (word당 한 번)
+  pass 끝 commit은 OUT 차례에서, DONE은 그 뒤 RM_SLOTS clock (남은 slot의 갱신이 끝난 뒤)
+```
+
+- folding build에서 MULTI는 REPLAY_DETECT로만 쓴다 (stream ARM_DETECT에서는 slot 0만 갱신). firmware는 이미 그렇게 한다 (3.6.2, 3.6.4)
+- detect pass의 cycle: 1,024 word × RM_SLOTS. 다른 pass와 MULTI = 0은 그대로
+
 #### 3.6.3 거꾸로 시작 (backward-pass start, v3, 2026-11-30, 리뷰 N-emb / O-emb, Q31)
 
 tau 칸의 bit 16 (`RM_TAU_REV`) = 1이면 (L = 0이어야 한다) 요청의 page j (log page a)의 답을 다음으로 얻는다. page마다 다시 시작하지만 시작값을 page 전체를 거꾸로 한 번 돌린 recursion의 끝값으로 잡는다.

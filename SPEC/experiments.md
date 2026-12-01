@@ -1207,6 +1207,13 @@
 - **예측 (명제 C, 미리 적음):** (i) 같은 W에서 PREVW가 FIRSTW보다 덜 놓친다 (FIRSTW는 page 앞부분의 call을 포함할 수 있음), (ii) PREVW의 miss는 W가 커질수록 준다 (분산 감소). 반증 기준 F2: PREVW(512)의 miss가 FIRSTW(512)만큼 크면 "분산 설명이 틀림"
 - **출력:** `results/X86_variance_contamination.md`
 
+### X87. 검증 · 측정 (E1 3단계, V5 folding): 같은 답, 더 작은 면적, 더 긴 detect pass (2026-12-01 18시 반; 실행 전에 고정; **검증 (판정) + 측정 (예측)**)
+
+- **구현:** `isp_accel.v`에 `ISP_RM_FOLD` build 선택 (02 3.6.5). 기본 build는 바뀌지 않아야 한다
+- **검증 (판정):** (V1) 기본 build의 단위 regression 110 / 110 그대로, (V2) folding build (RM_SLOTS = 3)로 full-SoC RTL: X84 · X84b의 24 run (stagger)과 X74의 24 run이 모두 bit-exact이면 "folding은 같은 답"
+- **측정 (예측, 미리 적음):** X85와 같은 OOC 방법으로 folding build m = 2, 3, 4. (F1) folding m = 3의 LUT가 병렬 m = 3보다 작다, (F2) 50 MHz 충족, (F3) RUNNING multi page의 detect pass cycle이 병렬의 약 m배 (1,024 → 약 3,072)이고, 32-page 질의의 page당 cycle이 quad 104 MHz flash 읽기 (6,450 cycle)보다 짧다 (R5 유지). F3는 board가 아니라 full-SoC Verilator의 cycle 계수로 잰다
+- **출력:** `results/X87_folding.md`, `hw/vivado/reports_ooc_fold/`
+
 ## 3. 일정 요약
 
 ```
