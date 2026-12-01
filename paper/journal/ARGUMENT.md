@@ -303,3 +303,5 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 **16.5 증거 계획 (규칙은 SPEC/experiments.md X92, X93; 실행 전에 commit).**
 - X92 (검증 · 측정, RTL): STA/LTA mode (02 3.7)가 golden model과 bit-exact (단위 regression에 STA/LTA 시험 추가, 기존 110개 불변), OOC 면적 증분, 50 MHz
 - X93 (확인, software): recursive STA/LTA로 X55와 같은 360 구간 · 같은 채점에서 page-local 손실과 L = 2의 회복, 그리고 합성 tone burst에서 ρ*(n_on) 예측 확인. 한계: 같은 dataset (검출기에 대한 일반화이지 data에 대한 일반화가 아님)
+
+**16.6 X93 결과 (12/2 7시 반):** recursive STA/LTA에서도 page-local 손실 확인 (−0.347, 구간 0 밖), L = 2는 −0.12 (동등 안 보임). 합성 확인은 예측 실패 (0/12): 16.3의 관측 문턱 식 (κ 포함)은 STA/LTA에 맞지 않음 — 비교값이 순간값이 아니라 평균 (a ≈ κA)이라 κ가 상쇄되고, a가 오르는 동안 s도 오른다. **수정된 주장:** 자기 가림의 존재 (증명된 충분조건)는 class 𝒟 전체에 성립하지만, 손실이 시작되는 문턱은 검출기의 비교값에 따라 다르다 (running mean: 순간 잔차 → κ 포함, STA/LTA: 평균 → κ 없음 + T_a/T_s 보정). 이 수정은 사후이므로 원고에 탐색으로 표시
