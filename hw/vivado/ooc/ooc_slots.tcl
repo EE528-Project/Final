@@ -1,7 +1,8 @@
 # X85: out-of-context build of isp_accel for one slot count (and three place directives).
-#   vivado -mode batch -source ooc_slots.tcl -tclargs <slots> <outdir>
+#   vivado -mode batch -source ooc_slots.tcl -tclargs <slots> <outdir> [fold]   (X87: fold = ISP_RM_FOLD build)
 set m      [lindex $argv 0]
 set outdir [lindex $argv 1]
+set fold   [expr {[llength $argv] > 2 && [lindex $argv 2] eq "fold"}]
 set here   [file dirname [file normalize [info script]]]
 set src    [file normalize "$here/../../EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src/isp"]
 file mkdir $outdir
@@ -12,7 +13,11 @@ regsub {`define ISP_RM_SLOTS\s+[0-9]+} $txt "`define ISP_RM_SLOTS               
 set fh [open "$inc/isp_defs.vh" w]; puts -nonewline $fh $txt; close $fh
 set_param general.maxThreads 2
 read_verilog -sv [list "$src/isp_accel.v"]
-synth_design -top isp_accel -part xc7a100tcsg324-1 -mode out_of_context -include_dirs [list $inc]
+if {$fold} {
+    synth_design -top isp_accel -part xc7a100tcsg324-1 -mode out_of_context -include_dirs [list $inc] -verilog_define ISP_RM_FOLD
+} else {
+    synth_design -top isp_accel -part xc7a100tcsg324-1 -mode out_of_context -include_dirs [list $inc]
+}
 create_clock -period 20.000 -name clk [get_ports -filter {DIRECTION == IN && NAME =~ "*clk*"}]
 report_utilization -file "$outdir/util_synth.rpt"
 write_checkpoint -force "$outdir/synth.dcp"

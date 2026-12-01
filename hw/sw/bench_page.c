@@ -115,6 +115,10 @@ static void rm_page_opt(const int16_t *x)
     rm2_b = b; rm2_s = s; rm2_open = open; rm2_events = ev;
 }
 
+/* X87: staggered lookback L = 2 (3.6.2) over the bench pages: cycles per answered page */
+static uint32_t ne_st;
+static void emit_count(uint32_t j, const hw_ctx_t *c) { (void)j; ne_st += c->nev; }
+
 static void copy_page(uint32_t pg)
 {
     volatile uint32_t *src = FW + pg * ISP_PAGE_WORDS;
@@ -155,6 +159,18 @@ int main(void)
     }
     t_hr = CNT - t0;
     t_hrw = hw_wait_cycles;
+
+    /* X87: staggered lookback, L = 2, three slots (folding build: detect pass NS times longer) */
+    {
+        uint32_t dl = 0, t1;
+        hw_close_pages();
+        hw_begin(&hw, ISP_MODE_RUNNING, K_ROBUST, 5 | (9 << ISP_RM_TAU_SS_LSB) | (2u << ISP_RM_TAU_L_LSB));
+        ne_st = 0;
+        t1 = CNT;
+        if (hw_detect_range_staggered(PG_DATA + 2, NPG - 2, &hw, &dl, emit_count)) { puts_("HW timeout\r\nRESULT: FAIL\r\n"); while (1); }
+        kv("hw_staggered_L2_cycles_per_page_read", (CNT - t1) / NPG);   /* 4 pages read (2 warm-up + 2 answered) */
+        kv("events_hw_staggered_L2", ne_st);
+    }
 
     /* B2 PACT firmware */
     hw_close_pages();
