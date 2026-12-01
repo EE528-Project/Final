@@ -1,0 +1,35 @@
+== design area
+Design area 1504396 um^2 42% utilization.
+== core area
+core_um2 3546441.3184
+die_um2 3560297.265625
+== timing
+worst slack max 3.67
+worst slack min 0.23
+tns max 0.00
+== cells
+Cell type report:                        Count         Area
+  Macro                                      1    722109.36
+  Fill cell                             283348   2031721.08
+  Tap cell                               37458     46867.45
+  Antenna cell                             764      1911.83
+  Clock buffer                            1275     26994.64
+  Timing Repair Buffer                    1800     13415.37
+  Inverter                                 846      3175.55
+  Clock inverter                           525      5366.40
+  Sequential cell                         8967    234152.07
+  Multi-Input combinational cell         42632    450403.22
+  Total                                 377616   3536116.96
+== power (vectorless, default activity)
+[WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             1.96e-02   2.42e-04   8.42e-08   1.99e-02  33.5%
+Combinational          8.05e-04   1.95e-03   2.39e-07   2.76e-03   4.7%
+Clock                  1.04e-02   8.32e-03   1.58e-08   1.87e-02  31.6%
+Macro                  1.79e-02   1.62e-05   3.99e-05   1.80e-02  30.3%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  4.87e-02   1.05e-02   4.02e-05   5.93e-02 100.0%
+                          82.2%      17.8%       0.1%

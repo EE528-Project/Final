@@ -1,0 +1,4 @@
+521
+[WARNING PSM-0043] Shorted shape on net VDD to net VSS at (1194.750um, 141.275um) - (1196.330um, 141.410um), layer: met3.
+[WARNING PSM-0043] Shorted shape on net VDD to net VSS at (1194.750um, 152.155um) - (1196.330um, 152.485um), layer: met3.
+[WARNING PSM-0043] Shorted shape on net VDD to net VSS at (1194.750um, 163.320um) - (1196.330um, 163.365um), layer: met3.

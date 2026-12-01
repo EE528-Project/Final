@@ -262,3 +262,4 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 
 **원고:** 14쪽 → TCAS-I 분량 기준 확인 뒤 줄이기 (Natural events 문단의 세부를 supplement로), Related Work를 PDF로 확인한 인용 (Glacier, TIIR, TiLT, Rohling, Trnkoczy, Gurakan, PCEN, Summarizer, INSIDER)으로 다시 쓰기
 - **X87 (검증 · 측정):** folding build (갱신기 하나를 slot이 나눠 씀)도 bit-exact (48 / 48), 기본 build 불변 (110 / 0). 3 slot이 3,838 LUT (1 slot 3,708보다 130 많음, 병렬 3 slot보다 1,038 적음), 대신 page당 +2,050 cycle (137 → 178 µs) → 빠른 flash (129 µs)에서는 R5 위반, 느린 읽기에서는 유지. **E1 Pareto 완성** (면적 × 읽기 × 시간)
+- **X89 (측정, sky130 P&R):** 50 MHz 여유 (WNS +6.2 / +3.7 ns), 배선 DRC 0. 4 KB page buffer SRAM이 배치 면적의 47 % → 3 slot · folding의 차이는 전체 면적의 몇 % (논리 cell −4.7 %). 즉 **상태 slot의 비용은 replay 설계라면 어차피 필요한 page buffer에 비해 작다** (FPGA LUT 기준보다 더 강한 형태). 한계: macro 전원망 short (signoff 아님), 전력은 기본 활동률
