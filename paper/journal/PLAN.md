@@ -4,6 +4,7 @@
 
 ## 1. venue와 투고 시점
 
+- **장비 결정 (12/1 17시, 사용자): 지금 있는 FPGA (Arty A7-100T)만으로 진행.** 12월 순서: (1) board의 실제 QSPI flash를 읽기 경로에 연결 (emulator 대체, bit-exact · 지연), (2) XADC로 datapath 전력, (3) 원고 TCAS-I 분량 · Related Work (선행 판정 반영), (4) 수업 deck. NAND 에너지는 datasheet, Cortex-M4는 추정으로 명시. 논증 · 시스템 기준: `ARGUMENT.md`, `SYSTEM.md`
 - **venue 결정 (12/1 15시, 사용자): IEEE TCAS-I, 아키텍처 중심으로 서술.** 구성: workload · 병목 (제안서의 "data를 덜 옮긴다 → SW는 계산 병목 → HW 가속" 사슬, X80) → 질의 모양 문제 → 설계 공간 표 (시작 방식 · 하드웨어 기법 · cycle · 정확도) → 분석 (설계 근거) → Architecture (page buffer, reversed replay, 3 staggered slot, keep bit, Q.16) → 평가 (구현 비용, 시스템, 정확도). 원고 14쪽 → TCAS-I 분량 기준을 확인하고 줄여야 함. 남은 약점: 실측 전력 · post-layout 없음 (sky130 합성 면적, Vivado 추정, board 전류만), 실제 NAND 없음
 - **J4 판단 (12/1 01:1x, 판단 규칙 적용):** J4 가상 리뷰 (commit 64233a4) 시스템 0/5/38/57, 방법론 1/6/43/50 → reject 평균 53.5 % > 50 %. 11/30 22:48에 사용자와 정한 규칙대로 **목표 venue를 IEEE Sensors Journal로 바꾸고 원리 · 설계 지침 중심으로 쓴다** (되돌릴 수 있는 계획 변경; 투고 직전 사용자 확인). 두 리뷰어 모두 상위 3개 요구를 채우면 reject 20 % (시스템 5/30/45/20, 방법론 4/26/50/20)라고 했다. 공통 요구: 주장을 등록 판정 수준으로, 독립 data 재현 (한 밤 · 6 녹음기 한계), held-out 지표 (R1은 knob이 oracle), 시스템 시나리오 (query-time filter 동기, 저장 상태 menu 비용, 24 kHz audio는 1 Gbit NAND에 47분만 들어감), ASIC · 실제 flash. 12월에 독립 재현이 확인되면 12/14에 IoT-J 재검토
 - **J5 (12/1 04시, commit 7fa865e):** reject 평균 Sensors J 45 %, IoT-J 63.5 %. 두 리뷰어 모두 상위 3개를 채우면 Sensors J reject 15 %. 12월 1순위: unit 안 시간 분할 선택으로 미리 등록한 독립 확인 (새 녹음, 10–15 unit), 2순위: fixed-point datapath로 BirdVox 확인과 실제 SPI NAND 측정, 3순위: 자연 data byte로 에너지

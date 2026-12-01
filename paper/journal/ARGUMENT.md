@@ -99,7 +99,9 @@ host가 같은 θ로 기준 model을 돌려 node의 답을 검증하거나 다�
 | 3.5 slot | 읽기 q + L, cycle ≈ L = 0, 면적 작음 | board cycle 6,506 대 6,079, sky130 +7.7 % (X73), bit-exact (X38, X74) | 있음 |
 | 3.7 하드웨어 | 가속기로 flash에 묶임 | X80 (RV32IM 측정, M4 추정) | M4 실측 없음 |
 | 5 읽을 때 대 쓸 때 | 손익분기 0.19 질의 / 쓴 page | X64b | 추정 |
-| 시스템 에너지 | 실제 NAND, 실측 전력 | — | **없음 (12월)** |
+| 시스템 에너지 | 실제 NAND, 실측 전력 | — | **없음.** 12/1 결정: 장비는 지금의 FPGA (Arty A7-100T)뿐 → NAND 에너지는 datasheet model (104 / 32 MHz 민감도), M4는 명령어 수 추정으로 명시 |
+| 실제 flash 읽기 경로 (12월 1순위) | board의 QSPI flash에서 page를 읽어도 bit-exact이고, page 처리 (172 µs)가 flash 읽기보다 짧거나 같아 flash에 묶임 | board 측정 (계획) | 계획 |
+| datapath 전력 (12월 2순위) | slot mode의 증분 전력이 작음 (Vivado 추정 +12 mW) | XADC 측정 (X54 방식) | 계획 |
 
 ## 7. 근본 문제와 일반화 (펀치라인 다음 단계)
 
