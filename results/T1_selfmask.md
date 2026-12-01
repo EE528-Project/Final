@@ -1,49 +1,46 @@
-# T1: numerical check of the start-state propositions (synthetic, 2026-12-01)
+# T1: numerical checks of the start-state propositions (synthetic, 2026-12-01, revised after J7)
 
-## (a) Self-masking threshold (amplitude 1e4 x noise, Tb = 128, Ts = 8192, event 100 samples after the page start)
+## (a) Self-masking share: first share (0.01 grid) at which no sample of a burst 10^4 x noise exceeds the threshold
+Tone with 8 samples per cycle (kappa = 0.604); predicted sufficient share rho*(n) = 1 / (k C kappa (1 - 1/Ts)^n) at the event's first sample n_on (lower value) and last sample n_e (upper value, sufficient for every sample); Tb = 128.
 
-| k | predicted rho* = 1/(k C kappa) | first missed share, page-local | first missed share, backward start | lookback L=1, L=2 and stateful miss any? |
+| k | Ts | onset | predicted rho* at n_on (sufficient at n_e) | PL | BW | L1 | L2 | SF |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 8192 | 100 | 0.669 (0.83) | 0.67 | 0.66 | - | - | - |
+| 2 | 2048 | 100 | 0.694 (none <= 1) | 0.69 | 0.64 | - | - | - |
+| 2 | 2048 | 600 | 0.886 (none <= 1) | - | - | - | - | - |
+| 2 | 512 | 100 | 0.804 (none <= 1) | 0.80 | 0.72 | - | - | - |
+| 2 | 512 | 600 | 2.136 (none <= 1) | - | - | - | - | - |
+| 3 | 8192 | 100 | 0.446 (0.51) | 0.44 | 0.44 | - | - | - |
+| 3 | 2048 | 100 | 0.463 (none <= 1) | 0.46 | 0.40 | - | - | - |
+| 3 | 2048 | 600 | 0.591 (none <= 1) | 0.59 | 0.64 | - | - | - |
+| 3 | 512 | 100 | 0.536 (none <= 1) | 0.53 | 0.25 | - | - | - |
+| 3 | 512 | 600 | 1.424 (none <= 1) | - | - | - | - | - |
+| 4 | 8192 | 100 | 0.335 (0.37) | 0.33 | 0.33 | - | - | - |
+| 4 | 2048 | 100 | 0.347 (0.7) | 0.35 | 0.29 | - | - | - |
+| 4 | 2048 | 600 | 0.443 (none <= 1) | 0.44 | 0.45 | - | - | - |
+| 4 | 512 | 100 | 0.402 (none <= 1) | 0.40 | 0.16 | - | - | - |
+| 4 | 512 | 600 | 1.068 (none <= 1) | - | - | - | - | - |
+
+Unipolar event (|tone|, same kappa), Ts = 8192, onset 100: first miss k = 2: PL 0.43, SF None; k = 3: PL 0.26, SF None; k = 4: PL 0.19, SF None.
+
+## (b) Where lookback and the stateful detector are not safe (k = 3, Tb = 128, Ts = 8192; mean over 20 draws)
+Fraction of the test burst's samples above threshold.
+
+| case | SF | PL | BW | L1 | L2 |
+|---|---|---|---|---|---|
+| test burst only (share 0.05, 128 x) in page j | 0.38 | 0.38 | 0.38 | 0.38 | 0.38 |
+| + masker in page j-1 (share 0.45, 300 x) | 0.38 | 0.38 | 0.38 | 0.00 | 0.38 |
+| + masker in page j-2 (share 0.45, 300 x) | 0.38 | 0.38 | 0.38 | 0.38 | 0.00 |
+| weaker test burst (16 x) + masker in page j-1 (30 x) | 0.38 | 0.38 | 0.38 | 0.00 | 0.38 |
+| event 10^4 x spanning pages j-1 and j (page-j part) | 0.38 | 0.00 | 0.00 | 0.00 | 0.38 |
+
+## (c) Contraction of the scale error after L pages vs the bound (median and maximum of measured / bound over 200 draws)
+
+| Tb | Ts | L | median ratio | max ratio (must be <= 1) |
 |---|---|---|---|---|
-| 2 | 0.627 | 0.7 | 0.7 | no |
-| 3 | 0.418 | 0.45 | 0.45 | no |
-| 4 | 0.313 | 0.35 | 0.35 | no |
-
-## (b) Fraction of event samples above threshold (k = 3, Tb = 128, Ts = 2048)
-
-| share rho | amplitude / noise | stateful | page-local | backward start | lookback L=1 | lookback L=2 |
-|---|---|---|---|---|---|---|
-| 0.05 | 4 | 0.43 | 0.31 | 0.27 | 0.42 | 0.42 |
-| 0.05 | 8 | 0.75 | 0.72 | 0.72 | 0.75 | 0.75 |
-| 0.05 | 32 | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 |
-| 0.05 | 128 | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 |
-| 0.1 | 4 | 0.36 | 0.24 | 0.20 | 0.38 | 0.38 |
-| 0.1 | 8 | 0.73 | 0.58 | 0.48 | 0.72 | 0.73 |
-| 0.1 | 32 | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 |
-| 0.1 | 128 | 0.75 | 0.75 | 0.75 | 0.75 | 0.75 |
-| 0.2 | 4 | 0.29 | 0.07 | 0.04 | 0.29 | 0.29 |
-| 0.2 | 8 | 0.66 | 0.24 | 0.16 | 0.65 | 0.66 |
-| 0.2 | 32 | 0.75 | 0.53 | 0.39 | 0.75 | 0.75 |
-| 0.2 | 128 | 0.75 | 0.62 | 0.48 | 0.75 | 0.75 |
-| 0.3 | 4 | 0.20 | 0.01 | 0.01 | 0.20 | 0.21 |
-| 0.3 | 8 | 0.54 | 0.06 | 0.02 | 0.54 | 0.54 |
-| 0.3 | 32 | 0.75 | 0.17 | 0.09 | 0.75 | 0.75 |
-| 0.3 | 128 | 0.75 | 0.23 | 0.13 | 0.75 | 0.75 |
-| 0.45 | 4 | 0.18 | 0.00 | 0.00 | 0.17 | 0.17 |
-| 0.45 | 8 | 0.41 | 0.00 | 0.00 | 0.41 | 0.41 |
-| 0.45 | 32 | 0.61 | 0.00 | 0.00 | 0.61 | 0.61 |
-| 0.45 | 128 | 0.65 | 0.00 | 0.00 | 0.65 | 0.65 |
-| 0.7 | 4 | 0.09 | 0.00 | 0.00 | 0.10 | 0.09 |
-| 0.7 | 8 | 0.26 | 0.00 | 0.00 | 0.26 | 0.26 |
-| 0.7 | 32 | 0.42 | 0.00 | 0.00 | 0.42 | 0.42 |
-| 0.7 | 128 | 0.46 | 0.00 | 0.00 | 0.46 | 0.46 |
-
-## (c) Contraction: |scale error| at the start of page j, lookback L vs bound (1 - 1/Ts)^(L P) x error at page j - L
-
-| Ts | L | measured ratio (median of 200 draws) | bound |
-|---|---|---|---|
-| 512 | 1 | 0.018 | 0.018 |
-| 512 | 2 | 0.000 | 0.000 |
-| 2048 | 1 | 0.368 | 0.368 |
-| 2048 | 2 | 0.135 | 0.135 |
-| 8192 | 1 | 0.779 | 0.779 |
-| 8192 | 2 | 0.607 | 0.607 |
+| 128 | 2048 | 1 | 0.725 | 0.999 |
+| 128 | 2048 | 2 | 0.754 | 0.992 |
+| 1024 | 2048 | 1 | 0.433 | 0.914 |
+| 1024 | 2048 | 2 | 0.383 | 0.962 |
+| 4096 | 8192 | 1 | 0.387 | 0.986 |
+| 4096 | 8192 | 2 | 0.320 | 0.989 |

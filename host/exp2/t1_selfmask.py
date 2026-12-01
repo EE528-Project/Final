@@ -1,10 +1,7 @@
-"""T1: numerical check of the start-state propositions (tmp/me/paper/1201-theory.md, paper Section "Analysis").
-Not an experiment: synthetic signals that check derived bounds with the evaluation's own detector code.
-
-  (a) self-masking threshold: as the event amplitude grows, a page-local (or backward-pass) start misses an event
-      whose share of the page exceeds rho* = 1 / (k C kappa); a causal start (lookback L >= 1, stateful) never does
-  (b) finite-SNR table: fraction of event samples above threshold vs share and amplitude
-  (c) contraction: lookback-L state error at page j versus the bound (1 - 1/T)^(L P) times the start error
+"""T1: numerical checks of the start-state propositions (paper Section "Analysis"; notes tmp/me/paper/1201-theory.md).
+Synthetic signals with the evaluation's own detector code and its one-sided rule (z > k opens an event). Revised after
+the J7 methods review so that the checks can fail: sampled kappa, 0.01 grid, onset and T_s sweep, unipolar events,
+an event in page j-1 (masker) and an event spanning pages j-1 and j.
 
     cd host && python3 -P exp2/t1_selfmask.py   # -> results/T1_selfmask.md
 """
@@ -21,76 +18,119 @@ from x52 import ROOT  # noqa: E402
 
 P = 2048
 C = math.sqrt(math.pi / 2)
-KAPPA = 2 / math.pi          # mean |g| / max |g| for a sinusoid
-DET = {"stateful": D.d2_running, "page-local": D.per_page(D.d2_running_pageinit),
-       "backward start": D.per_page(D.d2_running_revstart),
-       "lookback L=1": D.lookback(D.d2_running_pagestart, 1), "lookback L=2": D.lookback(D.d2_running_pagestart, 2)}
+TONE = np.sin(2 * np.pi * np.arange(P * 2) / 8)
+KAPPA = float(np.abs(TONE[:8]).mean())          # 0.604 for 8 samples per cycle
+DET = {"SF": D.d2_running, "PL": D.per_page(D.d2_running_pageinit), "BW": D.per_page(D.d2_running_revstart),
+       "L1": D.lookback(D.d2_running_pagestart, 1), "L2": D.lookback(D.d2_running_pagestart, 2)}
 
 
-def burst(rng, A, rho, te=100, pages=3):
-    y = rng.normal(0, 1, pages * P)
-    n = min(int(rho * P), P - te)
-    a = (pages - 1) * P + te
-    y[a:a + n] += A * np.sin(2 * np.pi * np.arange(n) / 8)
-    return y, a, a + n
+def frac(f, y, a, b, k, Tb, Ts):
+    z = f(y, Tb=Tb, Ts=Ts)[0]
+    return float((z[a:b] > k).mean())
+
+
+def first_miss(f, k, Tb, Ts, onset, shape, grid, seed=2):
+    rng = np.random.default_rng(seed)
+    for rho in grid:
+        n = int(round(rho * P))
+        if onset + n > P:
+            return None
+        y = rng.normal(0, 1, 3 * P)
+        a = 2 * P + onset
+        y[a:a + n] += 1e4 * shape[:n]
+        if frac(f, y, a, a + n, k, Tb, Ts) == 0.0:
+            return float(rho)
+    return None
 
 
 def part_a():
-    rng = np.random.default_rng(2)
-    L = ["## (a) Self-masking threshold (amplitude 1e4 x noise, Tb = 128, Ts = 8192, event 100 samples after the page start)", "",
-         "| k | predicted rho* = 1/(k C kappa) | first missed share, page-local | first missed share, backward start | lookback L=1, L=2 and stateful miss any? |",
-         "|---|---|---|---|---|"]
-    grid = np.round(np.arange(0.10, 0.951, 0.05), 2)
+    grid = np.round(np.arange(0.05, 0.996, 0.01), 2)
+    L = ["## (a) Self-masking share: first share (0.01 grid) at which no sample of a burst 10^4 x noise exceeds the threshold",
+         f"Tone with 8 samples per cycle (kappa = {KAPPA:.3f}); predicted sufficient share rho*(n) = 1 / (k C kappa (1 - 1/Ts)^n) "
+         "at the event's first sample n_on (lower value) and last sample n_e (upper value, sufficient for every sample); Tb = 128.", "",
+         "| k | Ts | onset | predicted rho* at n_on (sufficient at n_e) | PL | BW | L1 | L2 | SF |", "|---|---|---|---|---|---|---|---|---|"]
     for k in (2.0, 3.0, 4.0):
-        miss = {d: None for d in DET}
-        for rho in grid:
-            y, a, b = burst(rng, 1e4, rho)
-            for d, f in DET.items():
-                z = f(y, Tb=128, Ts=8192)[0]
-                if miss[d] is None and not (np.abs(z[a:b]) >= k).any():
-                    miss[d] = rho
-        causal = any(miss[d] is not None for d in ("stateful", "lookback L=1", "lookback L=2"))
-        L.append(f"| {k:.0f} | {1 / (k * C * KAPPA):.3f} | {miss['page-local']} | {miss['backward start']} | {'yes' if causal else 'no'} |")
+        for Ts, onset in ((8192, 100), (2048, 100), (2048, 600), (512, 100), (512, 600)):
+            lo = 1 / (k * C * KAPPA * (1 - 1 / Ts) ** onset)
+            row = [first_miss(f, k, 128, Ts, onset, TONE, grid) for f in DET.values()]
+            hi = next((r for r in grid if k * C * r * KAPPA * (1 - 1 / Ts) ** (onset + r * P) > 1), None)
+            L.append(f"| {k:.0f} | {Ts} | {onset} | {lo:.3f} ({hi if hi is not None else 'none <= 1'}) | " +
+                     " | ".join("-" if r is None else f"{r:.2f}" for r in row[1:3]) + " | " +
+                     " | ".join("-" if r is None else f"{r:.2f}" for r in row[3:]) + " | " + ("-" if row[0] is None else f"{row[0]:.2f}") + " |")
+    uni = np.abs(TONE)                            # unipolar envelope (nonzero mean): page mean moves with the event
+    L += ["", "Unipolar event (|tone|, same kappa), Ts = 8192, onset 100: first miss " +
+          "; ".join(f"k = {k:.0f}: PL {first_miss(DET['PL'], k, 128, 8192, 100, uni, grid)}, "
+                    f"SF {first_miss(DET['SF'], k, 128, 8192, 100, uni, grid)}" for k in (2.0, 3.0, 4.0)) + "."]
     return L
 
 
 def part_b():
-    rng = np.random.default_rng(1)
-    L = ["", "## (b) Fraction of event samples above threshold (k = 3, Tb = 128, Ts = 2048)", "",
-         "| share rho | amplitude / noise | " + " | ".join(DET) + " |", "|---|---|" + "---|" * len(DET)]
-    for rho in (0.05, 0.1, 0.2, 0.3, 0.45, 0.7):
-        for A in (4, 8, 32, 128):
-            y, a, b = burst(rng, A, rho)
-            row = [f"{(np.abs(f(y, Tb=128, Ts=2048)[0][a:b]) >= 3).mean():.2f}" for f in DET.values()]
-            L.append(f"| {rho} | {A} | " + " | ".join(row) + " |")
+    """Cases where a causal start fails or where page-local is better (k = 3, Tb = 128, Ts = 8192, 20 draws)."""
+    rng = np.random.default_rng(5)
+    L = ["", "## (b) Where lookback and the stateful detector are not safe (k = 3, Tb = 128, Ts = 8192; mean over 20 draws)",
+         "Fraction of the test burst's samples above threshold.", "",
+         "| case | " + " | ".join(DET) + " |", "|---|" + "---|" * len(DET)]
+    cases = {
+        "test burst only (share 0.05, 128 x) in page j": dict(mask=None),
+        "+ masker in page j-1 (share 0.45, 300 x)": dict(mask=(1, 0.45, 300)),
+        "+ masker in page j-2 (share 0.45, 300 x)": dict(mask=(2, 0.45, 300)),
+        "weaker test burst (16 x) + masker in page j-1 (30 x)": dict(mask=(1, 0.45, 30), A=16),
+    }
+    for name, c in cases.items():
+        acc = {d: [] for d in DET}
+        for _ in range(20):
+            y = rng.normal(0, 1, 4 * P)
+            if c["mask"]:
+                pg, sh, amp = c["mask"]
+                m0 = (3 - pg) * P + 100
+                y[m0:m0 + int(sh * P)] += amp * TONE[:int(sh * P)]
+            a = 3 * P + 300
+            n = int(0.05 * P)
+            y[a:a + n] += c.get("A", 128) * TONE[:n]
+            for d, f in DET.items():
+                acc[d].append(frac(f, y, a, a + n, 3.0, 128, 8192))
+        L.append(f"| {name} | " + " | ".join(f"{np.mean(v):.2f}" for v in acc.values()) + " |")
+    # event spanning pages j-1 and j
+    acc = {d: [] for d in DET}
+    for _ in range(20):
+        y = rng.normal(0, 1, 4 * P)
+        a = 2 * P + 200
+        y[a:a + 3000] += 1e4 * TONE[:3000] if 3000 <= len(TONE) else 0
+        for d, f in DET.items():
+            acc[d].append(frac(f, y, 3 * P, a + 3000, 3.0, 128, 8192))
+    L.append("| event 10^4 x spanning pages j-1 and j (page-j part) | " + " | ".join(f"{np.mean(v):.2f}" for v in acc.values()) + " |")
     return L
 
 
 def part_c():
-    """Scale-state error of lookback L at the start of page j relative to the stateful detector, against the bound."""
+    """Contraction of the scale error with Tb close to Ts (the cross term matters), against the bound
+    (1 - 1/Ts)^n (|e_s(0)| + Tb / (Ts - Tb) |e_b(0)|) for Tb < Ts."""
     rng = np.random.default_rng(3)
-    L = ["", "## (c) Contraction: |scale error| at the start of page j, lookback L vs bound (1 - 1/Ts)^(L P) x error at page j - L",
-         "", "| Ts | L | measured ratio (median of 200 draws) | bound |", "|---|---|---|---|"]
-    for Ts in (512, 2048, 8192):
+    L = ["", "## (c) Contraction of the scale error after L pages vs the bound (median and maximum of measured / bound over 200 draws)", "",
+         "| Tb | Ts | L | median ratio | max ratio (must be <= 1) |", "|---|---|---|---|---|"]
+    for Tb, Ts in ((128, 2048), (1024, 2048), (4096, 8192)):
         for Lb in (1, 2):
             r = []
             for _ in range(200):
-                y = rng.normal(0, 1, 8 * P) * np.repeat(rng.uniform(0.5, 2.0, 8), P)   # background level changes per page
+                y = rng.normal(0, 1, 8 * P) * np.repeat(rng.uniform(0.5, 2.0, 8), P) + np.repeat(rng.normal(0, 3, 8), P)
                 j = 7
-                zs, rs, _k = D.d2_running(y, Tb=128, Ts=Ts)
+                zs, rs, _k = D.d2_running(y, Tb=Tb, Ts=Ts)
                 lo = (j - Lb) * P
-                zl, rl, _k = D.d2_running_pagestart(y[lo:(j + 1) * P], Tb=128, Ts=Ts)
-                ss, sl = rs / zs, rl / zl              # the detectors return (z, y - b): scale = (y - b) / z
-                e0 = abs(sl[0] - ss[lo])
-                e1 = abs(sl[Lb * P] - ss[j * P])
-                if e0 > 1e-6:
-                    r.append(e1 / e0)
-            L.append(f"| {Ts} | {Lb} | {np.median(r):.3f} | {(1 - 1 / Ts) ** (Lb * P):.3f} |")
+                zl, rl, _k = D.d2_running_pagestart(y[lo:(j + 1) * P], Tb=Tb, Ts=Ts)
+                ss, sl = rs / zs / C, rl / zl / C            # mean |y - b| scale (detectors return z and y - b)
+                bs, bl = y - rs, y[lo:(j + 1) * P] - rl
+                es0, eb0 = abs(sl[0] - ss[lo]), abs(bl[0] - bs[lo])
+                n = Lb * P
+                bound = (1 - 1 / Ts) ** n * (es0 + Tb / (Ts - Tb) * eb0)
+                if bound > 1e-9:
+                    r.append(abs(sl[n] - ss[j * P]) / bound)
+            L.append(f"| {Tb} | {Ts} | {Lb} | {np.median(r):.3f} | {np.max(r):.3f} |")
     return L
 
 
 def main():
-    txt = "\n".join(["# T1: numerical check of the start-state propositions (synthetic, 2026-12-01)", ""] + part_a() + part_b() + part_c()) + "\n"
+    txt = "\n".join(["# T1: numerical checks of the start-state propositions (synthetic, 2026-12-01, revised after J7)", ""]
+                    + part_a() + part_b() + part_c()) + "\n"
     (ROOT / "results" / "T1_selfmask.md").write_text(txt)
     print(txt)
 
