@@ -45,6 +45,8 @@ RES = ROOT / "results"
 SUMS = RES / "X75_sums.csv.gz"
 SM13_SUMS = RES / "smoke" / "SM13_sums.csv.gz"
 DETS = ["D2p", "D2", "R2w", "G1", "G2", "RB", "Sp"]
+PREFIX = "X75"  # x76.py reuses this module with PREFIX = "X76"
+TITLE = "# X75: independent confirmatory on new battery-recorder units, within-unit time-split selection (2026-12-01, confirmatory)"
 KIND = {"harp": (500, [20, 100]), "ssb": (250, [15, 60]), "cod": (2000, [50, 400]), "abz": (250, [20, 30])}
 
 G = "https://storage.googleapis.com/noaa-passive-bioacoustic"
@@ -348,7 +350,7 @@ def stats_line(dd, eq=None):
 
 
 def report():
-    parts = sorted(RES.glob("X75_sums_*.csv.gz"))
+    parts = sorted(RES.glob(f"{PREFIX}_sums_*.csv.gz"))
     df = pd.concat([pd.read_csv(f) for f in parts]) if parts else pd.read_csv(SUMS)
     assert not df.duplicated(["unit", "half", "inspan", "det", "struct", "knob"]).any(), "unit in two parts"
     units = list(UNITS)
@@ -373,7 +375,7 @@ def report():
                          **{f"rec_{d}": val[d] for d in DETS}, **{f"span_{d}": vs[d] for d in DETS},
                          slope=r20 - r5, density=dens, len_page=c["dur_med"] / c["page_s"], excluded=reason))
     U = pd.DataFrame(rows)
-    U.to_csv(RES / "X75_units.csv", index=False)
+    U.to_csv(RES / f"{PREFIX}_units.csv", index=False)
     inc = U[U.excluded == ""].copy()
     inc["d"] = inc.rec_R2w - inc.rec_D2p
     m, lo, hi, p, n = stats_line(inc.d)
@@ -385,7 +387,7 @@ def report():
         verdict = "no page-local loss on independent recordings"
     else:
         verdict = "inconclusive"
-    Lr = ["# X75: independent confirmatory on new battery-recorder units, within-unit time-split selection (2026-12-01, confirmatory)", "",
+    Lr = [TITLE, "",
           f"Units: {len(U)} defined, {n} included. Excluded: " +
           ("; ".join(f"{r.unit} ({r.excluded})" for r in U.itertuples() if r.excluded) or "none") + ".", "",
           f"**Primary decision (fixed before the audio was downloaded): {verdict}** "
@@ -428,7 +430,7 @@ def report():
         Lr.append(f"| {r.unit} | {r.kind} | {r.hours:.1f} | {r.inside} / {r.labels} | {r.calls_A} / {r.calls_B} | {r.rec_D2p:.3f} | "
                   f"{r.rec_R2w:.3f} | {r.rec_G2:.3f} | {r.rec_Sp:.3f} | {r.slope:+.2f} | {r.density:.4f} | {r.len_page:.2f} | {r.excluded or '-'} |")
     txt = "\n".join(Lr) + "\n"
-    (RES / "X75_confirmatory.md").write_text(txt)
+    (RES / f"{PREFIX}_confirmatory.md").write_text(txt)
     print(txt)
 
 
