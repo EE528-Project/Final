@@ -15,6 +15,9 @@ FLASH = {"quad SPI 104 MHz": ((129e-6, 199e-6), (9.7e-6, 16.4e-6)),     # result
          "quad SPI 32 MHz": ((306e-6, 376e-6), (23e-6, 31e-6))}
 COMPUTE = {"firmware, SoC RV32IM 50 MHz (measured)": ((465782 / 50e6,) * 2, (72.7e-6,) * 2),   # results/T2_bench_page.md
            "firmware, Cortex-M4 64 MHz (estimate)": ((156e3 / 64e6, 199e3 / 64e6), (24e-6, 31e-6)),  # results/T3_estimates.md
+           # 12/2 (J10 review): the optimized Cortex-M4 bound of X83 (61-94 k cycles per page, unrolled FIR, with / without
+           # SIMD; static bound from instruction timings) at the same 156 pJ per cycle - the fair firmware baseline
+           "firmware, Cortex-M4 64 MHz, optimized (static bound)": ((61e3 / 64e6, 94e3 / 64e6), (61e3 * 156e-12, 94e3 * 156e-12)),
            # 12/1 correction (J9 review): running-mean board cycles per page of a 32-page query (page-local / backward start;
            # Table IV), not PACT's 8,601 of T2. Energy: (a) 45 nm datapath estimate 0.25 uJ + waiting core 0.94 uJ;
            # (b) sky130 post-layout power from simulated activity (X90, 76.0 mW) while busy, clock gated while waiting

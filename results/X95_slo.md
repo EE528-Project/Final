@@ -8,6 +8,7 @@ Night archive: 421,875 pages (10 h at 24 kHz). Scan time = pages x max(flash rea
 |---|---|---|---|---|---|
 | firmware RV32IM (meas.) | 65.5 | 13 | 37.1-40.0 | 0.2-0.2 / 0.4-0.4 / 0.7-0.8 | no / no / no / no |
 | firmware Cortex-M4 (est.) | 17.1-21.9 | 38-49 | 16.6-22.4 | 0.3-0.4 / 0.7-0.9 / 1.3-1.8 | no / no / no / yes |
+| firmware Cortex-M4, optimized bound | 6.7-10.3 | 81-125 | 10.5-15.5 | 0.5-0.7 / 1.0-1.4 / 1.9-2.8 | no / no / yes / yes |
 | datapath, 45 nm estimate | 0.9-1.4 | 600-926 | 7.0-9.8 | 0.8-1.1 / 1.5-2.1 / 3.0-4.3 | partly / yes / yes / yes |
 | datapath, sky130 post-layout | 0.9-1.4 | 600-926 | 10.8-14.3 | 0.5-0.7 / 1.0-1.4 / 2.1-2.8 | partly / yes / yes / yes |
 
@@ -17,6 +18,7 @@ Night archive: 421,875 pages (10 h at 24 kHz). Scan time = pages x max(flash rea
 |---|---|---|---|---|---|
 | firmware RV32IM (meas.) | 65.5 | 13 | 42.7-46.1 | 0.2-0.2 / 0.3-0.3 / 0.6-0.7 | no / no / no / no |
 | firmware Cortex-M4 (est.) | 17.1-21.9 | 38-49 | 22.2-28.5 | 0.3-0.3 / 0.5-0.7 / 1.0-1.3 | no / no / no / yes |
+| firmware Cortex-M4, optimized bound | 6.7-10.3 | 81-125 | 16.1-21.6 | 0.3-0.5 / 0.7-0.9 / 1.4-1.8 | no / no / yes / yes |
 | datapath, 45 nm estimate | 2.2-2.6 | 318-390 | 12.6-15.9 | 0.5-0.6 / 0.9-1.2 / 1.9-2.4 | no / yes / yes / yes |
 | datapath, sky130 post-layout | 2.2-2.6 | 318-390 | 16.4-20.4 | 0.4-0.5 / 0.7-0.9 / 1.4-1.8 | no / yes / yes / yes |
 
@@ -26,6 +28,7 @@ Night archive: 421,875 pages (10 h at 24 kHz). Scan time = pages x max(flash rea
 |---|---|---|
 | firmware RV32IM (meas.) | 9.51 | 28.54 |
 | firmware Cortex-M4 (est.) | 3.31 | 9.93 |
+| firmware Cortex-M4, optimized bound | 1.67 | 5.00 |
 | datapath, 45 nm estimate | 0.38 | 0.93 |
 | datapath, sky130 post-layout | 0.38 | 0.93 |
 

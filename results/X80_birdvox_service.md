@@ -10,6 +10,7 @@ Workload: 24 kHz, 10 h = 421,875 pages of 4 KB (1.73 GB). Radio: BLE with DLE, 2
 | quad SPI 32 MHz | 306–376 | 23.0–31.0 |
 | firmware, SoC RV32IM 50 MHz (measured) | 9316 | 72.7 |
 | firmware, Cortex-M4 64 MHz (estimate) | 2438–3109 | 24.0–31.0 |
+| firmware, Cortex-M4 64 MHz, optimized (static bound) | 953–1469 | 9.5–14.7 |
 | accelerator, running mean, board cycles; 45 nm estimate | 122–143 | 1.2 |
 | accelerator, running mean, board cycles; sky130 (X90), gated idle | 122–143 | 10.2–11.8 |
 | radio, detected events only (0.8 % of raw) | 373 | 5.6 |
@@ -23,10 +24,12 @@ Raw upload instead: 5.5 h of radio time and 296 J (4.0 days of the battery budge
 |---|---|---|---|---|---|
 | quad SPI 104 MHz | firmware, SoC RV32IM 50 MHz (measured) | 65.5 | compute (47–72x flash) | 37.1–40.0 | 50–54 % |
 | quad SPI 104 MHz | firmware, Cortex-M4 64 MHz (estimate) | 17.1–21.9 | compute (12–24x flash) | 16.6–22.4 | 22–30 % |
+| quad SPI 104 MHz | firmware, Cortex-M4 64 MHz, optimized (static bound) | 6.7–10.3 | compute (5–11x flash) | 10.5–15.5 | 14–21 % |
 | quad SPI 104 MHz | accelerator, running mean, board cycles; 45 nm estimate | 0.9–1.4 | both (compute 1.11x flash at most) | 7.0–9.8 | 9–13 % |
 | quad SPI 104 MHz | accelerator, running mean, board cycles; sky130 (X90), gated idle | 0.9–1.4 | both (compute 1.11x flash at most) | 10.8–14.3 | 15–19 % |
 | quad SPI 32 MHz | firmware, SoC RV32IM 50 MHz (measured) | 65.5 | compute (25–30x flash) | 42.7–46.1 | 58–62 % |
 | quad SPI 32 MHz | firmware, Cortex-M4 64 MHz (estimate) | 17.1–21.9 | compute (6–10x flash) | 22.2–28.5 | 30–39 % |
+| quad SPI 32 MHz | firmware, Cortex-M4 64 MHz, optimized (static bound) | 6.7–10.3 | compute (3–5x flash) | 16.1–21.6 | 22–29 % |
 | quad SPI 32 MHz | accelerator, running mean, board cycles; 45 nm estimate | 2.2–2.6 | flash (compute 0.47x flash at most) | 12.6–15.9 | 17–22 % |
 | quad SPI 32 MHz | accelerator, running mean, board cycles; sky130 (X90), gated idle | 2.2–2.6 | flash (compute 0.47x flash at most) | 16.4–20.4 | 22–28 % |
 

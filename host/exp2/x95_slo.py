@@ -14,11 +14,13 @@ SHARES = (0.10, 0.20, 0.40)                   # share of the daily budget availa
 SESS_MIN = (1, 5, 15, 30)
 DESIGNS = {"firmware RV32IM (meas.)": "firmware, SoC RV32IM 50 MHz (measured)",
            "firmware Cortex-M4 (est.)": "firmware, Cortex-M4 64 MHz (estimate)",
+           "firmware Cortex-M4, optimized bound": "firmware, Cortex-M4 64 MHz, optimized (static bound)",
            "datapath, 45 nm estimate": "accelerator, running mean, board cycles; 45 nm estimate",
            "datapath, sky130 post-layout": "accelerator, running mean, board cycles; sky130 (X90), gated idle"}
 # one-page query compute time (s): firmware per page; datapath board one-page cycles (Table IV: L=0 8,951, L=2 16,430)
 POINT = {"firmware RV32IM (meas.)": (465782 / 50e6, 3 * 465782 / 50e6),
          "firmware Cortex-M4 (est.)": (199e3 / 64e6, 3 * 199e3 / 64e6),
+         "firmware Cortex-M4, optimized bound": (94e3 / 64e6, 3 * 94e3 / 64e6),
          "datapath, 45 nm estimate": (8951 / 50e6, 16430 / 50e6),
          "datapath, sky130 post-layout": (8951 / 50e6, 16430 / 50e6)}
 
