@@ -167,7 +167,7 @@ def fetch(units):
             if dst.exists():
                 continue
             raw = RAW / name
-            subprocess.run(["curl", "-sS", "--fail", "--retry", "3", "-o", str(raw), url], check=True)
+            subprocess.run(["curl", "-sS", "--fail", "--retry", "8", "--retry-all-errors", "-C", "-", "-o", str(raw), url], check=True)
             tmp = dst.with_suffix(".part")
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", "aresample=resampler=soxr",
                             "-ar", str(fw), "-ac", "1", "-f", "s16le", str(tmp)], check=True)
@@ -347,7 +347,9 @@ def stats_line(dd, eq=None):
 
 
 def report():
-    df = pd.read_csv(SUMS)
+    parts = sorted(RES.glob("X75_sums_*.csv.gz"))
+    df = pd.concat([pd.read_csv(f) for f in parts]) if parts else pd.read_csv(SUMS)
+    assert not df.duplicated(["unit", "half", "inspan", "det", "struct", "knob"]).any(), "unit in two parts"
     units = list(UNITS)
     rows, notes = [], []
     for u in units:
@@ -435,8 +437,11 @@ if __name__ == "__main__":
         fetch(_s.argv[2:] or ORDER)
     elif cmd == "sm13":
         sm13()
-    elif cmd == "run":
-        run(list(UNITS), DETS, SUMS)
+    elif cmd == "run":  # run [tag unit ...]: a subset goes to X75_sums_<tag>.csv.gz; report merges all parts
+        if len(_s.argv) > 3:
+            run(_s.argv[3:], DETS, RES / f"X75_sums_{_s.argv[2]}.csv.gz")
+        else:
+            run(list(UNITS), DETS, SUMS)
     elif cmd == "check":
         for u in _s.argv[2:] or ORDER:
             print(u, label_check(u), len(segments(u)))
