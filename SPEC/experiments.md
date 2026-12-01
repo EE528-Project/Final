@@ -1141,6 +1141,14 @@
 - **예측 방향 (명제 3):** miss는 (a)·(b)가 클수록, (c)가 작을수록 많다. 보고: 변수별 miss의 Spearman (call 단위, unit별과 합), 변수 사분위별 miss 비율
 - **출력:** `results/X79_missed_calls_independent.md`
 
+### X80. 분석: 신호 하나 (BirdVox 녹음기의 하룻밤 archive)에서 읽기 경로의 병목과 요구 서비스 (2026-12-01 14시, 사용자 "신호를 딱 하나 잡고 병목과 서비스 수준을 분석해야 가속할 이유를 설명할 수 있다" 뒤; 계산 전에 고정; **분석 (판정 없음)**)
+
+- **workload:** 24 kHz, 하룻밤 10 h = 864 M sample = 421,875 page (4 KB, 1.73 GB). 질의 두 종류: (Q1) 아침 전체 scan ("어젯밤 flight call 목록"), (Q2) 점 질의 (한 page 또는 1분 = 23 page)
+- **page당 비용 (모두 기존 측정 · 문헌 값):** flash 읽기 (W25N01GV, 2 KB page 2장): quad 104 MHz 129–199 µs, 9.7–16.4 µJ (model 11.35); quad 32 MHz 306–376 µs, 23–31 µJ (`results/X64_energy_sources.md`). 계산: running mean firmware, SoC RV32IM 50 MHz에서 측정 465,782 cycle (9.32 ms, 72.7 µJ at 156 pJ/cycle; `results/T2_bench_page.md`), Cortex-M4 추정 156–199 k cycle (64 MHz 2.4–3.1 ms, 24–31 µJ; `results/T3_estimates.md`), 가속기 측정 8,601 cycle awake (50 MHz 172 µs, core 1.34 µJ awake; ASIC 추정 1.19 µJ; T2 · x64_params). radio: 결과 byte (BirdVox 자연 byte 0.8 % of raw, X71) × BLE DLE 21.4 nJ/bit, goodput 702.8 kbit/s. raw 전송 비교 (같은 BLE)
+- **계산:** Q1 scan 시간 = page 수 × max(flash, 계산) (pipeline 가정, 겹치지 않는 경우는 합을 함께 보고), 에너지 = page 수 × (flash + 계산 + radio). Q2 지연과 에너지 (lookback L = 0, 1, 2의 추가 읽기 포함). 일 예산 대비: battery 27 kJ / 365일 = 74 J/일 (x64_params)
+- **보고:** 병목 (계산 / flash / radio)과 배수, 가속기가 병목을 어디로 옮기는지, lookback의 서비스 수준 비용, 정확도 (같은 workload에서 page-local의 recall 손실, X55 · X62)
+- **출력:** `results/X80_birdvox_service.md`
+
 ## 3. 일정 요약
 
 ```
