@@ -16,17 +16,17 @@
 
 \begin{document}
 
-\title{Query-Shape-Independent Event Detection on the Flash Read Path of Sensor Nodes}
+\title{A Flash Read-Path Event Detector with Causal State Lookback for Archival Sensor Nodes}
 
 \author{Jeongjin Han and David Jeehwan Lee%
 \thanks{The authors are with the School of Electrical Engineering, KAIST, Daejeon, Republic of Korea.}}
 
-\markboth{Draft, 2026-11-30}{Han and Lee: Query-Shape-Independent Event Detection on the Flash Read Path}
+\markboth{Draft, 2026-12-01}{Han and Lee: A Flash Read-Path Event Detector with Causal State Lookback}
 
 \maketitle
 
 \begin{abstract}
-Event queries over a sensor node's flash archive need a read-path detector; in firmware that path is compute-bound (12--72 times the flash time for a 24\,kHz recorder), and a datapath makes it flash-bound. But a recursive detector configured at query time answers a page differently depending on where the read started. Answers independent of the query's shape are functions of a bounded window of pages, so exact state requires storing it at write time; otherwise the start of the recursion decides. Starting $L$ pages earlier (bounded lookback) shrinks the state error by $(1-1/T_s)^{LP}$ for time constant $T_s$ and page length $P$, so the answer converges to the stateful one as $L$ grows. A start from the page's own statistics (page-local detection, or a backward pass) has no such parameter and is not causal: a zero-mean event filling more than about $1/(kC\kappa)$ of a page near its start is missed at any signal-to-noise ratio. On bird flight calls, page-local detection loses 0.19 and 0.13 of 0.41 and 0.34 recall at a fixed byte budget in two registered tests on disjoint segments of six recorders; masking the calls in the start statistics removes most of it. On seven independent recorders, two pages of lookback matched a page-scoped stateful detector in a registered secondary test ($+0.000$, $\pm0.012$); page-local detection lay $-0.075$ below (descriptive). A datapath with three state slots supports these starts at two extra page reads per query, bit-exact in RTL and on an FPGA.
+Sensor nodes that archive raw signals must answer event queries configured after recording, so detection runs on the flash read path, which in firmware is compute-bound (12--72 times the flash read time for a 24\,kHz recorder). We present a read-path accelerator for adaptive running-mean detectors and the state-handling architecture it needs. On a page-granular read path a recursive detector's answer depends on where the read started; answers independent of the query's shape are functions of a bounded page window, so without stored state the hardware must choose how to start the recursion. A causal start, replaying the recursion over $L$ earlier pages, converges to the stateful answer at the rate $(1-1/T_s)^{LP}$; a start from the page's own statistics, as a stateless per-page normalizer uses, can miss arbitrarily strong events. The accelerator supports both with a 4\,KB page buffer, a reversed replay and three staggered state slots that give two-page lookback at two extra page reads per query rather than per page. In Q.16 fixed point it is bit-exact with the reference model in full-SoC RTL simulation and on an Artix-7 board, processes a page in 8,601 cycles at 50\,MHz (flash-bound), and occupies 0.525\,mm$^2$ of logic in a 130\,nm library, of which the slots take 7.7\,\%. On bird flight calls, per-page normalization loses about half of the calls at equal output bytes in two registered tests, while two-page lookback matches the stateful detector there and on seven independent recorders.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -38,8 +38,9 @@ Sensor nodes, NAND flash, in-storage processing, event detection, range queries,
 
 For a stateful detector the answer is ``until its state has converged''. Reading only the queried page and its 15-sample filter history, a running mean disagrees with the whole-log answer on 15.3\,\% of pages and STA/LTA on 71.8\,\% (page-agreement test, Section~\ref{sec:problem}); at the time constants a held-out selection prefers, the running mean needs 2 to more than 32 warm-up pages before every page agrees. A detector whose answer depends on where the read started also answers overlapping queries differently, and a host that merges, caches or re-issues queries sees answers that change with the query's shape. If the configuration were fixed when the data were written, storing the detector state with each page would give the stateful answer without extra reads; once the host chooses the configuration at query time, the stored state belongs to another configuration.
 
-This paper argues from the detector's definition which starts can be right, and tests the argument on data. Answers that do not depend on the query's shape must come from a bounded window of pages, so without state stored at write time the only freedom left is the start of the recursion. A start computed from earlier pages is causal, and its error contracts geometrically with the distance read back; a start computed from the page itself is not, can let an event raise its own threshold, and has no parameter but the page length that reduces its error. We compare page-local detection, which restarts the detector on every page from that page's statistics; a page-local start that first runs the recursion backward over the buffered page; \emph{bounded lookback}, in which the answer for page $j$ comes from a detector started at page $j-L$ from that page's statistics; and a write-time sketch. All read a bounded number of pages and give the same answer for every query shape. Our contributions are:
+This paper presents a read-path accelerator for adaptive detectors and the architecture with which it handles detector state. Answers that do not depend on the query's shape must come from a bounded window of pages, so without state stored at write time the hardware's only freedom is the start of the recursion. A start computed from earlier pages is causal, and its error contracts geometrically with the distance read back; a start computed from the page itself, as a stateless per-page normalizer does, is not, can let an event raise its own threshold, and has no parameter but the page length that reduces its error. The design space therefore has four points that read a bounded number of pages and answer every query shape identically: page-local detection, which restarts the detector on every page from that page's statistics; a backward pass over the buffered page; \emph{bounded lookback}, in which the answer for page $j$ comes from a detector started at page $j-L$; and a write-time sketch. Our contributions are:
 \begin{itemize}
+\item An accelerator architecture for the read path (Section~\ref{sec:datapath}): a 4\,KB page buffer replays a page for the statistics, detection and reversed passes from one flash read, and three staggered state slots deliver lookback at $L$ extra reads per contiguous query rather than per page, with a keep bit for larger $L$; in Q.16 fixed point it is bit-exact with the reference model in full-SoC RTL simulation and on an FPGA board, 8,601 cycles per page at 50\,MHz, 0.525\,mm$^2$ of logic in sky130 with 7.7\,\% for the slots.
 \item A workload analysis (Section~\ref{sec:workload}): on a 24\,kHz recorder's night archive the firmware read path is compute-bound, and a datapath makes whole-night scans flash- and radio-bound; at the same bytes, page-local detection would report about half of the calls a stateful detector finds, while two pages of lookback cost two page reads per query.
 \item An analysis (Section~\ref{sec:analysis}), derived after the experiments: shape-independent answers are window functions, so the exact state needs write-time storage; lookback's state error shrinks by $(1-1/T_s)^{LP}$ relative to the start error of page $j-L$, so it converges to the state as $L$ grows, while page statistics have no parameter but the page length; and a non-causal start can miss a zero-mean event at any signal-to-noise ratio, provably above a share set by the event's end and in practice from about $\rho^*(n_{\rm on})=1/(kC\kappa(1-1/T_s)^{n_{\rm on}})$, where $\kappa$ is the event's mean-to-peak magnitude ratio and $n_{\rm on}$ its onset, the read-path counterpart of target masking in cell-averaging CFAR detectors. Synthetic checks locate the threshold within 0.015 for four event shapes and show where lookback fails (an event in page $j-L$); on flight calls the bound, built from measured start errors, ranks pages by decision disagreement better than two null predictors.
 \item Tests on natural data. On flight calls from one night of six recorders, page-local detection loses recall at a byte budget in two registered tests on disjoint segments ($-0.19$, $-0.28$ to $-0.09$; $-0.13$, $-0.25$ to $-0.001$) and, with the knob also held out, in every recorder ($-0.22$, $-0.21$; exploratory). A confirmatory control locates the loss in the start statistics: masking the calls there recovers 0.13 (0.11--0.15) more recall than masking as many samples at random, and the backward-pass start does not recover it. A single call fills about 0.06 of a page, far below $\rho^*$, so this loss lies in the finite-strength regime that the analysis does not size.
@@ -47,7 +48,6 @@ This paper argues from the detector's definition which starts can be right, and 
 \item Windowed detectors need a lookback that covers their window: page-local STA/LTA loses recall at every station of a natural seismic data set, and one page of lookback restores it by construction.
 \item A write-time sketch that stores the recursion's own statistics, recency-weighted raw moments for each pair of time constants (147 values per page), reproduces the state without reads in exploratory tests; its confirmatory test was inconclusive. It pays on every written page, so lookback uses less energy unless more than about one in five written pages is queried.
 \item The energy-optimal option depends on the radio and the query shape; we give the break-even radio costs per payload bit.
-\item A read-path datapath supports all options with three staggered state slots, a keep bit and a reversed replay of the page buffer, so lookback costs $L$ extra reads per contiguous query rather than per page; it is verified bit-exactly in full-SoC RTL simulation and on an FPGA board.
 \end{itemize}
 Section~\ref{sec:related} reviews related work, Section~\ref{sec:problem} states the problem, Section~\ref{sec:families} defines the answer families, Section~\ref{sec:datapath} describes the datapath, Section~\ref{sec:method} the evaluation method, Section~\ref{sec:results} the results, and Section~\ref{sec:discussion} draws design guidance and states the limitations.
 
@@ -120,27 +120,27 @@ pages for an answer that does not depend on its shape, where $L$ is the lookback
 
 Table~\ref{tab:families} lists reads and passes. A converged stateful detector pays its warm-up once per contiguous run; bounded lookback pays $L$ for every requested page unless the device keeps $L+1$ copies of the detector state, one started at each recent page, which Section~\ref{sec:datapath} implements for $L\le2$.
 
-\begin{table}[t]
-\caption{Reads and Passes per Answer Family}
+\begin{table*}[t]
+\caption{Design Space: Reads, Passes, Hardware Mechanism, Cycles and Accuracy per Answer Family}
 \label{tab:families}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lccc@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Family & One page & $q$ pages & Passes / page \\
+Family & Start & One page & $q$ pages & Passes / page & Mechanism; cycles / page, 32-page query (board) & Recall at 10$\times$ (BirdVox) \\
 \midrule
-Page-local & 1 & $q$ & 3 \\
-Backward-pass start & 1 & $q$ & 4 \\
-Lookback $L$, three slots ($L\le2$) & $L+1$ & $q+L$ & 3 \\
-Lookback $L$, keep bit & $L+1$ & $q(L+1)$ & $\approx L+3$ \\
-Restart every $K$ & $(K+1)/2$ & $\approx q$ & 3 \\
-Recency-weighted sketch & 1 & $q$ & 1 \\
-Stateful, converged & $1+W$ & $q+W$ & 3 \\
+Page-local & non-causal & 1 & $q$ & 3 & buffer replay; 6,079 & 0.22 \\
+Backward-pass start & non-causal & 1 & $q$ & 4 & reversed replay; 7,146 & 0.21 \\
+Lookback $L$, three slots ($L\le2$) & causal & $L+1$ & $q+L$ & 3 & staggered slots; 6,506 & 0.42 ($L{=}1$), 0.45 ($L{=}2$) \\
+Lookback $L$, keep bit & causal & $L+1$ & $q(L+1)$ & $\approx L+3$ & keep bit; 13,477 ($L{=}2$) & as above \\
+Restart every $K$ & causal for $K-1$ of $K$ pages & $(K+1)/2$ & $\approx q$ & 3 & keep bit & -- \\
+Recency-weighted sketch & causal (stored) & 1 & $q$ & 1 & write path (144 products / sample) & -- \\
+Stateful, converged & causal & $1+W$ & $q+W$ & 3 & keep bit & 0.41 \\
 \bottomrule
-\multicolumn{4}{@{}p{0.95\columnwidth}@{}}{\scriptsize Reads exclude the history read $H$. $W$: warm-up pages to convergence (2 to more than 32). Passes: two statistics passes and one detection pass per page; the backward-pass start adds the backward pass; kept lookback pages need only the detection pass. The sketch also reads its 147 stored values (one small read per query) and costs 144 products per written sample.}
+\multicolumn{7}{@{}p{0.95\textwidth}@{}}{\scriptsize Reads exclude the history read $H$. $W$: warm-up pages to convergence (2 to more than 32). Passes: two statistics passes and one detection pass per page; the backward-pass start adds the backward pass; kept lookback pages need only the detection pass. The sketch also reads its 147 stored values (one small read per query) and costs 144 products per written sample. Cycles: board, per page from page 8 of a 32-page query with the history flag (keep bit: per page without the flag). Recall: first registered BirdVox test at ten times the true-event bytes (360 segments, Section~\ref{sec:results}).}
 \end{tabular}
-\end{table}
+\end{table*}
 
 \section{Analysis: Causal and Non-Causal Starts}
 \label{sec:analysis}
@@ -194,7 +194,7 @@ $k$ & $T_s$ & onset & $\rho^*(n_{\rm on})$ & PL & BW & LB, SF \\
 \end{tabular}
 \end{table}
 
-\section{Datapath}
+\section{Architecture}
 \label{sec:datapath}
 % results: board_v3 (X38, X45, X51), hw/vivado/reports_slots (and reports_rev), T1 / T2
 The datapath sits beside a flash emulator on an AHB-Lite RV32IM SoC with DMA (Fig.~\ref{fig:overview}). The first pass over a page arrives by DMA and is copied into a 4\,KB buffer (one RAMB36), so later passes over the same page replay the buffer instead of the flash. At the start of a run the firmware writes the last 15 samples of the preceding page to history registers. Passes 1 and 2 return the page sum and the sum of $|y-m|$; the firmware writes the start state (baseline and scale in Q.16), and pass 3 runs~\eqref{eq:rm} in four pipeline stages with power-of-two time constants and a threshold that keeps eight fraction bits of the scale. The datapath also runs PACT, an earlier page-local estimator that appears here only in Table~\ref{tab:start}.
