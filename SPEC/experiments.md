@@ -1132,6 +1132,15 @@
 - **보고:** (i) 관측 불일치 ≤ 예측 상한이 모든 page에서 성립하는지 (안 되면 유도나 code 오류), (ii) page 단위 예측 상한과 관측 불일치의 Spearman 상관 (설정별), (iii) 시작별 평균 관측 · 예측 (L = 0, 1, 2 순서), (iv) call 표본 (annotation ±64 sample) 안의 같은 값
 - **출력:** `results/X78_bound_vs_birdvox.md`
 
+### X79. 탐색: 독립 녹음에서 page-local이 놓친 call의 조건 (2026-12-01 14시, J8 "명제 3의 영역을 독립 data에서 시험하지 않음" 뒤; 계산 전에 고정; **탐색 (data를 이미 봄)**)
+
+- **unit:** X75에서 실행 가능하고 label에 길이가 있는 unit: CINMS-B_18, DCPP-A_01 (HARP, call 길이 / page 0.6–0.8), greenwich2015 (ABZ), SB01_01, SB01_12 (cod)
+- **설정:** unit마다 X75 합 (두 절반 합)에서 예산 10배 안 최고 recall 설정을 D2p와 R2w 각각 하나씩 (in-sample)
+- **call 단위:** page 16 이후의 call 중 D2p가 잡은 것 (±2,048 안 event). 그중 R2w가 놓친 비율 (miss)
+- **변수 (계산 전 고정):** (a) 그 page에서 label된 event가 차지하는 몫의 합 / ρ*(n_on) (κ = 2/π, R2w 설정의 k · T_s, n_on = call 시작의 page 안 위치), (b) call 시작 page 안 call 몫, (c) call 세기: D2p 설정에서 call 구간의 최대 (y − b*) / (C s*) / k
+- **예측 방향 (명제 3):** miss는 (a)·(b)가 클수록, (c)가 작을수록 많다. 보고: 변수별 miss의 Spearman (call 단위, unit별과 합), 변수 사분위별 miss 비율
+- **출력:** `results/X79_missed_calls_independent.md`
+
 ## 3. 일정 요약
 
 ```
