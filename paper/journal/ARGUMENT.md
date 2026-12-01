@@ -2,10 +2,10 @@
 
 목적: 원고의 뼈대를 **실험 전에 논리로** 고정한다. 실험은 아래 명제의 예측을 확인하는 증거로만 쓰고, 증거가 없는 주장은 원고에 쓰지 않는다. 숫자의 출처는 `results/`, 규칙은 `SPEC/experiments.md`.
 
-## 0. 펀치라인
+## 0. 펀치라인 (12/1 저녁, 자문 반영으로 수정 — 11절)
 
-> **읽기 경로에서 적응형 검출기는 page가 아니라 과거로 정규화해야 한다.**
-> 질의 때 설정하고, 질의 모양과 무관하며, 읽는 양이 유한한 답은 page 창의 함수일 수밖에 없다. 그러면 남는 설계 변수는 recursion의 시작뿐이다. 과거에서 시작하면 (인과적) 오차가 L에 따라 수렴하고, page 자신에서 시작하면 (비인과적) 오차를 줄일 parameter가 없고 event가 자기 threshold를 올린다. 인과적 시작을 page마다가 아니라 질의당 L page의 비용으로 만드는 구조는 L+1개의 엇갈린 상태 slot이다.
+> **검출 결정에 필요한 것은 수렴한 상태가 아니라, page의 event와 무관하고 (외생적) 분산이 작은 시작이다.**
+> 질의 때 설정하고, 질의 모양과 무관하며, 읽는 양이 유한한 답은 page 창의 함수다. 그래서 정확도 (R6)를 결정하는 것은 recursion의 시작이다. page 자신의 통계로 시작하면 (내생적) page의 event가 자기 threshold를 올리고, 읽기를 늘려도 줄지 않는다. 앞 page에서 recursion을 다시 돌리면 (lookback) 시작이 외생적이고 분산이 작으며 L에 따라 stream 검출기로 수렴한다. 수렴에는 약 18 page가 필요하지만 결정에는 1–2 page면 된다. 이것을 질의당 몇 page의 읽기와 작은 면적으로 만드는 구조가 m개 slot의 programmable stagger다.
 
 ## 1. 문제 정의
 
@@ -23,7 +23,8 @@ battery 센서 node가 raw 신호를 flash에 archive하고, host가 **녹음 �
 | R2 | 질의 모양 무관: page j를 포함하는 모든 질의가 page j에 같은 답 | host가 질의를 합치고, cache하고, 다시 묻는다. 답이 질의 경계에 따라 바뀌면 같은 event가 생겼다 사라진다 |
 | R3 | 읽기 제한: 질의 하나의 읽기 ≤ q + c (c는 작은 상수) | flash 읽기와 radio가 node 에너지와 지연을 정한다 (X80: page당 11–31 µJ, 129–376 µs) |
 | R4 | 적응형 검출: baseline과 scale을 따라가는 recursive 검출기 | 실제 센서의 배경은 변한다. 고정 threshold는 깨진다 (ECG F1 0.21 → 적응형 0.87, 11/14) |
-| R5 | 계산이 병목이 아님: page당 처리 시간 ≤ flash 읽기 시간 | 아니면 질의 시간과 에너지를 계산이 정한다 (firmware는 flash의 12–72배, X80) |
+| R5 | 계산이 병목이 아님: page당 처리 시간 ≤ flash 읽기 시간 | 아니면 질의 시간과 에너지를 계산이 정한다 (firmware는 flash의 12–72배, X80; 최적화 firmware 기준선으로 다시 잴 것, N1) |
+| R6 | 정확도: page j의 결정이 stream으로 돌린 stateful 검출기의 결정과 (event 수준에서) 같다 = test 표본의 잡음 추정이 그 표본의 신호와 독립 (CFAR 원리) | **R1–R5는 page-local 검출도 모두 만족한다** (자문 지적). 시작 방식을 가르는 것은 R6이다. 기준이 stateful인 이유: live stream 검출기와 같은 답, host 기준 model과의 일관성. 기준 자체도 log 시작의 cold start 관례 (BirdVox는 page 16부터 채점) |
 
 ## 3. 구조의 필연성 (요구 조건에서 한 단계씩)
 
@@ -36,20 +37,21 @@ recursive 검출기는 impulse response가 무한하다 (sample u를 바꾸면 �
 - 대안은 θ와 무관한 sketch (시간 상수 쌍마다 최근 가중 raw 모멘트, page당 147값, 쓰는 sample마다 곱셈 144번)
 - 이것은 모든 쓰기에 비용을 낸다 (X64b: 쓴 page당 질의가 0.19개 미만이면 손해)
 
-**3.3 그러면 남는 설계 변수는 recursion의 시작 하나다**
+**3.3 그러면 남는 설계 변수는 recursion의 시작 하나다 (축은 외생 / 내생; 11절)**
 읽기 쪽의 답은 "page j−c에서 어떤 시작값으로 recursion을 시작하나"로 완전히 정해진다. 시작값은 두 종류뿐이다.
 - **비인과적:** page j 자신의 sample로 만든 시작 (page 통계, 거꾸로 pass). stateless한 page별 정규화 = CFAR식 국소 정규화
 - **인과적:** page j보다 앞의 sample로 만든 시작 (lookback L: page j−L의 통계로 시작해 j−L … j−1을 지나옴; 앞 page sketch; 저장 상태)
 
-**3.4 인과적 시작이어야 하는 이유 (명제 2, 3)**
+**3.4 외생적이고 분산이 작은 시작이어야 하는 이유 (명제 2, 3, C)** — 아래의 '인과적'은 '외생적'으로 읽는다 (lookahead 시작도 page j의 event와 독립이면 외생적, R3 안). lookback은 외생적이면서 L → ∞에서 stream 검출기를 재현하는 선택이다
 - **명제 2 (수렴):** lookback의 상태 오차 ≤ (1 − 1/T_s)^{LP} × (page j−L 시작 오차) (+ T_b/(T_s − T_b) 배의 baseline 항). L을 늘리면 stateful 답으로 간다. page j의 event는 시작에 들어가지 않는다
 - **명제 3 (자기 가림):** 비인과적 시작의 scale에는 page j의 event 에너지가 들어간다. 평균 0인 event가 page의 약 1/(kCκ) 이상을 page 앞쪽에서 차지하면 SNR과 무관하게 놓친다. 유한 강도에서는 threshold 근처의 약한 event를 놓친다. 오차를 줄일 parameter는 page 길이뿐이다
 - **결론:** 인과적 시작만 "더 읽으면 더 정확해진다"는 손잡이를 가진다. 비인과적 시작은 손잡이가 없다
 
-**3.5 질의당 L page 비용이어야 하는 이유 → 엇갈린 slot**
+**3.5 질의당 몇 page 비용이어야 하는 이유 → slot (수정: L+1개가 필연이 아님, 11절)**
 lookback을 그대로 하면 page마다 L page 앞에서 새 검출기를 시작한다. 읽기와 계산이 page마다 (L+1)배가 되어 R3, R5를 어긴다 (keep bit 경로: q(L+1) 읽기).
 - **관찰:** 연속 질의에서 page i, i+1, …를 위한 검출기들은 같은 sample stream 위에서 1 page씩 엇갈려 시작한 복사본이다. 어느 순간에도 살아 있는 것은 L+1개뿐이다
 - 그래서 **L+1개의 상태 slot**이 같은 filter 출력을 공유하며 동시에 돈다. 읽기는 q+L, 계산은 pass 하나다
+- **수정 (아키텍처 자문):** 시작 위치를 page 번호의 고정 함수로 두고 warm-up을 '최소 L page'로 보장하면 R2가 지켜지므로, slot m개와 시작 간격 s = ⌈L/(m−1)⌉로 warm-up L … L+s−1, 읽기 q + L + s − 1의 구조족이 된다. m = L+1 (s = 1, Glacier식)은 읽기 최소, m = 2 (s = L, TIIR식)는 면적 최소. 병렬 slot이냐 시간 folding이냐는 R5와 flash 속도가 정한다 (104 MHz에서는 folding이 R5를 어기고 32 MHz에서는 지킨다는 자문 추정 → E1에서 측정). 기여는 'L을 질의 때 정하는 programmable stagger + 이 Pareto'다
 - slot 하나는 상태 레지스터와 EMA 갱신기뿐이다 (filter, buffer, 제어는 공유) → 면적이 L에 대해 거의 선형이고 작다
 
 **3.6 page buffer와 거꾸로 replay가 있어야 하는 이유**
@@ -163,7 +165,7 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 | 주장 | 판정 | 이미 있는 것 (반드시 인용) | 남는 새로움 |
 |---|---|---|---|
 | 조합: R1 + R2 + R4를 node flash 읽기 경로에서 | **찾은 범위에서 새로움** | Summarizer는 page를 넘는 data를 "more complex strategy"로 미룸, INSIDER는 요청 단위 상태 | R2 (질의 모양 무관)를 요구 조건으로 세운 문헌 없음 |
-| (a) 창 함수 → 정확한 상태는 저장뿐 | 부분 선행 | TiLT (ASPLOS 2023): 유한 lineage 연산자는 겹쳐 읽으면 partition 무관; Blelloch 1990, Nehab 2011: 선형 recursion은 block 경계를 scan으로 정확히 넘음 | **비선형 상태 (s = EMA\|y − b\|)는 associative 결합이 없어 scan이 안 되므로**, 정확한 답은 write-time 저장뿐이고 R1 때문에 그마저 sketch만 가능하다는 dichotomy. 원고에 "선형 EMA는 scan으로 정확하지만 우리 검출기는 아니다" 문단 필수 |
+| (a) 창 함수 → 정확한 상태는 저장뿐 | 부분 선행 | TiLT (ASPLOS 2023): 유한 lineage 연산자는 겹쳐 읽으면 partition 무관; Blelloch 1990, Nehab 2011: 선형 recursion은 block 경계를 scan으로 정확히 넘음 | (수정, 방법론 자문) s도 b를 먼저 구하면 2단 scan으로 정확히 계산된다. 막는 것은 비선형성이 아니라 **R1 + R3**: page별 요약 \|y − b\|가 질의 때의 θ (h, T_b)에 달려 미리 만들 수 없고, 과거 전체를 읽으면 R3을 어긴다. scale을 RMS로 정의하면 θ와 무관한 raw 2차 통계 (autocovariance)로 임의의 h에 거의 정확한 sketch가 가능하다 → '저장 불가'가 아니라 **쓰기 비용 논증** (X64b 손익분기)으로 쓴다. 남는 새로움: 이 비용 구조와 R2를 요구로 세운 문제 |
 | (b) 인과적 수렴 대 비인과적 자기 가림 | 부분 선행 | 수렴: TA-Lib "unstable period", Belletti 2015, TIIR, ObsPy warm-up; 자기 가림: Rohling 1983 (p.610), Trnkoczy NMSOP-2 §4.3 (LTA가 event를 포함하면 ratio가 깎임; frozen LTA), Gurakan 2012 (lagging window), Bello 2005 | **"검출 결정에는 수렴이 아니라 인과성"** 의 분리 (못 찾음), L이라는 손잡이가 인과적 쪽에만 있다는 대비, page 전체가 참조가 되는 경우의 닫힌 형태 조건 |
 | (c) 엇갈린 slot | 부분 선행 | **Glacier (PVLDB 2009, §4.4):** 겹치는 창마다 회로 복사본 ⌈k/l⌉+1개, cyclic shift register로 가장 오래된 창을 닫음; **TIIR (TSP 1997):** 보조 상태를 N step 앞서 시작해 넘겨받음; pane / Two-Stacks / DABA는 associative 결합 전제 | recursive 적응형 검출기의 **warm-up**에 적용 (seed → L page 버림 → 마지막 page만 출력), filter · buffer를 공유해 slot 비용이 상태 차원 d에 비례, flash 읽기 q + L이 목적 함수, bit-exact. **associative가 아니라서 pane식 공유가 불가능 → 복사본 방식이 필연**이라는 논리 |
 
@@ -183,3 +185,41 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 | E4 | slot 수 L = 1, 2, 3에 따른 LUT · FF · Fmax | 정확도 대 면적 | 면적이 L에 선형, Fmax 거의 그대로 |
 | E5 | 두 번째 연산자 (recursive STA/LTA)를 같은 slot 틀로 | 8절 일반화 | LP ≥ W이면 정확, slot 비용 ∝ d |
 | E6 | (분석, 실험 아님) 선형 EMA scan 대 비선형 상태: scan으로 b는 정확, s는 불가함을 식과 작은 수치로 | (a)의 남는 새로움 | b는 exact, s는 page 통계 근사 오차 |
+
+## 11. 실험 전 IEEE 자문 반영 (2026-12-01 저녁; `tmp/me/paper/1201-advice-arch.md`, `1201-advice-meth.md`) — 이 절이 앞 절보다 우선한다
+
+**11.1 논증 수정**
+1. **R6 (정확도)를 추가한다.** R1–R5는 page-local도 만족한다. 시작 방식을 가르는 것은 R6 (stream stateful과 같은 결정)이다
+2. **축은 인과 / 비인과가 아니라 외생 / 내생 (page j의 event에 대해)이다.** lookahead 시작 (page j+1 … 의 통계)도 외생적이고 R3 안이다. CFAR의 양쪽 참조 창 + guard cell과 같은 원리다
+3. **슬로건 교체:** "causality, not convergence"는 우리 data와 모순된다 — page 처음 512 sample 시작은 대부분의 call에 인과적인데도 −0.13 (SM1, 분산이 큼), 설계 신호에서 앞 page 통계 1.18 대 거꾸로 pass 1.04 (X61, drift). 새 문장: **"For detection decisions, the start state must be exogenous to the page's events and of low variance (and low drift); it need not be converged."** 지지 증거: 앞 page 통계 (recursion 0 page, 수렴 안 함, 외생적)가 BirdVox에서 stateful과 같음 (X61 A / X60, +0.025)
+4. **명제 C (결정 수준의 충분 조건; 명제 2와 3을 잇는 corollary):** 결정 feedback 없음 (A2), T_b < T_s (A3)에서, (i) 결정이 달라지는 것은 stateful margin u가 1 + δ 안인 event뿐이다 (δ: 시작 오차가 만든 상대 threshold 초과), (ii) 외생적 시작의 δ는 page j의 event 진폭과 독립이고, 내생적 시작의 δ는 page j의 event 관련 에너지에 따라 커진다, (iii) 놓치는 몫 M ≈ Pr(u < 1 + δ) — 필요한 L은 u의 분포와 외생 시작 오차가 정하고 수렴 (16.8 page)과 별개이며, 내생적 시작의 M은 L로 줄지 않는다 ((iii)은 근사, 시험으로 확인)
+5. **median · trimming이 실패하는 이유 (정량):** contamination ε일 때 median-scale 비 = Φ⁻¹(0.5 + 0.25/(1 − ε)) / Φ⁻¹(0.75). ε = 0.06–0.1이면 1.08–1.13으로 SM6의 1.096과 맞는다. event 관련 에너지가 진폭이 아니라 시간 위치로만 구별되기 때문이고, X61 trimming 실패와 X66 가리기 결과를 함께 설명한다
+6. **구조 (3.5 수정):** m slot · stagger s의 구조족, Glacier (m = L+1)와 TIIR (m = 2)는 끝점, 병렬 대 folding은 R5와 flash 속도가 정한다
+7. **scan · sketch (9절 수정):** s도 2단 scan으로 정확; 막는 것은 R1 + R3. RMS scale이면 θ와 무관한 sketch가 거의 정확 → 쓰기 비용 논증
+8. **일반화 (8절 수정):** 8.2는 contraction theory (Lohmiller & Slotine 1998)의 따름. LMS 수축률 표현과 Kalman d² 비용은 틀림 (Kalman 공분산은 data와 무관). 정규화 층 · 적응 양자화에는 threshold 결정이 없어 '결정이 막힘'은 근거 없음 → 본문에는 조건을 붙인 한 문단만
+9. **표기 수정:** 명제가 실험 뒤에 유도되었으므로 명제에 대한 확인 증거는 X66과 page 크기 sweep 둘뿐. T1 · X78은 수치 확인, X79는 명제 3의 share 예측이 지지되지 않음 (원고 표기 수정), X75 1차는 '판정 못 함', L = 2 동등은 assay sensitivity가 약함
+
+**11.2 반증 기준 (등록 시험의 판정에 쓴다)**
+- F1: 시작 오차 크기를 맞춘 외생적 surrogate가 내생적 시작만큼 잃음 (≥ 50 %) → 외생성은 무관, 슬로건 철회
+- F2: 외생적이고 분산이 작은 시작 (앞 page 마지막 512 / 2,048 sample)이 SM1만큼 잃음 → 분산 설명이 틀림
+- F3: lookahead 시작이 page-local 쪽에 가까움 → 외생성으로 부족, 시간 방향이 중요 (원리 수정)
+- F4: L = 1의 miss가 page j−1에 call이 있는 층에 몰리지 않음 (비 < 1.2) → 명제 2의 잔여 오차 위치 예측이 틀림
+
+**11.3 합친 우선순위 (두 자문의 공통 · 필수)**
+| 순 | 일 | 종류 | 채우는 것 | 규모 |
+|---|---|---|---|---|
+| 1 | 논증 · 원고 문장 수정 (R6, 외생 / 내생, 명제 C, 슬로건, 가정 A1–A7, X79 · X75 · T1 · X78 표기) | 원고 | 자기 data와의 모순 제거 (가장 큰 신뢰 위험) | 1일 |
+| 2 | **등록 software 시험 하나 (T-A 오차 크기 맞춘 외생성, T-B lookahead, T-E 잔여 오차 위치)**: 아직 쓰지 않은 BirdVox segment (지금까지 약 6 % 사용), 1차 endpoint = 고정 θ_ref에서 stateful이 찾은 call 중 놓친 몫 (짝 비교, call 단위, unit sign-flip), 다중성 Holm | software (Q.16 model, X69로 bit-exact 확인) | 명제 C의 유일한 직접 확인. 조건부 endpoint라 '검출기 실행 불가' 위험이 낮음 | 2–3일 |
+| 3 | E6 분석: θ와 무관한 sufficient statistic (RMS 대 MAD) | 분석 | 쓰기 비용 논증의 근거 | 1일 |
+| 4 | X75의 손실 unit (CINMS-B_18, DCPP-A_01, MB01_02)에 X66 방식 기전 시험 | software | BirdVox 밖에서 유일한 기전 재현 | 1–2일 |
+| 5 | N1 최적화 firmware 기준선 (RV32IM -O3 실측, M4는 TRM 정적 cycle) | FPGA | R5 · 가속할 이유를 공정하게 | 2–3일 |
+| 6 | **E1: V1 page-local, V2 keep bit, V3 m = 2, V4 m = 3, V5 folding을 처음부터 합성, P&R seed 3개, 면적 대 읽기 Pareto** (+ programmable stagger RTL 변경) | FPGA | 구조 기여 (Glacier / TIIR 대비) | 1–2주 |
+| 7 | E2: board QSPI NOR flash (STARTUPE2 quad read, ping-pong buffer, BirdVox page 기록, board bit-exact, 중단 후 재개 시연; NOR라고 명시) | FPGA | 'emulator' 지적, R5 | 1주 |
+| 8 | N2: sky130 OpenROAD P&R + SRAM 포함 활동 기반 전력 ("post-layout estimate, not silicon") | 도구 | ASIC 비용 | 3–5일 |
+| 9 | E3: 최종 bitstream XADC A/B 차분 + Vivado SAIF 교차 | FPGA | 전력 | 1–2일 |
+| — | E5 (STA/LTA 일반화), E4 (E1에 합침) | 후순위 | | |
+
+**11.4 판정 예측과 위험 (자문)**
+- 아키텍처 자문 (잘 실행 시): accept 2 / minor 13 / major 45 / reject 40 % (지금 원고 그대로: reject 72 %)
+- 방법론 자문 (잘 실행 시): desk 10 / reject 35 / major 45 / minor 10 % (지금 그대로: reject 55–65 %)
+- 공통 위험: "알려진 효과 (Rohling, warm-up, Glacier / TIIR) + 작은 FPGA + 큰 효과는 BirdVox 하나"로 읽힘. 방어선: R2를 요구로 세운 문제 정의, 명제 C와 그 **사전 등록 확인 (T-A)**, programmable stagger의 Pareto (E1)
