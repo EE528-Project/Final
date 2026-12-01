@@ -1200,6 +1200,13 @@
 - **한계 (미리 적음):** m = 4는 LOAD field (2 bit)에 no-load 값이 없어 s = 1 (L ≤ 3)만 가능. folding 변형 (V5)은 RTL이 아직 없어 다음 단계
 - **출력:** `results/X85_slots_pareto.md`, 보고서 `hw/vivado/reports_ooc_slots/`
 
+### X86. 탐색 (T-C): 시작의 분산 대 오염 — 앞 page 마지막 W sample 대 page j 처음 W sample (2026-12-01 18시, IEEE 방법론 자문 2.4절 T-C; 계산 전에 고정; **탐색 (X81 구간을 다시 씀)**)
+
+- **data · 기준 · endpoint:** X81과 같음 (BirdVox X81 새 구간 1,800, unit별 θ_ref, D2p가 찾은 call 중 놓친 몫). 이미 본 구간이라 탐색
+- **시작:** PREVW (앞 page의 마지막 W sample의 평균 · 평균 |y − m|), FIRSTW (page j의 처음 W sample, SM1과 같은 종류), W = 128, 512, 2,048 (W = 2,048은 각각 앞 page 통계 · page-local)
+- **예측 (명제 C, 미리 적음):** (i) 같은 W에서 PREVW가 FIRSTW보다 덜 놓친다 (FIRSTW는 page 앞부분의 call을 포함할 수 있음), (ii) PREVW의 miss는 W가 커질수록 준다 (분산 감소). 반증 기준 F2: PREVW(512)의 miss가 FIRSTW(512)만큼 크면 "분산 설명이 틀림"
+- **출력:** `results/X86_variance_contamination.md`
+
 ## 3. 일정 요약
 
 ```
