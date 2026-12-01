@@ -1231,6 +1231,15 @@
 - **해석 한계:** post-layout 추정이지 silicon이 아니다. OpenRAM macro의 timing / 전력 모델은 PDK 표준이 아니라 compiler 출력
 - **출력:** `results/X89_sky130_pnr.md`, report는 `hw/asic/reports/`
 
+### X90. 측정 (N2 2단계): 배선 뒤 netlist의 활동 기반 전력 (2026-12-01 20시 50분; 실행 전에 고정)
+
+- **방법:** X89의 `6_final.v` (병렬, folding)를 gate 수준으로 시뮬레이션. sky130 cell 모델은 liberty (`sky130_fd_sc_hd__tt_025C_1v80.lib`)의 `function` · `ff` · `latch` 정의에서 생성 (functional, 지연 0). SRAM macro는 X89의 OpenRAM 모델 사본. 시뮬레이션 VCD를 OpenROAD `read_vcd`로 넣고 `report_power` (SPEF, typical corner)
+- **workload:** 단위 testbench 시험 87 (NONSTAT, staggered lookback L = 2, 3 slot, 8 page, RUNNING), 두 build에 같은 입력
+- **유효성 관문 (판정):** gate testbench는 RTL 사본 (`isp_accel_ref`)을 같은 입력으로 나란히 돌리고 (testbench가 보던 내부 신호는 RTL 사본에서 가져옴), **모든 출력을 매 clock 비교**한다. 시험 PASS와 출력 불일치 0이 두 build 모두에서 성립해야 전력을 보고한다. 아니면 전력은 보고하지 않고 원인만 적는다
+- **예측 (미리 적음):** P1 활동 기반 총 전력 < X89 기본 활동률 값의 50 % (병렬 < 30.8 mW). P2 folding의 평균 전력 ≤ 병렬. P3 workload 전체 에너지 (전력 × 시간): folding ≥ 0.95 × 병렬 (folding은 면적을 줄이지 에너지를 줄이지 않는다)
+- **해석 한계:** 지연 0 functional 시뮬레이션이라 glitch 전력 없음. 시험 87은 짧은 합성 workload. post-layout 추정, silicon 아님
+- **출력:** `results/X90_activity_power.md`
+
 ## 3. 일정 요약
 
 ```
