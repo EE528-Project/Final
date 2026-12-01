@@ -88,6 +88,33 @@ static void rm_page(const int16_t *x)        /* x[-15..-1] = history, x[0..P-1] 
     }
 }
 
+/* X83: the same detector, optimized: FIR fully unrolled with the coefficients as local constants, O3 */
+static uint32_t rm2_events;
+static int32_t rm2_b, rm2_s, rm2_open;
+__attribute__((optimize("O3")))
+static void rm_page_opt(const int16_t *x)
+{
+    const int32_t c0 = coef[0], c1 = coef[1], c2 = coef[2], c3 = coef[3], c4 = coef[4], c5 = coef[5], c6 = coef[6],
+                  c7 = coef[7], c8 = coef[8], c9 = coef[9], c10 = coef[10], c11 = coef[11], c12 = coef[12],
+                  c13 = coef[13], c14 = coef[14], c15 = coef[15];
+    int32_t b = rm2_b, s = rm2_s, open = rm2_open;
+    uint32_t ev = rm2_events, n;
+    const int16_t *p = x;
+    for (n = 0; n < ISP_PAGE_SAMPLES; n++, p++) {
+        int32_t acc = c0 * p[0] + c1 * p[-1] + c2 * p[-2] + c3 * p[-3] + c4 * p[-4] + c5 * p[-5] + c6 * p[-6]
+                    + c7 * p[-7] + c8 * p[-8] + c9 * p[-9] + c10 * p[-10] + c11 * p[-11] + c12 * p[-12]
+                    + c13 * p[-13] + c14 * p[-14] + c15 * p[-15];
+        int32_t y = acc >> 15, d, ad;
+        b += (y - b) >> 5;
+        d = y - b;
+        ad = d < 0 ? -d : d;
+        s += (ad - s) >> 9;
+        if ((d << 8) > K_ROBUST * (s + 1)) { if (!open) { open = 1; ev++; } }
+        else open = 0;
+    }
+    rm2_b = b; rm2_s = s; rm2_open = open; rm2_events = ev;
+}
+
 static void copy_page(uint32_t pg)
 {
     volatile uint32_t *src = FW + pg * ISP_PAGE_WORDS;
@@ -98,7 +125,7 @@ static void copy_page(uint32_t pg)
 int main(void)
 {
     int16_t *xb = (int16_t *)xbuf, *x = xb + SW_XPAD;
-    uint32_t j, e, t0, t_hw = 0, t_wait = 0, t_sw = 0, t_rm = 0, ok = 1, ne = 0, t_hr = 0, t_hrw = 0, ne_hr = 0;
+    uint32_t j, e, t0, t_hw = 0, t_wait = 0, t_sw = 0, t_rm = 0, t_rm2 = 0, ok = 1, ne = 0, t_hr = 0, t_hrw = 0, ne_hr = 0;
 
     puts_("\r\n==== bench_page (ROBUST, 4 pages) ====\r\n");
     make_data();
@@ -156,6 +183,17 @@ int main(void)
     }
     t_rm = CNT - t0;
 
+    /* X83: optimized running-mean firmware */
+    for (j = 0; j < SW_XPAD; j++) xb[j] = 0;
+    rm2_b = 0; rm2_s = 0; rm2_open = 0; rm2_events = 0;
+    t0 = CNT;
+    for (j = 0; j < NPG; j++) {
+        copy_page(PG_DATA + j);
+        rm_page_opt(x);
+        for (e = 0; e < ISP_NTAPS - 1; e++) xb[SW_XPAD - (ISP_NTAPS - 1) + e] = x[ISP_PAGE_SAMPLES - (ISP_NTAPS - 1) + e];
+    }
+    t_rm2 = CNT - t0;
+
     kv("pages", NPG);
     kv("events_pact", ne);
     kv("events_running_mean", rm_events);
@@ -167,6 +205,8 @@ int main(void)
     kv("hw_running_cycles_per_page", t_hr / NPG);
     kv("hw_running_core_active_cycles_per_page", (t_hr - t_hrw) / NPG);
     kv("running_mean_fw_cycles_per_page", t_rm / NPG);
+    kv("running_mean_fw_opt_cycles_per_page", t_rm2 / NPG);
+    kv("events_running_mean_opt", rm2_events);
     puts_(ok && ne > 0 ? "RESULT: PASS\r\n" : "RESULT: FAIL\r\n");
     while (1);
     return 0;
