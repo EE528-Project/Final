@@ -1,0 +1,124 @@
+# 논증: 문제 → 요구 조건 → 구조의 필연성 → 새로움 → trade-off (2026-12-01, 원고의 기준 문서)
+
+목적: 원고의 뼈대를 **실험 전에 논리로** 고정한다. 실험은 아래 명제의 예측을 확인하는 증거로만 쓰고, 증거가 없는 주장은 원고에 쓰지 않는다. 숫자의 출처는 `results/`, 규칙은 `SPEC/experiments.md`.
+
+## 0. 펀치라인
+
+> **읽기 경로에서 적응형 검출기는 page가 아니라 과거로 정규화해야 한다.**
+> 질의 때 설정하고, 질의 모양과 무관하며, 읽는 양이 유한한 답은 page 창의 함수일 수밖에 없다. 그러면 남는 설계 변수는 recursion의 시작뿐이다. 과거에서 시작하면 (인과적) 오차가 L에 따라 수렴하고, page 자신에서 시작하면 (비인과적) 오차를 줄일 parameter가 없고 event가 자기 threshold를 올린다. 인과적 시작을 page마다가 아니라 질의당 L page의 비용으로 만드는 구조는 L+1개의 엇갈린 상태 slot이다.
+
+## 1. 문제 정의
+
+battery 센서 node가 raw 신호를 flash에 archive하고, host가 **녹음 뒤에** event를 질의한다 (TSAR, StonesDB, Volcano의 system model).
+
+- 질의 q: (구간 [a, b), 검출기 설정 θ = (FIR h, T_b, T_s, k)). θ는 녹음 뒤에 정해진다 (종, 대역, threshold를 나중에 고름)
+- 답: 구간 안 event 위치 목록 (raw의 약 1 %) → radio로 전송
+- 저장 단위: page (P = 2,048 sample, 4 KB). flash는 page 단위로 읽는다
+
+## 2. 요구 조건 (이것이 문제를 정한다)
+
+| ID | 요구 | 근거 (왜 필요한가) |
+|---|---|---|
+| R1 | 질의 때 설정 (θ가 쓸 때 알려지지 않음) | 1절의 사용 방식. θ가 쓸 때 고정이면 쓸 때 검출하면 되므로 문제가 없다 |
+| R2 | 질의 모양 무관: page j를 포함하는 모든 질의가 page j에 같은 답 | host가 질의를 합치고, cache하고, 다시 묻는다. 답이 질의 경계에 따라 바뀌면 같은 event가 생겼다 사라진다 |
+| R3 | 읽기 제한: 질의 하나의 읽기 ≤ q + c (c는 작은 상수) | flash 읽기와 radio가 node 에너지와 지연을 정한다 (X80: page당 11–31 µJ, 129–376 µs) |
+| R4 | 적응형 검출: baseline과 scale을 따라가는 recursive 검출기 | 실제 센서의 배경은 변한다. 고정 threshold는 깨진다 (ECG F1 0.21 → 적응형 0.87, 11/14) |
+| R5 | 계산이 병목이 아님: page당 처리 시간 ≤ flash 읽기 시간 | 아니면 질의 시간과 에너지를 계산이 정한다 (firmware는 flash의 12–72배, X80) |
+
+## 3. 구조의 필연성 (요구 조건에서 한 단계씩)
+
+**3.1 R2 + R3 → 답은 page 창의 함수 (관찰 1)**
+page j에서 시작하는 질의는 page j−c … j만 읽을 수 있다. R2 때문에 page j의 답은 그 질의의 답과 같아야 하므로, page j의 답은 page j−c … j (와 쓸 때 저장한 값)의 함수다.
+
+**3.2 R4 → 정확한 상태는 쓸 때 저장해야 한다**
+recursive 검출기는 impulse response가 무한하다 (sample u를 바꾸면 모든 t > u의 상태가 바뀐다). 어떤 창 함수도 stateful 답과 같을 수 없다. 정확한 상태를 얻는 길은 쓸 때 저장하는 것뿐이다.
+- 그런데 R1: θ를 모르니 그 θ의 상태를 저장할 수 없다
+- 대안은 θ와 무관한 sketch (시간 상수 쌍마다 최근 가중 raw 모멘트, page당 147값, 쓰는 sample마다 곱셈 144번)
+- 이것은 모든 쓰기에 비용을 낸다 (X64b: 쓴 page당 질의가 0.19개 미만이면 손해)
+
+**3.3 그러면 남는 설계 변수는 recursion의 시작 하나다**
+읽기 쪽의 답은 "page j−c에서 어떤 시작값으로 recursion을 시작하나"로 완전히 정해진다. 시작값은 두 종류뿐이다.
+- **비인과적:** page j 자신의 sample로 만든 시작 (page 통계, 거꾸로 pass). stateless한 page별 정규화 = CFAR식 국소 정규화
+- **인과적:** page j보다 앞의 sample로 만든 시작 (lookback L: page j−L의 통계로 시작해 j−L … j−1을 지나옴; 앞 page sketch; 저장 상태)
+
+**3.4 인과적 시작이어야 하는 이유 (명제 2, 3)**
+- **명제 2 (수렴):** lookback의 상태 오차 ≤ (1 − 1/T_s)^{LP} × (page j−L 시작 오차) (+ T_b/(T_s − T_b) 배의 baseline 항). L을 늘리면 stateful 답으로 간다. page j의 event는 시작에 들어가지 않는다
+- **명제 3 (자기 가림):** 비인과적 시작의 scale에는 page j의 event 에너지가 들어간다. 평균 0인 event가 page의 약 1/(kCκ) 이상을 page 앞쪽에서 차지하면 SNR과 무관하게 놓친다. 유한 강도에서는 threshold 근처의 약한 event를 놓친다. 오차를 줄일 parameter는 page 길이뿐이다
+- **결론:** 인과적 시작만 "더 읽으면 더 정확해진다"는 손잡이를 가진다. 비인과적 시작은 손잡이가 없다
+
+**3.5 질의당 L page 비용이어야 하는 이유 → 엇갈린 slot**
+lookback을 그대로 하면 page마다 L page 앞에서 새 검출기를 시작한다. 읽기와 계산이 page마다 (L+1)배가 되어 R3, R5를 어긴다 (keep bit 경로: q(L+1) 읽기).
+- **관찰:** 연속 질의에서 page i, i+1, …를 위한 검출기들은 같은 sample stream 위에서 1 page씩 엇갈려 시작한 복사본이다. 어느 순간에도 살아 있는 것은 L+1개뿐이다
+- 그래서 **L+1개의 상태 slot**이 같은 filter 출력을 공유하며 동시에 돈다. 읽기는 q+L, 계산은 pass 하나다
+- slot 하나는 상태 레지스터와 EMA 갱신기뿐이다 (filter, buffer, 제어는 공유) → 면적이 L에 대해 거의 선형이고 작다
+
+**3.6 page buffer와 거꾸로 replay가 있어야 하는 이유**
+page 통계 시작 (평균 m, 평균 |y − m|)은 검출 전에 같은 page를 두 번 더 읽어야 한다 (통계 2 pass + 검출 1 pass). flash를 다시 읽으면 R3을 어긴다 → 4 KB buffer에서 replay한다. 거꾸로 replay도 같은 buffer로 추가 읽기 0이다 (비인과적 시작의 비교 대상을 같은 하드웨어로 제공).
+
+**3.7 하드웨어여야 하는 이유 (R5)**
+firmware에서는 16-tap filter와 EMA가 page당 156–466 k cycle이고 flash의 12–72배다 (X80). slot은 firmware에서 EMA 일을 L+1배로 늘리지만, 하드웨어에서는 병렬 레지스터라 cycle이 거의 그대로다 (board: 32-page 질의에서 page당 L = 0 6,079, slot 6,506 cycle).
+
+**3.8 고정소수점 bit-exact여야 하는 이유**
+host가 같은 θ로 기준 model을 돌려 node의 답을 검증하거나 다른 node와 합칠 수 있어야 R2가 장치를 넘어서도 성립한다 → datapath를 Q.16 정수 정의로 고정하고 기준 model과 bit-exact로 맞춘다.
+
+## 4. 새로움 (선행 연구와의 차이)
+
+| 선행 | 하는 것 | 우리와의 차이 |
+|---|---|---|
+| 센서 archive (TSAR, StonesDB, MicroHash, Antelope) | 쓸 때 요약 / index | R1이 없다 (θ 고정) |
+| Computational storage (Summarizer, INSIDER, Biscuit, Active Flash) | 읽기 경로 filter | filter가 stateless이거나 요청마다 reset → R2와 시작 문제가 없다. data center 대상 |
+| Streaming 검출기 회로 | live stream | 과거가 항상 있다 → 시작 문제가 없다 |
+| CFAR와 그 대책 (trimmed, OS, guard cell) | 국소 창 정규화, 자기 가림 완화 | 창 안의 대책이다 → 비인과성은 그대로라 손잡이가 없다 (우리 실험에서도 회복 못 함) |
+| 유한 과거 기법 (overlap-save, keyframe, block 병렬 IIR, backcasting) | FIR, codec, 예측의 시작 | 적응형 검출기의 정확도와 질의 일관성 요구는 다루지 않는다 |
+| Sliding-window 집계의 pane | 겹치는 창의 부분 상태 공유 | 집계 연산 대상이다. recursive 검출기 상태에 적용한 하드웨어는 없다 |
+
+**우리 기여 (세 줄)**
+1. **문제:** 질의 때 설정한 적응형 검출기를 page 단위 읽기 경로에서 질의 모양과 무관하게 돌리는 문제를 처음 세운다 (R1–R5). 그 귀결로 남는 설계 변수가 시작 하나임을 보인다
+2. **원리:** 인과적 시작은 수렴하고 비인과적 시작은 자기 가림이 생긴다. 흔한 해법 (page별 정규화, CFAR식 대책)이 왜 실패하는지 설명한다
+3. **구조:** L+1 엇갈린 slot + page buffer replay로 인과적 시작을 질의당 L page, page당 pass 하나로 만들고, 고정소수점 bit-exact로 구현한다
+
+## 5. Trade-off (식으로)
+
+| 축 | 식 / 관계 | 손잡이 |
+|---|---|---|
+| 정확도 대 읽기 | 오차 ≤ (1−1/T_s)^{LP} e(j−L); 읽기 q + L | L |
+| 정확도 대 면적 | slot 하나 ≈ +3.8 % logic (slot 2개 +7.7 %, sky130) | L (= slot 수 − 1) |
+| slot 대 keep bit | 읽기 q + L (slot, L ≤ slot 수 − 1) 대 q(L+1) (keep bit, 면적 0) | L이 slot 수를 넘으면 keep bit |
+| 읽을 때 대 쓸 때 | lookback: 질의당 L × E_page; sketch: 쓴 page당 E_sketch → 손익분기 질의 / 쓴 page = E_sketch / (L E_page) (X64b: 0.19) | 질의 빈도 |
+| page 크기 P | P↑: 비인과적 자기 가림 몫 ↓, page당 수축 ↑, buffer 면적 ↑, 질의 단위 ↑ | P |
+| 계산 위치 | firmware: 면적 0, page당 2.4–9.3 ms; 하드웨어: 0.525 mm², 172 µs | 하드웨어 여부 |
+
+## 6. 명제 → 예측 → 증거 (실험은 여기서만 쓴다)
+
+| 명제 / 주장 | 예측 | 증거 | 상태 |
+|---|---|---|---|
+| 3.1–3.2 (창 함수, 시작이 필요) | lookback 없이는 page 답이 읽기 시작에 따라 달라진다 | page 일치 시험: running mean 15.3 %, STA/LTA 71.8 % 불일치 (X6b) | 있음 |
+| 명제 2 (수렴) | L = 1, 2가 stateful에 가깝고, bound가 불일치를 감싼다 | BirdVox L = 2 0.45 대 0.41 (X55), 독립 7 unit 동등 (X75 2차, 등록), bound가 388,800 page를 감싸고 null보다 순위를 잘 맞힘 (X78) | 있음 |
+| 명제 3 (자기 가림) | page 통계 시작은 event가 시작 통계에 들어갈 때 손실 | BirdVox −0.19 / −0.13 (등록 2회), call 위치 가리기가 무작위 가리기보다 +0.13 회복 (X66, 확인), 합성에서 ρ*(n_on) 0.01 안 (T1), 독립 data에서 놓친 call은 약한 call (X79) | 있음 (크기는 data 의존) |
+| 창 안 대책은 손잡이가 아님 | trimmed, median, 거꾸로 시작이 회복 못 함 | X55 거꾸로 −0.21, X61 trimming 실패, median −0.19 | 있음 |
+| 3.5 slot | 읽기 q + L, cycle ≈ L = 0, 면적 작음 | board cycle 6,506 대 6,079, sky130 +7.7 % (X73), bit-exact (X38, X74) | 있음 |
+| 3.7 하드웨어 | 가속기로 flash에 묶임 | X80 (RV32IM 측정, M4 추정) | M4 실측 없음 |
+| 5 읽을 때 대 쓸 때 | 손익분기 0.19 질의 / 쓴 page | X64b | 추정 |
+| 시스템 에너지 | 실제 NAND, 실측 전력 | — | **없음 (12월)** |
+
+## 7. 근본 문제와 일반화 (펀치라인 다음 단계)
+
+**근본 문제:** block 단위로 처리하는 **적응형 연산자**를 block 자신의 통계로 시작하면 비인과적이 된다. 그러면 신호가 자기 정규화를 오염시킨다. event 검출만의 문제가 아니다.
+
+**같은 구조를 가진 연산자 (일반화 대상)**
+- CFAR / STA-LTA / 적응형 threshold: 창 통계로 정규화 (이미 일부 다룸: STA/LTA는 창을 덮는 lookback 필요)
+- AGC, 정규화 층 (block 단위 평균 · 분산 정규화)
+- LMS / RLS 적응 filter, Kalman: 상태와 공분산의 시작
+- 압축 · 부호화의 적응형 양자화 (block마다 scale)
+
+**일반 원리 (가설로 세울 것)**
+1. 수축률 r (연산자의 상태가 시작 오차를 잊는 속도)이 있는 연산자는 L ≥ ln(1/ε) / (P ln(1/r)) page의 인과적 lookback으로 ε 안에 든다
+2. 상태 차원이 d인 연산자의 엇갈린 slot 비용은 (L+1) d개의 레지스터와 갱신기이고, 입력 경로 (filter, buffer)는 공유한다
+3. 비인과적 정규화의 손실은 block 안 신호 에너지 몫과 margin 분포에 달려 있고, 최악 사례는 상한이 없다
+
+**개선 방향 (원리에서 나오는 것)**
+- **적응형 L:** page j−L의 검출 출력 (lookback이 어차피 계산함)에 event가 있으면 한 page 더 거슬러 간다. 명제 2의 잔여 오차가 page j−L의 event에서 오므로, 필요한 곳에서만 읽기를 늘린다
+- **slot 수와 T_s의 공동 설계:** 수축률 (1−1/T_s)^P에서 목표 ε에 필요한 L을 정하고 slot 수를 맞춘다
+- **혼합 저장:** 기본 θ 하나의 상태 (2값)만 쓸 때 저장하고, 다른 θ는 lookback으로
+- **일반 연산자로 확장:** 같은 slot 구조로 STA/LTA, AGC, LMS를 지원하는 상태 slot 인터페이스
+- 각 개선은 먼저 이 문서에 명제와 예측을 적고, 그다음 smoke (go/no-go를 미리 정함), 그다음 서로 겹치지 않는 data로 확인한다
