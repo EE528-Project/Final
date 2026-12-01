@@ -1,0 +1,39 @@
+MB01_02 SanctSound_MB01_02_671391784_190730164312.flac 0.430 GB
+SB01_01 SanctSound_SB01_01_1678032935_20181207T191857Z.flac 0.586 GB
+SB01_01 SanctSound_SB01_01_1678032935_20181225T191608Z.flac 0.577 GB
+WAT-BP_01 WAT_BP_01_161002_000000.df100.x.flac 0.402 GB
+WAT-HZ_01 WAT_HZ_01_151209_000000.df100.x.flac 0.169 GB
+WAT-HZ_01 WAT_HZ_01_160109_000000.df100.x.flac 0.155 GB
+WAT-HZ_01 WAT_HZ_01_160217_000000.df100.x.flac 0.130 GB
+WAT-HZ_01 WAT_HZ_01_160217_221115.df100.x.flac 0.011 GB
+WAT-HZ_01 WAT_HZ_01_160124_000000.df100.x.flac 0.318 GB
+HAT-A_02 HAT_A_02_121021_000000.d100.x.flac 0.348 GB
+HAT-A_02 HAT_A_02_121023_142845.d100.x.flac 0.523 GB
+HAT-A_02 HAT_A_02_121027_165729.d100.x.flac 0.050 GB
+HAT-A_03 HAT_A_03_130909_000000.d100.x.flac 0.262 GB
+HAT-A_03 HAT_A_03_130911_032345.d100.x.flac 0.520 GB
+curl: (56) Recv failure: Connection reset by peer
+Traceback (most recent call last):
+  File "/media/hanjeongjin/T7/Workspace/Obsidian/2026Fall/대학원/500/디지털SoC, (E3-4) 1412, 이영주, EE.50078/6_EE.50078_HW/Final/host/exp2/x75.py", line 435, in <module>
+    fetch(_s.argv[2:] or ORDER)
+  File "/media/hanjeongjin/T7/Workspace/Obsidian/2026Fall/대학원/500/디지털SoC, (E3-4) 1412, 이영주, EE.50078/6_EE.50078_HW/Final/host/exp2/x75.py", line 170, in fetch
+    subprocess.run(["curl", "-sS", "--fail", "--retry", "3", "-o", str(raw), url], check=True)
+  File "/home/hanjeongjin/miniconda3/lib/python3.12/subprocess.py", line 573, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['curl', '-sS', '--fail', '--retry', '3', '-o', '/media/hanjeongjin/T7/Workspace/Obsidian/2026Fall/대학원/500/디지털SoC, (E3-4) 1412, 이영주, EE.50078/6_EE.50078_HW/Final/host/realdata/dec/raw/CINMS18B_d06_120622_055731.d100.x.flac', 'https://storage.googleapis.com/noaa-passive-bioacoustic/dclde/2015/audio/dclde_2015_cinms-b_18_summer_lf/audio/CINMS18B_d06_120622_055731.d100.x.flac']' returned non-zero exit status 56.
+CINMS-B_18 CINMS18B_d06_120622_055731.d100.x.flac 0.648 GB
+CINMS-B_19 CINMS19B_d06_121030_215730.d100.x.flac 0.579 GB
+CINMS-B_19 CINMS19B_d06_121104_134730.d100.x.flac 0.593 GB
+DCPP-A_01 DCPP01A_d01_121112_122652.d100.x.flac 0.550 GB
+DCPP-A_02 DCPP02A_d11_130719_142218.d100.x.flac 0.538 GB
+DCPP-C_01 DCPP01C_d01_121111_174845.d100.x.flac 0.566 GB
+curl: (56) Recv failure: Connection reset by peer
+CI03_04 SanctSound_CI03_04_671625254_200930100647.flac 0.872 GB
+CI01_05 SanctSound_CI01_05_671391784_200824065755.flac 0.882 GB
+CI01_05 SanctSound_CI01_05_671391784_200906044630.flac 0.883 GB
+SB01_12 SanctSound_SB01_12_67678214_201026172217.flac 0.297 GB
+SB01_12 SanctSound_SB01_12_67678214_201106012217.flac 0.279 GB
+SB01_12 SanctSound_SB01_12_67678214_201117172218.flac 0.348 GB
+SB01_12 SanctSound_SB01_12_67678214_201118132218.flac 0.392 GB
+fetched 0.106 GB
+fetched 0.665 GB
