@@ -1292,6 +1292,15 @@
 - **예측:** (a), (b) 모두 74 / 74 trial, 모든 page 일치
 - **출력:** `results/board_v3/X96_board_stalta_L0.md/.csv`, `..._L2.md/.csv`
 
+### X97. 확인: 자기 검열 시작 (censored page statistics) — CFAR의 표준 해법이 lookback 없이 손실을 지우는가 (2026-12-02 8시 반, J10 방법론 리뷰 M4; 실행 전에 고정)
+
+- **배경:** J10 방법론 리뷰: "검출 → 검출 구간 제거 → 재추정"이 page buffer replay 한 번 (flash 읽기 없음)으로 가능하고 비교되지 않았다. 이것이 손실을 지우면 lookback과 slot 구조는 정확도에 필요 없다
+- **검출기 R2c:** page마다 (1) R2w (page-local)를 같은 구조 · 같은 knob k로 돌려 z > k인 sample을 찾고, (2) 그 구간과 앞뒤 128 sample (1 block)을 지운 나머지로 평균 m과 |y − m| 평균을 다시 계산하고 (남은 sample이 page의 1/4 미만이면 지우지 않은 통계 사용), (3) 그 시작으로 R2w와 같은 recursion과 event 규칙. 보조 R2c3: 검열 문턱을 k 대신 3으로 고정
+- **data · 채점:** X55와 같은 360 구간, 같은 front-end · match · 병합 · page 16부터 · 예산 10배 held-out recall · unit별 stateful (D2) 대비 차와 95 % t 구간. D2, R2w, G2를 같은 실행에서 다시 계산 (X55 수치와 같아야 함 — 다르면 보고)
+- **판정:** **C-1** R2c − D2: 구간 상한 < 0이면 "검열은 손실을 지우지 못함", 구간이 ±0.05 안이면 "검열로 충분 (정확도에는 lookback 불필요)", 그 밖 "결론 없음". 보고: R2c − R2w, R2c3, G2 − D2
+- **예측 (미리 적음):** C-1 "지우지 못함" (call이 문턱 근처라 검출되지 않은 call energy가 남음); R2c − R2w는 +0.05 안팎의 부분 회복
+- **출력:** `results/X97_censored_start.md`
+
 ## 3. 일정 요약
 
 ```
