@@ -1,0 +1,8 @@
+PASS STAT/expected_RUNNING_K512S2903_0_64 gap=0 misc=0 : 46 events, max DONE latency 8, errors 0
+PASS STAT/expected_RUNNING_K1S2903_0_4 gap=0 misc=0 : 4 events, max DONE latency 8, errors 0
+PASS STAT/expected_RUNNING_K512S11095H_0_8 gap=0 misc=0 : 9 events, max DONE latency 13, errors 0
+PASS STAT/expected_RUNNING_K1283S11015H_0_8 gap=0 misc=0 : 9 events, max DONE latency 13, errors 0
+PASS NONSTAT/expected_RUNNING_K512S2903_0_64 gap=0 misc=0 : 50 events, max DONE latency 8, errors 0
+PASS NONSTAT/expected_RUNNING_K1S2903_0_4 gap=0 misc=0 : 4 events, max DONE latency 8, errors 0
+PASS NONSTAT/expected_RUNNING_K512S11095H_0_8 gap=0 misc=0 : 11 events, max DONE latency 13, errors 0
+PASS NONSTAT/expected_RUNNING_K1283S11015H_0_8 gap=0 misc=0 : 5 events, max DONE latency 13, errors 0

@@ -558,8 +558,8 @@ module tb_isp_accel;
             bus_write(`ISP_ACCEL_RM_S0, s1 << (`ISP_RM_FRAC_BITS - `ISP_PAGE_SAMPLES_LOG2));
             bus_write(`ISP_ACCEL_RM_K, pval);
             bus_wr_rd(`ISP_ACCEL_RM_CTL, `ISP_ACCEL_RM_EN | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
-                      | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB), `ISP_ACCEL_RM_CTL, v);
-            check(v, `ISP_ACCEL_RM_EN | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB) | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB),
+                      | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB) | (((rmf >> `ISP_RM_TAU_SA_LSB) & 15) << `ISP_ACCEL_RM_SA_LSB), `ISP_ACCEL_RM_CTL, v);
+            check(v, `ISP_ACCEL_RM_EN | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB) | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB) | (((rmf >> `ISP_RM_TAU_SA_LSB) & 15) << `ISP_ACCEL_RM_SA_LSB),
                   "RM_CTL sw->lw");
         end
     endtask
@@ -569,7 +569,7 @@ module tb_isp_accel;
         reg [31:0] v, w, ns0, st0, d0;
         begin
             w = `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_REV | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
-                | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB);
+                | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB) | (((rmf >> `ISP_RM_TAU_SA_LSB) & 15) << `ISP_ACCEL_RM_SA_LSB);
             bus_wr_rd(`ISP_ACCEL_RM_CTL, w, `ISP_ACCEL_RM_CTL, v);
             check(v, w, "RM_CTL REV sw->lw");
             bus_read(`ISP_ACCEL_NSAMP, ns0);
@@ -587,7 +587,7 @@ module tb_isp_accel;
             bus_read(`ISP_ACCEL_DROP, v);
             check(v, d0, "REV pass: no drops");
             w = `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_KEEP | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
-                | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB);
+                | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB) | (((rmf >> `ISP_RM_TAU_SA_LSB) & 15) << `ISP_ACCEL_RM_SA_LSB);
             bus_wr_rd(`ISP_ACCEL_RM_CTL, w, `ISP_ACCEL_RM_CTL, v);
             check(v, w, "RM_CTL KEEP after REV sw->lw");
         end
@@ -632,7 +632,7 @@ module tb_isp_accel;
                         running_mid(j, !rmm);                                      // rmm: page records hold page s's stats
                         if (rmm) begin                                             // 3.6.2: load slot j mod 3, output slot max(0, j - L) mod 3
                             v = `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_MULTI | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
-                                | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB) | ((j % `ISP_RM_SLOTS) << `ISP_ACCEL_RM_LOAD_LSB)
+                                | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB) | (((rmf >> `ISP_RM_TAU_SA_LSB) & 15) << `ISP_ACCEL_RM_SA_LSB) | ((j % `ISP_RM_SLOTS) << `ISP_ACCEL_RM_LOAD_LSB)
                                 | ((((j > rml) ? j - rml : 0) % `ISP_RM_SLOTS) << `ISP_ACCEL_RM_OUT_LSB);
                             bus_wr_rd(`ISP_ACCEL_RM_CTL, v, `ISP_ACCEL_RM_CTL, st);
                             check(st, v, "RM_CTL MULTI sw->lw");
@@ -651,9 +651,9 @@ module tb_isp_accel;
                     if (mode == `ISP_MODE_RUNNING && (rmf & `ISP_RM_TAU_REV)) rev_pass(j);   // 3.6.3 (FIFO empty here)
                 end else if (keepj) begin                                        // v3 lookback: KEEP, no STATS
                     bus_wr_rd(`ISP_ACCEL_RM_CTL, `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_KEEP | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
-                              | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB), `ISP_ACCEL_RM_CTL, v);
+                              | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB) | (((rmf >> `ISP_RM_TAU_SA_LSB) & 15) << `ISP_ACCEL_RM_SA_LSB), `ISP_ACCEL_RM_CTL, v);
                     check(v, `ISP_ACCEL_RM_EN | `ISP_ACCEL_RM_KEEP | ((rmf & 15) << `ISP_ACCEL_RM_SB_LSB)
-                          | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB), "RM_CTL KEEP sw->lw");
+                          | (((rmf >> 8) & 15) << `ISP_ACCEL_RM_SS_LSB) | (((rmf >> `ISP_RM_TAU_SA_LSB) & 15) << `ISP_ACCEL_RM_SA_LSB), "RM_CTL KEEP sw->lw");
                     tau = exp_tau[j];                                          // record only (RM_CTL.EN)
                 end else begin
                     tau = pval;
@@ -770,7 +770,7 @@ module tb_isp_accel;
                 check(v, 0, "reset RM_*");
             end
             bus_wr_rd(`ISP_ACCEL_RM_CTL, 32'hFFFF_FFFF, `ISP_ACCEL_RM_CTL, v);
-            check(v, (`ISP_ACCEL_RM_REV << 1) - 1, "RM_CTL bits");
+            check(v, (1 << (`ISP_ACCEL_RM_SA_LSB + 4)) - 1, "RM_CTL bits");   // v4: implemented bits up to SA [21:18] (I2)
             bus_wr_rd(`ISP_ACCEL_RM_K, 32'hFFFF_1234, `ISP_ACCEL_RM_K, v);
             check(v, 32'h0000_1234, "RM_K 16 bits");
             bus_wr_rd(`ISP_ACCEL_RM_B0, 32'h8765_4321, `ISP_ACCEL_RM_B0, v);

@@ -152,11 +152,12 @@ module isp_accel (
 `else
     localparam FOLD = 0;
 `endif
-    reg        [17:0] rm_ctl;                 // bit0 EN, bit1 KEEP, [7:4] sb, [11:8] ss, [13:12] LOAD, [15:14] OUT, 16 MULTI, 17 REV
+    reg        [21:0] rm_ctl;                 // bit0 EN, bit1 KEEP, [7:4] sb, [11:8] ss, [13:12] LOAD, [15:14] OUT, 16 MULTI, 17 REV, [21:18] sa (v4)
     reg        [15:0] rm_k;
     reg        [31:0] rm_b0, rm_s0;
     reg signed [31:0] rm_b [0:NS-1];          // Bm per slot (int32, Q.16)
     reg        [31:0] rm_s [0:NS-1];          // Sd per slot (uint32, Q.16)
+    reg        [31:0] rm_a [0:NS-1];          // As per slot (uint32, Q.16): STA short average (02 3.7, v4)
     reg     [FPW-1:0] f_rd, f_wr;
     reg     [FCW-1:0] f_cnt;
 
@@ -255,19 +256,19 @@ module isp_accel (
 
     always @(posedge clk) begin
         if (rst || cmd_reset) begin
-            rm_ctl <= 18'd0;
+            rm_ctl <= 22'd0;
             rm_k   <= 16'd0;
             rm_b0  <= 32'd0;
             rm_s0  <= 32'd0;
         end else begin
-            if (wr_rmc) rm_ctl <= HWDATA[17:0];
+            if (wr_rmc) rm_ctl <= HWDATA[21:0];
             if (wr_rmk) rm_k   <= HWDATA[15:0];
             if (wr_rmb) rm_b0  <= HWDATA;
             if (wr_rms) rm_s0  <= HWDATA;
         end
     end
     wire       rm_en = rm_ctl[0];
-    wire [31:0] rm_ctl_w = {14'd0, rm_ctl};
+    wire [31:0] rm_ctl_w = {10'd0, rm_ctl};
     wire       rm_keep = |(rm_ctl_w & `ISP_ACCEL_RM_KEEP);
     wire       rm_multi = |(rm_ctl_w & `ISP_ACCEL_RM_MULTI);
     wire       rm_rev   = |(rm_ctl_w & `ISP_ACCEL_RM_REV);   // 02 3.6.3: next REPLAY_DETECT runs the buffer backward
@@ -279,6 +280,8 @@ module isp_accel (
     wire       arm_det   = cmd_detect || cmd_rdetect;                  // the state loads only at a DETECT ARM
     wire [3:0] rm_sb = rm_ctl[`ISP_ACCEL_RM_SB_LSB +: 4];
     wire [3:0] rm_ss = rm_ctl[`ISP_ACCEL_RM_SS_LSB +: 4];
+    wire [3:0] rm_sa = rm_ctl_w[`ISP_ACCEL_RM_SA_LSB +: 4];   // 02 3.7: recursive STA/LTA when non-zero
+    wire       sta_en = (rm_sa != 4'd0);
 
     //--------------------------------------------------------------------------
     // S0: take a word, build the 17-sample window, advance working history
@@ -603,6 +606,9 @@ module isp_accel (
     wire signed [RXW-1:0] r3_s2a [0:NS-1];
     wire        [23:0]    r3_h1a [0:NS-1];    // Sd >> 8 after d0
     wire        [23:0]    r3_h2a [0:NS-1];    // Sd >> 8 after d1
+    wire signed [RXW-1:0] r3_a2a [0:NS-1];    // 02 3.7: As after d1
+    wire        [15:0]    r3_v1a [0:NS-1];    // As >> 16 after d0
+    wire        [15:0]    r3_v2a [0:NS-1];    // As >> 16 after d1
     generate if (FOLD == 0) begin : g_r3p
         for (gs = 0; gs < NS; gs = gs + 1) begin : g_r3
             wire signed [RXW-1:0] sx  = {{(RXW-32){1'b0}}, rm_s[gs]};
@@ -615,6 +621,15 @@ module isp_accel (
             assign r3_s2a[gs] = s2;
             assign r3_h1a[gs] = s1[31:8];
             assign r3_h2a[gs] = s2[31:8];
+            // 02 3.7: As = As + (((|d| << 16) - As) >>> sa), d0 then d1; v = As >> 16
+            wire signed [RXW-1:0] ax  = {{(RXW-32){1'b0}}, rm_a[gs]};
+            wire signed [RXW-1:0] f0  = a0s - ax;
+            wire signed [RXW-1:0] q1  = ax + (f0 >>> rm_sa);
+            wire signed [RXW-1:0] f1  = a1s - q1;
+            wire signed [RXW-1:0] q2  = q1 + (f1 >>> rm_sa);
+            assign r3_a2a[gs] = q2;
+            assign r3_v1a[gs] = q1[31:16];
+            assign r3_v2a[gs] = q2[31:16];
         end
     end else begin : g_r3f
         wire        [31:0]    ssel = rm_s[u_sl];
@@ -625,10 +640,19 @@ module isp_accel (
         wire signed [RXW-1:0] s1  = sx + (e0 >>> rm_ss);
         wire signed [RXW-1:0] e1  = a1s - s1;
         wire signed [RXW-1:0] s2  = s1 + (e1 >>> rm_ss);
+        wire        [31:0]    asel = rm_a[u_sl];
+        wire signed [RXW-1:0] ax  = {{(RXW-32){1'b0}}, asel};
+        wire signed [RXW-1:0] f0  = a0s - ax;
+        wire signed [RXW-1:0] q1  = ax + (f0 >>> rm_sa);
+        wire signed [RXW-1:0] f1  = a1s - q1;
+        wire signed [RXW-1:0] q2  = q1 + (f1 >>> rm_sa);
         for (gs = 0; gs < NS; gs = gs + 1) begin : g_r3o
             assign r3_s2a[gs] = s2;
             assign r3_h1a[gs] = s1[31:8];
             assign r3_h2a[gs] = s2[31:8];
+            assign r3_a2a[gs] = q2;
+            assign r3_v1a[gs] = q1[31:16];
+            assign r3_v2a[gs] = q2[31:16];
         end
     end endgenerate
     reg                   v_v, v_last, v_blast;
@@ -643,6 +667,10 @@ module isp_accel (
             if (rst || cmd_reset)                rm_s[i] <= 32'd0;
             else if (arm_det)                    rm_s[i] <= (i == load_slot && load_any) ? rm_s0 : rm_s[i];
             else if (u_v && rm_en && is_detect && (FOLD == 0 || i == u_sl)) rm_s[i] <= r3_s2a[i][31:0];
+            // 02 3.7: As loads RM_S0 with Sd and advances with it while sa != 0
+            if (rst || cmd_reset)                rm_a[i] <= 32'd0;
+            else if (arm_det)                    rm_a[i] <= (i == load_slot && load_any) ? rm_s0 : rm_a[i];
+            else if (u_v && rm_en && is_detect && sta_en && (FOLD == 0 || i == u_sl)) rm_a[i] <= r3_a2a[i][31:0];
         end
         if (rst || cmd_reset || cmd_arm) begin
             v_v <= 1'b0; v_last <= 1'b0;
@@ -651,8 +679,8 @@ module isp_accel (
         end
         v_y0 <= u_y0; v_y1 <= u_y1; v_blk <= u_blk; v_blast <= u_blast; v_ls <= u_ls;
         for (i = 0; i < NL; i = i + 1) v_l[i] <= u_l[i];
-        v_d0 <= u_d0;
-        v_d1 <= u_d1;
+        v_d0 <= sta_en ? {{(DW-16){1'b0}}, r3_v1a[(FOLD != 0) ? 2'd0 : out_slot]} : u_d0;   // 02 3.7: v = As >> 16
+        v_d1 <= sta_en ? {{(DW-16){1'b0}}, r3_v2a[(FOLD != 0) ? 2'd0 : out_slot]} : u_d1;
         v_s1 <= r3_h1a[(FOLD != 0) ? 2'd0 : out_slot];
         v_s2 <= r3_h2a[(FOLD != 0) ? 2'd0 : out_slot];
         v_sl <= u_sl;

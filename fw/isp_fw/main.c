@@ -254,7 +254,7 @@ static void cmd_detect(const uint8_t *p, uint16_t len)
         if ((mode != ISP_MODE_FIXED && mode != ISP_MODE_ADAPTIVE &&
              mode != ISP_MODE_ROBUST && mode != ISP_MODE_RUNNING) ||   /* ROBUST: V9 (02-alg 3.5) */
             (mode == ISP_MODE_RUNNING && (ex != ISP_EXEC_HW_ISP ||      /* v3 RUNNING (3.6): HW only */
-                                          (tau & ~(ISP_RM_SHIFT_MAX | (ISP_RM_SHIFT_MAX << ISP_RM_TAU_SS_LSB) |
+                                          (tau & ~(ISP_RM_SHIFT_MAX | (ISP_RM_SHIFT_MAX << ISP_RM_TAU_SA_LSB) | (ISP_RM_SHIFT_MAX << ISP_RM_TAU_SS_LSB) |
                                                    (ISP_RM_L_MAX << ISP_RM_TAU_L_LSB) | ISP_RM_TAU_REV)) != 0 ||
                                           ((tau & ISP_RM_TAU_REV) &&                  /* 3.6.3: L = 0 only */
                                            ((tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0))) ||

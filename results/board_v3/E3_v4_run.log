@@ -1,0 +1,289 @@
+loaded STAT: 64 pages written + verified, coef set (47.1 s)
+E3 STAT SW   ADAPTIVE k=2.0  tau=      npages=64 rep 1: T_e2e 0.8236 s, 556 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=2.0  tau=      npages=64 rep 1: T_e2e 0.4417 s, 556 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=2.5  tau=      npages=64 rep 1: T_e2e 0.5866 s, 213 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=2.5  tau=      npages=64 rep 1: T_e2e 0.2017 s, 213 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=3.0  tau=      npages=64 rep 1: T_e2e 0.4906 s, 95 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=3.0  tau=      npages=64 rep 1: T_e2e 0.1226 s, 95 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=3.5  tau=      npages=64 rep 1: T_e2e 0.4587 s, 52 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=3.5  tau=      npages=64 rep 1: T_e2e 0.0748 s, 52 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=4.0  tau=      npages=64 rep 1: T_e2e 0.4424 s, 46 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=4.0  tau=      npages=64 rep 1: T_e2e 0.0746 s, 46 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=4.5  tau=      npages=64 rep 1: T_e2e 0.4436 s, 36 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=4.5  tau=      npages=64 rep 1: T_e2e 0.0593 s, 36 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=5.0  tau=      npages=64 rep 1: T_e2e 0.4276 s, 22 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=5.0  tau=      npages=64 rep 1: T_e2e 0.0426 s, 22 ev, bitexact 1
+E3 STAT SW   FIXED    k=     tau=1109  npages=64 rep 1: T_e2e 0.4415 s, 45 ev, bitexact 1
+E3 STAT HW   FIXED    k=     tau=1109  npages=64 rep 1: T_e2e 0.0746 s, 45 ev, bitexact 1
+E3 STAT SW   ROBUST   k=2.0  tau=      npages=64 rep 1: T_e2e 0.9014 s, 558 ev, bitexact 1
+E3 STAT HW   ROBUST   k=2.0  tau=      npages=64 rep 1: T_e2e 0.4535 s, 558 ev, bitexact 1
+E3 STAT SW   ROBUST   k=2.5  tau=      npages=64 rep 1: T_e2e 0.6745 s, 213 ev, bitexact 1
+E3 STAT HW   ROBUST   k=2.5  tau=      npages=64 rep 1: T_e2e 0.2144 s, 213 ev, bitexact 1
+E3 STAT SW   ROBUST   k=3.0  tau=      npages=64 rep 1: T_e2e 0.5834 s, 97 ev, bitexact 1
+E3 STAT HW   ROBUST   k=3.0  tau=      npages=64 rep 1: T_e2e 0.1205 s, 97 ev, bitexact 1
+E3 STAT SW   ROBUST   k=3.5  tau=      npages=64 rep 1: T_e2e 0.5344 s, 54 ev, bitexact 1
+E3 STAT HW   ROBUST   k=3.5  tau=      npages=64 rep 1: T_e2e 0.0883 s, 54 ev, bitexact 1
+E3 STAT SW   ROBUST   k=4.0  tau=      npages=64 rep 1: T_e2e 0.5353 s, 45 ev, bitexact 1
+E3 STAT HW   ROBUST   k=4.0  tau=      npages=64 rep 1: T_e2e 0.0724 s, 45 ev, bitexact 1
+E3 STAT SW   ROBUST   k=4.5  tau=      npages=64 rep 1: T_e2e 0.5203 s, 36 ev, bitexact 1
+E3 STAT HW   ROBUST   k=4.5  tau=      npages=64 rep 1: T_e2e 0.0683 s, 36 ev, bitexact 1
+E3 STAT SW   ROBUST   k=5.0  tau=      npages=64 rep 1: T_e2e 0.5001 s, 21 ev, bitexact 1
+E3 STAT HW   ROBUST   k=5.0  tau=      npages=64 rep 1: T_e2e 0.0552 s, 21 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=2.0  tau=      npages= 8 rep 1: T_e2e 0.1092 s, 63 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=2.0  tau=      npages= 8 rep 1: T_e2e 0.0612 s, 63 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=2.5  tau=      npages= 8 rep 1: T_e2e 0.0762 s, 30 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=2.5  tau=      npages= 8 rep 1: T_e2e 0.0293 s, 30 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=3.0  tau=      npages= 8 rep 1: T_e2e 0.0782 s, 16 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=3.0  tau=      npages= 8 rep 1: T_e2e 0.0292 s, 16 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=3.5  tau=      npages= 8 rep 1: T_e2e 0.0624 s, 10 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=3.5  tau=      npages= 8 rep 1: T_e2e 0.0292 s, 10 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=4.0  tau=      npages= 8 rep 1: T_e2e 0.0621 s, 10 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=4.0  tau=      npages= 8 rep 1: T_e2e 0.0282 s, 10 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=4.5  tau=      npages= 8 rep 1: T_e2e 0.0603 s, 8 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=4.5  tau=      npages= 8 rep 1: T_e2e 0.0134 s, 8 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=5.0  tau=      npages= 8 rep 1: T_e2e 0.0612 s, 4 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=5.0  tau=      npages= 8 rep 1: T_e2e 0.0133 s, 4 ev, bitexact 1
+E3 STAT SW   FIXED    k=     tau=1109  npages= 8 rep 1: T_e2e 0.0772 s, 10 ev, bitexact 1
+E3 STAT HW   FIXED    k=     tau=1109  npages= 8 rep 1: T_e2e 0.0302 s, 10 ev, bitexact 1
+E3 STAT SW   ROBUST   k=2.0  tau=      npages= 8 rep 1: T_e2e 0.1252 s, 63 ev, bitexact 1
+E3 STAT HW   ROBUST   k=2.0  tau=      npages= 8 rep 1: T_e2e 0.0612 s, 63 ev, bitexact 1
+E3 STAT SW   ROBUST   k=2.5  tau=      npages= 8 rep 1: T_e2e 0.0932 s, 27 ev, bitexact 1
+E3 STAT HW   ROBUST   k=2.5  tau=      npages= 8 rep 1: T_e2e 0.0293 s, 27 ev, bitexact 1
+E3 STAT SW   ROBUST   k=3.0  tau=      npages= 8 rep 1: T_e2e 0.0772 s, 17 ev, bitexact 1
+E3 STAT HW   ROBUST   k=3.0  tau=      npages= 8 rep 1: T_e2e 0.0292 s, 17 ev, bitexact 1
+E3 STAT SW   ROBUST   k=3.5  tau=      npages= 8 rep 1: T_e2e 0.0772 s, 11 ev, bitexact 1
+E3 STAT HW   ROBUST   k=3.5  tau=      npages= 8 rep 1: T_e2e 0.0292 s, 11 ev, bitexact 1
+E3 STAT SW   ROBUST   k=4.0  tau=      npages= 8 rep 1: T_e2e 0.0772 s, 10 ev, bitexact 1
+E3 STAT HW   ROBUST   k=4.0  tau=      npages= 8 rep 1: T_e2e 0.0292 s, 10 ev, bitexact 1
+E3 STAT SW   ROBUST   k=4.5  tau=      npages= 8 rep 1: T_e2e 0.0772 s, 8 ev, bitexact 1
+E3 STAT HW   ROBUST   k=4.5  tau=      npages= 8 rep 1: T_e2e 0.0123 s, 8 ev, bitexact 1
+E3 STAT SW   ROBUST   k=5.0  tau=      npages= 8 rep 1: T_e2e 0.0772 s, 4 ev, bitexact 1
+E3 STAT HW   ROBUST   k=5.0  tau=      npages= 8 rep 1: T_e2e 0.0132 s, 4 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=2.0  tau=      npages= 4 rep 1: T_e2e 0.0623 s, 28 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=2.0  tau=      npages= 4 rep 1: T_e2e 0.0292 s, 28 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=2.5  tau=      npages= 4 rep 1: T_e2e 0.0453 s, 9 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=2.5  tau=      npages= 4 rep 1: T_e2e 0.0131 s, 9 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=3.0  tau=      npages= 4 rep 1: T_e2e 0.0452 s, 5 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=3.0  tau=      npages= 4 rep 1: T_e2e 0.0142 s, 5 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=3.5  tau=      npages= 4 rep 1: T_e2e 0.0462 s, 4 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=3.5  tau=      npages= 4 rep 1: T_e2e 0.0142 s, 4 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=4.0  tau=      npages= 4 rep 1: T_e2e 0.0451 s, 4 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=4.0  tau=      npages= 4 rep 1: T_e2e 0.0132 s, 4 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=4.5  tau=      npages= 4 rep 1: T_e2e 0.0461 s, 3 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=4.5  tau=      npages= 4 rep 1: T_e2e 0.0142 s, 3 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=5.0  tau=      npages= 4 rep 1: T_e2e 0.0302 s, 2 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=5.0  tau=      npages= 4 rep 1: T_e2e 0.0143 s, 2 ev, bitexact 1
+E3 STAT SW   FIXED    k=     tau=1109  npages= 4 rep 1: T_e2e 0.0441 s, 4 ev, bitexact 1
+E3 STAT HW   FIXED    k=     tau=1109  npages= 4 rep 1: T_e2e 0.0142 s, 4 ev, bitexact 1
+E3 STAT SW   ROBUST   k=2.0  tau=      npages= 4 rep 1: T_e2e 0.0602 s, 30 ev, bitexact 1
+E3 STAT HW   ROBUST   k=2.0  tau=      npages= 4 rep 1: T_e2e 0.0282 s, 30 ev, bitexact 1
+E3 STAT SW   ROBUST   k=2.5  tau=      npages= 4 rep 1: T_e2e 0.0461 s, 9 ev, bitexact 1
+E3 STAT HW   ROBUST   k=2.5  tau=      npages= 4 rep 1: T_e2e 0.0142 s, 9 ev, bitexact 1
+E3 STAT SW   ROBUST   k=3.0  tau=      npages= 4 rep 1: T_e2e 0.0441 s, 5 ev, bitexact 1
+E3 STAT HW   ROBUST   k=3.0  tau=      npages= 4 rep 1: T_e2e 0.0142 s, 5 ev, bitexact 1
+E3 STAT SW   ROBUST   k=3.5  tau=      npages= 4 rep 1: T_e2e 0.0451 s, 5 ev, bitexact 1
+E3 STAT HW   ROBUST   k=3.5  tau=      npages= 4 rep 1: T_e2e 0.0132 s, 5 ev, bitexact 1
+E3 STAT SW   ROBUST   k=4.0  tau=      npages= 4 rep 1: T_e2e 0.0461 s, 4 ev, bitexact 1
+E3 STAT HW   ROBUST   k=4.0  tau=      npages= 4 rep 1: T_e2e 0.0142 s, 4 ev, bitexact 1
+E3 STAT SW   ROBUST   k=4.5  tau=      npages= 4 rep 1: T_e2e 0.0461 s, 4 ev, bitexact 1
+E3 STAT HW   ROBUST   k=4.5  tau=      npages= 4 rep 1: T_e2e 0.0142 s, 4 ev, bitexact 1
+E3 STAT SW   ROBUST   k=5.0  tau=      npages= 4 rep 1: T_e2e 0.0460 s, 2 ev, bitexact 1
+E3 STAT HW   ROBUST   k=5.0  tau=      npages= 4 rep 1: T_e2e 0.0142 s, 2 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=2.0  tau=      npages= 1 rep 1: T_e2e 0.0301 s, 8 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=2.0  tau=      npages= 1 rep 1: T_e2e 0.0142 s, 8 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=2.5  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 3 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=2.5  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 3 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=3.0  tau=      npages= 1 rep 1: T_e2e 0.0142 s, 0 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=3.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=3.5  tau=      npages= 1 rep 1: T_e2e 0.0142 s, 0 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=3.5  tau=      npages= 1 rep 1: T_e2e 0.0142 s, 0 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=4.0  tau=      npages= 1 rep 1: T_e2e 0.0131 s, 0 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=4.0  tau=      npages= 1 rep 1: T_e2e 0.0131 s, 0 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=4.5  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=4.5  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT SW   ADAPTIVE k=5.0  tau=      npages= 1 rep 1: T_e2e 0.0142 s, 0 ev, bitexact 1
+E3 STAT HW   ADAPTIVE k=5.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT SW   FIXED    k=     tau=1109  npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT HW   FIXED    k=     tau=1109  npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT SW   ROBUST   k=2.0  tau=      npages= 1 rep 1: T_e2e 0.0301 s, 8 ev, bitexact 1
+E3 STAT HW   ROBUST   k=2.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 8 ev, bitexact 1
+E3 STAT SW   ROBUST   k=2.5  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 3 ev, bitexact 1
+E3 STAT HW   ROBUST   k=2.5  tau=      npages= 1 rep 1: T_e2e 0.0131 s, 3 ev, bitexact 1
+E3 STAT SW   ROBUST   k=3.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT HW   ROBUST   k=3.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT SW   ROBUST   k=3.5  tau=      npages= 1 rep 1: T_e2e 0.0132 s, 0 ev, bitexact 1
+E3 STAT HW   ROBUST   k=3.5  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT SW   ROBUST   k=4.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT HW   ROBUST   k=4.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT SW   ROBUST   k=4.5  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT HW   ROBUST   k=4.5  tau=      npages= 1 rep 1: T_e2e 0.0142 s, 0 ev, bitexact 1
+E3 STAT SW   ROBUST   k=5.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT HW   ROBUST   k=5.0  tau=      npages= 1 rep 1: T_e2e 0.0141 s, 0 ev, bitexact 1
+E3 STAT SW   FIXED    k=     tau=0     npages= 1 rep 1: T_e2e 0.0621 s, 65 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   FIXED    k=     tau=0     npages= 1 rep 1: T_e2e 0.0611 s, 65 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT SW   FIXED    k=     tau=0     npages= 4 rep 1: T_e2e 0.2062 s, 243 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   FIXED    k=     tau=0     npages= 4 rep 1: T_e2e 0.1891 s, 243 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT SW   ROBUST   k=     tau=      npages= 1 rep 1: T_e2e 0.0621 s, 65 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   ROBUST   k=     tau=      npages= 1 rep 1: T_e2e 0.0622 s, 65 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT SW   ROBUST   k=     tau=      npages= 4 rep 1: T_e2e 0.2051 s, 245 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   ROBUST   k=     tau=      npages= 4 rep 1: T_e2e 0.1892 s, 245 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   RUNNING  k=4.0  tau=2823  npages=64 rep 1: T_e2e 0.0760 s, 41 ev, bitexact 1
+E3 STAT HW   RUNNING  k=2.0  tau=2309  npages=64 rep 1: T_e2e 0.4129 s, 514 ev, bitexact 1
+E3 STAT HW   RUNNING  k=5.0  tau=3337  npages= 8 rep 1: T_e2e 0.0140 s, 3 ev, bitexact 1
+E3 STAT HW   RUNNING  k=     tau=2823  npages= 4 rep 1: T_e2e 0.1769 s, 240 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   RUNNING  k=4.0  tau=6919  npages= 8 rep 1: T_e2e 0.0201 s, 6 ev, bitexact 1
+E3 STAT HW   RUNNING  k=2.0  tau=10501 npages= 8 rep 1: T_e2e 0.0670 s, 72 ev, bitexact 1
+E3 STAT HW   RUNNING  k=     tau=11015 npages= 4 rep 1: T_e2e 0.1709 s, 236 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   RUNNING  k=4.0  tau=64263 npages= 8 rep 1: T_e2e 0.0309 s, 9 ev, bitexact 1
+E3 STAT HW   RUNNING  k=     tau=64263 npages= 4 rep 1: T_e2e 0.1760 s, 240 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   RUNNING  k=4.0  tau=68359 npages= 8 rep 1: T_e2e 0.0240 s, 8 ev, bitexact 1
+E3 STAT HW   RUNNING  k=2.0  tau=67845 npages= 8 rep 1: T_e2e 0.0710 s, 72 ev, bitexact 1
+E3 STAT HW   RUNNING  k=     tau=68359 npages= 4 rep 1: T_e2e 0.1843 s, 240 ev, bitexact 1  INVALID (drop > 0)
+E3 STAT HW   RUNNING  k=     tau=2903  npages=64 rep 1: T_e2e 0.0711 s, 46 ev, bitexact 1
+E3 STAT HW   RUNNING  k=     tau=2903  npages= 4 rep 1: T_e2e 0.0200 s, 4 ev, bitexact 1
+loaded NONSTAT: 64 pages written + verified, coef set (47.1 s)
+E3 NONSTAT SW   ADAPTIVE k=2.0  tau=      npages=64 rep 1: T_e2e 0.8220 s, 547 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=2.0  tau=      npages=64 rep 1: T_e2e 0.4401 s, 547 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=2.5  tau=      npages=64 rep 1: T_e2e 0.5815 s, 215 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=2.5  tau=      npages=64 rep 1: T_e2e 0.2180 s, 215 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=3.0  tau=      npages=64 rep 1: T_e2e 0.4879 s, 83 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=3.0  tau=      npages=64 rep 1: T_e2e 0.1061 s, 83 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=3.5  tau=      npages=64 rep 1: T_e2e 0.4418 s, 43 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=3.5  tau=      npages=64 rep 1: T_e2e 0.0739 s, 43 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=4.0  tau=      npages=64 rep 1: T_e2e 0.4430 s, 37 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=4.0  tau=      npages=64 rep 1: T_e2e 0.0590 s, 37 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=4.5  tau=      npages=64 rep 1: T_e2e 0.4269 s, 33 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=4.5  tau=      npages=64 rep 1: T_e2e 0.0590 s, 33 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=5.0  tau=      npages=64 rep 1: T_e2e 0.4269 s, 28 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=5.0  tau=      npages=64 rep 1: T_e2e 0.0430 s, 28 ev, bitexact 1
+E3 NONSTAT SW   FIXED    k=     tau=1109  npages=64 rep 1: T_e2e 0.5389 s, 171 ev, bitexact 1
+E3 NONSTAT HW   FIXED    k=     tau=1109  npages=64 rep 1: T_e2e 0.1708 s, 171 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=2.0  tau=      npages=64 rep 1: T_e2e 0.9018 s, 549 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=2.0  tau=      npages=64 rep 1: T_e2e 0.4528 s, 549 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=2.5  tau=      npages=64 rep 1: T_e2e 0.6788 s, 220 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=2.5  tau=      npages=64 rep 1: T_e2e 0.2149 s, 220 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=3.0  tau=      npages=64 rep 1: T_e2e 0.5668 s, 85 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=3.0  tau=      npages=64 rep 1: T_e2e 0.1188 s, 85 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=3.5  tau=      npages=64 rep 1: T_e2e 0.5198 s, 41 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=3.5  tau=      npages=64 rep 1: T_e2e 0.0717 s, 41 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=4.0  tau=      npages=64 rep 1: T_e2e 0.5197 s, 38 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=4.0  tau=      npages=64 rep 1: T_e2e 0.0718 s, 38 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=4.5  tau=      npages=64 rep 1: T_e2e 0.5198 s, 32 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=4.5  tau=      npages=64 rep 1: T_e2e 0.0556 s, 32 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=5.0  tau=      npages=64 rep 1: T_e2e 0.5026 s, 28 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=5.0  tau=      npages=64 rep 1: T_e2e 0.0557 s, 28 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=2.0  tau=      npages= 8 rep 1: T_e2e 0.1257 s, 79 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=2.0  tau=      npages= 8 rep 1: T_e2e 0.0776 s, 79 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=2.5  tau=      npages= 8 rep 1: T_e2e 0.0777 s, 32 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=2.5  tau=      npages= 8 rep 1: T_e2e 0.0456 s, 32 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=3.0  tau=      npages= 8 rep 1: T_e2e 0.0617 s, 8 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=3.0  tau=      npages= 8 rep 1: T_e2e 0.0138 s, 8 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=3.5  tau=      npages= 8 rep 1: T_e2e 0.0617 s, 6 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=3.5  tau=      npages= 8 rep 1: T_e2e 0.0136 s, 6 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=4.0  tau=      npages= 8 rep 1: T_e2e 0.0616 s, 5 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=4.0  tau=      npages= 8 rep 1: T_e2e 0.0137 s, 5 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=4.5  tau=      npages= 8 rep 1: T_e2e 0.0617 s, 3 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=4.5  tau=      npages= 8 rep 1: T_e2e 0.0136 s, 3 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=5.0  tau=      npages= 8 rep 1: T_e2e 0.0617 s, 2 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=5.0  tau=      npages= 8 rep 1: T_e2e 0.0136 s, 2 ev, bitexact 1
+E3 NONSTAT SW   FIXED    k=     tau=1109  npages= 8 rep 1: T_e2e 0.0616 s, 5 ev, bitexact 1
+E3 NONSTAT HW   FIXED    k=     tau=1109  npages= 8 rep 1: T_e2e 0.0137 s, 5 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=2.0  tau=      npages= 8 rep 1: T_e2e 0.1257 s, 81 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=2.0  tau=      npages= 8 rep 1: T_e2e 0.0757 s, 81 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=2.5  tau=      npages= 8 rep 1: T_e2e 0.0916 s, 34 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=2.5  tau=      npages= 8 rep 1: T_e2e 0.0456 s, 34 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=3.0  tau=      npages= 8 rep 1: T_e2e 0.0777 s, 8 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=3.0  tau=      npages= 8 rep 1: T_e2e 0.0137 s, 8 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=3.5  tau=      npages= 8 rep 1: T_e2e 0.0776 s, 6 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=3.5  tau=      npages= 8 rep 1: T_e2e 0.0136 s, 6 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=4.0  tau=      npages= 8 rep 1: T_e2e 0.0776 s, 6 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=4.0  tau=      npages= 8 rep 1: T_e2e 0.0136 s, 6 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=4.5  tau=      npages= 8 rep 1: T_e2e 0.0776 s, 3 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=4.5  tau=      npages= 8 rep 1: T_e2e 0.0136 s, 3 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=5.0  tau=      npages= 8 rep 1: T_e2e 0.0776 s, 2 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=5.0  tau=      npages= 8 rep 1: T_e2e 0.0136 s, 2 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=2.0  tau=      npages= 4 rep 1: T_e2e 0.0616 s, 44 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=2.0  tau=      npages= 4 rep 1: T_e2e 0.0456 s, 44 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=2.5  tau=      npages= 4 rep 1: T_e2e 0.0457 s, 16 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=2.5  tau=      npages= 4 rep 1: T_e2e 0.0296 s, 16 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=3.0  tau=      npages= 4 rep 1: T_e2e 0.0457 s, 4 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=3.0  tau=      npages= 4 rep 1: T_e2e 0.0136 s, 4 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=3.5  tau=      npages= 4 rep 1: T_e2e 0.0456 s, 4 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=3.5  tau=      npages= 4 rep 1: T_e2e 0.0136 s, 4 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=4.0  tau=      npages= 4 rep 1: T_e2e 0.0295 s, 3 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=4.0  tau=      npages= 4 rep 1: T_e2e 0.0136 s, 3 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=4.5  tau=      npages= 4 rep 1: T_e2e 0.0296 s, 1 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=4.5  tau=      npages= 4 rep 1: T_e2e 0.0136 s, 1 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=5.0  tau=      npages= 4 rep 1: T_e2e 0.0296 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=5.0  tau=      npages= 4 rep 1: T_e2e 0.0136 s, 0 ev, bitexact 1
+E3 NONSTAT SW   FIXED    k=     tau=1109  npages= 4 rep 1: T_e2e 0.0297 s, 3 ev, bitexact 1
+E3 NONSTAT HW   FIXED    k=     tau=1109  npages= 4 rep 1: T_e2e 0.0135 s, 3 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=2.0  tau=      npages= 4 rep 1: T_e2e 0.0776 s, 44 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=2.0  tau=      npages= 4 rep 1: T_e2e 0.0447 s, 44 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=2.5  tau=      npages= 4 rep 1: T_e2e 0.0456 s, 16 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=2.5  tau=      npages= 4 rep 1: T_e2e 0.0296 s, 16 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=3.0  tau=      npages= 4 rep 1: T_e2e 0.0456 s, 4 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=3.0  tau=      npages= 4 rep 1: T_e2e 0.0136 s, 4 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=3.5  tau=      npages= 4 rep 1: T_e2e 0.0455 s, 4 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=3.5  tau=      npages= 4 rep 1: T_e2e 0.0136 s, 4 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=4.0  tau=      npages= 4 rep 1: T_e2e 0.0445 s, 4 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=4.0  tau=      npages= 4 rep 1: T_e2e 0.0126 s, 4 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=4.5  tau=      npages= 4 rep 1: T_e2e 0.0456 s, 1 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=4.5  tau=      npages= 4 rep 1: T_e2e 0.0135 s, 1 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=5.0  tau=      npages= 4 rep 1: T_e2e 0.0455 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=5.0  tau=      npages= 4 rep 1: T_e2e 0.0135 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=2.0  tau=      npages= 1 rep 1: T_e2e 0.0305 s, 13 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=2.0  tau=      npages= 1 rep 1: T_e2e 0.0136 s, 13 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=2.5  tau=      npages= 1 rep 1: T_e2e 0.0126 s, 4 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=2.5  tau=      npages= 1 rep 1: T_e2e 0.0135 s, 4 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=3.0  tau=      npages= 1 rep 1: T_e2e 0.0145 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=3.0  tau=      npages= 1 rep 1: T_e2e 0.0136 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=3.5  tau=      npages= 1 rep 1: T_e2e 0.0146 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=3.5  tau=      npages= 1 rep 1: T_e2e 0.0146 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=4.0  tau=      npages= 1 rep 1: T_e2e 0.0136 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=4.0  tau=      npages= 1 rep 1: T_e2e 0.0146 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=4.5  tau=      npages= 1 rep 1: T_e2e 0.0135 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=4.5  tau=      npages= 1 rep 1: T_e2e 0.0135 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ADAPTIVE k=5.0  tau=      npages= 1 rep 1: T_e2e 0.0145 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ADAPTIVE k=5.0  tau=      npages= 1 rep 1: T_e2e 0.0146 s, 0 ev, bitexact 1
+E3 NONSTAT SW   FIXED    k=     tau=1109  npages= 1 rep 1: T_e2e 0.0146 s, 0 ev, bitexact 1
+E3 NONSTAT HW   FIXED    k=     tau=1109  npages= 1 rep 1: T_e2e 0.0135 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=2.0  tau=      npages= 1 rep 1: T_e2e 0.0285 s, 13 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=2.0  tau=      npages= 1 rep 1: T_e2e 0.0126 s, 13 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=2.5  tau=      npages= 1 rep 1: T_e2e 0.0135 s, 4 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=2.5  tau=      npages= 1 rep 1: T_e2e 0.0145 s, 4 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=3.0  tau=      npages= 1 rep 1: T_e2e 0.0136 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=3.0  tau=      npages= 1 rep 1: T_e2e 0.0135 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=3.5  tau=      npages= 1 rep 1: T_e2e 0.0126 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=3.5  tau=      npages= 1 rep 1: T_e2e 0.0135 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=4.0  tau=      npages= 1 rep 1: T_e2e 0.0145 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=4.0  tau=      npages= 1 rep 1: T_e2e 0.0125 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=4.5  tau=      npages= 1 rep 1: T_e2e 0.0125 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=4.5  tau=      npages= 1 rep 1: T_e2e 0.0125 s, 0 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=5.0  tau=      npages= 1 rep 1: T_e2e 0.0135 s, 0 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=5.0  tau=      npages= 1 rep 1: T_e2e 0.0125 s, 0 ev, bitexact 1
+E3 NONSTAT SW   FIXED    k=     tau=0     npages= 1 rep 1: T_e2e 0.0605 s, 59 ev, bitexact 1
+E3 NONSTAT HW   FIXED    k=     tau=0     npages= 1 rep 1: T_e2e 0.0456 s, 59 ev, bitexact 1
+E3 NONSTAT SW   FIXED    k=     tau=0     npages= 4 rep 1: T_e2e 0.2056 s, 246 ev, bitexact 1  INVALID (drop > 0)
+E3 NONSTAT HW   FIXED    k=     tau=0     npages= 4 rep 1: T_e2e 0.1895 s, 246 ev, bitexact 1  INVALID (drop > 0)
+E3 NONSTAT SW   ROBUST   k=     tau=      npages= 1 rep 1: T_e2e 0.0605 s, 59 ev, bitexact 1
+E3 NONSTAT HW   ROBUST   k=     tau=      npages= 1 rep 1: T_e2e 0.0455 s, 59 ev, bitexact 1
+E3 NONSTAT SW   ROBUST   k=     tau=      npages= 4 rep 1: T_e2e 0.2055 s, 243 ev, bitexact 1  INVALID (drop > 0)
+E3 NONSTAT HW   ROBUST   k=     tau=      npages= 4 rep 1: T_e2e 0.1894 s, 243 ev, bitexact 1  INVALID (drop > 0)
+E3 NONSTAT HW   RUNNING  k=4.0  tau=2823  npages=64 rep 1: T_e2e 0.0615 s, 38 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=2.0  tau=2309  npages=64 rep 1: T_e2e 0.4123 s, 504 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=5.0  tau=3337  npages= 8 rep 1: T_e2e 0.0164 s, 2 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=     tau=2823  npages= 4 rep 1: T_e2e 0.1924 s, 251 ev, bitexact 1  INVALID (drop > 0)
+E3 NONSTAT HW   RUNNING  k=4.0  tau=6919  npages= 8 rep 1: T_e2e 0.0225 s, 7 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=2.0  tau=10501 npages= 8 rep 1: T_e2e 0.0744 s, 70 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=     tau=11015 npages= 4 rep 1: T_e2e 0.1973 s, 254 ev, bitexact 1  INVALID (drop > 0)
+E3 NONSTAT HW   RUNNING  k=4.0  tau=64263 npages= 8 rep 1: T_e2e 0.0203 s, 5 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=     tau=64263 npages= 4 rep 1: T_e2e 0.1923 s, 252 ev, bitexact 1  INVALID (drop > 0)
+E3 NONSTAT HW   RUNNING  k=4.0  tau=68359 npages= 8 rep 1: T_e2e 0.0244 s, 5 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=2.0  tau=67845 npages= 8 rep 1: T_e2e 0.0722 s, 74 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=     tau=68359 npages= 4 rep 1: T_e2e 0.1843 s, 251 ev, bitexact 1  INVALID (drop > 0)
+E3 NONSTAT HW   RUNNING  k=     tau=2903  npages=64 rep 1: T_e2e 0.0714 s, 50 ev, bitexact 1
+E3 NONSTAT HW   RUNNING  k=     tau=2903  npages= 4 rep 1: T_e2e 0.0124 s, 4 ev, bitexact 1
+wrote /tmp/claude-1000/-media-hanjeongjin-T7-Workspace-Obsidian-2026Fall-----500----SoC---E3-4--1412-------EE-50078-6-EE-50078-HW-Final/3d9c900d-9d73-45fa-946a-872901b1c50a/scratchpad/e3v4/E3_bitexact.csv
+E3: 284 / 284 runs bit-exact
+128.94 s

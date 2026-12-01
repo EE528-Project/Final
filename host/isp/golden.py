@@ -34,10 +34,17 @@ def rm_fields(tau):
     backward-pass bit RM_TAU_REV (3.6.3) is read by rm_rev and needs L = 0."""
     S, LL = defs.RM_TAU_SS_LSB, defs.RM_TAU_L_LSB
     rev, t = bool(tau & defs.RM_TAU_REV), tau & ~defs.RM_TAU_REV
-    sb, ss, L = t & ((1 << S) - 1), (t >> S) & ((1 << (LL - S)) - 1), t >> LL
+    sb, ss, L = t & ((1 << defs.RM_TAU_SA_LSB) - 1), (t >> S) & ((1 << (LL - S)) - 1), t >> LL
     assert sb <= defs.RM_SHIFT_MAX and ss <= defs.RM_SHIFT_MAX and 0 <= L <= defs.RM_L_MAX, "bad RUNNING tau field"
     assert not (rev and L), "backward-pass start needs L = 0"
     return sb, ss, L
+
+
+def rm_sa(tau):
+    """RUNNING: the STA shift sa in tau field bits [7:4] (02-algorithm 3.7, v4); 0 = running mean (3.6)."""
+    sa = (tau >> defs.RM_TAU_SA_LSB) & ((1 << (defs.RM_TAU_SS_LSB - defs.RM_TAU_SA_LSB)) - 1)
+    assert sa <= defs.RM_SHIFT_MAX
+    return sa
 
 
 def rm_rev(tau):
@@ -175,6 +182,7 @@ def _lookback_slow(x, h, K, tau, start_page, npages, history):
     with page s's statistics and keeps Bm, Sd up to page a; events and drops of pages s .. a - 1 are discarded."""
     P = defs.PAGE_SAMPLES
     sb, ss, L = rm_fields(tau)
+    sa = rm_sa(tau)
     h = [int(v) for v in h]
     res = Result()
     for j in range(npages):
@@ -189,6 +197,7 @@ def _lookback_slow(x, h, K, tau, start_page, npages, history):
             if k == s:                                  # page statistics from the filter state at page s
                 h1 = list(hist)
                 Sy, S1, Bm, Sd = rm_page_start([_filt(h, h1, v) for v in xs])
+                As = Sd                                 # 3.7: short-average state starts with Sd
             if k == a:
                 t = (K * (Sd >> 8)) >> 16               # threshold at the start of page a, for the record only
             for i, v in enumerate(xs):
@@ -196,10 +205,13 @@ def _lookback_slow(x, h, K, tau, start_page, npages, history):
                 Bm = Bm + (((y << RM_F) - Bm) >> sb)
                 d = y - (Bm >> RM_F)
                 Sd = Sd + (((abs(d) << RM_F) - Sd) >> ss)
+                As = As + (((abs(d) << RM_F) - As) >> sa) if sa else As
                 if k < a:                               # warm-up page: no events
                     continue
                 tn = (K * (Sd >> 8)) >> 16
                 n = j * P + i
+                if sa:                                  # 3.7: compare v = As >> F, peak = v
+                    d = As >> RM_F
                 if d > tn:
                     if not is_open:
                         is_open, pos, peak = True, n, d
@@ -266,7 +278,9 @@ def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=F
             t = tau_from_sum(SUM, K)
         elif mode == defs.MODE_RUNNING:
             sb, ss = rm_shifts(tau)
+            sa = rm_sa(tau)
             Sy, S1, Bm, Sd = rm_page_start(ys)
+            As = Sd                                     # 3.7
             SUM = S1
             t = (K * (Sd >> 8)) >> 16                   # page-start value, for the record only
             extra = dict(rm_sy=Sy, rm_s1=S1)
@@ -275,7 +289,9 @@ def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=F
                 for xn in reversed(xs[n0:n0 + P]):
                     yr = filt(hr, xn)
                     Bm = Bm + (((yr << RM_F) - Bm) >> sb)
-                    Sd = Sd + (((abs(yr - (Bm >> RM_F)) << RM_F) - Sd) >> ss)
+                    dr = yr - (Bm >> RM_F)
+                    Sd = Sd + (((abs(dr) << RM_F) - Sd) >> ss)
+                    As = As + (((abs(dr) << RM_F) - As) >> sa) if sa else As
         else:
             t = tau
         ev = []
@@ -286,6 +302,9 @@ def detect_slow(x, h, mode, K=None, tau=None, start_page=0, npages=64, history=F
                 d = y - (Bm >> RM_F)
                 Sd = Sd + (((abs(d) << RM_F) - Sd) >> ss)
                 tn = (K * (Sd >> 8)) >> 16              # X28b: the scale keeps 8 fraction bits
+                if sa:                                  # 3.7: v = As >> F
+                    As = As + (((abs(d) << RM_F) - As) >> sa)
+                    d = As >> RM_F
                 y, t_cmp = d, tn
             else:
                 t_cmp = t
@@ -339,24 +358,32 @@ def _running_fast(y, K, tau, npages, yrev=None):
     yrev (3.6.3): the reversed, zero-history filter output of every page; the backward pass runs before detection."""
     P = defs.PAGE_SAMPLES
     sb, ss = rm_shifts(tau)
+    sa = rm_sa(tau)
     yp = y.reshape(npages, P).astype(np.int64)
     sh = RM_F - defs.PAGE_SAMPLES_LOG2
     Sy = yp.sum(axis=1)
     m = Sy >> defs.PAGE_SAMPLES_LOG2
     S1 = np.abs(yp - m[:, None]).sum(axis=1)
     Bm, Sd = Sy << sh, S1 << sh
+    As = Sd.copy()                                      # 3.7
     d = np.empty_like(yp)
     th = np.empty_like(yp)
     taus = [int(v) for v in (K * (Sd >> 8)) >> 16]
     if yrev is not None:                                # 3.6.3: backward pass from the page statistics
         for i in range(P):
             Bm = Bm + (((yrev[:, i] << RM_F) - Bm) >> sb)
-            Sd = Sd + (((np.abs(yrev[:, i] - (Bm >> RM_F)) << RM_F) - Sd) >> ss)
+            ar = np.abs(yrev[:, i] - (Bm >> RM_F))
+            Sd = Sd + (((ar << RM_F) - Sd) >> ss)
+            if sa:
+                As = As + (((ar << RM_F) - As) >> sa)
     for i in range(P):
         Bm = Bm + (((yp[:, i] << RM_F) - Bm) >> sb)
         d[:, i] = yp[:, i] - (Bm >> RM_F)
         Sd = Sd + (((np.abs(d[:, i]) << RM_F) - Sd) >> ss)
         th[:, i] = (K * (Sd >> 8)) >> 16
+        if sa:                                          # 3.7: v = As >> F replaces d
+            As = As + (((np.abs(d[:, i]) << RM_F) - As) >> sa)
+            d[:, i] = As >> RM_F
     extras = [dict(rm_sy=int(a), rm_s1=int(b)) for a, b in zip(Sy, S1)]
     return d.reshape(-1), th.reshape(-1), [int(v) for v in S1], taus, extras
 
@@ -366,6 +393,7 @@ def _running_lookback_fast(x, h, K, tau, start_page, npages, history):
     (right-aligned, own filter start), warm-up slots advance Bm, Sd only where the row has started."""
     P = defs.PAGE_SAMPLES
     sb, ss, L = rm_fields(tau)
+    sa = rm_sa(tau)
     sh = RM_F - defs.PAGE_SAMPLES_LOG2
     a = start_page + np.arange(npages)
     s = np.maximum(a - L, 0)
@@ -379,6 +407,7 @@ def _running_lookback_fast(x, h, K, tau, start_page, npages, history):
     m = Sy >> defs.PAGE_SAMPLES_LOG2
     S1 = np.abs(first - m[:, None]).sum(axis=1)
     Bm, Sd = Sy << sh, S1 << sh
+    As = Sd.copy()                                      # 3.7
     for k in range(W):
         act = k >= (W - nw)
         if not act.any():
@@ -386,7 +415,10 @@ def _running_lookback_fast(x, h, K, tau, start_page, npages, history):
         for i in range(P):
             yy = Y[:, k * P + i]
             Bn = Bm + (((yy << RM_F) - Bm) >> sb)
-            Sn = Sd + (((np.abs(yy - (Bn >> RM_F)) << RM_F) - Sd) >> ss)
+            dd = np.abs(yy - (Bn >> RM_F))
+            Sn = Sd + (((dd << RM_F) - Sd) >> ss)
+            if sa:
+                As = np.where(act, As + (((dd << RM_F) - As) >> sa), As)
             Bm = np.where(act, Bn, Bm)
             Sd = np.where(act, Sn, Sd)
     taus = [int(v) for v in (K * (Sd >> 8)) >> 16]
@@ -398,6 +430,9 @@ def _running_lookback_fast(x, h, K, tau, start_page, npages, history):
         d[:, i] = yp[:, i] - (Bm >> RM_F)
         Sd = Sd + (((np.abs(d[:, i]) << RM_F) - Sd) >> ss)
         th[:, i] = (K * (Sd >> 8)) >> 16
+        if sa:                                          # 3.7
+            As = As + (((np.abs(d[:, i]) << RM_F) - As) >> sa)
+            d[:, i] = As >> RM_F
     extras = [dict(rm_sy=int(u), rm_s1=int(v)) for u, v in zip(Sy, S1)]
     return d.reshape(-1), th.reshape(-1), [int(v) for v in S1], taus, extras
 
@@ -550,7 +585,10 @@ EXTRA_SETTINGS = [(defs.MODE_FIXED, None, 0, 0, 1), (defs.MODE_FIXED, None, 0, 0
                   # log, K = 1 from page 0 (drops)
                   (defs.MODE_RUNNING, 1283, 7 | (11 << 8) | defs.RM_TAU_REV, 0, 8),
                   (defs.MODE_RUNNING, 642, 5 | (9 << 8) | defs.RM_TAU_REV, 4, 8),
-                  (defs.MODE_RUNNING, 1, 7 | (11 << 8) | defs.RM_TAU_REV, 0, 4)]
+                  (defs.MODE_RUNNING, 1, 7 | (11 << 8) | defs.RM_TAU_REV, 0, 4),
+                  # v4 recursive STA/LTA (3.7): sa = 5, K = 512 (k = 2), and K = 1 for the drop path
+                  (defs.MODE_RUNNING, 512, 7 | (5 << 4) | (11 << 8), 0, 64),
+                  (defs.MODE_RUNNING, 1, 7 | (5 << 4) | (11 << 8), 0, 4)]
 
 
 # Settings written with the history flag (expected names end in "H"): the staggered lookback (3.6.2) runs one filter
@@ -558,7 +596,8 @@ EXTRA_SETTINGS = [(defs.MODE_FIXED, None, 0, 0, 1), (defs.MODE_FIXED, None, 0, 0
 HIST_SETTINGS = [(defs.MODE_RUNNING, 1283, 7 | (11 << 8) | (2 << 12), 0, 8),
                  (defs.MODE_RUNNING, 642, 5 | (9 << 8) | (1 << 12), 0, 8),
                  (defs.MODE_RUNNING, 1, 7 | (11 << 8) | (2 << 12), 0, 4),
-                 (defs.MODE_RUNNING, 1283, 7 | (11 << 8) | defs.RM_TAU_REV, 4, 4)]   # 3.6.3 with the history flag
+                 (defs.MODE_RUNNING, 1283, 7 | (11 << 8) | defs.RM_TAU_REV, 4, 4),   # 3.6.3 with the history flag
+                 (defs.MODE_RUNNING, 512, 7 | (5 << 4) | (11 << 8) | (2 << 12), 0, 8)]   # v4 3.7 staggered L = 2
 
 
 def write_all(sets=("STAT", "NONSTAT"), vdir=None):

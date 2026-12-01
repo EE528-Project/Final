@@ -188,6 +188,15 @@ static int robust_passes(uint32_t flash_page, hw_ctx_t *c)
 }
 
 /* RUNNING (v3, 02-algorithm 3.6) passes 1 and 2: page sum, |y - m| sum, then the RM_* registers */
+/* RM_CTL time-constant fields from the request's tau field: sb, ss (02-algorithm 3.6) and sa (3.7, v4: STA/LTA) */
+static uint32_t rm_shift_fields(int32_t tau)
+{
+    const uint32_t t = (uint32_t)tau;
+    return ((t & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SB_LSB)
+         | (((t >> ISP_RM_TAU_SS_LSB) & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SS_LSB)
+         | (((t >> ISP_RM_TAU_SA_LSB) & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SA_LSB);
+}
+
 static int running_passes(uint32_t flash_page, hw_ctx_t *c)
 {
     int32_t  sy = 0, m;
@@ -207,8 +216,7 @@ static int running_passes(uint32_t flash_page, hw_ctx_t *c)
         return -1;
     s1 = ACC(ISP_ACCEL_LSUM0 + 4u);
     c->sum = s1;
-    ctl = ISP_ACCEL_RM_EN | (((uint32_t)c->tau & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SB_LSB)
-                          | ((((uint32_t)c->tau >> ISP_RM_TAU_SS_LSB) & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SS_LSB);
+    ctl = ISP_ACCEL_RM_EN | rm_shift_fields(c->tau);
     ACC(ISP_ACCEL_RM_B0) = (uint32_t)sy << sh;              /* page mean, Q.16 (|Sy| < 2^26) */
     ACC(ISP_ACCEL_RM_S0) = s1 << sh;                        /* mean |y - m|, Q.16 (S1 < 2^27) */
     ACC(ISP_ACCEL_RM_K) = c->K;
@@ -220,8 +228,7 @@ static int running_passes(uint32_t flash_page, hw_ctx_t *c)
    end, filter history 0, no events, nothing committed) leaves Bm, Sd at the start values; detection keeps them */
 static int rev_pass(uint32_t flash_page, hw_ctx_t *c)
 {
-    const uint32_t f = (((uint32_t)c->tau & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SB_LSB)
-                     | ((((uint32_t)c->tau >> ISP_RM_TAU_SS_LSB) & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SS_LSB);
+    const uint32_t f = rm_shift_fields(c->tau);
     ACC(ISP_ACCEL_RM_CTL) = ISP_ACCEL_RM_EN | ISP_ACCEL_RM_REV | f;
     ACC(ISP_ACCEL_TAU) = 0;
     if (pass_again(flash_page, ISP_ACCEL_CTRL_ARM_DETECT))
@@ -243,8 +250,7 @@ int hw_detect_page(uint32_t flash_page, uint32_t j, hw_ctx_t *c, int last)
         tau = tau_from_sum(c->sum, c->K);
     } else if (c->mode == ISP_MODE_RUNNING && c->keep) {   /* v3 lookback (3.6.1): Bm, Sd carry on */
         ACC(ISP_ACCEL_RM_CTL) = ISP_ACCEL_RM_EN | ISP_ACCEL_RM_KEEP
-                              | (((uint32_t)c->tau & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SB_LSB)
-                              | ((((uint32_t)c->tau >> ISP_RM_TAU_SS_LSB) & ISP_RM_SHIFT_MAX) << ISP_ACCEL_RM_SS_LSB);
+                              | rm_shift_fields(c->tau);
         tau = 0;
     } else if (c->mode == ISP_MODE_RUNNING) {
         if (running_passes(flash_page, c))

@@ -55,6 +55,9 @@ one)
             run $S 3 1    4  $G 0 89 11015 1   #   K = 1: drop path
             run $S 3 1283 8  $G 0 90 68359     # v3 backward-pass start (3.6.3, Q31): REV then KEEP per page
             run $S 3 1    4  $G 0 95 68359     #   K = 1: drop path
+            run $S 3 512  64 $G 0 97 2903      # v4 recursive STA/LTA (02-algorithm 3.7): sa 5, k = 2
+            run $S 3 1    4  $G 0 98 2903      #   K = 1: drop path
+            run $S 3 512  8  $G 0 99 11095 1   #   staggered lookback L = 2, three slots
         done
         run $S 1 642 4 0 1 21
         run $S 1 642 4 1 1 22
