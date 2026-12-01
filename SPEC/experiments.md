@@ -1149,6 +1149,22 @@
 - **보고:** 병목 (계산 / flash / radio)과 배수, 가속기가 병목을 어디로 옮기는지, lookback의 서비스 수준 비용, 정확도 (같은 workload에서 page-local의 recall 손실, X55 · X62)
 - **출력:** `results/X80_birdvox_service.md`
 
+### X81. 확인 실험 (명제 C): 결정에 필요한 것은 외생적이고 분산이 작은 시작인가 — T-A, T-B, T-E (2026-12-01 17시, IEEE 자문 뒤; 실행 전에 고정; **확인용 (판정 셋, Holm)**)
+
+- **근거:** `paper/journal/ARGUMENT.md` 11절 (명제 C, 반증 기준 F1, F3, F4), 자문 `tmp/me/paper/1201-advice-meth.md` 2.4 · 3.3절
+- **data:** BirdVox 6 unit, X52 · X55 · X62에서 쓰지 않은 64 page 구간을 unit마다 300개 새로 뽑음 (seed 8100 + unit, X62와 같은 제외 규칙에 X62 구간도 제외). 같은 6 녹음기이므로 '새 시간'에 대한 확인이다
+- **기준 설정 θ_ref (새 data를 보지 않고):** unit u마다, **X62 curve**의 나머지 5 unit 합에서 page 단위 stateful (D2p)이 예산 10배를 맞추는 설정 중 recall 최고 (동률이면 byte 작은 것). 모든 시작에 같은 θ_ref (같은 filter, T_b, T_s, k)
+- **포함 규칙 (기준 검출기만으로):** 새 구간에서 θ_ref의 D2p가 찾은 label call (±1,200 sample 안 event)이 30개 이상인 unit만. 포함 목록을 시작 변형을 계산하기 전에 결과 파일에 먼저 쓴다
+- **시작 (모두 같은 θ_ref, page j마다 recursion을 page j에서 시작):** (1) page-local (내생적: page j의 평균, 평균 |y − m|), (2) **surrogate (오차 크기를 맞춘 외생적):** 시작 = stateful 상태 (b*_j, s*_j)에 같은 unit · 같은 구간의 다른 page j′ (무작위 순열)의 page-local 상대 오차를 얹음: b = b*_j + (m_{j′} − b*_{j′}) s*_j / s*_{j′}, s = s*_j · s0_{j′} / s*_{j′}, (3) 앞 page 통계 (외생, recursion 없음), (4) lookback L = 1, (5) L = 2, (6) **다음 page 통계 (lookahead, 외생, 비인과)**. 결정 규칙과 event 추출은 평가와 같다 (page 단위 event, 병합 1,200)
+- **1차 endpoint:** 조건부 miss M = θ_ref의 D2p가 찾은 label call 중 그 시작이 놓친 몫 (짝 비교, call 단위; 같은 ±1,200 match). unit마다 M을 내고, 판정은 unit 단위 (6개 이하)
+- **판정 (미리 적음, Holm으로 셋을 함께):**
+  - **H-A (T-A, F1):** 비 R = M_surrogate / M_page-local (unit 합). R의 unit bootstrap 95 % 구간 상한 < 0.5이면 "외생성이 손실을 정함 (명제 C 지지)"; 하한 ≥ 0.5이면 "F1: 오차 크기가 정함, 슬로건 철회"; 그 밖은 결론 없음. 보조: unit별 M_PL − M_sur의 부호 뒤집기 p
+  - **H-B (T-B, F3):** M_next가 M_prev와 M_PL의 중간 (M_PL + M_prev)/2보다 작으면 (unit 단위 차의 95 % t 상한 < 0) "외생성으로 충분 (시간 방향 무관)"; 중간보다 크면 (하한 > 0) "F3: 시간 방향이 중요, 원리 수정"; 그 밖은 결론 없음
+  - **H-E (T-E, F4):** L = 1의 miss를 page j−1에 label call이 있는 page와 없는 page로 나눠 miss 비율의 비 Q (unit 합). Q의 unit bootstrap 95 % 하한 ≥ 2이면 "잔여 오차가 page j−L의 event에서 옴 (명제 2 지지)"; 상한 < 1.2이면 "F4"; 그 밖은 결론 없음 (page j−1에 call이 있는 page의 call이 20개 미만이면 판정 안 함)
+  - 2차 (보고만): 예산 10배 recall (각 시작이 자기 knob을 고름), L = 2 − D2p 동등 (±0.05)
+- **smoke (SM15, 전체 전에):** unit 01의 **X62 구간** (이미 본 data, 새 구간은 쓰지 않음)으로 pipeline이 돌고, θ_ref D2p가 찾은 call ≥ 30, 모든 시작이 계산되면 GO. 결과는 보고만 하고 판정에 쓰지 않는다
+- **출력:** `results/X81_exogeneity.md`, call 단위 표 `results/X81_calls.csv.gz`, 포함 목록 `results/X81_units.txt`
+
 ## 3. 일정 요약
 
 ```
