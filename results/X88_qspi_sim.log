@@ -1,0 +1,4 @@
+SEQ pages 8, cycles for page 0 = 16468 (I9 design 16464)
+RANDOM reads 256
+PASS qspi_flash_port: 8448 reads, 0 errors
+hw/tb/isp/tb_qspi_flash.v:100: $finish called at 3145460000 (1ps)
