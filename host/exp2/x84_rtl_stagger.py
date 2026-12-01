@@ -65,21 +65,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sim", required=True)
     ap.add_argument("--hex", required=True)
+    ap.add_argument("--ts8192", action="store_true")
     a = ap.parse_args()
     trs = []
     for u in x52.UNITS:
         ts = x55.unit_trials(u)
         trs.append(max(ts, key=lambda t: len(t["truth"])))
     jobs = []
+    long_ts = len(_s.argv) > 1 and "--ts8192" in _s.argv          # X84b: added after X84 (Ts = 8192 only)
     for L, st in CASES:
         for i, t in enumerate(trs):
             Tb, Ts, k = XR.TBS[i % 3], XR.TSS[(i // 3) % 3], XR.KS[(i // 2) % 3]
+            if long_ts:
+                Ts = 8192
             jobs.append((t["tid"], t["group"], t["x"], t["h"], golden.k_to_K(k), Tb, Ts, L, st))
     with Pool(JOBS, initializer=ARGS.update, initargs=(dict(sim=a.sim, hex=a.hex),)) as pool:
         rows = pool.map(run, jobs, chunksize=1)
     df = pd.DataFrame(rows)
-    df.to_csv(ROOT / "results" / "X84_rtl_stagger.csv", index=False)
-    Lr = ["# X84: full-SoC RTL verification of the programmable stagger (02-algorithm 3.6.4) on BirdVox pages (2026-12-01)", "",
+    tag = "X84b" if a.ts8192 else "X84"
+    df.to_csv(ROOT / "results" / f"{tag}_rtl_stagger.csv", index=False)
+    Lr = [f"# {tag}: full-SoC RTL verification of the programmable stagger (02-algorithm 3.6.4) on BirdVox pages (2026-12-01)", "",
           "Six BirdVox segments (X74), first 63 pages, three state slots; tb_soc_console running hw/sw/build/rm_check_flash.hex "
           "with metadata word 11 = s.", "",
           "| (L, s) | runs | PASS | whole request bit-exact vs reference | pages | one-page lookback L_j = whole request | events |",
@@ -91,7 +96,7 @@ def main():
     ok = bool((df.bitexact == 1).all() and (df.agree == df.pages).all() and (df.result == "PASS").all())
     Lr += ["", f"**Decision (fixed before running): {'3.6.4 bit-exact in all runs' if ok else 'not all bit-exact (see CSV)'}**"]
     txt = "\n".join(Lr) + "\n"
-    (ROOT / "results" / "X84_rtl_stagger.md").write_text(txt)
+    (ROOT / "results" / f"{tag}_rtl_stagger.md").write_text(txt)
     print(txt)
 
 

@@ -1190,6 +1190,7 @@
 - **경우:** RM_SLOTS = 3에서 (L, s) = (2, 2), (4, 2) — 두 번째는 slot 수보다 긴 lookback (warm-up 4–5 page)
 - **기준:** 전체 요청의 event가 기준 model (page j의 답 = `golden.detect_fast` lookback L_j = j − c(j)의 page j 부분, history flag)과 bit 단위로 같고, 각 page의 답이 그 page만의 lookback L_j 요청 (HW)과 같으면 PASS. 12 run 모두 PASS이면 "3.6.4 bit-exact"
 - **출력:** `results/X84_rtl_stagger.md`
+- **X84b (결과를 본 뒤 추가한 보조 검사, 판정을 바꾸지 않음):** 같은 6 구간 · 두 경우를 T_s = 8,192로만 (warm-up 길이가 답을 바꾸는 설정). 기준과 출력은 같은 형식 (`results/X84b_rtl_stagger.md`). 그리고 RTL no-load 뒤 기존 mode 확인으로 X74를 새 시뮬레이터로 다시 돈다 (기준: 24 / 24 bit-exact, 1,512 / 1,512 page)
 
 ## 3. 일정 요약
 
