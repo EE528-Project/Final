@@ -271,6 +271,7 @@ def tasks(units, dets, chunk=24):
 
 def run(units, dets, path):
     T = tasks(units, dets)
+    T.sort(key=lambda t: -len(t[1]))
     print(f"{len(T)} tasks", flush=True)
     tot = {}
     with Pool(JOBS) as pool:
@@ -438,7 +439,10 @@ if __name__ == "__main__":
     elif cmd == "sm13":
         sm13()
     elif cmd == "run":  # run [tag unit ...]: a subset goes to X75_sums_<tag>.csv.gz; report merges all parts
-        if len(_s.argv) > 3:
+        if len(_s.argv) == 3 and _s.argv[2] in ("p", "s"):  # p: primary detectors first, s: the secondary ones
+            run(list(UNITS), ["D2p", "R2w"] if _s.argv[2] == "p" else ["D2", "G1", "G2", "RB", "Sp"],
+                RES / f"X75_sums_{_s.argv[2]}.csv.gz")
+        elif len(_s.argv) > 3:
             run(_s.argv[3:], DETS, RES / f"X75_sums_{_s.argv[2]}.csv.gz")
         else:
             run(list(UNITS), DETS, SUMS)
