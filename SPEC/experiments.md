@@ -1162,6 +1162,7 @@
   - **H-B (T-B, F3):** M_next가 M_prev와 M_PL의 중간 (M_PL + M_prev)/2보다 작으면 (unit 단위 차의 95 % t 상한 < 0) "외생성으로 충분 (시간 방향 무관)"; 중간보다 크면 (하한 > 0) "F3: 시간 방향이 중요, 원리 수정"; 그 밖은 결론 없음
   - **H-E (T-E, F4):** L = 1의 miss를 page j−1에 label call이 있는 page와 없는 page로 나눠 miss 비율의 비 Q (unit 합). Q의 unit bootstrap 95 % 하한 ≥ 2이면 "잔여 오차가 page j−L의 event에서 옴 (명제 2 지지)"; 상한 < 1.2이면 "F4"; 그 밖은 결론 없음 (page j−1에 call이 있는 page의 call이 20개 미만이면 판정 안 함)
   - 2차 (보고만): 예산 10배 recall (각 시작이 자기 knob을 고름), L = 2 − D2p 동등 (±0.05)
+- **구현 세부 (실행 전 보충, 12/1 17시):** θ_ref는 `results/R1_x62_d2p_curves.csv.gz` (X62 구간의 D2p curve)에서 고른다. 다음 page가 필요하므로 채점 page는 16–62 (모든 시작에 같음). call 검출 = ±1,200 sample 안에 그 시작의 event가 하나라도 있음 (짝 비교라 일대일 matching 대신). Holm에 쓰는 p: H-A는 unit bootstrap (10,000회)에서 R ≥ 0.5인 비율, H-B는 unit 차 d = M_next − (M_PL + M_prev)/2의 단측 t (d < 0), H-E는 bootstrap에서 Q ≤ 2인 비율. Holm 보정 p ≤ 0.05이면 '지지'; 반증 조건은 위 그대로
 - **smoke (SM15, 전체 전에):** unit 01의 **X62 구간** (이미 본 data, 새 구간은 쓰지 않음)으로 pipeline이 돌고, θ_ref D2p가 찾은 call ≥ 30, 모든 시작이 계산되면 GO. 결과는 보고만 하고 판정에 쓰지 않는다
 - **출력:** `results/X81_exogeneity.md`, call 단위 표 `results/X81_calls.csv.gz`, 포함 목록 `results/X81_units.txt`
 
