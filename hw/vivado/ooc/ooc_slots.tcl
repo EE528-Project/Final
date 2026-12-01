@@ -11,8 +11,8 @@ set fh [open "$src/isp_defs.vh" r]; set txt [read $fh]; close $fh
 regsub {`define ISP_RM_SLOTS\s+[0-9]+} $txt "`define ISP_RM_SLOTS                 $m" txt
 set fh [open "$inc/isp_defs.vh" w]; puts -nonewline $fh $txt; close $fh
 set_param general.maxThreads 2
-read_verilog -sv "$src/isp_accel.v"
-synth_design -top isp_accel -part xc7a100tcsg324-1 -mode out_of_context -include_dirs $inc
+read_verilog -sv [list "$src/isp_accel.v"]
+synth_design -top isp_accel -part xc7a100tcsg324-1 -mode out_of_context -include_dirs [list $inc]
 create_clock -period 20.000 -name clk [get_ports -filter {DIRECTION == IN && NAME =~ "*clk*"}]
 report_utilization -file "$outdir/util_synth.rpt"
 write_checkpoint -force "$outdir/synth.dcp"
