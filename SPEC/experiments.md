@@ -1061,6 +1061,39 @@
 - **go/no-go (미리 적음):** D2p ≥ 0.3이면 "HARP LF에서 실행 가능 (go)"; 아니면 no-go이고 12월 후보에서 HARP unit의 실행 가능성을 다시 본다. page-local − D2p는 보고만
 - **출력:** `results/smoke/SM12_watoc.md`
 
+### X75. 독립 확인 실험: 새 battery 녹음기 16 unit, unit 안 시간 분할 선택 (2026-12-01 10시, 사용자 download 승인 뒤; audio를 받기 전에 고정; **확인용 (판정 있음, 1차 가설 하나)**)
+
+- **배경:** page-local 손실은 BirdVox에서만 확인됐고, 독립 녹음 시험 (X67 · X67b 판정 불가, X67c · X72 결론 없음)은 지표 결함과 검정력 부족으로 결론을 못 냈다. 12/1 측정값 (unit별 차의 SD 0.06–0.09)으로 계산하면 효과 0.07, SD 0.08, 양측 α = 0.05, 검정력 90 %에 독립 unit 16개가 필요하다 (`tmp/me/paper/1202-confirmatory-protocol.md` §2)
+- **unit (16개, 녹음기 serial × 배치가 다르면 다른 unit; 앞선 시험과 겹치지 않음):**
+  - DCLDE 2018 HARP (NW Atlantic, `Bm`, 2 kHz): WAT-BP_01, WAT-HZ_01, HAT-A_02, HAT-A_03
+  - DCLDE 2015 HARP (SoCal, `Bm` D call만, 2 / 3.2 kHz): CINMS-B_18, CINMS-B_19, DCPP-A_01, DCPP-A_02, DCPP-C_01
+  - SanctSound SoundTrap ST500 `bluewhale_manual` (B call, 48 kHz): CI03_04, MB01_02, CI01_05
+  - SanctSound ST500 `atlanticcod` (grunt, 48 kHz): SB01_01, SB01_12
+  - BioDCASE 2025 Task 2 (ABZ, 250 Hz): greenwich2015, kerguelen2005
+  - file 목록은 `tmp/me/paper/1202-dec-data-candidates.md` §4 그대로 (WAT-OC_01은 SM12에 썼으므로 빼고 DCPP-A_01을 넣음). audio 12.68 GB (누적 22.66 GB, 사용자 승인 12/1). 예비 (OC02_02, SB01_06)는 따로 승인을 받을 때만 쓴다
+- **label (truth 시각):** DCLDE (header 없음: project, site, species, 시작, 끝, 품질): 2015는 eval · seasonal dev CSV, 2018은 `*_LF_full` · `*_LF_dev` CSV의 합집합에서 (시작, 끝)이 같은 행을 하나로, species `Bm` 행 전부 (good · poor 모두), truth = (시작 + 끝) / 2. SanctSound blue: `ISOStartTime` + 5 s (끝 시각이 없음). cod: 시작 + max(0, 끝 − 시작) / 2. BioDCASE: SM10과 같음 (bma, bmb, bmz, 중앙). 모든 시각은 UTC, file 시작은 이름에서. 각 unit의 label 중 file 구간 안에 든 수를 보고한다
+- **pipeline:** `ffmpeg`로 decode하고 `aresample=resampler=soxr`로 작업 rate f_w까지 낮춰 int16으로 저장한 뒤 원본을 지운다 (BioDCASE는 SM10의 `read`, 250 Hz 그대로). f_w와 front-end (`firwin(16, band, fs=f_w)`, 같은 양자화):
+  - HARP blue: 500 Hz, [20, 100] Hz (page 4.10 s)
+  - SanctSound B call: 250 Hz, [15, 60] Hz (page 8.19 s)
+  - cod: 2 kHz, [50, 400] Hz (page 1.02 s)
+  - ABZ: 250 Hz, [20, 30] Hz (SM10 · X72와 같음)
+  - 나머지는 SM8과 같다: 64 page 구간 (file 안에서 겹치지 않게 전부), 채점은 page 16부터, match · 병합 ±2,048 sample, 검출기 D2, D2p, R2w, G1, G2, RB, Sp, 같은 grid
+- **지표:** unit 안 시간 분할 2-fold. unit의 64 page 구간을 시각 순으로 놓고 앞 ⌊n/2⌋개가 A, 나머지가 B. A에서 예산 10배 안의 최고 recall 설정 (동률이면 byte가 작은 것)을 골라 B에서 recall을 재고, 반대로도 해서 평균한다 (X67c · X72와 같은 정의)
+- **포함 규칙 (미리 적음):** (i) 한 절반의 채점 call이 10개 미만이면 뺀다, (ii) 어느 fold에서든 예산을 맞추는 설정이 없으면 뺀다, (iii) 실행 가능성: D2p held-out recall (두 fold 평균) < 0.3이면 1차 분석에서 뺀다. 뺀 unit 수와 이유를 보고한다
+- **1차 판정 (미리 적음):** d_u = R2w − D2p. 포함 unit의 d_u 평균의 95 % t 구간 상한 < 0이고 정확한 부호 뒤집기 p ≤ 0.05이면 **"독립 녹음에서 page-local 손실 재현"**; 하한 > −0.03이면 **"독립 녹음에서 손실 없음"**; 그 밖은 **"결론 없음"**. 포함 unit이 8개 미만이면 판정하지 않고 "검정력 부족"으로 적는다
+- **민감도 (판정 바꾸지 않음):** (a) site 묶음: 같은 site의 unit (CINMS-B 18 · 19, DCPP-A 01 · 02, HAT-A 02 · 03, SB01 01 · 12)을 평균해 하나로 놓고 같은 계산, (b) label 구간: unit의 첫 label부터 마지막 label까지와 겹치는 구간만으로 같은 계산, (c) data 종류별 평균 (HARP, SanctSound blue, cod, ABZ)
+- **2차 (보고, 판정 없음; G2만 동등 판정):** G1, G2, RB, Sp, D2 − D2p의 평균 · 95 % t · 부호 뒤집기 p. G2 − D2p의 95 % 구간이 ±0.05 안이면 "lookback L = 2 동등", 아니면 "동등 보이지 않음" (관측 SD로 ±0.05에 필요한 unit 수를 함께 보고)
+- **예측 조건 (X70 후보, 미리 적음):** unit별 d_u와 (a) D2p recall 기울기 (unit 전체 합에서 예산 20배 최고 recall − 5배 최고 recall), (b) event 밀도 (채점 call / 채점 page), (c) label 길이 중앙값 / page 길이 (SanctSound blue는 끝 시각이 없어 (c)에서 뺀다)의 Spearman 상관. 가설 방향: (a) 기울기가 클수록, (b) 밀도가 작을수록 손실이 크다 (d_u가 더 음수). |ρ| ≥ 0.4, p ≤ 0.05, 방향이 맞으면 "조건 지지"
+- **실행:** worker 2개, 구간마다 결과를 (unit, 절반, label 구간 여부, 검출기, 구조, knob)별 합으로 모은다. smoke SM13이 go일 때만 전체를 돌린다
+- **출력:** `results/X75_confirmatory.md`, 합 `results/X75_sums.csv.gz`, unit 표 `results/X75_units.csv`
+
+### SM13. smoke (X75 전에): SoundTrap 48 kHz pipeline, MB01_02 (B call)와 SB01_01 (cod) (2026-12-01 10시, X75와 함께 고정; audio를 받기 전에)
+
+- **목적:** X75 unit 중 형식이 처음인 SoundTrap ST500 48 kHz file (decode, soxr 변환, 이름의 시각, onset만 있는 label)이 제대로 도는지 본다. HARP와 BioDCASE는 SM12 · X72에서 같은 경로를 이미 썼다
+- **계산:** X75 pipeline 그대로 두 unit을 만들고, **D2p만** 돌려 held-out recall (실행 가능성)을 잰다. page-local과 다른 검출기는 계산하지 않는다. 그래서 두 unit은 X75에 그대로 남는다 (1차 결과에 쓰이는 차는 보지 않음)
+- **go/no-go (미리 적음):** 두 unit 모두 (i) decode가 되고 file 길이가 이름의 다음 file 시작과 모순되지 않으며, (ii) 후보 조사의 call 수 (MB01_02 122, SB01_01 84)의 95 % 이상이 file 구간 안에 들고, (iii) 두 절반 모두 call ≥ 10이면 **GO**. 아니면 no-go: 원인을 고친 뒤 (CHANGELOG에 적음) SM13을 다시 돈다. D2p recall은 보고만 한다 (0.3 미만이면 X75 포함 규칙 (iii)으로 빠짐)
+- **출력:** `results/smoke/SM13_soundtrap.md`
+
 ## 3. 일정 요약
 
 ```
