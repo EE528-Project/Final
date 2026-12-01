@@ -160,6 +160,28 @@ tau 칸의 bits[15:12] = L (0 … RM_L_MAX = 15). L = 0이면 위와 같다 (pag
 - 읽기: page마다 flash 1회 (통계 pass와 DETECT는 page buffer replay), 요청 전체로 npages + (start_page − s) page + history 1회. 처리: page마다 pass 3회 (L = 0과 같음)
 - history flag가 없으면 3.6.1의 정의 (run마다 filter를 0에서 시작)와 다르므로 firmware는 이 구현을 쓰지 않는다 (KEEP 경로). 한 page 요청도 KEEP 경로가 pass가 적어 그쪽을 쓴다 (답은 같음)
 
+#### 3.6.4 programmable stagger (v4, 2026-12-01, IEEE 아키텍처 자문, ARGUMENT 3.5 · 11절)
+
+slot m개 (m = RM_SLOTS)로 lookback L보다 큰 warm-up을 허용하는 다른 답 정의. 시작 간격 s = ⌈L / (m − 1)⌉ (m ≥ 2).
+
+```
+  시작 page   : log page 번호가 s의 배수인 page (질의 시작과 무관한 고정 함수 -> 질의 모양 무관 (R2))
+  page k의 답 : 시작 page c(k) = s * floor((k - L) / s) 에서 page 통계로 시작해 page k까지 이어 간 run의 page k 부분
+                (c(k) <= k - L, warm-up W(k) = k - c(k) in [L, L + s - 1])
+  요청 (start_page .. start_page + npages - 1): 첫 시작 page c(start_page)부터 읽는다
+      page k = c(start_page), ..., in order:
+          k가 s의 배수                       -> 통계 pass 1, 2, slot ((k / s) mod m)을 page k의 통계로 시작
+          k가 s의 배수가 아님                -> 통계 pass 없음, 어떤 slot도 시작하지 않음 (RM_CTL.LOAD = no-load)
+          DETECT pass                        -> 모든 slot이 갱신; event와 tau는 slot ((c(k) / s) mod m)
+          k < start_page: event와 drop을 버린다
+```
+
+- m 개의 slot이 동시에 살아 있어야 하는 최대 수: 시작이 s마다, 각 slot은 L + s − 1 page까지 쓰이므로 ⌈(L + s) / s⌉ ≤ m이면 충분 (s = ⌈L / (m − 1)⌉에서 성립)
+- s = 1이면 3.6.2와 같다 (W(k) = L). m = 2, s = L이면 TIIR식 (W ∈ [L, 2L − 1])
+- 읽기: 요청 전체로 npages + (start_page − c(start_page)) ≤ npages + L + s − 1 page + history 1회. 처리: 시작 page는 pass 3회, 나머지는 DETECT 1회
+- 답은 3.6.1 (lookback L)과 다르다 (warm-up이 page마다 W(k)). 기준 model은 이 정의로 따로 둔다
+- **no-load (I2 RM_CTL):** MULTI = 1이고 LOAD ≥ RM_SLOTS이면 DETECT ARM에서 어떤 slot도 싣지 않는다 (RM_SLOTS = 3이면 LOAD = 3). 기존 firmware (LOAD 0–2)는 영향 없음
+
 #### 3.6.3 거꾸로 시작 (backward-pass start, v3, 2026-11-30, 리뷰 N-emb / O-emb, Q31)
 
 tau 칸의 bit 16 (`RM_TAU_REV`) = 1이면 (L = 0이어야 한다) 요청의 page j (log page a)의 답을 다음으로 얻는다. page마다 다시 시작하지만 시작값을 page 전체를 거꾸로 한 번 돌린 recursion의 끝값으로 잡는다.
