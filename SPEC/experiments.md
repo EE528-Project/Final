@@ -1122,6 +1122,16 @@
 - **보고:** 평균, 95 % t, 정확한 부호 뒤집기 p, 음수 unit 수; 민감도: DCLDE 2013의 5일을 한 unit으로 묶은 값 (16 unit), data별 평균
 - **출력:** `results/X77_pooled_independent.md`
 
+### X78. 탐색: 명제 2의 bound로 BirdVox의 결정 불일치 예측 (2026-12-01 14시, J7 방법론 리뷰 W3 "분석과 data의 정량적 연결" 뒤; 계산 전에 고정; **탐색 (data를 이미 봄)**)
+
+- **목적:** 분석 (원고 Section Analysis, eq. contract)이 실제 data에서 시작 방식별 결정 차이의 크기와 순서를 정량으로 맞히는지 본다
+- **data:** X62 BirdVox 구간 중 unit마다 앞 50개 (300 구간), page 16–63
+- **설정:** T_b ∈ {32, 128, 512} × T_s ∈ {512, 2048, 8192}, k = 3 하나 (결정 규칙 y − b > kCs, 평가와 같음)
+- **시작:** page-local (L = 0), lookback L = 1, 2 (page j−L의 평균과 평균 |y − m|로 시작), 기준은 구간 처음부터의 stateful
+- **예측 (계산 전 고정):** page j마다 측정한 시작 오차 (e_b(0), e_s(0); page j−L 시작에서 시작값 − stateful 상태)로 eq. contract의 δ_n = |e_b(n)| + kC|e_s(n)| 상한을 만들고, 예측 불일치 상한 = page j 표본 중 stateful margin |y − b* − kCs*| ≤ δ_n인 비율
+- **보고:** (i) 관측 불일치 ≤ 예측 상한이 모든 page에서 성립하는지 (안 되면 유도나 code 오류), (ii) page 단위 예측 상한과 관측 불일치의 Spearman 상관 (설정별), (iii) 시작별 평균 관측 · 예측 (L = 0, 1, 2 순서), (iv) call 표본 (annotation ±64 sample) 안의 같은 값
+- **출력:** `results/X78_bound_vs_birdvox.md`
+
 ## 3. 일정 요약
 
 ```
