@@ -1285,6 +1285,13 @@
 - **예측 (미리 적음):** RV32 firmware N_q,time ≈ 13/일, Cortex-M4 38–49/일, 가속기 ≥ 300/일 (flash 한계); 세션: firmware는 30분에서도 RV32 불충족, M4는 30분만 충족, 가속기는 5분 이상 모두 충족 (32 MHz flash에서는 3분 이상); N_q,energy의 가속기 / Cortex-M4 비는 1.3–1.7; 점 질의는 모든 설계가 1 s 안
 - **출력:** `results/X95_slo.md`
 
+### X96. 검증 (board, flash emulator): recursive STA/LTA on the evaluation trials (2026-12-02 8시 반, X94 bitstream; 실행 전에 고정)
+
+- **절차:** `host/exp2/x28_board.py`에 `--sa` (STA shift, tau 칸 bits[7:4]) 추가. X28과 같은 74 trial (group마다 하나, 최대 64 page를 UART로 씀), knob 순환 Tb 32/128/512, Ts 512/2,048/8,192, k 2.5/4/5.5 — STA/LTA의 K는 k의 Q8.8 (02 3.7, C 없음). sa = 5 (T_a = 32). (a) L = 0, (b) L = 2 (history, 3 slot 경로)
+- **판정:** (1) whole request가 reference model (golden.detect_fast)과 bit-exact, (2) page마다 한 page 질의 (history) = whole request의 그 page. 두 경우 모두 모든 trial · page에서 성립해야 "충족"
+- **예측:** (a), (b) 모두 74 / 74 trial, 모든 page 일치
+- **출력:** `results/board_v3/X96_board_stalta_L0.md/.csv`, `..._L2.md/.csv`
+
 ## 3. 일정 요약
 
 ```
