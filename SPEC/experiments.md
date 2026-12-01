@@ -1094,6 +1094,27 @@
 - **go/no-go (미리 적음):** 두 unit 모두 (i) decode가 되고 file 길이가 이름의 다음 file 시작과 모순되지 않으며, (ii) 후보 조사의 call 수 (MB01_02 122, SB01_01 84)의 95 % 이상이 file 구간 안에 들고, (iii) 두 절반 모두 call ≥ 10이면 **GO**. 아니면 no-go: 원인을 고친 뒤 (CHANGELOG에 적음) SM13을 다시 돈다. D2p recall은 보고만 한다 (0.3 미만이면 X75 포함 규칙 (iii)으로 빠짐)
 - **출력:** `results/smoke/SM13_soundtrap.md`
 
+### SM14. smoke (X76 전에, 실행 가능성): Hainan gibbon C와 fin whale CINMS-C 20C (2026-12-01 12시, X75 판정 안 함 뒤; 사용자 승인 "smoke 뒤 자동 진행", 최대 4.55 GB; audio를 받기 전에 고정)
+
+- **목적:** X76에 처음 넣는 두 종류 (gibbon, HARP fin)에서 진폭 검출기가 실행 가능한지 종류마다 go/no-go를 정한다. 대구는 X75에서 두 unit 모두 실행 가능했으므로 smoke 없이 X76에 넣는다
+- **data:** gibbon: Zenodo 3991714 `Train.zip`의 `HGSM3C_0+1_20160501_051500.wav` 앞 2 h (deflate member를 앞에서부터 range로 받아 그만큼만 푼다), label `g_HGSM3C_0+1_20160501_051500.data` (file 시작부터의 초; Start, End). fin: Zenodo 4661495 zip의 `CINMS20C_d07_130226_125845.d100.x.flac` (0.096 GB), Raven `*.selections.txt`의 `Species Code = Bp` 행 (File Offset (s), 길이 = End − Begin). 후보 조사: `tmp/me/paper/1201-x76-candidates.md`
+- **pipeline (X76과 같음):** gibbon: 9.6 kHz stereo의 channel 0, soxr로 4.8 kHz, `firwin(16, [500, 2000], fs=4800)` (page 0.427 s). fin: soxr로 125 Hz, `firwin(16, [15, 30], fs=125)` (SM9와 같음, page 16.4 s). truth = (시작 + 끝) / 2. window: gibbon은 file 시작부터 고정 시간 (unit 표), fin은 그 file의 첫 Bp label 시작부터 마지막 Bp label 끝까지. 나머지 (64 page 구간, page 16부터 채점, ±2,048, 같은 grid, 시간 분할 2-fold)는 X75와 같다
+- **계산:** D2p만 (page-local과 다른 검출기는 계산하지 않음 → 두 unit은 X76에 남음)
+- **go/no-go (종류마다, 미리 적음):** (i) window 안 label 수가 후보 조사 값 (gibbon C 99, fin 20C의 label span 전체 489)의 95 % 이상, (ii) 두 절반 모두 call ≥ 10, (iii) D2p held-out recall ≥ 0.3 (두 fold 평균, 예산 10배 설정이 두 fold 모두에 있어야 함). 셋 다 맞으면 그 종류는 **GO → X76에 넣는다**; 아니면 no-go → 그 종류의 나머지 unit은 받지 않는다
+- **출력:** `results/smoke/SM14_gibbon_fin.md`
+
+### X76. 독립 확인 실험 2: 실행 가능한 종류의 새 unit (2026-12-01 12시, X75 판정 안 함 뒤; audio를 받기 전에 고정; **확인용 (판정 있음, 1차 가설 하나)**)
+
+- **배경:** X75는 16 unit 중 7개만 실행 가능해 판정하지 못했다 (HARP blue whale 2/9). X76은 실행 가능했던 종류와 가까운 종류의 새 unit만 쓰고, **X76만으로** 판정한다 (X75의 7 unit과 합치지 않음; 합친 값은 기술로만 보고)
+- **unit (최대 12개, 앞선 시험과 겹치지 않음; 받을 file은 후보 조사 §1 그대로):**
+  - 대구 (SanctSound ST300, 48 kHz → 2 kHz, X75 cod와 같은 pipeline · label 규칙): SB01_06 (file 2개), SB01_07 (file 2개). 항상 포함
+  - Hainan gibbon (Song Meter SM3, `Train.zip`, 앞 W 시간): B (`20160305_060000`, 4 h), BD (`20160401_053700`, 4 h), AC (`20160309_055600`, 4 h), SOL (`20160405_053400`, 4 h), D (`20160429_051600`, 6 h), C (`20160501_051500`, 2 h). SM14 gibbon GO일 때만
+  - fin whale 20 Hz (HARP, Zenodo 4661495, label span window): CINMS16C (`CINMS1$_disk04_110603_183500`), CINMS17C (`CINMS17C_d03_111211_113845`), CINMS20C, CINMS23C (`CINMS23C_d05_140224_064307`). SM14 fin GO일 때만
+- **pipeline · 지표 · 포함 규칙 · 1차 판정 (미리 적음):** X75와 같다. d_u = R2w − D2p, 포함 unit의 95 % t 상한 < 0이고 정확한 부호 뒤집기 p ≤ 0.05이면 "독립 녹음에서 page-local 손실 재현", 하한 > −0.03이면 "손실 없음", 그 밖은 "결론 없음", 포함 unit이 8개 미만이면 "판정 안 함 (검정력 부족)"
+- **민감도 · 2차 · 예측 조건:** X75와 같다. site 묶음은 대구 (SB01), gibbon (한 개체군), fin (CINMS-C)의 세 묶음이다. 추가 기술: X75 포함 7 unit과 합친 d_u의 평균 · 구간 (판정 아님)
+- **실행:** 1차 검출기 (D2p, R2w)를 먼저, 2차 (D2, G1, G2, RB, Sp)를 뒤에 (X75와 같은 순서), worker 2개
+- **출력:** `results/X76_confirmatory.md`, `results/X76_units.csv`, 합 `results/X76_sums_*.csv.gz`
+
 ## 3. 일정 요약
 
 ```
