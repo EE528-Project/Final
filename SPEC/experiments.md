@@ -1115,6 +1115,13 @@
 - **실행:** 1차 검출기 (D2p, R2w)를 먼저, 2차 (D2, G1, G2, RB, Sp)를 뒤에 (X75와 같은 순서), worker 2개
 - **출력:** `results/X76_confirmatory.md`, `results/X76_units.csv`, 합 `results/X76_sums_*.csv.gz`
 
+### X77. 탐색: 독립 녹음 unit을 모은 기술 (2026-12-01 13시, X75 판정 안 함 · X76 실행 안 함 뒤; 계산 전에 고정; **탐색 (판정 없음, data를 이미 봄)**)
+
+- **목적:** unit 안 시간 분할 선택으로 잰 독립 녹음 unit을 한데 모아 page-local − D2p의 크기와 일관성을 기술한다. 각 시험의 결과를 이미 봤으므로 판정이 아니고, 원고에는 기술로만 쓴다
+- **unit:** X67c 포함 8 (참고래: DCLDE 2013 Cape Cod Bay 5일 + NEFSC 3 배치), X72 5 (ABZ site), X75 포함 7. 같은 정의 (시간 절반 2-fold, 예산 10배, 같은 포함 규칙)의 d_u = R2w − D2p
+- **보고:** 평균, 95 % t, 정확한 부호 뒤집기 p, 음수 unit 수; 민감도: DCLDE 2013의 5일을 한 unit으로 묶은 값 (16 unit), data별 평균
+- **출력:** `results/X77_pooled_independent.md`
+
 ## 3. 일정 요약
 
 ```
