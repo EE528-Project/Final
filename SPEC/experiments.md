@@ -1278,6 +1278,13 @@
 - **예측 (미리 적음):** (1) 충족, (2) 모든 run bit-exact. 자원: accelerator LUT은 X45 board build (4,862)보다 X92 OOC 증분만큼 크다 (±10 %)
 - **출력:** `results/board_v3/E3_bitexact_v4.csv`, `results/X94_board_v4.md`, Vivado report `hw/vivado/reports_v4/`
 
+### X95. 분석: SLO (재질의 처리량, 세션, 점 질의) (2026-12-02 8시, 사용자 질문, ARGUMENT 17; 계산 전에 고정)
+
+- **입력 (모두 기존 값, 새 측정 없음):** page 421,875개 (10 h, 24 kHz). page당 flash 읽기 129–199 µs (quad SPI 104 MHz) / 306–376 µs (32 MHz). 처리: firmware RV32IM 9.3 ms (최적화 6.1 ms), Cortex-M4 추정 2.4–3.1 ms, 가속기 board 122–143 µs (32-page 질의, 정정 E-1). 에너지: X80 (정정 뒤)의 scan 에너지. 하루 예산 74 J, 그중 질의에 쓸 수 있는 몫은 20 % (14.8 J; 민감도 10–40 %)
+- **계산:** T_scan = 421,875 × max(flash, 처리); N_q,time = 14 h / T_scan; N_q,energy = 14.8 J / E_scan; 세션 SLO (T_sess = 1, 5, 15, 30분) 충족 여부; 점 질의 (한 page, lookback L = 2 포함) 지연
+- **예측 (미리 적음):** RV32 firmware N_q,time ≈ 13/일, Cortex-M4 38–49/일, 가속기 ≥ 300/일 (flash 한계); 세션: firmware는 30분에서도 RV32 불충족, M4는 30분만 충족, 가속기는 5분 이상 모두 충족 (32 MHz flash에서는 3분 이상); N_q,energy의 가속기 / Cortex-M4 비는 1.3–1.7; 점 질의는 모든 설계가 1 s 안
+- **출력:** `results/X95_slo.md`
+
 ## 3. 일정 요약
 
 ```
