@@ -11,4 +11,4 @@ set_propagated_clock [all_clocks]
 read_vcd -scope tb_isp_accel_gl/dut $G/$V.vcd.gz
 puts "== annotation"; report_activity_annotation
 puts "== power (VCD activity)"; report_power
-puts "== top instances"; report_power -highest_power_instances 10
+# (report_power -highest_power_instances fails in this OpenROAD build: "invalid command name highest_power_instances")

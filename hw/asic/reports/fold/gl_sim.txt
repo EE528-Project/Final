@@ -1,0 +1,4 @@
+GLCHECK compared 42274 clocks, 0 mismatches
+PASS NONSTAT/expected_RUNNING_K1283S11015H_0_8 gap=0 misc=0 : 5 events, max DONE latency 13, errors 0
+/tmp/claude-1000/-media-hanjeongjin-T7-Workspace-Obsidian-2026Fall-----500----SoC---E3-4--1412-------EE-50078-6-EE-50078-HW-Final/3d9c900d-9d73-45fa-946a-872901b1c50a/scratchpad/gl/tb_isp_accel_gl.v:957: $finish called at 845560000 (1ps)
+1933.82 s, 403136 KB

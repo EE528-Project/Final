@@ -1,0 +1,30 @@
+Annotated 232968 pin activities.
+== annotation
+vcd         232968
+unannotated     2
+== power (VCD activity)
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             2.05e-02   1.92e-03   9.03e-08   2.24e-02  29.5%
+Combinational          6.04e-03   9.65e-03   2.39e-07   1.57e-02  20.6%
+Clock                  1.14e-02   8.57e-03   1.70e-08   2.00e-02  26.2%
+Macro                  1.79e-02   1.27e-05   3.99e-05   1.80e-02  23.6%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  5.58e-02   2.01e-02   4.02e-05   7.60e-02 100.0%
+                          73.4%      26.5%       0.1%
+== top instances
+invalid command name "highest_power_instances"
+    while executing
+"::unknown {*}$args"
+    (procedure "sta_unknown" line 27)
+    invoked from within
+"sta_unknown highest_power_instances 10 _70b5e27f53510000_p_Scene"
+    invoked from within
+"highest_power_instances $count $scene"
+    invoked from within
+"report_power -highest_power_instances 10"
+    (file "/work/hw/asic/orfs/vcd_power.tcl" line 14)
+Command exited with non-zero status 1
+126.48 s 30536 KB
