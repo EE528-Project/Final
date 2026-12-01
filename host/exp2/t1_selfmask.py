@@ -57,6 +57,30 @@ def part_a():
             L.append(f"| {k:.0f} | {Ts} | {onset} | {lo:.3f} ({hi if hi is not None else 'none <= 1'}) | " +
                      " | ".join("-" if r is None else f"{r:.2f}" for r in row[1:3]) + " | " +
                      " | ".join("-" if r is None else f"{r:.2f}" for r in row[3:]) + " | " + ("-" if row[0] is None else f"{row[0]:.2f}") + " |")
+    L += ["", "Other shapes (k = 3, Ts = 8192, onset 100): first page-local miss vs rho*(n_on) with the shape's own kappa (mean |g| over the event)"]
+    t = np.arange(2 * P)
+    shapes = {"slow tone (32 samples per cycle)": np.sin(2 * np.pi * t / 32),
+              "chirp (4 to 32 samples per cycle)": np.sin(2 * np.pi * np.cumsum(1 / np.linspace(4, 32, 2 * P)))}
+    for nm, g in shapes.items():
+        kap = float(np.abs(g[:int(0.45 * P)]).mean())
+        fm = first_miss(DET["PL"], 3.0, 128, 8192, 100, g, grid)
+        L.append(f"- {nm}: kappa {kap:.3f}, rho*(n_on) {1 / (3 * C * kap * (1 - 1 / 8192) ** 100):.3f}, first miss {fm}")
+    for nm in ("Hann-windowed tone (window over the event)",):
+        res = None
+        rng = np.random.default_rng(2)
+        for rho in grid:
+            n = int(round(rho * P))
+            g = np.sin(2 * np.pi * np.arange(n) / 8) * np.hanning(n)
+            y = rng.normal(0, 1, 3 * P)
+            a = 2 * P + 100
+            y[a:a + n] += 1e4 * g
+            if frac(DET["PL"], y, a, a + n, 3.0, 128, 8192) == 0.0:
+                res = (float(rho), float(np.abs(g).mean()))
+                break
+        if res:
+            L.append(f"- {nm}: first miss {res[0]} (kappa there {res[1]:.3f}, rho*(n_on) {1 / (3 * C * res[1] * (1 - 1 / 8192) ** 100):.3f})")
+        else:
+            L.append(f"- {nm}: no miss")
     uni = np.abs(TONE)                            # unipolar envelope (nonzero mean): page mean moves with the event
     L += ["", "Unipolar event (|tone|, same kappa), Ts = 8192, onset 100: first miss " +
           "; ".join(f"k = {k:.0f}: PL {first_miss(DET['PL'], k, 128, 8192, 100, uni, grid)}, "

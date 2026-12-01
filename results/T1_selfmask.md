@@ -21,6 +21,11 @@ Tone with 8 samples per cycle (kappa = 0.604); predicted sufficient share rho*(n
 | 4 | 512 | 100 | 0.402 (none <= 1) | 0.40 | 0.16 | - | - | - |
 | 4 | 512 | 600 | 1.068 (none <= 1) | - | - | - | - | - |
 
+Other shapes (k = 3, Ts = 8192, onset 100): first page-local miss vs rho*(n_on) with the shape's own kappa (mean |g| over the event)
+- slow tone (32 samples per cycle): kappa 0.634, rho*(n_on) 0.424, first miss 0.41
+- chirp (4 to 32 samples per cycle): kappa 0.637, rho*(n_on) 0.423, first miss 0.42
+- Hann-windowed tone (window over the event): first miss 0.88 (kappa there 0.302, rho*(n_on) 0.893)
+
 Unipolar event (|tone|, same kappa), Ts = 8192, onset 100: first miss k = 2: PL 0.43, SF None; k = 3: PL 0.26, SF None; k = 4: PL 0.19, SF None.
 
 ## (b) Where lookback and the stateful detector are not safe (k = 3, Tb = 128, Ts = 8192; mean over 20 draws)

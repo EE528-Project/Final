@@ -45,6 +45,13 @@ def trial(tr):
         dec_s = (y - bs) > K * (C * ss + D.EPS)
         marg = np.abs(y - bs - K * (C * ss + D.EPS))
         for L in (0, 1, 2):
+            e0s = []
+            for j in PAGES:
+                a0 = (j - L) * P
+                seg0 = y[a0:a0 + P]
+                m0 = seg0.mean()
+                e0s.append((abs(m0 - bs[a0 - 1]), abs(np.abs(seg0 - m0).mean() - ss[a0 - 1])))
+            ebc, esc = np.median([e[0] for e in e0s]), np.median([e[1] for e in e0s])
             for j in PAGES:
                 a0 = (j - L) * P
                 seg = y[a0:(j + 1) * P]
@@ -59,9 +66,12 @@ def trial(tr):
                 dec = (seg[L * P:] - b[L * P:]) > K * (C * s[L * P:] + D.EPS)
                 dis = dec != dec_s[pj]
                 pred = marg[pj] <= delta
+                dconst = (1 - 1 / Tb) ** n * ebc + K * C * bound_es(n, esc, ebc, Tb, Ts)
+                null_c = (marg[pj] <= dconst).mean()                       # same bound, constant start error
+                null_d = (marg[pj] <= 0.05 * K * C * ss[pj]).mean()        # margin density only
                 nr = near[pj]
                 out.append((Tb, Ts, L, dis.mean(), pred.mean(), bool((dis & ~pred).any()),
-                            dis[nr].mean() if nr.any() else np.nan, pred[nr].mean() if nr.any() else np.nan))
+                            dis[nr].mean() if nr.any() else np.nan, pred[nr].mean() if nr.any() else np.nan, null_c, null_d))
     return out
 
 
@@ -77,13 +87,14 @@ def main():
           "stateful detector. Predicted bound: fraction whose stateful margin lies within the eq. contract bound built from the measured "
           "start error of page j-L.", "",
           f"Pages where an observed disagreement lies outside the bound: {int(A[:, 5].sum())} of {len(A)} (must be 0).", "",
-          "| Tb | Ts | L | observed (all) | bound (all) | Spearman page-level | observed (near calls) | bound (near calls) |",
-          "|---|---|---|---|---|---|---|---|"]
+          "| Tb | Ts | L | observed (all) | bound (all) | Spearman page-level | Spearman, constant start error | Spearman, margin density only | observed (near calls) | bound (near calls) |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
     for Tb, Ts in SETS:
         for L in (0, 1, 2):
             q = A[(A[:, 0] == Tb) & (A[:, 1] == Ts) & (A[:, 2] == L)]
-            rho = scipy.stats.spearmanr(q[:, 4], q[:, 3])[0] if q[:, 3].std() > 0 and q[:, 4].std() > 0 else np.nan
-            Lr.append(f"| {Tb} | {Ts} | {L} | {q[:, 3].mean():.4f} | {q[:, 4].mean():.4f} | {rho:+.2f} | "
+            sp = lambda c: scipy.stats.spearmanr(q[:, c], q[:, 3])[0] if q[:, 3].std() > 0 and q[:, c].std() > 0 else np.nan
+            rho, rc, rd = sp(4), sp(8), sp(9)
+            Lr.append(f"| {Tb} | {Ts} | {L} | {q[:, 3].mean():.4f} | {q[:, 4].mean():.4f} | {rho:+.2f} | {rc:+.2f} | {rd:+.2f} | "
                       f"{np.nanmean(q[:, 6]):.4f} | {np.nanmean(q[:, 7]):.4f} |")
     Lr += ["", "Mean over the nine settings (observed / bound): " + "; ".join(
         f"L = {L}: {A[A[:, 2] == L][:, 3].mean():.4f} / {A[A[:, 2] == L][:, 4].mean():.4f}" for L in (0, 1, 2))]
