@@ -1176,6 +1176,13 @@
 - **판정 (미리 적음):** **K1′:** 세 unit 모두 miss(M) < miss(Mr)이고, 세 unit을 합친 miss(Mr) − miss(M)의 구간 단위 bootstrap (구간을 다시 뽑음, 10,000회) 95 % 하한 > 0이면 "BirdVox 밖에서도 손실의 원인은 시작 통계 안의 event (기전 재현)"; 합친 차의 상한 < 0이면 반대; 그 밖은 결론 없음. **K2′ (보고):** miss(Mr) − miss(PL)이 ±0.05 안이면 "무작위로 가리는 것은 효과 없음"
 - **출력:** `results/X82_mechanism_x75.md`
 
+### X83. 측정 (N1): 최적화 firmware 기준선 — 읽기 경로는 firmware에서 계산에 묶이는가 (2026-12-01 17시, IEEE 아키텍처 자문 "firmware 기준선이 약하다"; 실행 전에 고정; **측정 (기준 하나)**)
+
+- **설계:** `hw/sw/bench_page.c`에 running mean firmware의 최적화판을 더한다: 16-tap FIR을 완전히 펼치고 계수를 지역 상수로 두며, 함수에 `optimize("O3")`. 기존 -O2판과 같은 결과 (event 수)를 내야 한다. SoC (RV32IM 50 MHz) full-SoC Verilator에서 page당 cycle을 잰다 (T2와 같은 방법)
+- **Cortex-M4 (실측 불가):** ARM TRM의 명령 cycle (LDRSH 1–2, MLA 1, 분기 1–3)로 펼친 FIR의 정적 cycle 하한을 계산해 함께 보고 (추정이라고 표기)
+- **기준 (미리 적음):** 최적화판 cycle / page가 flash 읽기 시간 (quad 104 MHz 129–199 µs, 32 MHz 306–376 µs; 50 MHz에서 6,450–18,800 cycle)의 **2배 이상**이면 "firmware 읽기 경로는 계산에 묶인다 (R5 위반)"가 유지된다. 아니면 X80 · 원고의 동기를 고친다
+- **출력:** `results/X83_firmware_baseline.md`
+
 ## 3. 일정 요약
 
 ```
