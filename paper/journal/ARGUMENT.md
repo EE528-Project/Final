@@ -264,3 +264,25 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - **X87 (검증 · 측정):** folding build (갱신기 하나를 slot이 나눠 씀)도 bit-exact (48 / 48), 기본 build 불변 (110 / 0). 3 slot이 3,838 LUT (1 slot 3,708보다 130 많음, 병렬 3 slot보다 1,038 적음), 대신 page당 +2,050 cycle (137 → 178 µs) → 빠른 flash (129 µs)에서는 R5 위반, 느린 읽기에서는 유지. **E1 Pareto 완성** (면적 × 읽기 × 시간)
 - **X89 (측정, sky130 P&R):** 50 MHz 여유 (WNS +6.2 / +3.7 ns), 배선 DRC 0. 4 KB page buffer SRAM이 배치 면적의 47 % → 3 slot · folding의 차이는 전체 면적의 몇 % (논리 cell −4.7 %). 즉 **상태 slot의 비용은 replay 설계라면 어차피 필요한 page buffer에 비해 작다** (FPGA LUT 기준보다 더 강한 형태). 한계: macro 전원망 short (signoff 아님), 전력은 기본 활동률
 - **X90 (측정, 활동 기반 전력):** 배선 뒤 netlist가 RTL과 매 clock 같은 출력 (유효성 관문). 76.0 mW (병렬) / 68.0 mW (folding), 79–85 %가 clock · flop · SRAM (clock gating 없음). page당 13.1 µJ → **에너지 주장의 약점:** 45 nm 추정 (0.25 µJ)은 낙관적이고, 130 nm post-layout으로는 page 읽기와 같은 크기. firmware (47–73 µJ)보다는 여전히 3.6–5.6배 작음. 다음 개선 후보: clock gating (idle과 미사용 slot), 이것은 구조 기여와 별개인 구현 최적화
+
+## 15. J9 가상 리뷰 (12/1 22시, TCAS-I 축약본 기준) 뒤의 수정 계획
+
+**판정:** 아키텍처 reject 60 / major 35 / minor 4 / accept 1 (상위 3개 해결 시 30 / 52 / 15 / 3). 방법론 desk 15 / reject 45 / major 35 / minor+ 5 (해결 시 5 / 20 / 55 / 20). 리뷰 원문 `tmp/me/paper/1201-rev-J9-{arch,meth}.md`.
+
+**확인된 사실 오류 (먼저 고침):**
+- E-1 (아키텍처 M1, 확인): 표 I · abstract · 서론 · 3절의 "8,601 cycle / 172 µs"는 PACT (`results/T2_bench_page.md`) 값. `host/exp2/x80.py`가 running-mean 대신 PACT의 시간 · 에너지를 넣음. running-mean board 값: 32-page 질의 page당 6,079 / 7,146 / 6,506 cycle, 1-page 질의 8,951 / 10,018 / 16,430. X90의 13.1 µJ도 172 µs를 곱한 값 → 다시 계산
+- E-2 (양쪽 M2/M6): 표 I의 datapath 에너지는 45 nm 추정 + core인데 "(meas.)"로 표시. sky130 활동 기반 값으로 바꾸면 하룻밤 scan이 Cortex-M4 추정과 겹칠 수 있음 → 두 경우를 나란히, 결론은 다시 계산한 값에 맞춘다
+
+**결론을 뒤집을 수 있는 위험 (실험으로 확인, 규칙 먼저):**
+- R-1 (방법론 M2): 검출 수준이 무작위 event 수준 (chance)에 가까울 수 있음 (리뷰어 대략 추정: 무작위 recall 약 0.16, precision 약 0.017; 보고값 page-local 0.21–0.22, stateful 0.34–0.41, precision 0.03–0.06). → **X91: 같은 event 수 · 같은 일치 창의 무작위 event 기준선**을 X55 / X62의 같은 unit에서 계산. 판정 규칙: page-local과 stateful의 recall이 chance 기준선의 95 % 구간 위인지, 그리고 손실 (stateful − page-local)이 chance 차이보다 큰지
+- R-2 (방법론 M1): 정확도 손실의 확증이 BirdVox 한 밤 6 unit뿐. 독립 확증 (12 unit 이상, 새 밤 · 장소)은 새 data가 필요 → 정진님 결정 (download 승인). 불가하면 **아키텍처 논문으로 재구성하고 정확도는 dataset 사례로** (방법론 리뷰어 대안)
+
+**분석의 과장 (문장 수정, 수식 확인 뒤):**
+- 명제 2: 대표 수렴률은 T_b < T_s에서만, L 조건은 충분조건, "events processed exactly"와 "consistent approximation" (고정소수점에서는 오차 floor) 고침
+- 명제 3: 증명된 조건이 실험 범위 (T_s = 512, 2,048, k = 3)에서 성립하지 않음 → 관측된 ρ*(n_on)은 관측으로만, 명제는 증명된 범위만 주장
+- 따름정리 C → "heuristic" (u, δ 독립 가정이 내생 경우에 깨짐); "수렴이 아니라"는 X81 자체 (앞 page 0.32, L = 1 0.29, L = 2 0.16 miss)와 모순 → "외생성이 필요하고, 남는 차이는 수렴이 줄인다"로; X86 (page 처음 128 sample 시작도 외생과 비슷)과 정의를 맞춘다; "R6 ≡ CFAR 원리" 문장은 기준 detector의 scale이 현재 sample을 포함하므로 틀림 → 삭제
+- 통계: 6 cluster bootstrap p = 0.0000 → 정확 sign-flip p (최소 1/32)로; H-B "같다"는 동등성 시험 없이 말하지 않음
+
+**아키텍처 보강 (시간 되면):** datapath 그림 · slot 제어 timing, block별 면적 · 전력, 비교 표 (MCU filter unit, event 검출 front-end), clock gating build (규칙 먼저)
+
+**순서:** E-1 · E-2 정정 → X91 (규칙 → 실행) → 분석 문장 수정 → 판정에 따라 재구성 여부를 정진님과 결정
