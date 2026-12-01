@@ -249,3 +249,4 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 4. **SPEC 먼저:** `SPEC/02-algorithm.md` 3.6.2와 interface 문서에 no-load와 stagger를 정의 (tmp branch 예외로 공통 SPEC 수정 가능), 기존 regression (P03, E3 280/280, board 74/74) 유지
 5. **측정:** V1 page-local, V2 keep bit, V3 m = 2 (s = L), V4 m = 3 (s = 1), V5 folding을 처음부터 합성, P&R seed 3개 → LUT · FF · Fmax · page당 cycle · 질의당 읽기, 면적 대 읽기 Pareto. 각 변형의 bit-exact (기준 model 대비)
 - **X84 · X84b (검증):** programmable stagger (3.6.4)가 full-SoC RTL에서 bit-exact (24 / 24 run, (L, s) = (2, 2), (4, 2), T_s = 512–8,192), page마다 lookback L_j 요청과 같음 → 3 slot으로 L = 4가 가능. 기존 mode 불변 (X74 재실행 24 / 24). 남은 E1: folding 변형, m = 2 / 4 build, 5 변형 × seed 3 합성, 면적 대 읽기 Pareto
+- **X85 (측정):** slot 수 m = 1–4 OOC: LUT 3,708 / 4,447 / 4,876 / 5,515, FF 3,382 / 3,511 / 3,649 / 3,787, 50 MHz 모두 충족. m = 2와 m = 3이 Pareto 앞면에 함께 (면적 대 읽기), keep bit는 한 page 질의 쪽 끝. P1 (LUT 선형)은 충족 못 함 (증분 429–739)
