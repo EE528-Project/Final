@@ -212,6 +212,29 @@ tau 칸의 bit 16 (`RM_TAU_REV`) = 1이면 (L = 0이어야 한다) 요청의 pag
 - page a의 답은 page a (와 history flag가 있으면 앞 15 sample)에만 의존한다 (page-local, flash 읽기 1 page). 평가의 RB (`host/exp2/dets.py` `d2_running_revstart`, X46a)는 앞으로 filter한 y를 거꾸로 돌리지만, HW의 page buffer에는 raw만 있으므로 raw를 거꾸로 filter한다. filter가 대칭이면 y_r[i]는 y[P - 1 - i + 15]와 같다 (page 끝 15 sample 근처 제외). 이 정의의 정확도는 X50에서 따로 잰다
 - HW: 통계 pass 2회 뒤 `RM_CTL.REV` = 1로 REPLAY_DETECT (I2 1, 4), 이어서 `RM_CTL.KEEP` = 1로 REPLAY_DETECT. page마다 pass 4회, flash 읽기 1회
 
+### 3.7 recursive STA/LTA (v4, 2026-12-02, ARGUMENT 16)
+
+RUNNING (3.6)의 상태에 짧은 평균 As를 하나 더 두고, 잔차 대신 As를 긴 평균 Sd의 k배와 비교한다. 지진 검출의 recursive STA/LTA를 3.6의 고정소수점으로 옮긴 것이다. tau 칸의 bits[7:4] = sa (0이면 3.6 그대로, 1 … RM_SHIFT_MAX이면 이 절), `RM_CTL` bits[21:18] = sa (I2).
+
+```
+  Sy, S1, m, Bm, Sd : 3.6과 같다 (page 통계로 시작)
+  As      = Sd                                         짧은 평균 상태의 시작값 (uint32, Q.16; HW: RM_S0을 같이 싣는다)
+  for n in P(j), in order:
+      Bm    = Bm + (((y[n] << F) - Bm) >> sb)          3.6과 같다
+      d[n]  = y[n] - (Bm >> F)                          3.6과 같다
+      Sd    = Sd + (((|d[n]| << F) - Sd) >> ss)        긴 평균 (LTA), 3.6과 같다
+      As    = As + (((|d[n]| << F) - As) >> sa)        짧은 평균 (STA)
+      v[n]  = As >> F                                   (0 … 65535)
+      tau[n]= (K * (Sd >> 8)) >> 16                     3.6과 같다
+      event rule (4.1) with v[n] in place of y and tau[n] in place of tau_j  (peak = v)
+```
+
+- 기호: As = 짧은 평균 상태 (Q.16, |d|의 지수 평균), sa = 짧은 시간 상수의 log2, v[n] = 비교값 (As의 정수부). 나머지는 3.6과 같다
+- K는 비율 threshold k의 Q8.8 (K = round_half_up(k · 256)); 3.6과 달리 C를 곱하지 않는다 (Host만 한다)
+- 중간값 ((|d| << F) − As)은 34 bit signed (3.6의 Sd와 같은 범위). As는 uint32 범위 안에 머문다
+- 3.6.1 (lookback), 3.6.2 / 3.6.4 (slot, stagger), 3.6.3 (거꾸로 시작), 3.6.5 (folding)는 Sd와 같은 규칙으로 As도 싣고 (`RM_S0`), 이어 가고 (`KEEP`), slot마다 두고, 거꾸로 돌린다. OUT slot의 v[n], tau[n]이 event를 낸다
+- 평가 model: `host/exp2/dets.py`의 recursive STA/LTA (X93)를 이 식으로 옮긴다
+
 ## 4. Event
 
 ### 4.1 정의

@@ -1254,6 +1254,23 @@
 - **해석 한계:** 무작위 위치는 검출기 event의 병합 (1,200 sample)과 군집을 따르지 않는다. unit 6개
 - **출력:** `results/X91_chance_baseline.md`
 
+### X92. 검증 · 측정: recursive STA/LTA mode의 RTL (02 3.7) (2026-12-02 0시, 사용자 "아키텍처 보강", ARGUMENT 16; 실행 전에 고정)
+
+- **구현:** golden model (`host/isp/golden.py`의 RUNNING에 sa), RTL (`isp_accel.v`: slot마다 As, 갱신 lane, 비교 입력 mux; FOLD build에도), 단위 testbench 시험 추가 (STAT · NONSTAT 각각: STA/LTA page-local 64 page, STA/LTA staggered lookback L = 2 (MULTI) 8 page, K = 1 drop path)
+- **판정 (검증):** 기존 110개 시험 PASS 그대로 + 새 STA/LTA 시험 모두 PASS (golden과 bit-exact). 하나라도 실패하면 RTL을 commit하지 않는다
+- **측정 · 예측 (미리 적음):** OOC (m = 3, 기본 build) LUT 증분 ≤ 488 (3 slot accelerator 4,876의 10 %), FF 증분 96 ± 48 (slot 3개 × 32 bit), 50 MHz 충족 (WNS ≥ 0)
+- **출력:** `results/X92_stalta_rtl.md`
+
+### X93. 확인 (software): recursive STA/LTA에서도 page-local 손실과 lookback 회복이 나타나는가 (2026-12-02 0시, ARGUMENT 16; 실행 전에 고정)
+
+- **data · 채점:** X55와 같은 360 구간 (BirdVox 6 unit; 같은 dataset이므로 검출기에 대한 일반화이지 data에 대한 일반화가 아님을 원고에 적는다), 같은 front-end, ±1,200 sample match, 1,200 병합, page 16부터 채점, byte 예산 10배의 held-out recall (unit 하나씩 빼고 선택), unit별 stateful 대비 차, 6 unit 평균과 95 % t 구간
+- **검출기 (float, 02 3.7과 같은 식):** S2 (stateful recursive STA/LTA, 처음부터 이어 감), S2w (page-local: b = page 평균, a = s = page의 |y − b| 평균에서 page마다 시작), SG2 (lookback L = 2: page j − 2의 통계로 시작해 page j까지). 구조: T_b ∈ {32, 128}, T_a ∈ {8, 32}, T_s ∈ {512, 2,048, 8,192} (12개). knob k ∈ {1.25 … 8} 20개 (기하 간격). event: a > k · s인 구간 (병합 규칙 X55와 같음), page 단위 event (S2w, SG2)
+- **실행 가능성 (먼저 봄):** S2의 1차 지표 평균 recall ≥ 0.3, 아니면 "시험 불가"
+- **판정:** **G-1** S2w − S2: 구간 상한 < 0 "비용 확인", 하한 > −0.03 "비용 없음", 그 밖 "결론 없음". **G-2** SG2 − S2: 구간이 ±0.05 안 "동등", 아니면 "동등 안 보임" (보고)
+- **합성 확인 (판정):** tone burst (진폭 = 잡음의 10^4배, 8 sample/주기), T_b = 128, T_a = 32, k ∈ {2, 3, 4}, T_s ∈ {2,048, 8,192}, onset n_on ∈ {100, 600}: page-local S2w가 처음 놓치는 event 비율이 ρ*(n_on) = 1/(k κ (1 − 1/T_s)^{n_on}) (κ = 0.604)의 0.02 안이면 그 조합 "일치", ρ* > 1인 조합은 놓치지 않으면 "일치"
+- **예측 (미리 적음):** 실행 가능, G-1 "비용 확인", G-2 평균 차 > −0.05 (판정은 검정력 때문에 "동등 안 보임" 가능), 합성 12 조합 중 10개 이상 "일치"
+- **출력:** `results/X93_stalta_generalization.md`
+
 ## 3. 일정 요약
 
 ```

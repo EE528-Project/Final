@@ -286,3 +286,20 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 **아키텍처 보강 (시간 되면):** datapath 그림 · slot 제어 timing, block별 면적 · 전력, 비교 표 (MCU filter unit, event 검출 front-end), clock gating build (규칙 먼저)
 
 **순서:** E-1 · E-2 정정 → X91 (규칙 → 실행) → 분석 문장 수정 → 판정에 따라 재구성 여부를 정진님과 결정
+
+## 16. 일반화: 1차 재귀 상태를 갖는 검출기 class (12/2 0시, 사용자 "아키텍처 보강", 실험 전에 고정)
+
+**16.1 class 𝒟 정의.** 상태 x = (x_1, …, x_r)의 각 성분이 x_i[n] = x_i[n−1] + (f_i(y[n], x[n−1]) − x_i[n−1]) / T_i 로 갱신되고, 결정이 g(y[n], x[n]) > 0인 검출기. 기호: y[n] = filter 출력, T_i = 성분 i의 시간 상수 (2의 거듭제곱), f_i = 성분 i의 입력 (앞 성분에 대해 1-Lipschitz, 예 |y − b|), g = 결정 함수, k = threshold knob.
+- running mean (지금 datapath): x = (b, s), f_b = y, f_s = |y − b|, g = (y − b) − kC·s (C = √(π/2))
+- recursive STA/LTA (지진학 표준; 원고 인용 전 PDF로 확인): x = (b, a, s), f_a = f_s = |y − b|, T_a (짧음) < T_s (김), g = a − k·s. b는 DC 제거
+- PCEN 평활기 (오디오): M = EMA(energy), 출력에 나눗셈 · 거듭제곱이 필요 → 이번 하드웨어 범위 밖 (논증에는 포함)
+
+**16.2 일반화된 명제 2 (lookback 수렴).** 성분 i의 오차는 e_i(n) ≤ (1−1/T_i)^n |e_i(0)| + (앞 성분 오차의 합성)이고, f_i가 1-Lipschitz이므로 T_b < T_i이면 식 (contract)와 같은 꼴: |e_i(n)| ≤ (1−1/T_i)^n (|e_i(0)| + T_b/(T_i − T_b)|e_b(0)|). 따라서 lookback의 수렴률은 **가장 긴 시간 상수** (STA/LTA에서는 LTA = T_s)가 정하고, STA 성분은 더 빨리 수렴한다. slot 수 · stagger 설계 규칙 (L, s)은 그대로 적용된다.
+
+**16.3 일반화된 명제 3 (내생 시작의 자기 가림).** page 통계로 LTA를 시작하면 (s_0 = page의 |y − b| 평균) event가 page의 ρ를 차지할 때 s_0 ≥ ρκA − O(σ_w), s_n ≥ (1−1/T_s)^n s_0, a_n ≤ (1+β)A. 그러므로 a_n / s_n ≤ (1+β) / (ρκ(1−1/T_s)^n), 즉 k ρ κ (1−1/T_s)^{n_e} > 1 + β이면 A와 무관하게 놓친다. running mean과 같은 꼴에서 C만 빠진다 (관측 문턱 ρ*(n_on) = 1/(kκ(1−1/T_s)^{n_on})). 외생 시작 (lookback)의 s는 A와 무관.
+
+**16.4 아키텍처 귀결.** slot = 상태 벡터 하나. 검출기를 더하는 것은 상태 lane (register + shift-add 갱신)과 비교 입력 mux를 더하는 것이고, slot 구조족 (m, stagger s, folding), page buffer, reversed replay, 질의 모양 무관 (R2) 정의는 바뀌지 않는다. 예측 비용: slot마다 32-bit register 1개 + 갱신 lane 1개 + 비교 mux.
+
+**16.5 증거 계획 (규칙은 SPEC/experiments.md X92, X93; 실행 전에 commit).**
+- X92 (검증 · 측정, RTL): STA/LTA mode (02 3.7)가 golden model과 bit-exact (단위 regression에 STA/LTA 시험 추가, 기존 110개 불변), OOC 면적 증분, 50 MHz
+- X93 (확인, software): recursive STA/LTA로 X55와 같은 360 구간 · 같은 채점에서 page-local 손실과 L = 2의 회복, 그리고 합성 tone burst에서 ρ*(n_on) 예측 확인. 한계: 같은 dataset (검출기에 대한 일반화이지 data에 대한 일반화가 아님)

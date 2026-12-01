@@ -32,6 +32,7 @@ GROUPS = [
         ("RM_FRAC_BITS",       16,         "dec", "RUNNING: baseline and scale state in Q.16 (02-algorithm 3.6, v3)"),
         ("RM_SHIFT_MAX",       15,         "dec", "RUNNING: largest time-constant shift (sb, ss)"),
         ("RM_TAU_SS_LSB",      8,          "dec", "RUNNING: DETECT tau field = sb | ss << RM_TAU_SS_LSB (I1 3)"),
+        ("RM_TAU_SA_LSB",      4,          "dec", "RUNNING: STA/LTA short time-constant shift sa in tau field bits [7:4] (02-algorithm 3.7, v4)"),
         ("RM_TAU_L_LSB",       12,         "dec", "RUNNING: lookback L in tau field bits [15:12] (02-algorithm 3.6.1, v3)"),
         ("RM_L_MAX",           15,         "dec", "RUNNING: largest lookback L (pages)"),
         ("RM_SLOTS",           3,          "dec", "RUNNING: state slots for the staggered lookback (02-algorithm 3.6.2, v3)"),
@@ -117,6 +118,7 @@ GROUPS = [
         ("ACCEL_RM_OUT_LSB",   14,   "dec", "RM_CTL slot that drives d[n], tau[n] when MULTI (2 bits, 3.6.2)"),
         ("ACCEL_RM_MULTI",     0x10000, "hex", "RM_CTL bit16: staggered lookback, RM_SLOTS state slots (3.6.2)"),
         ("ACCEL_RM_REV",       0x20000, "hex", "RM_CTL bit17: REPLAY_DETECT runs the page buffer backward (3.6.3)"),
+        ("ACCEL_RM_SA_LSB",    18,   "dec", "RM_CTL sa field LSB (4 bits): recursive STA/LTA when non-zero (3.7, v4)"),
         ("ACCEL_RM_SB_LSB",    4,    "dec", "RM_CTL sb field LSB (4 bits)"),
         ("ACCEL_RM_SS_LSB",    8,    "dec", "RM_CTL ss field LSB (4 bits)"),
         ("ACCEL_COEF0",        0x40, "hex", "R/W: COEF[i] at 0x40 + 4i"),
@@ -173,6 +175,7 @@ assert RM_SHIFT_MAX < (1 << (ACCEL_RM_SS_LSB - ACCEL_RM_SB_LSB)) and RM_FRAC_BIT
 assert ACCEL_RM_KEEP < (1 << ACCEL_RM_SB_LSB) and RM_TAU_L_LSB >= RM_TAU_SS_LSB + 4 and RM_L_MAX < 16   # noqa: F821
 assert ACCEL_RM_LOAD_LSB >= ACCEL_RM_SS_LSB + 4 and ACCEL_RM_OUT_LSB == ACCEL_RM_LOAD_LSB + 2 and RM_SLOTS <= 4  # noqa: F821
 assert ACCEL_RM_MULTI == 1 << (ACCEL_RM_OUT_LSB + 2) and ACCEL_RM_REV == ACCEL_RM_MULTI << 1                 # noqa: F821
+assert RM_TAU_SA_LSB + 4 == RM_TAU_SS_LSB and ACCEL_RM_SA_LSB == (ACCEL_RM_REV.bit_length())   # noqa: F821
 assert RM_TAU_REV == 1 << (RM_TAU_L_LSB + 4)                                                                 # noqa: F821
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -44,7 +44,7 @@
                           ACCEL HIST에, SW는 history 칸에 넣는다). 0이면 지금과 같다 (filter를 0에서 시작)
  2       u16   K           Q8.8, used if ADAPTIVE, ROBUST or RUNNING (must be >= 1)
  4       i32   tau         FIXED: threshold (must be >= 0)
-                          RUNNING: sb | (ss << 8) | (L << 12) | rev << 16, sb, ss in 0 .. RM_SHIFT_MAX,
+                          RUNNING: sb | (sa << 4) | (ss << 8) | (L << 12) | rev << 16 (sa: v4 2026-12-02, 0 = running mean, 1 .. RM_SHIFT_MAX = recursive STA/LTA, 02-algorithm 3.7), sb, ss in 0 .. RM_SHIFT_MAX,
                           L in 0 .. RM_L_MAX (lookback, v3 2026-11-30, 02-algorithm 3.6.1),
                           rev = RM_TAU_REV bit (backward-pass start, 02-algorithm 3.6.3, Q31; only with L = 0),
                           other bits 0

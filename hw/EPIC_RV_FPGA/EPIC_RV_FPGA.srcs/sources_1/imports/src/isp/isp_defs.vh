@@ -22,6 +22,7 @@
 `define ISP_RM_FRAC_BITS             16  // RUNNING: baseline and scale state in Q.16 (02-algorithm 3.6, v3)
 `define ISP_RM_SHIFT_MAX             15  // RUNNING: largest time-constant shift (sb, ss)
 `define ISP_RM_TAU_SS_LSB            8  // RUNNING: DETECT tau field = sb | ss << RM_TAU_SS_LSB (I1 3)
+`define ISP_RM_TAU_SA_LSB            4  // RUNNING: STA/LTA short time-constant shift sa in tau field bits [7:4] (02-algorithm 3.7, v4)
 `define ISP_RM_TAU_L_LSB             12  // RUNNING: lookback L in tau field bits [15:12] (02-algorithm 3.6.1, v3)
 `define ISP_RM_L_MAX                 15  // RUNNING: largest lookback L (pages)
 `define ISP_RM_SLOTS                 3  // RUNNING: state slots for the staggered lookback (02-algorithm 3.6.2, v3)
@@ -107,6 +108,7 @@
 `define ISP_ACCEL_RM_OUT_LSB         14  // RM_CTL slot that drives d[n], tau[n] when MULTI (2 bits, 3.6.2)
 `define ISP_ACCEL_RM_MULTI           32'h00010000  // RM_CTL bit16: staggered lookback, RM_SLOTS state slots (3.6.2)
 `define ISP_ACCEL_RM_REV             32'h00020000  // RM_CTL bit17: REPLAY_DETECT runs the page buffer backward (3.6.3)
+`define ISP_ACCEL_RM_SA_LSB          18  // RM_CTL sa field LSB (4 bits): recursive STA/LTA when non-zero (3.7, v4)
 `define ISP_ACCEL_RM_SB_LSB          4  // RM_CTL sb field LSB (4 bits)
 `define ISP_ACCEL_RM_SS_LSB          8  // RM_CTL ss field LSB (4 bits)
 `define ISP_ACCEL_COEF0              32'h00000040  // R/W: COEF[i] at 0x40 + 4i
