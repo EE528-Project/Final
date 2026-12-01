@@ -251,3 +251,13 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - **X84 · X84b (검증):** programmable stagger (3.6.4)가 full-SoC RTL에서 bit-exact (24 / 24 run, (L, s) = (2, 2), (4, 2), T_s = 512–8,192), page마다 lookback L_j 요청과 같음 → 3 slot으로 L = 4가 가능. 기존 mode 불변 (X74 재실행 24 / 24). 남은 E1: folding 변형, m = 2 / 4 build, 5 변형 × seed 3 합성, 면적 대 읽기 Pareto
 - **X85 (측정):** slot 수 m = 1–4 OOC: LUT 3,708 / 4,447 / 4,876 / 5,515, FF 3,382 / 3,511 / 3,649 / 3,787, 50 MHz 모두 충족. m = 2와 m = 3이 Pareto 앞면에 함께 (면적 대 읽기), keep bit는 한 page 질의 쪽 끝. P1 (LUT 선형)은 충족 못 함 (증분 429–739)
 - **X86 (탐색, T-C):** 앞 page 마지막 W sample 시작의 miss 0.357 / 0.334 / 0.322 (W = 128 / 512 / 2,048), page j 처음 W sample 시작 0.374 / 0.560 / 0.775. W = 512에서 차 +0.227 (+0.107 … +0.346), 6 / 6 unit. → **SM1의 손실은 분산이 아니라 page 앞부분 call의 오염 (내생성).** 분산의 효과는 작다 (0.357 → 0.322). 슬로건은 "외생적인 시작"이 핵심이고, '분산이 작은'은 보조 조건으로 낮춘다 (원고 abstract · 결론에서 'low variance'를 뺌; drift 조건은 설계 신호 근거로 남김)
+
+## 14. 다음 session 계획 (12/1 18시 반 기준)
+
+**V5 folding (E1 마지막 변형):** 지금 slot마다 R1 · R3 갱신기 (가변 shift 포함 조합 논리)가 펼쳐져 있다. folding은 갱신기 하나를 m cycle에 걸쳐 나눠 쓰고, page buffer replay에 stall (흐름 제어)을 넣어 detect pass를 m배 길게 한다. 예측: LUT는 m = 3에서 m = 1 수준 + 상태 레지스터 · mux, detect pass 1,024 → 3,072 cycle (page당 약 5,100 cycle, quad 104 MHz flash 6,450 cycle보다 짧아 R5 유지). 순서: SPEC (3.6.5 또는 build option) → RTL → 단위 regression → X84식 RTL bit-exact → X85식 OOC → Pareto에 추가
+
+**E2 board QSPI flash:** Arty A7의 QSPI flash는 구성 pin (CS L13, DQ0–3 K17 · K18 · L14 · M14, SCK는 STARTUPE2의 CCLK)에 붙어 있고 지금 XDC에 없다. 할 일: (1) 부품명 확인 (board revision), (2) SPEC interface에 flash 경로 정의 (flash_emu와 같은 DMA 쪽 interface), (3) quad read controller + STARTUPE2 RTL, (4) bitstream 뒤 영역에 BirdVox page 기록 (Vivado `program_hw_cfgmem`, 실제 board 작업이라 정진님 확인 필요), (5) board bit-exact와 지연 · 처리량, 중단 후 재개 시연. NOR라 NAND timing은 datasheet로 남김
+
+**N2 sky130 P&R:** OpenROAD가 설치되어 있지 않다 (큰 설치 → 정진님 확인 뒤). 대안: 지금 yosys 합성 면적 (X73) + Vivado 전력 추정으로 두고 "synthesis estimate, not P&R"로 명시
+
+**원고:** 14쪽 → TCAS-I 분량 기준 확인 뒤 줄이기 (Natural events 문단의 세부를 supplement로), Related Work를 PDF로 확인한 인용 (Glacier, TIIR, TiLT, Rohling, Trnkoczy, Gurakan, PCEN, Summarizer, INSIDER)으로 다시 쓰기
