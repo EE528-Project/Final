@@ -1183,6 +1183,14 @@
 - **기준 (미리 적음):** 최적화판 cycle / page가 flash 읽기 시간 (quad 104 MHz 129–199 µs, 32 MHz 306–376 µs; 50 MHz에서 6,450–18,800 cycle)의 **2배 이상**이면 "firmware 읽기 경로는 계산에 묶인다 (R5 위반)"가 유지된다. 아니면 X80 · 원고의 동기를 고친다
 - **출력:** `results/X83_firmware_baseline.md`
 
+### X84. 검증 (E1 1단계): programmable stagger (02 3.6.4)의 full-SoC RTL bit-exact (2026-12-01 18시; 실행 전에 고정; **검증 (판정 있음)**)
+
+- **구현:** firmware `hw_detect_range_stagger` (시작 page = s의 배수, 그 밖의 page는 RM_CTL LOAD = no-load, OUT = slot of c(k)), `rm_check_flash.c` metadata word 11 = s (s ≥ 2이면 stagger 경로)
+- **data:** X74와 같은 BirdVox 6 구간 (unit마다 annotation이 가장 많은 X55 구간), 첫 63 page, knob은 X74와 같은 순환
+- **경우:** RM_SLOTS = 3에서 (L, s) = (2, 2), (4, 2) — 두 번째는 slot 수보다 긴 lookback (warm-up 4–5 page)
+- **기준:** 전체 요청의 event가 기준 model (page j의 답 = `golden.detect_fast` lookback L_j = j − c(j)의 page j 부분, history flag)과 bit 단위로 같고, 각 page의 답이 그 page만의 lookback L_j 요청 (HW)과 같으면 PASS. 12 run 모두 PASS이면 "3.6.4 bit-exact"
+- **출력:** `results/X84_rtl_stagger.md`
+
 ## 3. 일정 요약
 
 ```
