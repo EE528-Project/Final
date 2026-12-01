@@ -41,6 +41,8 @@ X67b & a270c6c, post hoc & same & bytes at held-out recall 0.5 & not evaluable (
 X68 & a1c2d61, 12-01 02:5x & fin whale pulses, 6 days & F1 no page-local loss within 0.03 & not testable (feasibility 0.297); descriptive $-0.004$ & Natural events \\
 X69 & b83be8f, 12-01 04:0x & BirdVox, both samples, datapath Q.16 integer definitions & H1 datapath page-local loses; H2 integer equals float within 0.03 & H1 confirmed ($-0.219$, $-0.206$); H2 confirmed (at most 0.006) & Natural events \\
 X72 & 08d5811, 12-01 05:3x & Antarctic blue whale, 5 further site-years, within-unit time split & loss: upper bound $<0$ and all 5 units negative & inconclusive ($-0.069$, $-0.163$ to $+0.025$; 4 of 5 negative) & Natural events \\
+X75 & d7c558a, 12-01 10:1x & 16 new battery-recorder units (HARP 9, SoundTrap blue whale 3 and cod 2, BioDCASE 2), within-unit time split & C1 page-local loss: upper bound $<0$ and sign-flip $p\le0.05$, at least 8 feasible units & not judged: 7 of 16 units feasible (HARP blue whale 2 of 9); descriptive $-0.075$ ($-0.154$ to $+0.004$), 6 of 7 negative & Natural events \\
+ & & & C2 predictors (recall slope, density, length per page), $|\rho|\ge0.4$ & none supported & Natural events \\
 X74 & 6328059, 12-01 07:5x & BirdVox, 6 segments, full-SoC RTL & bit-exact with the reference model and one-page = whole request & 24 / 24 runs, 1,512 / 1,512 pages & Verification \\
 \midrule
 SM1 & cdce294 & X55 segments & first-block start & no-go & Start state \\
@@ -55,6 +57,7 @@ SM9 & 22dd75f & fin whale pulses, 1 day & feasible & go (0.312; page-local $+0.0
 SM10 & a9350e5 & Antarctic blue whale ABZ calls, casey2014 & feasible and page-local $\ge0.05$ below & differs from prediction: no loss ($-0.008$) & Natural events \\
 SM11 & ab09666 & SM10 curves at budgets 0.5--10$\times$ & loss where recall is 0.2--0.5 & hypothesis contradicted ($-0.011$) & Natural events \\
 SM12 & 221075b & right whale upcalls, DCLDE 2018 HARP WAT-OC\_01 (feasibility for the next test) & stateful recall $\ge0.3$ & go (0.570; page-local 0.199, in-sample) & not in main text \\
+SM13 & d7c558a & SoundTrap 48\,kHz pipeline, MB01\_02 and SB01\_01 (stateful detector only) & labels inside files, $\ge10$ calls per half & go (122 / 122, 84 / 84; D2p 0.93, 0.79) & Natural events \\
 \bottomrule
 \end{longtable}
 
