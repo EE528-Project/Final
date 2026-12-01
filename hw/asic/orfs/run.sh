@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# X89 runner: hw/asic/orfs/run.sh <par|fold> <work dir>
+set -u
+REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
+V="$1"; W="$2"; mkdir -p "$W"
+docker run --rm -u "$(id -u):$(id -g)" -v "$REPO":/work:ro -v "$W":/out openroad/orfs:latest bash -lc \
+  "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; cd /OpenROAD-flow-scripts/flow && \
+   make WORK_HOME=/out FLOW_VARIANT=$V NUM_CORES=6 DESIGN_CONFIG=/work/hw/asic/orfs/config.mk"

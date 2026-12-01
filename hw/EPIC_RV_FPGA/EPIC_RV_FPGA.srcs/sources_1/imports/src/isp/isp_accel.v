@@ -302,12 +302,34 @@ module isp_accel (
     wire signed [15:0] x0 = rev ? din[31:16] : din[15:0];   // smaller n (REV: of the reversed stream)
     wire signed [15:0] x1 = rev ? din[15:0]  : din[31:16];
 
+`ifdef ISP_ASIC_SRAM
+    // X89 (ASIC only): pbuf on one OpenRAM macro, 256 rows x 128 bit (4 words per row, byte write mask).
+    // Port 0 writes lane wcnt[1:0] of row wcnt[9:2]; port 1 reads a row, the lane is selected one clock later.
+    // r_din keeps its value between reads, as the register in the default build does.
+    wire [WCW-2:0] a_w = wcnt[WCW-2:0];
+    wire [WCW-2:0] a_r = rev ? ~rptr[WCW-2:0] : rptr[WCW-2:0];
+    wire [127:0]   sram_dout;
+    reg  [1:0]     r_lane;
+    reg            r_new;
+    reg  [31:0]    r_hold;
+    sky130_sram_1rw1r_128x256_8 u_pbuf (
+        .clk0(clk), .csb0(!take_ext), .web0(1'b0), .wmask0(16'hF << (4 * a_w[1:0])),
+        .addr0(a_w[WCW-2:2]), .din0({4{s_din}}), .dout0(),
+        .clk1(clk), .csb1(!rd_en), .addr1(a_r[WCW-2:2]), .dout1(sram_dout));
+    always @(posedge clk) begin
+        r_new <= rd_en;
+        if (rd_en) r_lane <= a_r[1:0];
+        r_hold <= r_din;
+    end
+    always @(*) r_din = r_new ? sram_dout[32 * r_lane +: 32] : r_hold;
+`else
     always @(posedge clk) begin               // buffer write port (no reset: BRAM)
         if (take_ext) pbuf[wcnt[WCW-2:0]] <= s_din;
     end
     always @(posedge clk) begin               // buffer read port (no reset: BRAM)
         if (rd_en) r_din <= pbuf[rev ? ~rptr[WCW-2:0] : rptr[WCW-2:0]];   // REV: last word first
     end
+`endif
     always @(posedge clk) begin
         if (rst || cmd_reset || cmd_arm) begin
             rptr <= {WCW{1'b0}};

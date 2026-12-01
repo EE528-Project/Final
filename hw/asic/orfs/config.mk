@@ -1,0 +1,30 @@
+# X89: isp_accel on sky130hd with OpenROAD-flow-scripts (docker openroad/orfs; repo mounted at /work).
+#   FLOW_VARIANT=par  : default build (three parallel slots)
+#   FLOW_VARIANT=fold : ISP_RM_FOLD build (three folded slots)
+# pbuf goes on one OpenRAM macro (ISP_ASIC_SRAM); the macro's liberty makes it a black box in synthesis.
+export DESIGN_NAME     = isp_accel
+export DESIGN_NICKNAME = isp_accel
+export PLATFORM        = sky130hd
+
+ISP_SRC = /work/hw/EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src/isp
+RAM_DIR = $(PLATFORM_DIR)/../sky130ram/sky130_sram_1rw1r_128x256_8
+
+export VERILOG_FILES        = $(ISP_SRC)/isp_accel.v
+export VERILOG_INCLUDE_DIRS = $(ISP_SRC)
+ifeq ($(FLOW_VARIANT),fold)
+export VERILOG_DEFINES      = -D ISP_ASIC_SRAM -D ISP_RM_FOLD
+else
+export VERILOG_DEFINES      = -D ISP_ASIC_SRAM
+endif
+export SDC_FILE             = /work/hw/asic/orfs/constraint.sdc
+
+export ADDITIONAL_LEFS = $(RAM_DIR)/sky130_sram_1rw1r_128x256_8.lef
+export ADDITIONAL_LIBS = $(RAM_DIR)/sky130_sram_1rw1r_128x256_8_TT_1p8V_25C.lib
+export ADDITIONAL_GDS  = $(RAM_DIR)/sky130_sram_1rw1r_128x256_8.gds
+
+export SYNTH_MEMORY_MAX_BITS = 42000
+export CORE_UTILIZATION      = 40
+export MACRO_PLACE_HALO      = 40 40
+export TNS_END_PERCENT       = 100
+export GLOBAL_CONNECT_TCL = /work/hw/asic/orfs/global_connect.tcl
+export PDN_TCL            = /work/hw/asic/orfs/pdn.tcl
