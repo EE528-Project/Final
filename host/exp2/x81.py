@@ -149,6 +149,16 @@ def trial(task):
                 b0, s0 = stats[j - 1]
             elif st == "NEXT":
                 b0, s0 = stats[j + 1]
+            elif st.startswith("PREVW"):                     # X86: previous page's last W samples
+                W = int(st[5:])
+                seg = y[a - W:a]
+                b0 = seg.mean()
+                s0 = np.abs(seg - b0).mean()
+            elif st.startswith("FIRSTW"):                    # X86: page j's first W samples
+                W = int(st[6:])
+                seg = yp[:W]
+                b0 = seg.mean()
+                s0 = np.abs(seg - b0).mean()
             if st in ("L1", "L2"):
                 Lb = 1 if st == "L1" else 2
                 zl, rl, _ = D.d2_running_pagestart(y[(j - Lb) * P:e], Tb=Tb, Ts=Ts)
@@ -279,5 +289,30 @@ def report():
     print(txt)
 
 
+def x86():
+    refs = theta_ref()
+    keep = [l.split("\t")[0] for l in (RES / "X81_units.txt").read_text().splitlines() if l.endswith("include")]
+    starts = ["PREVW128", "PREVW512", "PREV", "FIRSTW128", "FIRSTW512", "PL"]
+    trs = [t for u in keep for t in new_trials(u)]
+    df = run_tasks(trs, refs, starts, RES / "X86_calls.csv.gz")
+    F = df[df.D2p == 1]
+    units = sorted(F.unit.astype(str).str.zfill(2).unique())
+    F = F.assign(unit=F.unit.astype(str).str.zfill(2))
+    miss = {s_: {u: 1 - F[F.unit == u][s_].mean() for u in units} for s_ in starts}
+    L = ["# X86: variance vs contamination of the start (T-C), X81 segments (2026-12-01, exploratory)", "",
+         f"D2p-found calls: {len(F)}; conditional miss (unit mean):", "",
+         "| start | W | " + " | ".join(units) + " | mean |", "|---|---|" + "---|" * (len(units) + 1)]
+    for s_, w in zip(starts, ["128", "512", "2048", "128", "512", "2048"]):
+        name = "previous page, last W" if s_.startswith("PREV") else "page j, first W"
+        L.append(f"| {name} | {w} | " + " | ".join(f"{miss[s_][u]:.3f}" for u in units) + f" | {np.mean(list(miss[s_].values())):.3f} |")
+    d = np.array([miss["FIRSTW512"][u] - miss["PREVW512"][u] for u in units])
+    m, lo, hi, _ = x52.tint(d)
+    f2 = "F2 (variance explanation wrong)" if np.mean(list(miss["PREVW512"].values())) >= np.mean(list(miss["FIRSTW512"].values())) else "not F2"
+    L += ["", f"FIRSTW512 - PREVW512 = {m:+.3f} ({lo:+.3f} to {hi:+.3f}), {int((d > 0).sum())} of {len(d)} units positive; {f2}"]
+    txt = "\n".join(L) + "\n"
+    (RES / "X86_variance_contamination.md").write_text(txt)
+    print(txt)
+
+
 if __name__ == "__main__":
-    {"smoke": smoke, "ref": ref, "run": run, "report": report}[_s.argv[1] if len(_s.argv) > 1 else "report"]()
+    {"smoke": smoke, "ref": ref, "run": run, "report": report, "x86": x86}[_s.argv[1] if len(_s.argv) > 1 else "report"]()
