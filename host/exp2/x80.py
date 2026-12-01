@@ -1,0 +1,76 @@
+"""X80 (SPEC/experiments.md X80, analysis fixed before computing): one workload, the night archive of a BirdVox-like
+recorder (24 kHz, 10 h), read-path bottleneck and service levels. All inputs are earlier measurements or datasheet values.
+
+    cd host && python3 -P exp2/x80.py   # -> results/X80_birdvox_service.md
+"""
+
+import sys as _s, pathlib as _p
+_s.path.insert(0, str(_p.Path(__file__).resolve().parent))
+
+from x52 import ROOT  # noqa: E402
+
+FS, HOURS, P = 24000, 10, 2048
+PAGES = FS * 3600 * HOURS // P                        # 421,875
+FLASH = {"quad SPI 104 MHz": ((129e-6, 199e-6), (9.7e-6, 16.4e-6)),     # results/X64_energy_sources.md
+         "quad SPI 32 MHz": ((306e-6, 376e-6), (23e-6, 31e-6))}
+COMPUTE = {"firmware, SoC RV32IM 50 MHz (measured)": ((465782 / 50e6,) * 2, (72.7e-6,) * 2),   # results/T2_bench_page.md
+           "firmware, Cortex-M4 64 MHz (estimate)": ((156e3 / 64e6, 199e3 / 64e6), (24e-6, 31e-6)),  # results/T3_estimates.md
+           "accelerator, SoC 50 MHz (measured)": ((8601 / 50e6,) * 2, (1.19e-6, 1.34e-6))}          # T2, x64_params
+BYTES_FRAC = 0.008                                    # natural BirdVox bytes, 0.8 % of raw (X71)
+E_BIT, GOODPUT = 21.4e-9, 702.8e3                     # BLE with DLE (X64 sources)
+DAY_J = 27000 / 365                                   # battery budget per day (x64_params)
+
+
+def rng(a, b, f="{:.1f}"):
+    return f.format(a) if abs(a - b) < 1e-12 * max(1, abs(a)) else f"{f.format(a)}–{f.format(b)}"
+
+
+def main():
+    rad_t = PAGES * P * 2 * 8 * BYTES_FRAC / GOODPUT
+    rad_e = PAGES * P * 2 * 8 * BYTES_FRAC * E_BIT
+    raw_t = PAGES * P * 2 * 8 / GOODPUT
+    raw_e = PAGES * P * 2 * 8 * E_BIT
+    L = ["# X80: BirdVox-like recorder night archive, read-path bottleneck and service levels (2026-12-01, analysis)", "",
+         f"Workload: {FS // 1000} kHz, {HOURS} h = {PAGES:,} pages of 4 KB ({PAGES * 4096 / 1e9:.2f} GB). Radio: BLE with DLE, "
+         f"{E_BIT * 1e9:.1f} nJ/bit, {GOODPUT / 1e3:.0f} kbit/s goodput.", "",
+         "## Per page", "", "| part | time (µs) | energy (µJ) |", "|---|---|---|"]
+    for k, ((t0, t1), (e0, e1)) in {**FLASH, **COMPUTE}.items():
+        L.append(f"| {k} | {rng(t0 * 1e6, t1 * 1e6, '{:.0f}')} | {rng(e0 * 1e6, e1 * 1e6)} |")
+    L.append(f"| radio, detected events only ({BYTES_FRAC * 100:.1f} % of raw) | {rad_t / PAGES * 1e6:.0f} | {rad_e / PAGES * 1e6:.1f} |")
+    L.append(f"| radio, raw page | {raw_t / PAGES * 1e6:.0f} | {raw_e / PAGES * 1e6:.0f} |")
+    L += ["", "## Q1: whole-night scan", "",
+          f"Raw upload instead: {raw_t / 3600:.1f} h of radio time and {raw_e:.0f} J ({raw_e / DAY_J:.1f} days of the battery budget).", "",
+          "| flash | compute | scan time, pipelined (min) | bottleneck | energy (J) | share of the daily budget |", "|---|---|---|---|---|---|"]
+    for fk, ((ft0, ft1), (fe0, fe1)) in FLASH.items():
+        for ck, ((ct0, ct1), (ce0, ce1)) in COMPUTE.items():
+            t0 = PAGES * max(ft0, ct0) / 60
+            t1 = PAGES * max(ft1, ct1) / 60
+            bott = "compute" if ct0 > ft1 else ("flash" if ft0 > ct1 else "both")
+            ratio = f" ({ct0 / ft1:.0f}–{ct1 / ft0:.0f}x flash)" if bott == "compute" else f" (compute {ct1 / ft0:.2f}x flash at most)"
+            e0 = PAGES * (fe0 + ce0) + rad_e
+            e1 = PAGES * (fe1 + ce1) + rad_e
+            L.append(f"| {fk} | {ck} | {rng(t0, t1)} | {bott}{ratio} | {rng(e0, e1)} | {rng(100 * e0 / DAY_J, 100 * e1 / DAY_J, '{:.0f}')} % |")
+    L += ["", f"Radio stage (reported in addition to the rule's pipelined time): sending the detected events takes {rad_t / 60:.1f} min "
+          f"for the night ({rad_t / PAGES * 1e6:.0f} µs per page), longer than the accelerated flash-bound scan; after acceleration the "
+          "radio, not the read path, sets the scan time unless the events are kept on the node until requested."]
+    L += ["", "## Q2: point queries (extra reads of lookback; quad SPI 104 MHz, accelerator)", "",
+          "| query | L = 0 time (ms) / energy (µJ) | L = 2 (three slots) | L = 2 extra |", "|---|---|---|---|"]
+    (ft0, ft1), (fe0, fe1) = FLASH["quad SPI 104 MHz"]
+    (ct, _), (ce, _) = COMPUTE["accelerator, SoC 50 MHz (measured)"]
+    for name, q in (("one page (85 ms of audio)", 1), ("one minute (703 pages)", 703), ("one hour (42,188 pages)", 42188)):
+        def cost(Lb):
+            n = q + Lb
+            return n * max(ft1, ct) * 1e3, n * (fe1 + ce) * 1e6
+        a, b = cost(0), cost(2)
+        L.append(f"| {name} | {a[0]:.2f} / {a[1]:.0f} | {b[0]:.2f} / {b[1]:.0f} | {100 * (b[1] - a[1]) / a[1]:.1f} % |")
+    L += ["", "## Accuracy on this workload (registered tests, BirdVox, X55 / X62)", "",
+          "At ten times the true-event bytes, page-local detection finds 0.22 / 0.21 (of calls) against 0.41 / 0.34 for the "
+          "stateful detector and 0.45 / 0.38 for two pages of lookback: a page-local morning report misses about half of the calls "
+          "the stateful detector finds, at the same bytes."]
+    txt = "\n".join(L) + "\n"
+    (ROOT / "results" / "X80_birdvox_service.md").write_text(txt)
+    print(txt)
+
+
+if __name__ == "__main__":
+    main()
