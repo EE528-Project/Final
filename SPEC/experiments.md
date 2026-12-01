@@ -1166,6 +1166,16 @@
 - **smoke (SM15, 전체 전에):** unit 01의 **X62 구간** (이미 본 data, 새 구간은 쓰지 않음)으로 pipeline이 돌고, θ_ref D2p가 찾은 call ≥ 30, 모든 시작이 계산되면 GO. 결과는 보고만 하고 판정에 쓰지 않는다
 - **출력:** `results/X81_exogeneity.md`, call 단위 표 `results/X81_calls.csv.gz`, 포함 목록 `results/X81_units.txt`
 
+### X82. 확인 실험 (조건부): BirdVox 밖에서 손실 기전 — X75의 손실 unit에서 call 위치 가리기 대 무작위 가리기 (2026-12-01 17시, IEEE 방법론 자문 3.2절 6; 실행 전에 고정; **확인용, 조건부 질문**)
+
+- **질문:** "page-local 손실이 있는 battery 녹음기 unit에서, 그 손실의 원인이 시작 통계 안의 event인가" (손실은 이미 봤으므로 손실의 유무가 아니라 원인을 묻는다)
+- **unit 선택 규칙 (손실을 본 뒤라 그대로 적음):** X75 포함 unit 중 page-local − D2p < −0.05: CINMS-B_18 (HARP), DCPP-A_01 (HARP), MB01_02 (SoundTrap). X75 pipeline · 구간 그대로 (page 16–63)
+- **θ_ref:** unit마다 X75 합 (두 절반)에서 D2p의 예산 10배 최고 recall 설정 (이미 본 data, in-sample; 원인 질문이라 허용)
+- **시작 (같은 θ_ref):** PL (page-local), M (page 통계에서 label 상자 ± 상자 길이의 10 %를 빼고 계산; 남는 표본이 256개 미만이면 앞 page의 가리지 않은 표본을 붙임, X60과 같음), Mr (같은 page 안에서 같은 길이의 구간을 가린 상자와 겹치지 않게 무작위로 가림, seed 8200 + 구간 순번, SM7과 같은 규칙), L2 (lookback L = 2, 외생 기준). MB01_02 label은 onset만 있으므로 상자 = [onset, onset + 10 s] (B call 길이 추정, 1202 후보 조사)
+- **endpoint:** 조건부 miss (θ_ref의 D2p가 찾은 label call 중 놓친 몫, ±2,048 sample 안 event 유무, X81과 같은 정의)
+- **판정 (미리 적음):** **K1′:** 세 unit 모두 miss(M) < miss(Mr)이고, 세 unit을 합친 miss(Mr) − miss(M)의 구간 단위 bootstrap (구간을 다시 뽑음, 10,000회) 95 % 하한 > 0이면 "BirdVox 밖에서도 손실의 원인은 시작 통계 안의 event (기전 재현)"; 합친 차의 상한 < 0이면 반대; 그 밖은 결론 없음. **K2′ (보고):** miss(Mr) − miss(PL)이 ±0.05 안이면 "무작위로 가리는 것은 효과 없음"
+- **출력:** `results/X82_mechanism_x75.md`
+
 ## 3. 일정 요약
 
 ```
