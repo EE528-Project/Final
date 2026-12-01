@@ -1271,6 +1271,13 @@
 - **예측 (미리 적음):** 실행 가능, G-1 "비용 확인", G-2 평균 차 > −0.05 (판정은 검정력 때문에 "동등 안 보임" 가능), 합성 12 조합 중 10개 이상 "일치"
 - **출력:** `results/X93_stalta_generalization.md`
 
+### X94. 검증 (board, flash emulator): v4 bitstream (programmable stagger no-load + recursive STA/LTA) (2026-12-02 8시, 사용자 "board 작업도 진행, 논문은 flash emulator로"; 실행 전에 고정)
+
+- **대상:** X92를 통과한 RTL로 `hw/vivado/build.tcl` bitstream, openFPGALoader로 **SRAM에만** 올림 (board flash에 쓰지 않음). firmware `fw/isp_fw` (RM_CTL에 sa 칸, tau 칸 검사에 sa 허용)
+- **판정:** (1) Vivado implementation 50 MHz 충족 (WNS ≥ 0). (2) E3 bit-exact (`python -m isp.run exp E3`, STAT · NONSTAT, 모든 mode와 추가 설정 — RUNNING, lookback, 거꾸로 시작, **STA/LTA 2개**): 모든 run이 reference model과 bit-exact. 하나라도 다르면 board 결과를 원고에 쓰지 않고 원인을 적는다
+- **예측 (미리 적음):** (1) 충족, (2) 모든 run bit-exact. 자원: accelerator LUT은 X45 board build (4,862)보다 X92 OOC 증분만큼 크다 (±10 %)
+- **출력:** `results/board_v3/E3_bitexact_v4.csv`, `results/X94_board_v4.md`, Vivado report `hw/vivado/reports_v4/`
+
 ## 3. 일정 요약
 
 ```
