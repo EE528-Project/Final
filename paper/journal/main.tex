@@ -85,9 +85,11 @@ Radio, raw & 46.6\,ms; 701\,\textmu J & 5.5\,h & 296\,J (400\,\%) \\
 \end{tabular}
 \end{table}
 
-\section{Query-Shape Dependence}
+\section{Problem and Requirements}
 \label{sec:problem}
 % results: X6 / X24 page agreement, X32 / X34 / X35 warm-up, X44 sketch
+\emph{Requirements.} A read-path detector for an archival node must meet five requirements. R1: the configuration (filter, time constants, threshold) is chosen at query time, after the data were written; otherwise detection could run at write time. R2: a page's answer is the same for every query that contains it, because hosts merge, cache and re-issue queries. R3: a query of $q$ pages reads at most $q$ plus a small constant, because flash reads and the radio set the node's energy and latency. R4: the detector adapts its baseline and scale, because the backgrounds of real sensors change (a fixed threshold fails on them). R5: processing a page takes no longer than reading it, so that computation does not set the query time (Section~\ref{sec:workload}). The rest of this section shows that a recursive detector violates R2 unless it reads far back, which R3 forbids; Sections~\ref{sec:families}--\ref{sec:datapath} derive what remains.
+
 \emph{Detector.} Let $y$ be the output of a host-set 16-tap Q1.15 FIR filter and $P=2{,}048$ samples (4\,KB) a logical page, two physical pages on 2\,KB-register NAND. The running mean tracks a baseline $b$ and a scale $s$,
 \begin{equation}
 b_n=b_{n-1}+\frac{y_n-b_{n-1}}{T_b},\qquad s_n=s_{n-1}+\frac{|y_n-b_n|-s_{n-1}}{T_s},
@@ -106,7 +108,7 @@ pages for an answer that does not depend on its shape, where $L$ is the lookback
 
 \emph{Stored state and sketches.} If the filter and time constants are fixed at write time, storing $b$ and $s$ at every page boundary gives the stateful answer for any query with $L=0$. When the host chooses them at query time, a filter-independent sketch of each page (mean and 16 autocovariance lags, which give the start values for any filter) would be needed; averaged uniformly over the previous page, such a sketch gives 13.55 against 13.61\,\% of raw for restarting (selected knob, scored from page 0) and helps on some data but not on others (Section~\ref{sec:start}); weighted by the detector's own time constants (Section~\ref{sec:families}), it approaches the state.
 
-\section{Answer Families}
+\section{Design Space}
 \label{sec:families}
 \emph{Bounded lookback.} The answer for page $j$ starts~\eqref{eq:rm} at page $j-L$ with $b$ equal to that page's mean $m$ and $s$ equal to its mean $|y-m|$ (two passes over the page), runs it over pages $j-L,\dots,j$, and keeps only the events of page $j$, each closed at the page end. Pages before the start of the log are skipped. Starting from the first 128 samples of page $j-L$ instead of its statistics is the alternative we compare.
 
@@ -197,6 +199,8 @@ $k$ & $T_s$ & onset & $\rho^*(n_{\rm on})$ & PL & BW & LB, SF \\
 \section{Architecture}
 \label{sec:datapath}
 % results: board_v3 (X38, X45, X51), hw/vivado/reports_slots (and reports_rev), T1 / T2
+\emph{From requirements to mechanisms.} Each mechanism follows from a requirement. A page-statistics start needs two passes over a page before the detection pass; re-reading the flash would break R3, so a 4\,KB buffer replays the page, and a reversed replay of the same buffer provides the backward-pass start at no extra read. A causal start (Section~\ref{sec:analysis}) taken literally starts a fresh detector $L$ pages before every requested page and multiplies reads and work by $L+1$, which breaks R3 and R5. For a contiguous query, however, the detectors for consecutive pages are copies of the same recursion started one page apart, and only $L+1$ of them are alive at any time; $L+1$ state slots that share the filter and the buffer therefore deliver lookback at $q+L$ reads and one detection pass per page. A keep bit covers $L$ beyond the slot count at $q(L+1)$ reads. Firmware is 12 to 72 times slower than the flash read (R5), so the recursion and the slots are in hardware, where a slot is a state register and an update unit. Finally, the arithmetic is fixed in Q.16 so that the node's answers are bit-exact with a host-side reference model, which keeps R2 across devices.
+
 The datapath sits beside a flash emulator on an AHB-Lite RV32IM SoC with DMA (Fig.~\ref{fig:overview}). The first pass over a page arrives by DMA and is copied into a 4\,KB buffer (one RAMB36), so later passes over the same page replay the buffer instead of the flash. At the start of a run the firmware writes the last 15 samples of the preceding page to history registers. Passes 1 and 2 return the page sum and the sum of $|y-m|$; the firmware writes the start state (baseline and scale in Q.16), and pass 3 runs~\eqref{eq:rm} in four pipeline stages with power-of-two time constants and a threshold that keeps eight fraction bits of the scale. The datapath also runs PACT, an earlier page-local estimator that appears here only in Table~\ref{tab:start}.
 
 \emph{Three state slots.} Three copies of the state run on the same samples: for a contiguous query the firmware starts one slot at every page from that page's statistics and takes the events of page $i$ from the slot that started at page $i-L$, so lookback up to $L=2$ costs $L$ extra page reads per query and three passes per page, as for $L=0$; the events of the warm-up pages are dropped. State loads only when a detection pass is armed and updates only in detection passes, so the existing modes give identical results.
