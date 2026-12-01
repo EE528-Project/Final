@@ -22,7 +22,7 @@
 |---|---|
 | 신호 | 24 kHz mono audio, 밤 10 h = 421,875 page |
 | event | 야간 flight call (수십 ms, 20 dB 핵심은 중앙값 5 ms), 2–9 kHz, 배경 (바람, 곤충, 비) 변화 |
-| data | BirdVox-full-night (녹음기 6대, 하룻밤, call 약 35,000개, 사람 label). **12/1 확인: 녹음기 ROBIN은 Raspberry Pi Model B + WiFi의 networked ARU, 원문에 "a battery" 한 단어뿐 (용량 · 주 전원 여부 없음), 집 뒷마당 · 지붕 설치 → battery 센서 node 규칙을 hardware 기준으로 충족 못 함 (신호 종류만 같음). 근거: `tmp/me/paper/1201-birdvox-power.md` (Lostanlen 2022 p.5, Salamon 2016 p.10). workload 선택 (유지 / battery 녹음기 data로 이동 / 역할 분리)은 사용자 결정 대기** |
+| data | BirdVox-full-night (녹음기 6대, 하룻밤, call 약 35,000개, 사람 label). **신호의 출처와 대상 시스템을 분리한다 (12/1 사용자와 정리):** 녹음기 ROBIN은 Raspberry Pi Model B + WiFi의 networked ARU이고 전원은 명시되지 않았다 ("a battery" 한 단어; `tmp/me/paper/1201-birdvox-power.md`). 원래 data 규칙 (11/26: low-power node가 실제로 기록하는 **신호**)에는 맞는다 — 야외 24 kHz 새소리는 AudioMoth · Song Meter 같은 low-power 녹음기가 기록하는 신호 종류다. 논문에서는 BirdVox를 '신호'로만 쓰고, 에너지 · 지연 · 병목 주장은 대상 시스템 (2절의 energy-constrained node)에 대한 것으로 한정한다. 쓰지 않을 말: 'data를 battery node에서 얻었다', 'ROBIN의 전력을 아낀다'. 한계: 마이크 차이에 따른 SNR (ROBIN은 Knowles MEMS, AudioMoth도 MEMS — 같은 계열로 보이나 추정) |
 | 질의 Q1 | 아침 전체 scan: 구간 = 밤 전체, 설정 θ = (FIR band, T_b, T_s, k)는 host가 정함 |
 | 질의 Q2 | 점 질의: 한 page (85 ms) ~ 1분 (703 page) |
 | 답 | event마다 8 B 기록 + 2단용 raw 창 128 sample (256 B) |
@@ -66,7 +66,7 @@
 
 ## 8. 이 고정에서 바로 나오는 다음 일
 
-1. ~~BirdVox 녹음기의 전원 확인~~ → 규칙 미충족 (위 3절). 대안 1순위 PolandNFC (SM2, D-cell, 야간 flight call, 56.5 h, 12.3 GB) — 단 로컬 일부 (PB/PB24)에서 진폭 검출기 recall 0.15 < 0.3
+1. ~~BirdVox 녹음기의 전원 확인~~ → 신호 규칙은 충족, 장치는 low-power가 아님 → 신호와 시스템을 분리해 씀 (위 3절). battery 녹음기 data로 같은 신호를 확인하고 싶으면: 대안 1순위 PolandNFC (SM2, D-cell, 야간 flight call, 56.5 h, 12.3 GB) — 단 로컬 일부 (PB/PB24)에서 진폭 검출기 recall 0.15 < 0.3
 2. 서비스 요구 S1–S3의 문헌 근거 (현장 회수 없이 BLE로 확인하는 ARU 사용 사례)
 3. 이 시스템에서 비어 있는 측정: 실제 NAND의 page 읽기 시간 · 에너지, Cortex-M4 firmware cycle 실측
 4. 원고 Workload 절과 Evaluation을 이 문서의 표와 같게 맞춤 (지표, 질의, 답 형식)
