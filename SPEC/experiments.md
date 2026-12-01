@@ -1214,6 +1214,13 @@
 - **측정 (예측, 미리 적음):** X85와 같은 OOC 방법으로 folding build m = 2, 3, 4. (F1) folding m = 3의 LUT가 병렬 m = 3보다 작다, (F2) 50 MHz 충족, (F3) RUNNING multi page의 detect pass cycle이 병렬의 약 m배 (1,024 → 약 3,072)이고, 32-page 질의의 page당 cycle이 quad 104 MHz flash 읽기 (6,450 cycle)보다 짧다 (R5 유지). F3는 board가 아니라 full-SoC Verilator의 cycle 계수로 잰다
 - **출력:** `results/X87_folding.md`, `hw/vivado/reports_ooc_fold/`
 
+### X88. 검증 · 측정 (E2 1단계, RTL · 시뮬레이션만): QSPI flash read port (2026-12-01 19시 반, 사용자 "RTL · 시뮬레이션까지만"; 실행 전에 고정)
+
+- **구현:** `qspi_flash_port.v` (I9), 시뮬레이션용 QSPI NOR 모델 (0x6B만), 단위 testbench (I4 요청을 DMAC처럼 냄: page 단위 순차 읽기, 임의 주소 읽기, page 사이 점프)
+- **검증 (판정):** 무작위 내용의 flash image에서 8 page 순차 읽기와 무작위 주소 256개 읽기의 data가 image와 모두 같으면 PASS
+- **측정 (예측, 미리 적음):** 4 KB page 하나를 순차로 읽는 clock = 16,464 ± 1 % (I9 설계값). 이 값은 board QSPI (quad 25 MHz SCK)의 page 읽기 시간 329 µs가 된다 → 가속기 page 처리 (병렬 137 µs, folding 178 µs)보다 길어, board flash에서는 읽기 경로가 flash에 묶인다 (folding의 시간 비용이 드러나지 않음)
+- **출력:** `results/X88_qspi_sim.md`
+
 ## 3. 일정 요약
 
 ```
