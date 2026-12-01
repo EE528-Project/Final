@@ -232,3 +232,19 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - **H-E 결론 없음:** L = 1의 miss가 page j−1에 call이 있을 때 1.64배 (1.30–2.12), 예측 2배에 못 미침
 - 증거 지도 갱신: 명제 C의 (ii) (외생 시작의 δ는 event와 독립, 내생 시작의 δ는 event 에너지로 커짐)는 **확인**, (iii) (필요한 history는 수렴과 별개)는 L = 2 0.163 · 앞 page 통계 (recursion 0) 0.322로 뒷받침 (수렴 16.8 page 대비)
 - **X82 (확인 · 조건부):** battery 녹음기 unit 3개 (HARP 2, SoundTrap 1)에서 call 위치 가리기가 무작위 가리기보다 조건부 miss를 0.336 (0.295–0.376) 더 줄임, 세 unit 모두 → 명제 3의 기전 (시작 통계 안의 event)이 BirdVox 밖에서도 재현. 이제 기전 증거는 X66 (BirdVox) + X82 (battery 녹음기)
+- **X83 (측정):** 최적화 firmware 303,132 cycle / page (6.06 ms), Cortex-M4 정적 하한 0.96–1.47 ms → flash의 2.6–47배, R5 위반 유지 (기준 ≥ 2배). 여유가 가장 작은 경우는 SIMD M4 + 32 MHz QSPI (2.6배)
+
+## 13. E6 정리와 E1 구현 계획 (12/1 17시 반)
+
+**E6 (분석, 계산 없음): 질의 때 θ에 대해 쓸 때 저장할 수 있는 충분 통계**
+- baseline 시작 b0 = EMA_{T_b}(h ∗ x) = h ∗ EMA_{T_b}(x): **선형** → 후보 T_b마다 raw 평균 (와 filter history)만 저장하면 임의의 h에 정확
+- MAD scale 시작 s0 = EMA_{T_s}|y − b|: |·| 때문에 h에 대한 유한 차원 충분 통계가 없다 → θ와 무관하게 저장할 수 없음
+- RMS scale이면 EMA_{T_s}(y − b)² = hᵀ R h (R: (T_b, T_s) 쌍마다 EMA 가중 autocovariance 16 lag) → 쌍마다 16값 + 평균, 9쌍이면 약 147값 / page. 이것이 원고의 recency-weighted sketch (Sp)이고, MAD로는 Gaussian 변환 √(2/π)를 곱해 근사 (비 Gaussian 신호에서 오차: ECG에서 2.5배 과대, X65)
+- **결론:** "R1이라 저장 불가"가 아니라 "저장하면 쓰기마다 비용 (곱셈 144번 / sample, 147값 / page)" → 쓰기 대 읽기 손익분기 (X64b: 쓴 page당 질의 0.19개)로 판단. scale을 RMS로 바꾼 검출기는 sketch가 정확해지는 대신 같은 쓰기 비용을 낸다
+
+**E1 구현 계획 (다음 작업, 며칠)**
+1. **RTL (isp_accel.v):** multi mode에서 LOAD field가 RM_SLOTS 이상 (지금 3)이면 어떤 slot도 시작하지 않음 (`load_any = rm_multi ? (rm_ld < NS) : !rm_keep`). 기존 firmware는 LOAD 0–2만 쓰므로 호환. `ISP_RM_SLOTS`를 parameter로 build마다 2 / 3 (/ 4)
+2. **firmware (isp_hw.c):** programmable stagger: slot 시작 page = s의 배수 (질의 시작과 무관한 고정 함수 → R2), page k의 답은 시작이 k − L 이하인 가장 최근 slot에서. warm-up L … L+s−1, 읽기 q + L + s − 1
+3. **folding 변형 (V5):** slot 하나의 EMA 갱신기를 시간으로 나눠 쓰는 설계 (page당 cycle × m, 면적 ↓). R5와 flash 속도의 trade-off를 Pareto에 넣기 위함
+4. **SPEC 먼저:** `SPEC/02-algorithm.md` 3.6.2와 interface 문서에 no-load와 stagger를 정의 (tmp branch 예외로 공통 SPEC 수정 가능), 기존 regression (P03, E3 280/280, board 74/74) 유지
+5. **측정:** V1 page-local, V2 keep bit, V3 m = 2 (s = L), V4 m = 3 (s = 1), V5 folding을 처음부터 합성, P&R seed 3개 → LUT · FF · Fmax · page당 cycle · 질의당 읽기, 면적 대 읽기 Pareto. 각 변형의 bit-exact (기준 model 대비)
