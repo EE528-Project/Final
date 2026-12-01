@@ -1192,6 +1192,14 @@
 - **출력:** `results/X84_rtl_stagger.md`
 - **X84b (결과를 본 뒤 추가한 보조 검사, 판정을 바꾸지 않음):** 같은 6 구간 · 두 경우를 T_s = 8,192로만 (warm-up 길이가 답을 바꾸는 설정). 기준과 출력은 같은 형식 (`results/X84b_rtl_stagger.md`). 그리고 RTL no-load 뒤 기존 mode 확인으로 X74를 새 시뮬레이터로 다시 돈다 (기준: 24 / 24 bit-exact, 1,512 / 1,512 page)
 
+### X85. 측정 (E1 2단계): slot 수 m = 1, 2, 3, 4의 accelerator 면적 · timing, 그리고 질의당 읽기 Pareto (2026-12-01 18시; 실행 전에 고정; **측정 (예측 셋)**)
+
+- **방법:** `isp_accel.v`만 Vivado 2024.2 out-of-context (xc7a100tcsg324-1, 50 MHz clock 제약). build마다 `isp_defs.vh` 사본의 `ISP_RM_SLOTS`만 바꾼다 (m = 1, 2, 3, 4). 'seed' 대신 place 지시어 3개 (Default, ExtraNetDelay_high, AltSpreadLogic_high)로 같은 netlist를 세 번 배치 · 배선 → LUT · FF · DSP · BRAM (합성 뒤), WNS (배선 뒤, 세 번의 범위)
+- **질의당 읽기 (식, 3.6.4):** m slot, lookback L에서 s = max(1, ⌈L/(m − 1)⌉), 연속 질의 q page의 최악 읽기 q + L + s − 1 (m = 1은 keep bit: q(L+1)). L = 1 … 6에서 표로
+- **예측 (미리 적음):** (P1) LUT · FF가 m에 대해 거의 선형 (slot당 증분이 m에 따라 ±30 % 안), (P2) 모든 build가 50 MHz를 만족 (WNS ≥ 0), (P3) 같은 L에서 m이 클수록 읽기가 줄고 면적이 는다 — Pareto 앞면에 m = 2 · 3이 모두 있다 (어느 하나가 다른 것을 지배하지 않음)
+- **한계 (미리 적음):** m = 4는 LOAD field (2 bit)에 no-load 값이 없어 s = 1 (L ≤ 3)만 가능. folding 변형 (V5)은 RTL이 아직 없어 다음 단계
+- **출력:** `results/X85_slots_pareto.md`, 보고서 `hw/vivado/reports_ooc_slots/`
+
 ## 3. 일정 요약
 
 ```
