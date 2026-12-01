@@ -319,7 +319,7 @@ def sm13():
     df = pd.read_csv(SM13_SUMS)
     expect = {"MB01_02": 122, "SB01_01": 84}
     Lr = ["# SM13 smoke: SoundTrap ST500 pipeline, MB01_02 (blue B call) and SB01_01 (cod) (2026-12-01, D2p only)", "",
-          "| unit | hours | labels in file spans / expected | max overlap of consecutive files (s) | calls A / B | D2p held-out recall | checks |",
+          "| unit | hours | labels in file spans / expected | max overlap of consecutive files (s; negative = gap) | calls A / B | D2p held-out recall | checks |",
           "|---|---|---|---|---|---|---|"]
     ok = True
     for u in units:
