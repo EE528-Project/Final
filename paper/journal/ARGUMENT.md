@@ -356,3 +356,20 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - E-E 기능: RTL · board bit-exact (기존)
 
 **19.6 venue.** 신호 저널 (Sensors J)은 내린다. E-A · E-B 결과로 정한다: 같은 공정에서 쪽당 에너지가 core보다 확실히 작으면 IEEE TVLSI 또는 TCAS-I (구현 · 아키텍처), 아니면 IEEE IoT-J (on-device 시스템). 원고는 `main_tcas.tex`를 출발점으로 다시 쓴다 (12/2 저녁부터).
+
+**19.7 저장 model (12/2 17:30, 정진님 "여러 신호를 어떻게 저장하나, 인접 page가 다른 신호면 history는 무의미하다"; 이 정의로 고정, 바꾸려면 이 절을 고친다).** 지금까지의 실험은 모두 "한 신호 = 연속 page"를 암묵적으로 가정했다. 여러 sensor를 가진 node에서는 이 가정이 성립하지 않으므로 다음과 같이 정한다.
+
+- **stream:** sensor channel 하나 = 논리 stream 하나. 다른 sensor의 신호를 더하거나 한 page에 섞지 않는다. 한 channel 안에서 음원이 겹치는 것 (mic 하나에 새 소리 + 바람)은 물리 현상이고, 1단은 그 위에서 대역 에너지 event를 고르며, 무엇인지는 2단이 판정한다
+- **쓰기:** stream마다 MCU RAM에 4 KB page buffer가 있고, 차면 flash의 다음 빈 page에 append한다 (log 구조). 그래서 **물리적으로 인접한 page는 서로 다른 stream일 수 있다.** 물리 page 순서는 data rate 비율로 섞인다 (24 kHz audio는 85 ms마다 한 page, 250 Hz ECG는 8.2 s마다 한 page)
+- **page header (spare 영역):** SPI NAND는 2 KB page마다 64 B spare가 있다 (W25N01GV; 4 KB 논리 page = 128 B). 여기에 stream ID, stream 안 순번, 첫 sample 시각, sample rate · 형식, 같은 stream 앞 page의 물리 주소를 쓴다. data byte를 쓰지 않는다
+- **history의 정의:** page j의 history는 물리적 앞 page가 아니라 **같은 stream의 논리적 앞 page**다. firmware가 header의 앞 page 주소 (또는 stream별 page 목록)로 찾는다. NAND는 page 단위 random read의 비용이 순차 읽기와 같으므로 (seek가 없음), stream이 섞여 저장돼도 lookback의 읽기 비용은 그대로 L page다. datapath는 이미 이것에 무관하다: 앞 page의 마지막 15 sample (FIR history)과 page 순서를 firmware가 넣는다
+- **연속성이 끊길 때:** 순번이나 시각이 끊기면 (전원 차단, duty cycle, stream 재시작) lookback은 끊긴 곳을 넘지 않는다. 기준인 stream 검출기도 그 지점에서 cold start하므로, 끊긴 뒤 첫 page는 page 자신의 통계로 시작하는 것이 **기준과 같은 답**이다. 끊긴 지점에서 L page 안의 page는 답에 표시한다. 앞 page가 다른 stream인지 모르는 경우는 정의상 없다 (header가 필수). header 없이 다른 stream의 page를 history로 쓰면 시작 상태가 틀려 page-local보다 나쁠 수 있다 → 시험 후보 (X106: 잘못된 history, 끊김 fallback)
+- **동기 다축 sensor** (3축 가속도, 다유도 ECG): 기본은 축마다 stream 하나 (engine은 단일 channel 그대로, page buffer는 축 수만큼). 한 page 안에 sample을 끼워 쓰는 방식 (interleave)은 datapath에 stride 읽기와 channel별 상태가 필요해 이번 범위 밖이다 (설계 공간의 한 축으로만 적는다)
+- **질의:** (stream ID, 시각 구간, θ). firmware가 index로 page 목록과 앞 page를 찾아 engine에 넣는다. 여러 stream을 묻는 질의는 stream마다 차례로 처리한다
+
+```
+ sensors          MCU RAM (page buffer per stream)      flash (log, append order)
+ mic  24 kHz ---> [ A buf 4 KB ] --full--+             | A0 | A1 | A2 | E0 | A3 | A4 | X0 | A5 | ...
+ ECG 250 Hz ----> [ E buf 4 KB ] --full--+-- append -->  spare: (stream, seq, t0, rate, prev addr)
+ acc x 100 Hz --> [ X buf 4 KB ] --full--+             history of A5 = A4 (prev addr), not X0
+```
