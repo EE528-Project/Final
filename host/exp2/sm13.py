@@ -17,7 +17,7 @@ from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
-from scipy.signal import firwin
+from scipy.signal import firwin, lfilter
 
 import core  # noqa: E402
 import dets as D  # noqa: E402
@@ -40,6 +40,9 @@ A0 = 16 * P
 R10 = 10.0
 S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
 NS = {"q": "http://quakeml.org/xmlns/bed/1.2"}
+B = "--b" in _s.argv                    # SM13b: X29a-style gain, truth = picks with station SNR >= 5, dropped picks masked
+SNR_MIN = 5.0
+EXCL = 5 * FS
 
 
 def lstar(T):
@@ -74,20 +77,42 @@ def picks(sta):
     return np.array(sorted(out), np.int64)
 
 
+def snr_of(xf, tr):
+    """0.5 s RMS envelope of the 2-15 Hz float trace: max over [P, P + 5 s] / median over [P - 25 s, P)."""
+    y = lfilter(firwin(16, [2, 15], pass_zero=False, fs=FS), 1, xf)
+    e = np.sqrt(np.convolve(y * y, np.ones(FS // 2) / (FS // 2), mode="same"))
+    out = []
+    for i in tr:
+        pre = e[max(0, i - 25 * FS):i]
+        out.append(e[i:i + 5 * FS].max() / max(np.median(pre), 1e-12) if len(pre) else 0.0)
+    return np.array(out)
+
+
 def load(sta, cha):
     paths = sorted(glob.glob(str(RD / "wf" / f"AV.{sta}.{cha}.*.mseed")))
     x, m = seis.grid(paths, T0, DAYS * 86400, float(FS))
     x = x - (np.median(x[m]) if m.any() else 0.0)
     x[~m] = 0.0
+    xf = x.copy()
     s = 32767.0 / max(1e-30, np.abs(x).max())
     s = 2.0 ** math.floor(math.log2(s))
-    x = np.clip(np.rint(x * s), -32768, 32767).astype(np.int64)
-    n = (len(x) // P) * P
+    xi = np.clip(np.rint(x * s), -32768, 32767).astype(np.int64)
+    n = (len(xi) // P) * P
+    if B:                                # X29a: page noise (median mean absolute deviation, 2-15 Hz) to about 64 counts
+        h = x26.q15(firwin(16, [2, 15], pass_zero=False, fs=FS))
+        y = golden.filter_y(xi[:n], h, 0, n // P).astype(np.int64).reshape(-1, P)
+        n0 = float(np.median(np.abs(y - (y.sum(1) >> 11)[:, None]).mean(1)))
+        g = int(round(np.log2(64.0 / max(n0, 1e-3))))
+        xi = np.clip(np.rint(x * s * 2.0 ** g), -32768, 32767).astype(np.int64)
     tr = picks(sta)
     have = m[:n]
     tr = tr[(tr > 0) & (tr < n)]
     tr = tr[[have[max(0, i - 5 * FS):i + FS].all() for i in tr]] if len(tr) else tr
-    return x[:n], tr, float(m[:n].mean())
+    drop = np.zeros(0, np.int64)
+    if B:
+        snr = snr_of(xf[:n], tr)
+        drop, tr = tr[snr < SNR_MIN], tr[snr >= SNR_MIN]
+    return xi[:n], tr, float(m[:n].mean()), drop
 
 
 def grid_sm13():
@@ -101,7 +126,8 @@ def grid_sm13():
 
 def run(sc):
     sta, cha = sc
-    x, tr, fill = load(sta, cha)
+    x, tr, fill, drop = load(sta, cha)
+    dropped = drop[drop >= A0] - A0
     h = x26.q15(firwin(16, [2, 15], pass_zero=False, fs=FS), safe=True)
     y = golden.filter_y(x, h, 0, len(x) // P).astype(float)
     truth = tr[tr >= A0] - A0
@@ -113,6 +139,11 @@ def run(sc):
         for k in D.KGRID:
             pos = core.events_paged(z, s, k, k, 0, MERGE)
             pos = pos[pos >= A0] - A0
+            if len(dropped):
+                keep = np.ones(len(pos), bool)
+                for d in dropped:
+                    keep &= np.abs(pos - d) > EXCL
+                pos = pos[keep]
             rows.append([sta, det, D.sname(det, kw), float(k), len(truth), len(pos), core.match(pos, truth, TOL),
                          core.nbytes(pos, n_s), ideal, n_s, fill])
     return rows
@@ -164,7 +195,8 @@ def main():
     with Pool(min(jobs, JOBS)) as pool:
         out = pool.map(run, STATIONS, chunksize=1)
     rows = [r for rs in out for r in rs]
-    with gzip.open(OUT / "SM13_curves.csv.gz", "wt", newline="") as fh:
+    tag = "SM13b" if B else "SM13"
+    with gzip.open(OUT / f"{tag}_curves.csv.gz", "wt", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(COLS)
         w.writerows(rows)
@@ -178,7 +210,8 @@ def main():
     units = sorted(df.group.unique())
     nt = df[df.det == "D2p"].groupby("group").n_truth.first()
     fill = df.groupby("group").fill.first()
-    L = ["# SM13: smoke, AVO Iliamna volcano-tectonic events (2026-12-02, exploratory)", "",
+    L = [f"# {tag}: smoke, AVO Iliamna volcano-tectonic events (2026-12-02, exploratory)" +
+         (" - gain to ~64 counts of page noise, truth = picks with station SNR >= 5" if B else ""), "",
          f"Stations {', '.join(units)}; 7 days at 50 Hz from 2026-10-01; manual P picks of AVO earthquakes (truth per station: "
          + ", ".join(f"{u} {int(nt[u])}" for u in units) + "); data coverage " + ", ".join(f"{u} {100 * fill[u]:.1f} %" for u in units)
          + ". Scored from page 16. (a) bytes at held-out recall 0.95 (structure from the other stations), (b) held-out recall "
@@ -208,7 +241,7 @@ def main():
               f"{'yes' if loss else 'no'}",
               f"- **{'GO' if (s1 and loss) else 'NO-GO'}**"]
     txt = "\n".join(L) + "\n"
-    (OUT / "SM13_avo.md").write_text(txt)
+    (OUT / f"{tag}_avo.md").write_text(txt)
     print(txt)
 
 
