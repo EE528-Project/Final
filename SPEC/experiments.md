@@ -1329,6 +1329,18 @@
 - **예측 (미리 적음):** T1 손실 유지; G1 · G2는 T_s = 32,768을 고르고 recall이 조금 낮아짐; T3은 결론 없음일 수 있음
 - **출력:** `results/X99b_hw_grid.md`
 
+### X100. 확인 (독립 data): NBM 유럽 야간 철새 녹음에서 page-local 손실과 lookback (2026-12-02 12시, 사용자 '새 data okay'; data 구조만 보고 실행 전에 고정)
+
+- **data:** NBM (Zenodo 14039937, 여러 기록자 · 장소의 프랑스 중심 야간 철새 녹음, 사람 label; 라이선스 표기가 CC BY 4.0 (논문) / CC BY-NC-ND 3.0 (Zenodo)으로 달라 비상업 연구 사용만). `train_nbm_orig`의 wav 중 크기 1–40 MB인 파일에서 `numpy.random.default_rng(10000)`으로 300개를 고른다 (범위 요청으로 해당 파일만 받음). ffmpeg로 24 kHz mono. 64 page 미만 파일은 버리고, 각 파일의 처음 min(128, 정수 page 수) page를 trial로
+- **정답:** label 줄 중 종 이름이 라틴 이명 (정규식 `^[A-Z][a-z]+ [a-z]+$`)이고, 주파수 범위 (다음 `\` 줄)가 2.5 kHz 이상 · 8.5 kHz 이하와 겹치는 것의 시작 시각. 'Background', 'Autre …' 등은 정답에도 제외 구간에도 넣지 않는다. label 완전성은 보장되지 않는다 (한계)
+- **pipeline:** X98과 같다 (front-end, ±1,200 match, 1,200 병합, page 16부터 채점, page 단위 event). 검출기: D2p (기준), R2w, Sa, G1, G2; 구조 T_b ∈ {32, 128, 512} × T_s ∈ {512, 2,048, 8,192}
+- **group:** 녹음기 · 장소 정보가 없으므로 파일 번호의 무작위 순열로 6 group (fold; 독립 녹음기가 아님을 원고에 적음)
+- **지표:** X98과 같다 — (a) 구조는 다른 group에서, 운영점은 그 group 자신의 envelope에서 정확히 10배 (oracle threshold), (b) 옮긴 threshold (`x55.held_out(…, budget)`)
+- **실행 가능성 (먼저 봄):** D2p의 (a) 평균 recall ≥ 0.3, 아니면 "시험 불가"로 적고 판정하지 않는다
+- **판정:** **N1** R2w − D2p 상한 < 0 → "독립 data에서 손실 재현", 하한 > −0.03 → "손실 없음", 그 밖 "결론 없음". **N2** G2 − D2p: ±0.05 안 "동등", 아니면 "동등 안 보임". 보고: Sa, G1, (b)
+- **예측 (미리 적음):** 실행 가능 여부는 불확실; 가능하면 N1 손실 재현, N2 동등 안 보임
+- **출력:** `results/X100_nbm.md`
+
 ## 3. 일정 요약
 
 ```
