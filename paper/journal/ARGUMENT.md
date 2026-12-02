@@ -373,3 +373,19 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
  ECG 250 Hz ----> [ E buf 4 KB ] --full--+-- append -->  spare: (stream, seq, t0, rate, prev addr)
  acc x 100 Hz --> [ X buf 4 KB ] --full--+             history of A5 = A4 (prev addr), not X0
 ```
+
+**19.8 19.7 수정: '따로 저장'은 필수가 아니다 — page layout을 engine의 parameter로 (12/2 17:45, 정진님 "같이 저장해도 가능한 디자인은 안 되나, 사례는?").** 19.7의 '따로 저장'은 단순하게 하려던 선택이었고, 필연이 아니다. 실제 기록 장치에는 두 방식이 모두 흔하다 (아래 사례는 형식 문서로 원문 확인 후 원고에 인용):
+- **channel별 record를 한 log에 섞어 씀** (19.7 방식): 지진 datalogger의 miniSEED (record 하나 = channel 하나, header에 channel · 시작 시각, 여러 channel record가 시간 순으로 한 file에)
+- **sample 단위 interleave:** MIT-BIH 형식 212 (두 신호의 12-bit sample을 번갈아 묶음), 다채널 WAV, SpikeGLX `.bin` (모든 channel의 int16을 sample마다), MEMS IMU FIFO (축 · 센서별 data를 frame으로)
+- **block 단위 interleave:** EDF / EDF+ (data record 하나에 모든 신호의 block, 신호마다 sample 수가 달라 rate가 달라도 됨), Intan 기록 file (block마다 모든 channel)
+- **신호를 더해서 (합성해서) 저장하는 사례는 없다:** 되돌릴 수 없기 때문이다. '같이 저장'은 interleave를 뜻한다
+
+**interleave면 history 문제가 오히려 사라진다:** 모든 page에 모든 channel이 들어 있으므로 channel c의 history는 언제나 물리적 앞 page의 같은 channel 위치다. 필요한 것은 layout 서술자 (channel 수 C, sample 간격 stride, channel별 위치 · rate)뿐이다.
+
+**아키텍처 결정: engine이 layout 서술자를 받는다.** page header (spare)에 서술자를 쓰고, engine은 (1) page buffer replay 주소를 stride · offset으로 만들고 (de-interleave, 추가 읽기 0), (2) channel별 FIR history와 상태를 갖는다 (channel × slot 상태 lane; folding unit (X87)처럼 filter 하나를 시간 공유). channel별 page (19.7)는 C = 1인 특수 경우다.
+
+**trade-off (정량화할 것, X107 분석):**
+- 읽기 공유: interleave page 한 번 읽기로 C channel을 검출 → 모든 channel을 묻는 질의는 읽기 에너지가 1/C. 한 channel만 묻는 질의는 읽은 byte의 (C−1)/C가 낭비
+- page 안 channel당 시간: 2,048 / C sample → page-local 손실이 커진다 (X56: page 85 ms −0.19, 171 ms −0.09). lookback L page가 덮는 시간도 1/C → 같은 시간을 덮으려면 L × C page, 단 그 읽기는 모든 channel이 공유
+- 면적: 상태 · FIR history가 C배 (folding으로 logic은 공유)
+- 그러므로 어느 layout이 나은지는 **질의 선택도** (한 질의가 묻는 channel 비율)와 C가 정한다 → 범용 1단은 둘 다 지원하고, 서술자로 고른다
