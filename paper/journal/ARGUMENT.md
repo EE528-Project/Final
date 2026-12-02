@@ -658,3 +658,26 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 3. SLO가 해를 품고 있다: S6은 R3의 반복, S3는 C1에서 묶이지 않음 (22절: scan당 0.2–1.2 %), S4의 186 s는 100 kbit/s 원시 download 시간이라 LoRa 지연의 근거가 아님. 25.2의 'Q-b 빈도는 에너지로 묶임'은 C1에서 틀림
 4. θ의 'byte 예산' 손잡이는 질의 단위 top-K가 되면 page 답이 다른 page에 의존해 R2를 깬다 → page 단위 예산이나 k로 정의해야 한다
 5. 펀치라인: 'not the deployment'는 과장 (설정은 원격으로 바꿀 수 있었음), '같은 recall'은 δ 안, 'L extra reads'는 s = 1에서만 (일반 ≤ L + s), 필요한 L은 시간 상수에 따라 커짐 (T_s ln(1/ε) sample)
+
+## 28. 연속 warm-up 기준선과 R2의 사용자 가치 (12/2 18:45, A2 위험 3, 정진님 "둘 다 진행"; 논증을 실험 전에 고정)
+
+**28.1 기준선을 바로 세운다.**
+- CW_L (연속 warm-up, 지진학의 표준 관행): 질의 [a, a + q)에 상태 하나를 page a − L에서 시작해 질의 끝까지 이어 간다. 읽기 q + L + 1, 상태 1벌. page k의 warm-up은 W_CW(k) = k − a + L이라 **질의 시작 a에 따라 달라진다**
+- SS_{L,m,s} (엇갈린 schedule, 우리): W(k) ∈ [L, L + s − 1]이 k만의 함수 (23절). 읽기 q + W(a) + 1 ≤ q + L + s, 상태 m벌
+- page-local (요청마다 reset; computational storage의 관행)은 '시작을 데우지 않으면 무엇을 잃는가'를 보이는 참고선으로만 둔다 (지진학에서는 허수아비라는 지적을 받아들임)
+- 정확도에서 CW_L은 SS보다 나쁘지 않다 (W_CW ≥ L). 그러므로 **SS가 CW_L보다 더 주는 것은 R2 하나이고, 그 값은 상태 m − 1벌과 읽기 최대 s − 1 page다.** 논문은 이것을 그대로 쓴다
+
+**28.2 L은 시간 상수에서 정한다 (A2 지적).** 명제 2에서 시작 오차가 (1 − 1/T_s)^{WP} ≈ e^{−WP/T_s}로 줄므로, 허용 상대 오차 ε에 필요한 warm-up은 W ≥ (T_s / P) ln(1/ε) page다. 기호: T_s = 가장 긴 시간 상수 [sample], P = page당 sample (2,048), ε = 남는 시작 오차의 비. 예: C1 100 Hz에서 T_s = 30 s (3,000 sample), ε = 0.05이면 W ≥ 4.4 page → L = 5. 그러므로 L은 θ에서 정해지는 값이고 (L = ⌈(T_s / P) ln(1/ε)⌉), 'L = 2'는 짧은 시간 상수에서만 맞다. (m, s)는 L에서 정한다 (23절)
+
+**28.3 R2를 어기면 사용자가 무엇을 잃는가 (논증).**
+1. **network 일치 판정:** 화산 감시의 global trigger는 여러 node의 event가 10 s 안에 정해진 비율 이상 겹칠 때 낸다 (p.3). 느린 link에서는 node마다 질의 시각 · 구간이 다르다. CW에서는 같은 event가 어떤 node에서는 질의 구간 앞쪽 (W 작음)이라 빠지고 다른 질의에서는 잡혀, **같은 data에서 network trigger의 수가 질의 계획에 따라 바뀐다**
+2. **cache와 증분 질의:** R2가 있으면 host는 page 답을 한 번 받아 고정값으로 저장하고, 다음 질의는 새 page만 묻는다 (읽기 · radio 절약). R2가 없으면 겹치는 구간을 다시 물을 때 event가 생겼다 사라지고, 일관된 목록을 원하면 구간 전체를 다시 읽어야 한다
+3. **감사 · 재현:** host가 node 출력을 page 단위로 다시 계산해 검증할 때 (bit-exact) 질의 이력 없이 page와 θ만으로 된다
+- CW의 불일치는 W가 커지면 줄어든다 (X6b: D2 T_s = 512에서 w = 2이면 100 %, D3 lta = 4,096에서 97.8 % 일치). 그러므로 **R2의 값은 '근사 일치를 정확한 일치로 바꾸는 것'**이고, 그 크기는 T_s / (L P)에 따라 다르다. 정확한 일치는 cache 무효화와 감사에서는 '드물게 틀림'과 질적으로 다르다
+
+**28.4 예측과 확인 (실험 전 고정, 규칙은 SPEC에 따로 등록).**
+- E1 (불일치율): CW_L에서 같은 page의 event 결정이 질의 시작에 따라 달라지는 page 비율 — T_s / (L P)가 클수록 커지고, SS는 0 (구성상). 설계 신호와 C1 (AVO)에서
+- E2 (network trigger): AVO 여러 station의 event 목록을 node마다 무작위 질의 구간으로 얻어 coincidence trigger를 세면, CW에서는 질의 계획에 따라 global trigger 수가 달라지고 SS에서는 같다
+- E3 (정확도): S1 (후보 수 1 + δ 안) — SS와 CW_L 모두, L = ⌈(T_s / P) ln(1/ε)⌉에서
+
+**28.5 펀치라인 v4 (A2 제안을 바탕으로, 28.1–28.3에 맞춤).** *Re-trigger the archive before retrieval: a telemetry-poor seismic node can answer re-parameterised STA/LTA queries over its flash log with a candidate list within δ of a streaming trigger at equal recall, provided each page's recursive state is warmed up over about T_s ln(1/ε) preceding samples; a staggered m-slot schedule does this for at most L + s extra page reads per query and, unlike a continuous warm-up, makes every page's answer independent of how the query is cut.* (C1의 실재성 근거 (문헌 탐색 중)에 따라 'telemetry-poor seismic node'를 확정한다)
