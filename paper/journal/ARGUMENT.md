@@ -641,3 +641,20 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 | 구현 | 같은 공정 core 대비 page당 에너지 (보완) | X103, X105 | 진행 중 |
 
 **26.4 예측과 다르게 나오면 (규칙 5단계):** 예를 들어 AVO에서 손실이 없으면, 주장을 줄이지 말고 왜 없는지 (event가 강함, 배경이 page보다 느리게 변함 등)를 원리로 일반화해 '어떤 event 모양에서 시작이 중요한가'를 다시 세운다.
+
+## 27. A2 리뷰 (SLO · 시스템 · 펀치라인 · 논증만, 12/2 18:35) — 인용 정정과 남은 문제 (`tmp/me/paper/1202-rev-A2-slo.md`)
+
+**판정:** IoT-J reject 25 / major 50 / minor 20 / accept 5 (위험 1 · 3을 고치면 reject 약 15 %); TVLSI 60 / 30 / 8 / 2 → TVLSI는 접고 IoT-J.
+
+**화산 감시 인용 정정 (원문 대조로 확인함; 21.1, 22, 25.1, 26.2와 `1202-deployment-evidence.md`의 해당 문장을 이 절이 고친다):**
+- '1–5 %'는 network 전체 값이다 (30 % node quorum, 정지 시간, Fetch 중 sampling 중단 포함). **같은 설정으로 broadband data에 다시 돌린 값은 589개 중 101개 (약 17 %)** (p.7). 검출기 설정의 몫은 이 17 %로 인용한다
+- "We did not experiment with modifying them in the field"는 '바꿔 보지 않았다'이지 '못 했다'가 아니다. 그들은 command로 "set various software parameters"와 Deluge 무선 재programming을 할 수 있었다 (p.3) → '설정을 바꿀 수 없었다'는 쓰지 않는다. 남는 사실: 설정은 배치 전에 정했고, 지난 data에 새 설정을 적용할 방법 (20분 circular buffer)이 없었다
+- 시간당 trigger: '하루 최대 5회'가 아니라 **"up to 5 global event triggers an hour"** (p.6)
+- 장비 차이: link는 FreeWave modem과 802.15.4 multi-hop (약 100 kbit/s 이하)로 LoRa가 아니고, 전원은 D-cell 2개로 약 1주 (p.3), flash는 1 MB (약 20분, p.4). 즉 화산 감시는 'trigger 후 가져오기' 구조의 근거이지 C1 (LoRa, 며칠 archive, 74 J/일)의 근거가 아니다
+
+**남은 문제 (정의 수준; 규칙상 확인 실험 전에 풀어야 한다):**
+1. **C1 배치의 실재성:** 임시 지구물리 관측은 보통 (a) 독립 기록 후 회수 (수십 GB) 또는 (b) 위험 감시면 연속 telemetry다. LoRa · 위성 IoT는 시제품과 상태 message용이 대부분이라는 지적. 리뷰어가 인정한 경우: **telemetry가 없는 위험 지역에서 방문 전 지난 며칠의 소규모 event 빈도를 알아야 할 때**. → 실제 LoRa · 저속 link 지구물리 배치 문헌으로 근거를 찾거나, 문제를 그 경우로 좁혀야 한다
+2. **빠진 기준선: 연속 warm-up** (상태 하나를 질의 시작 L page 앞에서 시작해 질의 끝까지): 읽기 q + L + 1로 S1 · S3를 만족하고 R2만 어긴다. 그러면 slot schedule의 가치는 R2 하나다 → R2를 어기면 사용자가 무엇을 잃는지 (질의 경계에 따라 결정이 바뀌는 비율과 그 결과)를 보여야 한다. page-local 시작은 지진학에서는 허수아비에 가깝다 (LTA를 먼저 데우는 것이 표준)
+3. SLO가 해를 품고 있다: S6은 R3의 반복, S3는 C1에서 묶이지 않음 (22절: scan당 0.2–1.2 %), S4의 186 s는 100 kbit/s 원시 download 시간이라 LoRa 지연의 근거가 아님. 25.2의 'Q-b 빈도는 에너지로 묶임'은 C1에서 틀림
+4. θ의 'byte 예산' 손잡이는 질의 단위 top-K가 되면 page 답이 다른 page에 의존해 R2를 깬다 → page 단위 예산이나 k로 정의해야 한다
+5. 펀치라인: 'not the deployment'는 과장 (설정은 원격으로 바꿀 수 있었음), '같은 recall'은 δ 안, 'L extra reads'는 s = 1에서만 (일반 ≤ L + s), 필요한 L은 시간 상수에 따라 커짐 (T_s ln(1/ε) sample)

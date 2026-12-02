@@ -1,5 +1,7 @@
 # 기준 배치 (원격 field node)의 선행 근거 (ARGUMENT 21.1, P1)
 
+> **정정 (12/2 18:35, A2 리뷰 · 원문 대조, ARGUMENT 27):** 검출기 설정의 몫은 같은 설정 replay 101/589 (약 17 %)로 인용한다 (1–5 %는 network 전체). "did not experiment"는 '바꿔 보지 않았다'이며 설정은 원격 command와 Deluge로 바꿀 수 있었다. 이 사례는 'trigger 후 가져오기' 구조의 근거이지 LoRa · 며칠 archive 배치의 근거가 아니다 (FreeWave · 802.15.4, D-cell 1주, 1 MB).
+
 작성 12/2 17:18. PDF는 `tmp/me/paper/refs/deploy/`. 인용은 PDF 쪽 번호 (pdftotext 기준 쪽 = 논문 쪽 순서).
 
 ## 1. 화산 감시 sensor network (Werner-Allen et al., "Fidelity and Yield in a Volcano Monitoring Sensor Network", OSDI 2006)
