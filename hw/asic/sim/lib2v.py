@@ -86,11 +86,18 @@ def module(name, c):
     return "\n".join(L)
 
 
+def icg(name):
+    """X103: integrated clock gate (statetable cell, not covered by the groups above): latch open while CLK is low."""
+    return (f"module {name} (CLK, GATE, GCLK);\n  input CLK;\n  input GATE;\n  output GCLK;\n"
+            f"  reg m = 1'b0;\n  always @* if (!CLK) m = GATE;\n  assign GCLK = CLK & m;\nendmodule")
+
+
 def main():
     lib, out = sys.argv[1], sys.argv[2]
     want = set(open(sys.argv[3]).read().split()) if len(sys.argv) > 3 else None
     cells = parse(open(lib).read())
-    mods = [module(n, c) for n, c in sorted(cells.items()) if want is None or n in want]
+    mods = [icg(n) if n.startswith("sky130_fd_sc_hd__dlclkp_") else module(n, c)
+            for n, c in sorted(cells.items()) if want is None or n in want]
     with open(out, "w") as fh:
         fh.write("// X90: functional sky130_fd_sc_hd models generated from the liberty by hw/asic/sim/lib2v.py (zero delay)\n")
         fh.write("`timescale 1ns/1ps\n")

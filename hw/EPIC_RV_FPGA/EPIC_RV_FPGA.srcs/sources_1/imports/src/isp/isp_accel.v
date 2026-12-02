@@ -315,10 +315,18 @@ module isp_accel (
     reg  [1:0]     r_lane;
     reg            r_new;
     reg  [31:0]    r_hold;
+`ifdef ISP_ASIC_CG
+    // X103 (ASIC only): each macro port's clock is gated by its own select, so the macro is clocked only on access.
+    wire sram_clk0, sram_clk1;
+    sky130_fd_sc_hd__dlclkp_1 u_icg0 (.CLK(clk), .GATE(take_ext), .GCLK(sram_clk0));
+    sky130_fd_sc_hd__dlclkp_1 u_icg1 (.CLK(clk), .GATE(rd_en),    .GCLK(sram_clk1));
+`else
+    wire sram_clk0 = clk, sram_clk1 = clk;
+`endif
     sky130_sram_1rw1r_128x256_8 u_pbuf (
-        .clk0(clk), .csb0(!take_ext), .web0(1'b0), .wmask0(16'hF << (4 * a_w[1:0])),
+        .clk0(sram_clk0), .csb0(!take_ext), .web0(1'b0), .wmask0(16'hF << (4 * a_w[1:0])),
         .addr0(a_w[WCW-2:2]), .din0({4{s_din}}), .dout0(),
-        .clk1(clk), .csb1(!rd_en), .addr1(a_r[WCW-2:2]), .dout1(sram_dout));
+        .clk1(sram_clk1), .csb1(!rd_en), .addr1(a_r[WCW-2:2]), .dout1(sram_dout));
     always @(posedge clk) begin
         r_new <= rd_en;
         if (rd_en) r_lane <= a_r[1:0];

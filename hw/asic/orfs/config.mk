@@ -1,6 +1,7 @@
 # X89: isp_accel on sky130hd with OpenROAD-flow-scripts (docker openroad/orfs; repo mounted at /work).
 #   FLOW_VARIANT=par  : default build (three parallel slots)
 #   FLOW_VARIANT=fold : ISP_RM_FOLD build (three folded slots)
+#   FLOW_VARIANT=par4 / par4cg : X103, current RTL without / with clock gating
 # pbuf goes on one OpenRAM macro (ISP_ASIC_SRAM); the macro's liberty makes it a black box in synthesis.
 export DESIGN_NAME     = isp_accel
 export DESIGN_NICKNAME = isp_accel
@@ -13,7 +14,14 @@ export VERILOG_FILES        = $(ISP_SRC)/isp_accel.v
 export VERILOG_INCLUDE_DIRS = $(ISP_SRC)
 ifeq ($(FLOW_VARIANT),fold)
 export VERILOG_DEFINES      = -D ISP_ASIC_SRAM -D ISP_RM_FOLD
+else ifeq ($(FLOW_VARIANT),par4cg)
+# X103: current RTL + clock gating (Yosys ICG inference for enable groups of >= 8 flops, and the macro port clocks gated in RTL)
+export VERILOG_DEFINES      = -D ISP_ASIC_SRAM -D ISP_ASIC_CG
+export INFER_CLKGATES              = 1
+export INFER_CLKGATES_MIN_NET_SIZE = 8
+export POS_CLKGATE_AND_PORTS       = sky130_fd_sc_hd__dlclkp_1 GATE:CLK:GCLK
 else
+# par (X89, older RTL) and par4 (X103 reference, current RTL): no clock gating
 export VERILOG_DEFINES      = -D ISP_ASIC_SRAM
 endif
 export SDC_FILE             = /work/hw/asic/orfs/constraint.sdc

@@ -1394,6 +1394,20 @@
 - **예측:** Q1 손실 재현 (X100 −0.073보다 구간이 넓어짐), Q2는 fold 간 차이가 커져 동등을 못 보일 수 있음
 - **출력:** `results/X102_nbm_chainfold.md`, `results/X102_curves.csv.gz`, `results/X102_groups.csv` (group hash, trial 수, fold)
 
+### X103. 측정: clock gating을 넣은 sky130 post-layout 전력 (현재 RTL) (2026-12-02 16:30, J11–J16 시스템 리뷰 "에너지 이득 없음, clock gating 없음"; 실행 전에 고정)
+
+- **동기:** X90의 76.0 mW 가운데 79 %가 활동과 무관하다 (clock tree, flop clock pin, SRAM macro). 그래서 쪽당 에너지가 최적화 Cortex-M4 bound와 같은 수준이다 (표 I). X89 · X90은 STA/LTA lane을 넣기 전의 RTL이다
+- **build (둘 다 현재 RTL, 3 slot 병렬, `ISP_ASIC_SRAM`):**
+  - `par4`: X89 흐름 그대로 (clock gating 없음). 현재 RTL에서의 기준이다
+  - `par4cg`: `par4`에 두 가지를 더한다. (1) Yosys clock gate 추론 (ORFS `INFER_CLKGATES=1`, `INFER_CLKGATES_MIN_NET_SIZE=8`; 같은 clock · enable을 쓰는 flop 8개 이상 묶음만 ICG `sky130_fd_sc_hd__dlclkp_1`로 바꿈). (2) RTL build 선택 `ISP_ASIC_CG` (ASIC 전용): SRAM macro의 두 port clock을 각각 ICG로 gating한다. enable은 port 0 = `take_ext` (쓰기), port 1 = `rd_en` (읽기)로, 원래 `csb`와 같은 신호다. macro의 liberty는 clock edge마다 `csb`와 무관하게 같은 내부 전력을 매기므로, macro 전력을 줄이는 방법은 clock gating뿐이다
+- **흐름:** X89와 같음 (ORFS docker, sky130hd, 20 ns, utilization 40 %). `NUM_CORES=2`로 build를 하나씩 돌린다 (worker 2개 규칙)
+- **기능 판정:** (a) 기본 build의 단위 regression 122/0 (바뀌지 않음). (b) `ISP_ASIC_SRAM` + `ISP_ASIC_CG` RTL (ICG 행동 model: CLK가 low일 때 GATE를 latch, GCLK = CLK AND latch; liberty statetable의 뜻 그대로)의 단위 regression 122/0. 둘 중 하나라도 실패하면 P&R을 하지 않는다
+- **전력 유효성 관문 (X90과 같음):** 두 build의 routed netlist에서 시험 87을 gate 수준으로 돌리고, RTL 사본과 매 clock 출력을 비교한다. PASS와 불일치 0일 때만 전력을 보고한다. ICG cell의 gate model은 위 행동 model과 같다 (`lib2v.py`는 statetable cell을 만들지 못하므로 손으로 쓴다)
+- **측정:** (i) 시험 87 전체의 전력 (X90과 같은 방법), (ii) 바쁜 구간의 전력 (RTL 사본의 `busy`가 처음 오른 시각부터 마지막으로 내린 시각까지, `read_vcd -begin_time/-end_time`), 성분 (sequential, combinational, clock, macro), std cell 면적, ICG 수, WNS, 배선 DRC. 쪽당 에너지 = (ii)의 전력 × 쪽당 처리 시간 122–143 µs + 기다리는 core 0.94 µJ (X80과 같은 식)
+- **예측 (미리 적음):** G1 두 build 모두 20 ns에서 WNS ≥ 0, 배선 DRC 0. G2 `par4cg`의 std cell 면적 ≤ 1.05 × `par4`. G3 `par4cg`의 시험 87 전체 전력 ≤ 0.6 × `par4`. G4 `par4cg`의 macro 전력 ≤ 0.5 × `par4`. G5 `par4cg`의 쪽당 에너지 (core 포함) 상한이 최적화 Cortex-M4 bound 하한 9.5 µJ보다 작다 (지금은 10.2–11.8 µJ)
+- **해석 한계:** post-layout 추정이고 silicon이 아니다. macro 전력은 compiler model이다 (clock edge마다 같은 값이라 clock gating 효과가 이 model에 크게 좌우된다). 지연 0 시뮬레이션이라 glitch 전력이 없다. 시험 87 하나뿐이다. X89의 macro 주변 전원망 short는 그대로 남는다 (signoff 아님). M4는 측정이 아니라 static bound다
+- **출력:** `results/X103_clock_gating.md`, report `hw/asic/reports/par4`, `hw/asic/reports/par4cg`
+
 ## 3. 일정 요약
 
 ```

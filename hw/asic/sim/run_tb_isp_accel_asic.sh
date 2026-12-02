@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # X89: P3 unit regression on the ISP_ASIC_SRAM build (pbuf on the OpenRAM macro model, hw/asic/sim).
+#   ASIC_DEFS=-DISP_ASIC_CG adds the X103 macro clock gates (ICG model hw/asic/sim/sky130_fd_sc_hd__dlclkp_1_sim.v).
 #   hw/tb/isp/run_tb_isp_accel.sh            required set (Done when) + misc + gaps
 #   hw/tb/isp/run_tb_isp_accel.sh all        + every standard setting for N=64 and N=8
 #   hw/tb/isp/run_tb_isp_accel.sh one STAT 1 1283 64 [GAP] [MISC] [RMF]   single run (RMF: RUNNING tau field)
@@ -12,7 +13,7 @@ TB="$ROOT/hw/tb/isp"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
-iverilog -g2005 -Wall -Wno-sensitivity-entire-array -DISP_ASIC_SRAM -I "$RTL" -o "$OUT/tb.vvp" "$TB/tb_isp_accel.v" "$RTL"/isp_accel*.v "$ROOT"/hw/asic/sim/sky130_sram_1rw1r_128x256_8_sim.v || exit 1
+iverilog -g2005 -Wall -Wno-sensitivity-entire-array -DISP_ASIC_SRAM ${ASIC_DEFS:-} -I "$RTL" -o "$OUT/tb.vvp" "$TB/tb_isp_accel.v" "$RTL"/isp_accel*.v "$ROOT"/hw/asic/sim/sky130_sram_1rw1r_128x256_8_sim.v "$ROOT"/hw/asic/sim/sky130_fd_sc_hd__dlclkp_1_sim.v || exit 1
 
 cd "$ROOT"
 NPASS=0; NFAIL=0
@@ -55,6 +56,9 @@ one)
             run $S 3 1    4  $G 0 89 11015 1   #   K = 1: drop path
             run $S 3 1283 8  $G 0 90 68359     # v3 backward-pass start (3.6.3, Q31): REV then KEEP per page
             run $S 3 1    4  $G 0 95 68359     #   K = 1: drop path
+            run $S 3 512  64 $G 0 97 2903      # v4 recursive STA/LTA (02-algorithm 3.7): sa 5, k = 2
+            run $S 3 1    4  $G 0 98 2903      #   K = 1: drop path
+            run $S 3 512  8  $G 0 99 11095 1   #   staggered lookback L = 2, three slots
         done
         run $S 1 642 4 0 1 21
         run $S 1 642 4 1 1 22

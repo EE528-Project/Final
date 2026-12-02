@@ -1,13 +1,13 @@
 # Handoff: 자동화 (branch `tmp`)
 
-**마지막 갱신:** 12/2 16:10 KST. 12/1 저녁–12/2 16:00 자동화는 끝났다 (loop 멈춤). `/clear` 뒤 새 session은 이 문서부터 읽는다.
+**마지막 갱신:** 12/2 16:45 KST. **자동화 진행 중 (12/2 16:40 – 12/3 22:00, 정진님 지시).** 이번 자동화 요약은 `tmp/me/paper/1203-autorun-summary.md`. `/clear` 뒤 새 session은 이 문서부터 읽는다.
 
 ## 0. 새 session이 처음 할 일
 
 1. `CLAUDE.md`와 memory를 확인한다 (`MEMORY.md` index는 자동으로 읽힌다; 특히 `esl-paper-status`, `review-after-substantive-change`, `downloads-auto-approved`)
 2. 이 문서 → `tmp/me/paper/1202-autorun-summary.md` (§0, §1 흐름 표, 맨 끝 '최종' 줄) → `paper/journal/ARGUMENT.md` 15–18절 순서로 읽는다
 3. 원고는 `paper/journal/main_sensj.tex` (투고 후보), 장부는 `paper/journal/supplement.tex`, 규칙 `SPEC/experiments.md` (X87–X102), 변경 기록 `SPEC/CHANGELOG.md`
-4. 돌고 있는 background 작업은 없다. 다음 작업은 사용자가 정한다 (§2 '다음')
+4. 진행 중 작업은 §3 맨 아래 표 줄 (X103 clock gating 등). background 작업 notification은 /clear 뒤 사라지므로 결과 파일로 확인한다
 
 ## 1. 사람과 권한
 
@@ -67,6 +67,7 @@
 | **새 session 할 일 순서 (12/2 11:10; 자동화 16:00까지)** | **venue IEEE Sensors J, 측정 중심 재구성 (정진님 결정)** — ARGUMENT 18. 원고 `paper/journal/main_sensj.tex` (재구성 중); main.tex = 전체본, main_tcas.tex = TCAS 축약본 (보존). 오늘 끝난 것: X92 · X94 · X96 (STA/LTA RTL · board), X95 SLO, X97 자기 검열, X98 (byte 일치 확인 시험), 정정 E-3 (최적화 M4 기준). 요약 `tmp/me/paper/1202-autorun-summary.md`. 남은 큰 약점: 정확도 증거가 BirdVox 한 밤 (새 밤 · 장소 data는 download 승인 필요), 에너지 이득 없음 (clock gating 없음), M4는 static bound. 하지 않을 것: board flash 쓰기, deck 제작, main merge | |
 | 다음 단계 | (1) 원고에 SM3 · SM4 반영 — **완료 b93cb03**, (2) J2 시스템 리뷰 1순위인 node 수준 평가: radio protocol overhead를 넣은 에너지, duty cycle과 수명, datapath 없는 node 기준, ASIC 추정 (GE 가중치 script), (3) Icentia11k는 원리상 비용 없음이 예측되고 설계 set의 ECG가 이미 보였으므로 낮은 순위 | plan 파일 표 |
 | **12/2 16:00 종료 상태** | 원고 `paper/journal/main_sensj.tex` (10쪽, 제목 'Page-Level Normalization Loses Recall'). 12/2 오후: X100c, X82 등록판 (결론 없음), X101 · X101b (hybrid, 결론 없음), X102 (NBM 녹음 경로 fold: 손실 재현 −0.082, L = 2 동등 못 보임), limitations · 결론 정정. J16 reject 50 % (시스템) / 40 % (방법론). **리뷰는 큰 수정 뒤에만, 새 data download는 자동 승인 (정진님 15:15).** 다음: site 단위 독립 data, 녹음 front end 포함 에너지와 clock gating, 실제 NAND · 측정 M4, call 길이 | `tmp/me/paper/1202-autorun-summary.md`, `results/X102_nbm_chainfold.md` |
+| **X103 clock gating (12/2 16:30 규칙)** | 규칙 고정 (`SPEC/experiments.md` X103). RTL `ISP_ASIC_CG` (SRAM port clock ICG), ORFS `par4` / `par4cg` (config.mk), GL 도구 (`hw/asic/sim/x103_gl.sh`, lib2v ICG, busy window). 순서: unit regression (기본, ASIC+CG 각 122) → commit → `NUM_CORES=2 hw/asic/orfs/run.sh par4 <work>` → par4cg → `x103_gl.sh` 각각 → 결과 | `results/X103_clock_gating.md`, ORFS work `scratchpad/orfs_x103/` |
 
 ## 4. 규칙 요약
 

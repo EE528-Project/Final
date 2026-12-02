@@ -45,6 +45,13 @@ extra = '''
     end
     reg [8*256:1] vcdf;
     initial if ($value$plusargs("VCD=%s", vcdf)) begin $dumpfile(vcdf); $dumpvars(0, dut); end
+    // X103: busy window of the reference (first rise, last fall) for read_vcd -begin_time / -end_time
+    reg gl_busy_q = 1'b0;
+    always @(posedge clk) begin
+        if (ref.busy && !gl_busy_q) $display("GLBUSY rise %0.0f ps", $realtime * 1000.0);
+        if (!ref.busy && gl_busy_q) $display("GLBUSY fall %0.0f ps", $realtime * 1000.0);
+        gl_busy_q <= ref.busy;
+    end
     final_report: begin end
 '''
 extra = extra.replace("    final_report: begin end\n", "")
