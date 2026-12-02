@@ -20,6 +20,6 @@
 
 ## 2. 할 일
 
-- Lance (Werner-Allen et al., SenSys 2008) PDF: 저자 site 경로가 바뀜 → 다른 경로로 받기
+- Lance (Werner-Allen et al., SenSys 2008): OpenAlex상 closed access, 공식 공개 PDF 없음 (12/2 확인) → 원문 확인 전에는 인용하지 않는다
 - LoRa: SF7 bit rate, EU868 1 % duty cycle 원문 (1201-energy-sources.md에 있는 출처 재확인)
 - 구조물 감시 (예: Golden Gate Bridge, Kim et al. IPSN 2007)의 '저장 후 회수' 사례
