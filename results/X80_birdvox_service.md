@@ -16,6 +16,8 @@ Workload: 24 kHz, 10 h = 421,875 pages of 4 KB (1.73 GB). Radio: BLE with DLE, 2
 | radio, detected events only (0.8 % of raw) | 373 | 5.6 |
 | radio, raw page | 46625 | 701 |
 
+Recording itself (12/2, J11): writing the night's pages costs 20.3 J typical (27 % of the 74 J daily budget; 79 J at the maximum write energy), before any query. The scan shares below are of the whole daily budget and leave recording, sensing and sleep out.
+
 ## Q1: whole-night scan
 
 Raw upload instead: 5.5 h of radio time and 296 J (4.0 days of the battery budget).

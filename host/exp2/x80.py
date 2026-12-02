@@ -48,6 +48,11 @@ def main():
         L.append(f"| {k} | {rng(t0 * 1e6, t1 * 1e6, '{:.0f}')} | {rng(e0 * 1e6, e1 * 1e6)} |")
     L.append(f"| radio, detected events only ({BYTES_FRAC * 100:.1f} % of raw) | {rad_t / PAGES * 1e6:.0f} | {rad_e / PAGES * 1e6:.1f} |")
     L.append(f"| radio, raw page | {raw_t / PAGES * 1e6:.0f} | {raw_e / PAGES * 1e6:.0f} |")
+    W_UJ = (48.1e-6, 188.1e-6)                        # 4 KB page write, typical / maximum (X64b)
+    rec_e = (PAGES * W_UJ[0], PAGES * W_UJ[1])
+    L += ["", f"Recording itself (12/2, J11): writing the night's pages costs {rec_e[0]:.1f} J typical ({100 * rec_e[0] / DAY_J:.0f} % "
+          f"of the {DAY_J:.0f} J daily budget; {rec_e[1]:.0f} J at the maximum write energy), before any query. The scan shares "
+          "below are of the whole daily budget and leave recording, sensing and sleep out."]
     L += ["", "## Q1: whole-night scan", "",
           f"Raw upload instead: {raw_t / 3600:.1f} h of radio time and {raw_e:.0f} J ({raw_e / DAY_J:.1f} days of the battery budget).", "",
           "| flash | compute | scan time, pipelined (min) | bottleneck | energy (J) | share of the daily budget |", "|---|---|---|---|---|---|"]
