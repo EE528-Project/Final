@@ -44,7 +44,7 @@
 | 13:40– | Fig. 1 교체, 표 I 각주, 서론 정정 | 기준 대비 차 + 95 % 구간 (X98 · NBM), RV32IM 에너지는 추정 표기 |
 | 13:50 | J16 리뷰 반영 | call 길이 추정이 망가짐 (18 %가 표본 1개) → '0.06 page' 전제 삭제; FX는 bound; X82 SoundTrap 정보 없음; 'recover most of the loss' |
 | 14:00 | **X101 (hybrid oracle)** | call page만 page-local: −0.165 (6/6, 손실의 94 %); call 없는 page만: −0.010 (−0.036 – +0.017) → 판정은 '결론 없음' (±0.03 여유를 0.006 놓침), 그러나 손실은 call page에 있고 대비 제거 기여는 0.036 이하 |
-| 14:02 | X101b (NBM에서 반복) 등록 · 실행 | |
+| 14:04 | **X101b (NBM에서 반복)** | 결론 없음, 예측 틀림: call page −0.029, call 없는 page −0.036 (둘 다 6/6) → NBM에서는 onset 없는 page가 손실의 절반 (label 누락 · page 넘는 call · 대비 제거 구분 불가). 원고에서 'call page에 손실'을 BirdVox로 한정 |
 | 13:40 | 재scan 결론을 예산과 무관하게 | scan당 에너지가 비슷하므로 어떤 예산이든 재scan 횟수는 같고 이득은 지연 → '녹음 front end 빠진 예산' 지적이 결론을 못 바꿈 |
 | 12:50 | **X100b · X98b (구조 고정 재분석)** | **T_s ≥ 2,048에서 두 data 모두 lookback > sketch**, T_s = 512에서는 모두 같음; 구조 고정 L sweep은 단조 수렴 → 설계 지침: '정규화가 page보다 빠르면 sketch, 느리면 lookback' (문헌의 '빠르면 무해'와 일치) |
 
