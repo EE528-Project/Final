@@ -329,3 +329,30 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 **18.2 비용 (기존 값):** 한 page 질의 추가 비용 — sketch: page 쓰기마다 4.05 µJ (ASIC 쓰기 경로, X64b) 또는 332 µJ (MCU), lookback L = 2: 25.1 µJ / 질의, 수렴 warm-up: X64의 '수렴까지 읽기' (BLE 질의 649 대 249 µJ). 예산은 녹음 (page 쓰기 48.1 µJ → 20.3 J/밤)을 포함해 다시 쓴다.
 
 **18.3 확인 시험 X98 (규칙 SPEC/experiments.md X98):** 새 구간에서 기준 하나 (D2p), byte 정확히 일치 (보간 held-out), page-local · sketch · lookback의 비교. 이것이 리뷰 공통 요구 (byte 일치, 고정 기준, sketch 대 lookback)를 한 번에 시험한다. 한 밤이라는 한계는 남는다 (원고에 그대로)
+
+## 19. 문제부터 다시: on-device 아키텍처 논문 (12/2 17시, 정진님 "방법이 아니라 문제부터", "1단 범용인데 신호 하나는 이상하다", "신호 저널보다 아키텍처 · on-device로"; 이 절이 18절보다 우선한다)
+
+**19.1 진단.** 18절까지는 방법 (시작 방식, slot, sketch)을 먼저 잡고 쓸 곳을 찾았다. 그래서 언제 필요한지를 예측하지 못했다 (X70, X75 예측자, SM10/SM11 실패). Sensors J판은 증거를 BirdVox flight call로 좁혀 '1단 범용' 전제와 어긋났다. 실제로는 설계 신호 7종 (X48), ECG · spike (X49), 고래 20 unit (X77), BirdVox, NBM을 시험했다.
+
+**19.2 문제 (사용자 → 제약).**
+- battery node가 raw 신호를 flash에 쌓는다. raw는 radio로 보낼 수 없다 (하룻밤 raw 전송 296 J = 하루 예산 74 J의 4배, 표 I)
+- 사용자는 녹음 **뒤에, 여러 번** 새 질의를 한다. 질의 = (구간, 검출기 설정 θ). θ와 신호 종류는 칩을 만들 때 모른다 (같은 칩이 ECG patch, 진동, 음향, 지진 node에 들어간다)
+- 그래서 node에 필요한 것은 **질의 때 설정하는 on-device 1단 범용 검출 engine**이다: 대역 filter + 적응형 threshold로 후보만 골라 보낼 양을 약 1 %로 줄인다
+
+**19.3 아키텍처 질문.** 이 engine이 (a) 어떤 θ와 신호에도, (b) 같은 page에 질의 모양과 무관하게 같은 답을, (c) stream으로 돌린 검출기와 같은 답을, (d) 질의당 읽기 q + c page로, (e) 처리 시간 ≤ flash 읽기로 내려면 무엇이 필요하고, 그 면적 · 에너지는 같은 공정의 범용 core 대비 얼마인가? 기호: q = 질의 구간의 page 수, c = 작은 상수.
+
+**19.4 병목 사슬 (각 단계가 다음 구조를 강제).**
+1. raw 전송 불가 → 답을 node에서 만든다 (on-device)
+2. firmware는 계산에 묶인다 (RV32IM 측정 16–47배, M4 bound 2.6–11배의 flash 읽기 시간, X83) → 전용 datapath
+3. datapath로 flash에 묶이면 남는 비용은 **읽기 수**와 **놀고 있는 clock** → 읽기를 질의당 상수로 묶는 구조 (slot)와 clock gating (X103)
+4. 적응형 recursion은 시작 상태가 필요하다. page 자신의 통계로 시작하면 (computational storage의 요청마다 reset과 같음) 신호에 따라 0 ~ −0.2의 recall 손실이 나고, **어느 신호에서 날지 미리 알 수 없다** → 범용 engine은 신호와 무관하게 안전한 시작 (lookback L = 2)을 기본값으로 가져야 하고, 그것을 질의당 L page로 만드는 구조가 slot이다
+5. 같은 datapath가 검출기 class 𝒟 (running mean, STA/LTA)와 시작 정책 넷 (page-local, sketch 적재, warm-up keep, slot lookback)을 질의 때 고른다 → 범용성은 '한 engine, 여러 신호 · 정책'으로 보인다
+
+**19.5 평가 계획 (아키텍처 논문의 증거).**
+- E-A 같은 공정 기준선 (X105, 새 측정): SoC의 RV32IM core를 sky130에서 P&R하고 firmware 검출기 실행 activity로 쪽당 에너지를 잰다 (명령 · data memory 접근 포함). M4 static bound를 주 기준에서 내리고 보조로 둔다
+- E-B clock gating (X103, 진행 중)
+- E-C 작업 묶음 (workload suite): 신호를 workload로 보고, 정책마다 질의당 읽기 · 에너지 · 지연과 stream 대비 정확도 차의 **신호 묶음 최악값**을 보인다 (기존 결과 정리 + 빈칸만 새로)
+- E-D 설계 공간: slot 수 m, stagger s, folding의 면적 · 읽기 Pareto (X85)를 sky130 값으로
+- E-E 기능: RTL · board bit-exact (기존)
+
+**19.6 venue.** 신호 저널 (Sensors J)은 내린다. E-A · E-B 결과로 정한다: 같은 공정에서 쪽당 에너지가 core보다 확실히 작으면 IEEE TVLSI 또는 TCAS-I (구현 · 아키텍처), 아니면 IEEE IoT-J (on-device 시스템). 원고는 `main_tcas.tex`를 출발점으로 다시 쓴다 (12/2 저녁부터).

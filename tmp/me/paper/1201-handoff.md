@@ -17,7 +17,7 @@
 - 새 data download는 묻지 않고 해도 된다 (12/2 15:15). untrusted 처리와 크기 기록은 그대로
 - 가상 리뷰는 큰 약점 하나를 새 data · 측정으로 푼 뒤에만 돌린다 (12/2 15:15)
 
-## 2. 방향과 핵심 결과 (12/2 16:00)
+## 2. 방향과 핵심 결과 (12/2 16:00; **12/2 17:00 방향 전환: ARGUMENT 19절이 우선 — on-device 아키텍처 논문, 신호 묶음 평가, Sensors J 내림**)
 
 - **venue:** IEEE Sensors Journal, 측정 중심 (정진님 12/2 08:30, 10:50). 원고 `main_sensj.tex` 10쪽, abstract 250 단어, 제목 'Adaptive Event Detection on Archived Flash Pages: Page-Level Normalization Loses Recall, Three Exogenous Starts, and a Read-Path Datapath'. `main.tex` = 전체본, `main_tcas.tex` = TCAS-I판 (보관)
 - **주장:** query 시점에 설정하는 recursive 검출기를 archive page에서 page 자기 통계로 시작하면 recall을 잃는다 → page의 event와 무관한 시작 (17값 sketch, 수렴 warm-up, lookback L, 4-page block)을 정확도 · 비용으로 비교 → 셋을 모두 지원하는 flash-bound datapath (RTL · board bit-exact, flash emulator)
