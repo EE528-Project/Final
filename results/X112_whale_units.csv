@@ -1,0 +1,5 @@
+unit,calls_A,calls_B,rec_D2p,rec_R2w,rec_G2,excluded
+CINMS-B_18n,148,11,,,,no configuration within budget
+DCPP-A_01n,122,169,0.39882626830924434,0.27158308274323406,0.3692404694926763,
+DCPP-A_02n,339,296,,,,no configuration within budget
+DCPP-C_01n,60,4,,,,calls per half < 10
