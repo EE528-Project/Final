@@ -416,3 +416,19 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - **지금 실제 event (합성 주입이 아닌 것)의 증거 (정직하게):** ECG (조밀, page-local 손실 없음, X49), 지진 Ridgecrest (손실 −0.014, 작음, X43), 신경 spike (simulated 정답, 손실 없음, X49), 총성 (손실 없음, SM3). 손실이 크게 나는 실제 event는 지금까지 **동물 call뿐**이고, 나머지 손실 증거는 실제 배경 + 합성 주입 (X48 잡음+주입 1.85배)이다
 - **그러므로 위험:** 동물 call을 빼면 'page-local은 안전하지 않다'의 실제 event 증거가 얇다. 동물이 아닌 실제 event data에서 원리가 손실을 예측하는 모양 (짧고 드물고 약한 event, 변하는 배경)을 최소 두 종류 찾아 시험해야 한다. 후보: 지진 소규모 event (연속 nodal data + 분석가 pick), EEG 간질파 (드물고 짧음, 전문가 annotation), 구조물 · 기계 충격 (가속도 + event label)
 - **결과가 '대부분 안전'으로 나와도 주장은 선다:** 범용 칩은 어떤 신호가 올지 모르므로 최악값이 기준이다. 그때 주장은 'lookback L = 2는 질의당 2 page 읽기로 최악 손실을 막는 보험'이 되고, 보험료 (읽기 · 에너지)와 최악 이득을 정량으로 보인다. 그래도 정책 선택보다 on-device engine 자체 (flash에 묶인 처리, 같은 공정 core 대비 에너지; X103 · X105)가 논문의 중심이 된다
+
+**19.12 read disturb (12/2 18:30, 정진님 "history 기반은 page를 더 읽으니 read disturb가 걱정").** 읽기는 같은 block의 다른 word line에 pass 전압을 걸어 조금씩 전하를 넣는다. block별 읽기 횟수가 한계 N_rd를 넘으면 bit 오류가 ECC 한계로 가고, controller는 block을 다시 쓴다 (read reclaim). N_rd 값은 문헌 · datasheet로 확인한 뒤에만 쓴다 (계획: W25N01GV datasheet, Cai et al. DSN 2015 등 PDF 원문).
+
+정책별 flash 읽기 (4 KB 논리 page = chip page 2장; page buffer replay는 flash를 다시 읽지 않으므로 page-local의 3 pass도 읽기 1회):
+
+| 정책 | 연속 질의 q page | 한 page 질의 | 비고 |
+|---|---|---|---|
+| page-local | q | 1 | |
+| lookback, keep bit 경로 | q (L+1) | L + 1 | 모든 질의에서 (L+1)배 |
+| lookback, slot (우리 구조) | q + L | L + 1 | 하룻밤 scan (q = 421,875)에서 추가 L / q ≈ 0 |
+| 쓸 때 sketch | q | 1 | 추가 읽기 0, 대신 모든 쓰기에 비용 (X64b) |
+| 마지막 질의 상태 저장 (후보) | q | 1 (이어지는 질의) | 같은 곳을 다시 묻는 질의에서 앞 page를 읽지 않음 |
+
+- block 하나가 하루에 받는 읽기 = (하루 scan 수) × (block의 page 수) + (그 block을 맞힌 점 질의 수) × (질의당 읽기). 하루 scan은 에너지로 약 1회 (X95)라 scan 몫은 정책과 무관하다. 차이가 나는 곳은 **같은 구간을 반복해서 묻는 점 질의 (hot block)** 하나뿐이고, 거기서 slot · keep bit 모두 최대 (L+1)배 = 3배다
+- 그러므로 read disturb는 (a) slot 구조가 keep bit보다 나은 또 하나의 이유 (연속 질의에서 (L+1)배 → +L), (b) 점 질의가 몰리는 경우 sketch · 상태 저장 정책을 고르는 이유가 된다. 범용 engine이 세 시작을 모두 지원하는 이유에 들어간다
+- **할 일 (X108 분석, 계산 전에 규칙 고정):** 질의 혼합 (scan 1회 / 일 + 점 질의 N_p / 일, hot block 집중도)에서 block별 하루 읽기와 N_rd까지의 일수를 정책마다 계산
