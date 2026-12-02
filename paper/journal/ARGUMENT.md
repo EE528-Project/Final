@@ -691,3 +691,18 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **빈칸 (우리 기여의 자리):** 어느 시스템도 **저장된 지난 raw에 새 설정으로 검출을 다시 돌리지 않는다.** 바꾼 설정은 이후 data에만 적용되고, 지난 data는 raw 구간으로 가져온다 (Iridium 비용: MERMAID float당 월 약 75달러)
 
 **정의 수정 제안 (정진님 확인 필요; 25.1을 고친다):** C1 = **telemetry가 빈약한 지구물리 관측 node** (해양 지진 float, 해저 관측, 극지 · 빙상 지진). link = Iridium SBD/RUDICS (상태 약 360 B/일, 연속 최대 약 20 MB/일) 또는 수중 음향 modem. LoRa는 근거가 없으므로 '같은 구조의 육상 저가 node'라는 가정으로만 둔다. 문제의 동기: on-node trigger가 놓친 event (MERMAID 95 %)를 회수 전에, raw를 보내지 않고, 새 설정으로 찾는다.
+
+**29.1 확정 (12/2 19:05, 정진님 "수정"): C1 = telemetry가 빈약한 지구물리 관측 node** (해양 지진 float · 해저 관측 · 극지 · 빙상 지진; Iridium SBD/RUDICS 또는 수중 음향 modem). LoRa는 '같은 구조의 육상 저가 node' 가정으로만. 25절의 숫자를 이 배치로 바꾼다:
+
+| 항목 | 값 (근거) |
+|---|---|
+| sensor · rate | 수중 청음기 · 지진계 20–100 Hz (MERMAID 40 Hz 기록, 20 Hz로 처리) |
+| archive | 1년 buffer (MERMAID), 극지 station 12–14개월 media |
+| link | Iridium: 상태 정보 약 360 B/일 (SBD), 연속 최대 약 20 MB/일 (RUDICS, 비쌈); 수중 음향 modem 600 baud (DART) |
+| 접속 간격 | float는 수면 상승 때 (주 단위), DART 6시간 |
+| 지금의 관행 | on-node trigger 구간만 전송 (MERMAID: buffer 지진 213개 중 10개 전송), 원격으로 문턱 변경 · 지난 구간 raw 요청 |
+
+- Q-a (event 구간 질의) = 지금 관행의 'buffer 구간 요청'을 raw 대신 event 목록으로. Q-b (재질의) = 바꾼 문턱 · 대역으로 지난 buffer를 다시 검출 (지금은 할 수 없음)
+- S4 (지연)는 접속 간격 (주 단위)에 묶이므로 처리 지연은 묶이지 않는다. S2 (radio)는 Iridium 비용 · 용량이 묶는다 → 출력은 event 목록
+- **펀치라인 v4의 배치 표현 확정:** "a telemetry-poor geophysical node" (해양 float · 해저 · 극지 station)
+- **확인 실험 data 후보 (규칙 전):** MERMAID buffer data (공개 여부 확인 필요; 회수 float의 1년 buffer와 catalog 대조 213개가 있으면 C1 실제 event 시험에 가장 맞음), 없으면 AVO 화산 VT (육상, 태양광 + battery station)
