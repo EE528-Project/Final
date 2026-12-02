@@ -734,3 +734,10 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **근본 원인:** (1) catalog 정답은 network (여러 station)로 만든 것이라 단일 channel에서 잡음 아래에 있는 event를 포함한다 (M < 0이 92 %, station peak SNR 중앙값 약 3.9). (2) 정수화 이득이 큰 순간 신호에 맞춰져 noise가 약 4 count였다
 - **일반화한 원리:** *1단의 일은 그 channel에서 검출 가능한 event를 놓치지 않는 것이다. 그러므로 recall은 channel별 검출 가능 event (data만으로 정한 SNR 기준 이상)에 대해 정의한다. network 수준의 event 목록은 1단 출력을 여러 node에서 맞춰 보는 2단 (coincidence)의 몫이다 — 바로 X111 E2의 network trigger가 그 2단이고, 거기서 R2가 필요하다.* 또한 1단 앞의 정수화는 noise가 충분한 bit를 갖도록 이득을 맞춰야 한다 (C1 node의 24-bit ADC를 16-bit로 저장할 때의 설계 조건)
 - **수정:** SM13b (정답 = station SNR ≥ 5인 event, X29a 이득). 결과가 다시 실행 불가면 확인 data를 SNR이 높은 Mount St. Helens로 바꾼다
+
+## 33. SM13c (AVO, 일치 창 보정 뒤): 실행 가능, S1 만족, page-local 손실 없음 → NO-GO (12/2 21:05)
+
+- **결과 (smoke, 탐색):** recall 0.95에 닿는다 (byte가 매우 큼: 7일에 11.6만–213만 byte). G_{L*} / stream = 0.933 (S1 만족), G2 0.936, **page-local 0.979 (손실 없음)**, 유한 창 1.029. 10× 예산 recall은 모두 0.13 근처
+- **예측 (손실) 실패의 해석 (규칙 5단계):** AVO VT는 station에서 약하고 (SNR 5–100, 다수가 5–10) 바람 · 빙하 배경이 page 통계를 지배한다. event가 page 통계에 차지하는 몫이 작아 자기 가림이 작다. recall 0.95를 지키는 운영점은 threshold가 낮아 byte를 false alarm이 정하므로, 시작 통계의 작은 부풀림은 차이를 내지 못한다. → 원리 정교화: *page-local 손실은 'event가 page 통계에서 차지하는 몫 × 운영점의 threshold 민감도'에 비례한다. 배경이 지배하는 약한 event에서는 작고, 배경 위로 뚜렷한 짧은 event (flight call, 고래 call, 합성 주입)에서 크다*
+- **논문에 주는 의미 (정직하게):** C1 지진 data (AVO, Ridgecrest −0.014)에서는 page-local도 S1을 거의 만족하고, page-local은 R2도 만족한다 (질의와 무관). 그러면 C1 지진만 보면 page-local이 읽기 0으로 충분하다. 우리 주장이 서는 근거는 둘이다: (1) **같은 node가 다른 event도 기록한다** — MERMAID 같은 해양 청음기는 지진 P와 함께 고래 call을 기록하고, 고래 call에서는 page-local이 손실을 냈다 (20 unit pooled −0.054, X77). 칩 설계 때 어떤 event를 물을지 모르므로 page-local을 안전하게 고를 수 없다. (2) C1에서는 읽기와 에너지가 묶이지 않으므로 (S3) warm-up L*의 추가 읽기는 사실상 공짜인 보험이다. 그리고 warm-up을 한다면 연속 warm-up이 아니라 고정 시작 (schedule)이어야 network trigger가 질의 계획과 무관하다 (X111 E2)
+- **다음:** 확인 실험은 '손실 재현'이 아니라 위 (1)을 같은 배치 class에서 보이는 쪽으로 다시 세운다 — 같은 해양 청음기 data에서 지진 (손실 없음 예측)과 고래 call (손실 예측)을 함께 (MERMAID 공개 trigger 구간은 짧아 불가 → NOAA 해저 청음기 data에서 지진 · 고래 동시; 규칙 먼저)
