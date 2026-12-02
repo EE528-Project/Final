@@ -330,7 +330,7 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 
 **18.3 확인 시험 X98 (규칙 SPEC/experiments.md X98):** 새 구간에서 기준 하나 (D2p), byte 정확히 일치 (보간 held-out), page-local · sketch · lookback의 비교. 이것이 리뷰 공통 요구 (byte 일치, 고정 기준, sketch 대 lookback)를 한 번에 시험한다. 한 밤이라는 한계는 남는다 (원고에 그대로)
 
-## 19. 문제부터 다시: on-device 아키텍처 논문 (12/2 17시, 정진님 "방법이 아니라 문제부터", "1단 범용인데 신호 하나는 이상하다", "신호 저널보다 아키텍처 · on-device로"; 이 절이 18절보다 우선한다)
+## 19. 문제부터 다시: on-device 아키텍처 논문 (12/2 16:50, 정진님 "방법이 아니라 문제부터", "1단 범용인데 신호 하나는 이상하다", "신호 저널보다 아키텍처 · on-device로"; 이 절이 18절보다 우선한다)
 
 **19.1 진단.** 18절까지는 방법 (시작 방식, slot, sketch)을 먼저 잡고 쓸 곳을 찾았다. 그래서 언제 필요한지를 예측하지 못했다 (X70, X75 예측자, SM10/SM11 실패). Sensors J판은 증거를 BirdVox flight call로 좁혀 '1단 범용' 전제와 어긋났다. 실제로는 설계 신호 7종 (X48), ECG · spike (X49), 고래 20 unit (X77), BirdVox, NBM을 시험했다.
 
@@ -357,7 +357,7 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 
 **19.6 venue.** 신호 저널 (Sensors J)은 내린다. E-A · E-B 결과로 정한다: 같은 공정에서 쪽당 에너지가 core보다 확실히 작으면 IEEE TVLSI 또는 TCAS-I (구현 · 아키텍처), 아니면 IEEE IoT-J (on-device 시스템). 원고는 `main_tcas.tex`를 출발점으로 다시 쓴다 (12/2 저녁부터).
 
-**19.7 저장 model (12/2 17:30, 정진님 "여러 신호를 어떻게 저장하나, 인접 page가 다른 신호면 history는 무의미하다"; 이 정의로 고정, 바꾸려면 이 절을 고친다).** 지금까지의 실험은 모두 "한 신호 = 연속 page"를 암묵적으로 가정했다. 여러 sensor를 가진 node에서는 이 가정이 성립하지 않으므로 다음과 같이 정한다.
+**19.7 저장 model (12/2 16:55, 정진님 "여러 신호를 어떻게 저장하나, 인접 page가 다른 신호면 history는 무의미하다"; 이 정의로 고정, 바꾸려면 이 절을 고친다).** 지금까지의 실험은 모두 "한 신호 = 연속 page"를 암묵적으로 가정했다. 여러 sensor를 가진 node에서는 이 가정이 성립하지 않으므로 다음과 같이 정한다.
 
 - **stream:** sensor channel 하나 = 논리 stream 하나. 다른 sensor의 신호를 더하거나 한 page에 섞지 않는다. 한 channel 안에서 음원이 겹치는 것 (mic 하나에 새 소리 + 바람)은 물리 현상이고, 1단은 그 위에서 대역 에너지 event를 고르며, 무엇인지는 2단이 판정한다
 - **쓰기:** stream마다 MCU RAM에 4 KB page buffer가 있고, 차면 flash의 다음 빈 page에 append한다 (log 구조). 그래서 **물리적으로 인접한 page는 서로 다른 stream일 수 있다.** 물리 page 순서는 data rate 비율로 섞인다 (24 kHz audio는 85 ms마다 한 page, 250 Hz ECG는 8.2 s마다 한 page)
@@ -374,7 +374,7 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
  acc x 100 Hz --> [ X buf 4 KB ] --full--+             history of A5 = A4 (prev addr), not X0
 ```
 
-**19.8 19.7 수정: '따로 저장'은 필수가 아니다 — page layout을 engine의 parameter로 (12/2 17:45, 정진님 "같이 저장해도 가능한 디자인은 안 되나, 사례는?").** 19.7의 '따로 저장'은 단순하게 하려던 선택이었고, 필연이 아니다. 실제 기록 장치에는 두 방식이 모두 흔하다 (아래 사례는 형식 문서로 원문 확인 후 원고에 인용):
+**19.8 19.7 수정: '따로 저장'은 필수가 아니다 — page layout을 engine의 parameter로 (12/2 16:58, 정진님 "같이 저장해도 가능한 디자인은 안 되나, 사례는?").** 19.7의 '따로 저장'은 단순하게 하려던 선택이었고, 필연이 아니다. 실제 기록 장치에는 두 방식이 모두 흔하다 (아래 사례는 형식 문서로 원문 확인 후 원고에 인용):
 - **channel별 record를 한 log에 섞어 씀** (19.7 방식): 지진 datalogger의 miniSEED (record 하나 = channel 하나, header에 channel · 시작 시각, 여러 channel record가 시간 순으로 한 file에)
 - **sample 단위 interleave:** MIT-BIH 형식 212 (두 신호의 12-bit sample을 번갈아 묶음), 다채널 WAV, SpikeGLX `.bin` (모든 channel의 int16을 sample마다), MEMS IMU FIFO (축 · 센서별 data를 frame으로)
 - **block 단위 interleave:** EDF / EDF+ (data record 하나에 모든 신호의 block, 신호마다 sample 수가 달라 rate가 달라도 됨), Intan 기록 file (block마다 모든 channel)
@@ -390,7 +390,7 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - 면적: 상태 · FIR history가 C배 (folding으로 logic은 공유)
 - 그러므로 어느 layout이 나은지는 **질의 선택도** (한 질의가 묻는 channel 비율)와 C가 정한다 → 범용 1단은 둘 다 지원하고, 서술자로 고른다
 
-**19.9 따로 저장 대 같이 저장: 정보량과 저장 공간 (12/2 18시, 정진님 질문).** 두 layout 모두 무손실이고 같은 sample을 같은 bit 수로 쓰므로 **정보량은 같다** (따로 저장이 data를 복제하지 않는다). 차이는 부가 비용뿐이다. 예시 node: mic 24 kHz + ECG 250 Hz + 3축 가속도 100 Hz, 16-bit → 48,000 + 500 + 600 = 49,100 B/s, 밤 10 h에 1.77 GB (두 layout 같음).
+**19.9 따로 저장 대 같이 저장: 정보량과 저장 공간 (12/2 17:00, 정진님 질문).** 두 layout 모두 무손실이고 같은 sample을 같은 bit 수로 쓰므로 **정보량은 같다** (따로 저장이 data를 복제하지 않는다). 차이는 부가 비용뿐이다. 예시 node: mic 24 kHz + ECG 250 Hz + 3축 가속도 100 Hz, 16-bit → 48,000 + 500 + 600 = 49,100 B/s, 밤 10 h에 1.77 GB (두 layout 같음).
 
 | 부가 비용 | 따로 (stream별 page) | 같이 (interleave) |
 |---|---|---|
@@ -402,7 +402,7 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 
 결론: **저장 공간은 두 layout을 가르는 기준이 아니다** (둘 다 약 0.1–1 %). 가르는 것은 질의당 읽기 에너지 (질의 선택도)와 page 안 channel당 시간 (page-local 손실, lookback이 덮는 시간)이다 (19.8). rate가 다른 신호를 같이 저장하려면 block 단위 interleave여야 한다.
 
-**19.10 목적 함수 (12/2 18:10, 정진님: "1단 범용, 여러 신호를 동시에 측정, 2단으로 보낼 때 miss를 최대한 없게, false alarm은 어느 정도 허용, 목적은 보내는 양을 줄이는 것").**
+**19.10 목적 함수 (12/2 17:02, 정진님: "1단 범용, 여러 신호를 동시에 측정, 2단으로 보낼 때 miss를 최대한 없게, false alarm은 어느 정도 허용, 목적은 보내는 양을 줄이는 것").**
 
 - **정의:** stream s마다 recall_s ≥ R* 를 지키면서 보내는 양 B = Σ_s N_s × (8 + 2 W2) 를 최소로 한다. 기호: recall_s = stream s의 event 중 1단이 후보로 낸 비율 (일치 창 안), R* = 목표 recall (주 0.95, 민감도 0.90 · 0.99), N_s = stream s에서 낸 후보 수 (맞은 것 + false alarm), W2 = 후보마다 2단에 같이 보내는 raw 창의 sample 수, 8 = 후보 하나의 위치 · 크기 기록 byte. false alarm은 B를 늘리는 비용으로만 들어간다 (따로 제한하지 않음)
 - **제약은 stream마다:** 한 stream의 miss를 다른 stream의 recall로 메울 수 없다 (ECG의 놓친 박동은 새 소리를 더 잡아도 되살아나지 않음, A10). 그래서 stream마다 R*를 지키고 bytes는 합한다
@@ -410,14 +410,14 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - **실행 불가 신호:** 범용 1단이 적당한 byte로 R*에 닿지 못하는 신호 (BirdVox · NBM · 고래: 10배 예산에서 recall 0.2–0.7)는 'R*에 닿지 못함'으로 따로 보고하고, 보조 지표 (byte 예산 고정 시 recall)로만 비교한다. 지금까지 원고의 주 증거였던 flight call은 이 목적에서는 '어려운 신호' 칸이다
 - **아키텍처와의 연결:** recall을 지키려면 page-local은 k를 낮춰야 하고 false alarm이 늘어 B가 커진다. 그 byte는 radio 에너지다. lookback L = 2의 비용은 질의당 L page 읽기다. 그러므로 node 에너지 = 읽기 (q + L page) + datapath + radio (B)의 합을 정책마다 비교한다
 
-**19.11 신호 묶음의 구성: 동물 소리를 중심에 두지 않는다 (12/2 18:20, 정진님 "범용인데 동물 소리를 넣는 것은 좀 그렇지 않나").**
+**19.11 신호 묶음의 구성: 동물 소리를 중심에 두지 않는다 (12/2 17:05, 정진님 "범용인데 동물 소리를 넣는 것은 좀 그렇지 않나").**
 - **원칙:** 신호 묶음은 data를 구할 수 있는 순서가 아니라 **신호 종류 (modality) × event 모양** (event 길이 / page 길이, 밀도, SNR, 배경 변화 속도)으로 짠다. 범용성은 이 공간을 덮는 것으로 보인다
 - **종류:** (1) 생체 전위 (ECG, EEG, 신경 spike), (2) 기계 진동 (가속도: 베어링 · 구조물 충격), (3) 지진 (field node), (4) 음향 (환경 소리 event). 동물 소리는 (4)의 한 칸 (야생 음향 감시는 battery 녹음기의 큰 응용이라 빼지는 않음)이고, 주 증거가 아니다
 - **지금 실제 event (합성 주입이 아닌 것)의 증거 (정직하게):** ECG (조밀, page-local 손실 없음, X49), 지진 Ridgecrest (손실 −0.014, 작음, X43), 신경 spike (simulated 정답, 손실 없음, X49), 총성 (손실 없음, SM3). 손실이 크게 나는 실제 event는 지금까지 **동물 call뿐**이고, 나머지 손실 증거는 실제 배경 + 합성 주입 (X48 잡음+주입 1.85배)이다
 - **그러므로 위험:** 동물 call을 빼면 'page-local은 안전하지 않다'의 실제 event 증거가 얇다. 동물이 아닌 실제 event data에서 원리가 손실을 예측하는 모양 (짧고 드물고 약한 event, 변하는 배경)을 최소 두 종류 찾아 시험해야 한다. 후보: 지진 소규모 event (연속 nodal data + 분석가 pick), EEG 간질파 (드물고 짧음, 전문가 annotation), 구조물 · 기계 충격 (가속도 + event label)
 - **결과가 '대부분 안전'으로 나와도 주장은 선다:** 범용 칩은 어떤 신호가 올지 모르므로 최악값이 기준이다. 그때 주장은 'lookback L = 2는 질의당 2 page 읽기로 최악 손실을 막는 보험'이 되고, 보험료 (읽기 · 에너지)와 최악 이득을 정량으로 보인다. 그래도 정책 선택보다 on-device engine 자체 (flash에 묶인 처리, 같은 공정 core 대비 에너지; X103 · X105)가 논문의 중심이 된다
 
-**19.12 read disturb (12/2 18:30, 정진님 "history 기반은 page를 더 읽으니 read disturb가 걱정").** 읽기는 같은 block의 다른 word line에 pass 전압을 걸어 조금씩 전하를 넣는다. block별 읽기 횟수가 한계 N_rd를 넘으면 bit 오류가 ECC 한계로 가고, controller는 block을 다시 쓴다 (read reclaim). N_rd 값은 문헌 · datasheet로 확인한 뒤에만 쓴다 (계획: W25N01GV datasheet, Cai et al. DSN 2015 등 PDF 원문).
+**19.12 read disturb (12/2 17:07, 정진님 "history 기반은 page를 더 읽으니 read disturb가 걱정").** 읽기는 같은 block의 다른 word line에 pass 전압을 걸어 조금씩 전하를 넣는다. block별 읽기 횟수가 한계 N_rd를 넘으면 bit 오류가 ECC 한계로 가고, controller는 block을 다시 쓴다 (read reclaim). N_rd 값은 문헌 · datasheet로 확인한 뒤에만 쓴다 (계획: W25N01GV datasheet, Cai et al. DSN 2015 등 PDF 원문).
 
 정책별 flash 읽기 (4 KB 논리 page = chip page 2장; page buffer replay는 flash를 다시 읽지 않으므로 page-local의 3 pass도 읽기 1회):
 
@@ -433,7 +433,7 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - 그러므로 read disturb는 (a) slot 구조가 keep bit보다 나은 또 하나의 이유 (연속 질의에서 (L+1)배 → +L), (b) 점 질의가 몰리는 경우 sketch · 상태 저장 정책을 고르는 이유가 된다. 범용 engine이 세 시작을 모두 지원하는 이유에 들어간다
 - **할 일 (X108 분석, 계산 전에 규칙 고정):** 질의 혼합 (scan 1회 / 일 + 점 질의 N_p / 일, hot block 집중도)에서 block별 하루 읽기와 N_rd까지의 일수를 정책마다 계산
 
-## 20. 정리: 펀치라인과 시스템 정의 (12/2 18:40, 19절 대화의 결론; 이 절이 원고의 기준이다)
+## 20. 정리: 펀치라인과 시스템 정의 (12/2 17:09, 19절 대화의 결론; 이 절이 원고의 기준이다)
 
 **20.1 펀치라인**
 - EN (원고): *Query the archive, not the stream: an on-device first-stage engine answers any later, reconfigured query over a multi-sensor flash log with the recall of a streaming detector, its processing hidden under the flash read and its reads bounded per query.*
@@ -479,7 +479,7 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 
 **20.5 하지 않을 주장:** 'page-local은 항상 실패' (신호 의존), 'lookback이 sketch보다 항상 낫다' (X100c), 손실이 나는 조건의 예측, 실제 NAND · silicon 측정 (없음, 추정으로 명시).
 
-## 21. A1 리뷰 (펀치라인 · 시스템만, 12/2 17:50) 뒤의 보완 (`tmp/me/paper/1202-rev-A1-punchline.md`)
+## 21. A1 리뷰 (펀치라인 · 시스템만, 12/2 17:14) 뒤의 보완 (`tmp/me/paper/1202-rev-A1-punchline.md`)
 
 **판정:** TVLSI / TCAS-I reject 40 / major 40 / minor 15 / accept 5; IoT-J 25 / 45 / 25 / 5. 가장 약한 가정: "현장 사용자가 data를 회수하지 않고 느린 radio로 설정을 바꿔 여러 번 다시 묻는다".
 
@@ -505,4 +505,4 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 
 **venue:** 리뷰는 시스템 framing이 IoT-J에 더 맞는다고 봤다 (reject 25 대 40). 아키텍처 (TVLSI)로 가려면 P2의 강한 기준선과 slot schedule의 형식적 성질이 필요하다. 시나리오 (P1)가 두 venue 모두에서 1순위다.
 
-**21.1 기준 배치 결정 (12/2 18시, 정진님 선택): 원격 field node.** LoRa 또는 위성 link만 닿고 회수 비용이 큰 node (화산 · 빙하 · 구조물 · 야생 감시)로, 지진 · 진동 · 음향을 여러 sensor로 함께 기록한다. 근거로 쓸 숫자 (출처 확인 뒤 원고에): LoRa SF7 약 5.5 kbit/s에 EU 1 % duty cycle이면 평균 약 55 bit/s → 4 KB page 하나에 11.3분 이상 (X64 출처). 그러면 24 kHz audio (384 kbit/s)는 물론 3축 100 Hz 가속도 (4.8 kbit/s)도 raw로 못 보낸다 → A1의 "ECG · 가속도는 raw로 싸게 보낸다"는 BLE에서만 맞고 이 배치에서는 틀린다. 선행 배치 (PDF 원문으로 확인할 것): 화산 감시 sensor network (Werner-Allen et al., OSDI 2006: 지진 · 음향 raw를 node flash에 저장하고 event 구간을 base station이 가져옴), Lance (SenSys 2008: node가 flash의 raw 요약을 보내고 base station이 가져올 구간을 정함). P1 작업: 배치 class 표 (link 속도 · duty cycle, 방문 간격, archive 크기, 하루 질의 수, 손잡이를 정하는 방법) + 하루 node 에너지 분해.
+**21.1 기준 배치 결정 (12/2 17:16, 정진님 선택): 원격 field node.** LoRa 또는 위성 link만 닿고 회수 비용이 큰 node (화산 · 빙하 · 구조물 · 야생 감시)로, 지진 · 진동 · 음향을 여러 sensor로 함께 기록한다. 근거로 쓸 숫자 (출처 확인 뒤 원고에): LoRa SF7 약 5.5 kbit/s에 EU 1 % duty cycle이면 평균 약 55 bit/s → 4 KB page 하나에 11.3분 이상 (X64 출처). 그러면 24 kHz audio (384 kbit/s)는 물론 3축 100 Hz 가속도 (4.8 kbit/s)도 raw로 못 보낸다 → A1의 "ECG · 가속도는 raw로 싸게 보낸다"는 BLE에서만 맞고 이 배치에서는 틀린다. 선행 배치 (PDF 원문으로 확인할 것): 화산 감시 sensor network (Werner-Allen et al., OSDI 2006: 지진 · 음향 raw를 node flash에 저장하고 event 구간을 base station이 가져옴), Lance (SenSys 2008: node가 flash의 raw 요약을 보내고 base station이 가져올 구간을 정함). P1 작업: 배치 class 표 (link 속도 · duty cycle, 방문 간격, archive 크기, 하루 질의 수, 손잡이를 정하는 방법) + 하루 node 에너지 분해.

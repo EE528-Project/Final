@@ -17,7 +17,7 @@
 - 새 data download는 묻지 않고 해도 된다 (12/2 15:15). untrusted 처리와 크기 기록은 그대로
 - 가상 리뷰는 큰 약점 하나를 새 data · 측정으로 푼 뒤에만 돌린다 (12/2 15:15)
 
-## 2. 방향과 핵심 결과 (12/2 16:00; **12/2 17:00 방향 전환: ARGUMENT 19절이 우선 — on-device 아키텍처 논문, 신호 묶음 평가, Sensors J 내림**)
+## 2. 방향과 핵심 결과 (12/2 16:00; **12/2 16:50 방향 전환: ARGUMENT 19절이 우선 — on-device 아키텍처 논문, 신호 묶음 평가, Sensors J 내림**)
 
 - **venue:** IEEE Sensors Journal, 측정 중심 (정진님 12/2 08:30, 10:50). 원고 `main_sensj.tex` 10쪽, abstract 250 단어, 제목 'Adaptive Event Detection on Archived Flash Pages: Page-Level Normalization Loses Recall, Three Exogenous Starts, and a Read-Path Datapath'. `main.tex` = 전체본, `main_tcas.tex` = TCAS-I판 (보관)
 - **주장:** query 시점에 설정하는 recursive 검출기를 archive page에서 page 자기 통계로 시작하면 recall을 잃는다 → page의 event와 무관한 시작 (17값 sketch, 수렴 warm-up, lookback L, 4-page block)을 정확도 · 비용으로 비교 → 셋을 모두 지원하는 flash-bound datapath (RTL · board bit-exact, flash emulator)
@@ -68,7 +68,7 @@
 | 다음 단계 | (1) 원고에 SM3 · SM4 반영 — **완료 b93cb03**, (2) J2 시스템 리뷰 1순위인 node 수준 평가: radio protocol overhead를 넣은 에너지, duty cycle과 수명, datapath 없는 node 기준, ASIC 추정 (GE 가중치 script), (3) Icentia11k는 원리상 비용 없음이 예측되고 설계 set의 ECG가 이미 보였으므로 낮은 순위 | plan 파일 표 |
 | **12/2 16:00 종료 상태** | 원고 `paper/journal/main_sensj.tex` (10쪽, 제목 'Page-Level Normalization Loses Recall'). 12/2 오후: X100c, X82 등록판 (결론 없음), X101 · X101b (hybrid, 결론 없음), X102 (NBM 녹음 경로 fold: 손실 재현 −0.082, L = 2 동등 못 보임), limitations · 결론 정정. J16 reject 50 % (시스템) / 40 % (방법론). **리뷰는 큰 수정 뒤에만, 새 data download는 자동 승인 (정진님 15:15).** 다음: site 단위 독립 data, 녹음 front end 포함 에너지와 clock gating, 실제 NAND · 측정 M4, call 길이 | `tmp/me/paper/1202-autorun-summary.md`, `results/X102_nbm_chainfold.md` |
 | **X103 clock gating (12/2 16:30 규칙)** | 규칙 고정 (`SPEC/experiments.md` X103). RTL `ISP_ASIC_CG` (SRAM port clock ICG), ORFS `par4` / `par4cg` (config.mk), GL 도구 (`hw/asic/sim/x103_gl.sh`, lib2v ICG, busy window). 순서: unit regression (기본, ASIC+CG 각 122) → commit → `NUM_CORES=2 hw/asic/orfs/run.sh par4 <work>` → par4cg → `x103_gl.sh` 각각 → 결과 | `results/X103_clock_gating.md`, ORFS work `scratchpad/orfs_x103/` |
-| **방향 재정의 (12/2 17–18시)** | ARGUMENT 19–21이 기준: on-device 1단 범용 engine, 저장 model (stream별 page / interleave, spare 서술자), 목적 (stream별 recall ≥ 0.95에서 node 에너지 최소, byte 예산 손잡이), 기준 배치 = 원격 field node (LoRa · 위성; Volcano OSDI 2006 근거), A1 리뷰 보완 목록 P1–P5. 진행 중: 동물 외 실제 event data 탐색 (agent, 결과 `tmp/me/paper/1202-nonanimal-candidates.md`), X103 par4 P&R. 다음: X105 규칙 (같은 공정 core 기준선; core가 Xilinx netlist라 변환 방식 결정 필요), 유한 창 검출기 기준선, 배치 class 표 · Amdahl | `paper/journal/ARGUMENT.md` 19–21, `tmp/me/paper/1202-rev-A1-punchline.md`, `1202-deployment-evidence.md` |
+| **방향 재정의 (12/2 16:50–17:20)** | ARGUMENT 19–21이 기준: on-device 1단 범용 engine, 저장 model (stream별 page / interleave, spare 서술자), 목적 (stream별 recall ≥ 0.95에서 node 에너지 최소, byte 예산 손잡이), 기준 배치 = 원격 field node (LoRa · 위성; Volcano OSDI 2006 근거), A1 리뷰 보완 목록 P1–P5. 진행 중: 동물 외 실제 event data 탐색 (agent, 결과 `tmp/me/paper/1202-nonanimal-candidates.md`), X103 par4 P&R. 다음: X105 규칙 (같은 공정 core 기준선; core가 Xilinx netlist라 변환 방식 결정 필요), 유한 창 검출기 기준선, 배치 class 표 · Amdahl | `paper/journal/ARGUMENT.md` 19–21, `tmp/me/paper/1202-rev-A1-punchline.md`, `1202-deployment-evidence.md` |
 
 ## 4. 규칙 요약
 

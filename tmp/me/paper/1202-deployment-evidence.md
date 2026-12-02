@@ -1,6 +1,6 @@
 # 기준 배치 (원격 field node)의 선행 근거 (ARGUMENT 21.1, P1)
 
-작성 12/2 18시. PDF는 `tmp/me/paper/refs/deploy/`. 인용은 PDF 쪽 번호 (pdftotext 기준 쪽 = 논문 쪽 순서).
+작성 12/2 17:18. PDF는 `tmp/me/paper/refs/deploy/`. 인용은 PDF 쪽 번호 (pdftotext 기준 쪽 = 논문 쪽 순서).
 
 ## 1. 화산 감시 sensor network (Werner-Allen et al., "Fidelity and Yield in a Volcano Monitoring Sensor Network", OSDI 2006)
 

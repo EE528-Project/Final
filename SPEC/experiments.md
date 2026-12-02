@@ -1408,7 +1408,7 @@
 - **해석 한계:** post-layout 추정이고 silicon이 아니다. macro 전력은 compiler model이다 (clock edge마다 같은 값이라 clock gating 효과가 이 model에 크게 좌우된다). 지연 0 시뮬레이션이라 glitch 전력이 없다. 시험 87 하나뿐이다. X89의 macro 주변 전원망 short는 그대로 남는다 (signoff 아님). M4는 측정이 아니라 static bound다
 - **출력:** `results/X103_clock_gating.md`, report `hw/asic/reports/par4`, `hw/asic/reports/par4cg`
 
-### X105. 측정: 같은 공정 (sky130) 범용 core 기준선 — firmware 검출기의 page당 에너지 (2026-12-02 18:40, A1 리뷰 "기준선이 약하다", ARGUMENT 21 P2; 실행 전에 고정)
+### X105. 측정: 같은 공정 (sky130) 범용 core 기준선 — firmware 검출기의 page당 에너지 (2026-12-02 17:21, A1 리뷰 "기준선이 약하다", ARGUMENT 21 P2; 실행 전에 고정)
 
 - **동기:** 지금 MCU 기준은 Cortex-M4 static bound (측정 아님)와 nRF52840 cycle당 에너지 (다른 공정)다. 가속기와 같은 공정 · 같은 흐름 · 같은 활동 측정으로 core의 page당 에너지를 잰다
 - **대상 core:** SoC의 RV32IM core (`RISCV_TOP_netlist_ce`, Verilator 흐름이 Xilinx primitive를 평범한 logic으로 펼친 `hw/sim/verilator/core_ce_flat.v`; float 곱셈기의 DSP 4개는 firmware가 쓰지 않아 X83 시뮬레이션과 같이 stub) + 정수 register file (`REG_FILE`, 32 × 32 flop). custom float register file (CRF)은 firmware가 쓰지 않으므로 읽기 0으로 묶는다 (그 logic은 합성에서 지워진다). 새 ASIC wrapper `core_asic` (hw/asic/core/)
