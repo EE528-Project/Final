@@ -1507,6 +1507,7 @@
 - **예측 (미리 적음):** G1 두 build 모두 20 ns에서 WNS ≥ 0, 배선 DRC 0. G2 `par4cg`의 std cell 면적 ≤ 1.05 × `par4`. G3 `par4cg`의 시험 87 전체 전력 ≤ 0.6 × `par4`. G4 `par4cg`의 macro 전력 ≤ 0.5 × `par4`. G5 `par4cg`의 쪽당 에너지 (core 포함) 상한이 최적화 Cortex-M4 bound 하한 9.5 µJ보다 작다 (지금은 10.2–11.8 µJ)
 - **해석 한계:** post-layout 추정이고 silicon이 아니다. macro 전력은 compiler model이다 (clock edge마다 같은 값이라 clock gating 효과가 이 model에 크게 좌우된다). 지연 0 시뮬레이션이라 glitch 전력이 없다. 시험 87 하나뿐이다. X89의 macro 주변 전원망 short는 그대로 남는다 (signoff 아님). M4는 측정이 아니라 static bound다
 - **출력:** `results/X103_clock_gating.md`, report `hw/asic/reports/par4`, `hw/asic/reports/par4cg`
+- **변경 (2026-12-03 08:40, par4cg 결과 전, 정진님 승인):** 첫 `par4cg` run (`PLACE_DENSITY` 0.60, 기본값)은 CTS가 clock gate 161개를 3,187개로 복제 · 1,261개를 clkbuf_16 크기로 키운 뒤 상세 배선이 수렴하지 않아 (11 iteration, 위반 140k → 56.6k, 약 13시간) 멈췄다. 배치 혼잡도도 목표 1.01에 못 닿았다 (1.020; `par4`는 1.007). `par4cg`만 `PLACE_DENSITY = 0.35`로 다시 돌린다 (die · utilization 40 % · macro 위치는 그대로, cell을 고르게 펴서 CTS가 넣는 gate 자리를 만든다). 판정 G1–G5는 그대로. 배치 밀도 차이는 배선 길이로 전력에 들어가므로 결과에 두 build의 전체 배선 길이를 함께 적는다. 그래도 수렴하지 않으면 `INFER_CLKGATES_MIN_NET_SIZE`를 16으로 올리고 이것도 설계 변경으로 기록한다
 
 ### X105. 측정: 같은 공정 (sky130) 범용 core 기준선 — firmware 검출기의 page당 에너지 (2026-12-02 17:21, A1 리뷰 "기준선이 약하다", ARGUMENT 21 P2; 실행 전에 고정)
 

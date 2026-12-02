@@ -20,6 +20,9 @@ export VERILOG_DEFINES      = -D ISP_ASIC_SRAM -D ISP_ASIC_CG
 export INFER_CLKGATES              = 1
 export INFER_CLKGATES_MIN_NET_SIZE = 8
 export POS_CLKGATE_AND_PORTS       = sky130_fd_sc_hd__dlclkp_1 GATE:CLK:GCLK
+# X103 change (12/3): the first run at the default density 0.60 did not converge in detailed routing after CTS cloned
+# the clock gates (161 -> 3,187); spread the cells so the cloned gates have room (die, utilization and macro unchanged)
+export PLACE_DENSITY               = 0.35
 else
 # par (X89, older RTL) and par4 (X103 reference, current RTL): no clock gating
 export VERILOG_DEFINES      = -D ISP_ASIC_SRAM
