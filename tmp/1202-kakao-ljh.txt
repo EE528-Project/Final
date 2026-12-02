@@ -1,0 +1,32 @@
+[HJJ -> LJH 카톡, 12/2]
+
+지환님, 12/1 밤부터 12/2 오후까지 바뀐 것 짧게 공유할게요. venue와 구성이 또 바뀌어서 편하실 때 꼭 봐 주세요.
+
+1) venue: IEEE TCAS-I → IEEE Sensors Journal
+- TCAS-I 기준 가상 리뷰가 두 번 연속 reject 60 %였어요. 최적화한 Cortex-M4와 공정하게 비교하면 가속기는 하룻밤 scan이 5–11배 빠르지만 에너지는 비슷해서, TCAS-I가 보는 '하드웨어 이득'이 약했어요
+- 그래서 우리 강점인 문제 정의, 원인 규명 (사전 등록 시험), 구조와 RTL · board 검증을 살리는 Sensors J로 바꿨어요 (원고 `paper/journal/main_sensj.tex`, 10쪽)
+
+2) 구성: 측정 중심
+- 주장: query 시점에 설정하는 적응형 검출에서 page 단위 정규화 (page 자기 통계로 시작)는 page의 event가 섞여 실패한다 → page의 event와 무관한 시작 세 가지 (쓰기 시점 sketch, 수렴 warm-up, lookback)를 정확도와 비용으로 비교 → 셋을 모두 지원하는 flash-bound datapath
+- 가상 리뷰어가 짚은 대로 수렴 warm-up은 정확하고 질의당 비용이 작아서, slot 구조는 '읽기가 비쌀 때의 선택'으로 낮췄어요
+
+3) 새 결과 (전부 규칙을 먼저 고정)
+- X98 (새 구간 1,800, byte 정확히 맞춤, 기준 하나): page-local 손실 −0.19, 6 unit 모두; lookback L = 2가 sketch보다 0.045 나음
+- X99 (T_s를 65,536까지 넓히고 96 page 수렴 기준): 손실 −0.13 그대로, 기준의 최적 T_s는 8,192 (grid 안쪽), 4 page block 정규화보다 lookback이 나음, 고정 threshold는 크게 나빠서 적응형이 필요, L = 4 · 8이면 기준과 거의 같음
+- X91: stateful · lookback은 chance보다 확실히 위, page-local은 chance 근처
+- X97: CFAR식 자기 검열 (검출 → 제거 → 재추정)로는 손실이 안 없어짐
+- 하드웨어: sky130 P&R (50 MHz, logic 0.77 mm² + SRAM 0.72 mm²), 활동 기반 전력 76 mW (clock gating 없음), recursive STA/LTA mode 추가 (RTL 122/0, board 284/284와 실제 신호 74 trial bit-exact)
+- 지환님이 제안해 주셨던 에너지 분석은 서비스 수준 분석으로 이어졌어요: 에너지 때문에 어떤 설계든 하룻밤 재scan은 하루 약 1회라서, 가속의 이득은 host 연결 한 번 안에 scan이 끝나는 지연이에요
+
+4) 정직하게 고친 것
+- 표 I의 8,601 cycle이 예전 PACT 값이었어서 running-mean board cycle로 정정했어요
+- Cortex-M4 추정이 두 개 섞여 있던 것을 최적화 bound 하나로 통일했어요
+- 녹음 자체 (page 쓰기)가 하루 예산의 27 %인데 예산에서 빠져 있어서 넣었어요
+
+5) 부탁드릴 것
+- Sensors J · 측정 중심 방향이 괜찮은지
+- 남은 큰 약점: 정확도 증거가 BirdVox 한 밤 6 unit이라 새 밤 · 장소 data가 필요해요 (download 필요). 실제 NAND · MCU 측정도 없어요
+- 12/16 발표 deck 구성안과 담당
+- tmp branch merge 여부
+
+수고 많으셨어요!
