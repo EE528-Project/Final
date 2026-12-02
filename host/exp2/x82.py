@@ -3,6 +3,8 @@ BirdVox caused by the events inside the page statistics? Call-located (M) vs mat
 statistics on the X75 units with a page-local loss; conditional miss against the page-scoped stateful detector.
 
     cd host && python3 -P exp2/x82.py   # -> results/X82_mechanism_x75.md
+    cd host && python3 -P exp2/x82.py --regbox   # registered SoundTrap box [onset, onset + 10 s] (12/2 deviation fix)
+                                                 # -> results/X82_mechanism_x75_regbox.md, X82_calls_regbox.csv
 """
 
 import sys as _s, pathlib as _p
@@ -27,6 +29,8 @@ C = math.sqrt(math.pi / 2)
 UNITS = ["CINMS-B_18", "DCPP-A_01", "MB01_02"]
 STARTS = ["PL", "M", "Mr", "L2"]
 SSB_LEN = 10.0     # assumed B-call box length (s) for onset-only labels
+REGBOX = "--regbox" in _s.argv   # True: box [onset, onset + 10 s] as registered; False: original run's [onset - 5 s, onset + 5 s]
+SUF = "_regbox" if REGBOX else ""
 
 
 def run_from(yp, Tb, Ts, b0, s0):
@@ -38,7 +42,7 @@ def run_from(yp, Tb, Ts, b0, s0):
 def boxes(u, s0, seglen_ms, fw):
     lab, dur = x75.labels(u)
     if x75.UNITS[u][0] == "ssb":
-        st = lab - np.timedelta64(5000, "ms")
+        st = lab if REGBOX else lab - np.timedelta64(5000, "ms")
         d = np.full(len(lab), SSB_LEN)
     else:
         st = lab - (np.nan_to_num(dur) * 500).astype("timedelta64[ms]")
@@ -151,7 +155,7 @@ def main():
     with Pool(JOBS) as pool:
         rows = [r for o in pool.imap_unordered(work, T) for r in o]
     R = pd.DataFrame(rows, columns=["unit", "seg", "D2p"] + STARTS)
-    R.to_csv(ROOT / "results" / "X82_calls.csv", index=False)
+    R.to_csv(ROOT / "results" / f"X82_calls{SUF}.csv", index=False)
     F = R[R.D2p == 1]
     miss = {u: {s_: 1 - F[F.unit == u][s_].mean() for s_ in STARTS} for u in UNITS}
     allneg = all(miss[u]["M"] < miss[u]["Mr"] for u in UNITS)
@@ -177,7 +181,7 @@ def main():
     L += ["", f"**K1′:** miss(Mr) − miss(M) pooled = {d:+.3f} (segment bootstrap 95 % {lo:+.3f} to {hi:+.3f}); M < Mr in all units: {allneg} -> **{k1}**",
           f"K2′ (report): miss(Mr) − miss(PL) = {k2:+.3f} -> {'random masking has no effect (margin 0.05)' if abs(k2) <= 0.05 else 'not within 0.05'}"]
     txt = "\n".join(L) + "\n"
-    (ROOT / "results" / "X82_mechanism_x75.md").write_text(txt)
+    (ROOT / "results" / f"X82_mechanism_x75{SUF}.md").write_text(txt)
     print(txt)
 
 
