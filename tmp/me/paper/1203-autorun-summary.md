@@ -23,8 +23,16 @@
 | 12/2 17:21 / 17:31 | X105 규칙 (같은 공정 core 기준선) · 준비 (core_asic wrapper, ISP_ASIC_CORE, config_core.mk) | 실행은 P&R 순서 뒤 |
 | 12/2 17:36 | **X109 유한 창 기준선** | 관문 통과; L = 2 안에서 정확한 유한 창은 byte 1.67배 (최악 4.42배, NSTDB는 0.95 못 닿음); G2 / FW2 0.59 (0.32–1.09) 결론 없음, 그러나 G2가 어떤 신호에서도 더 나쁘지 않음 → 재귀는 짧은 warm-up과 O(1) 상태로 긴 기억 |
 | 12/2 17:45–17:50 | SM12 (EEG 간질파) 규칙 → **철회 (실행 안 함)** | 정진님: 범용은 기준 배치 domain 안 (원격 field node: 지진 · infrasound · 구조 진동 · 환경 음향); ARGUMENT 24; 생체 신호 제외. 화산 지진 · 구조 진동 실제 event data 탐색 (agent) |
+| 12/2 17:55 | CLAUDE.md '논문 작업 규칙' 등록 (정진님) | 순서: 문제 (SLO) · 시스템 → 펀치라인 → 논증 → 실험 (확인만); 예측과 다르면 근본 원인 · 일반 원리; 위임 결과는 그 사이 바뀐 결정에 다시 맞춤. memory paper-work-order, recheck-delegated-results |
+| 12/2 18:05–18:15 | ARGUMENT 25 SLO · 시스템 정의 → 정진님 확정 (C1 주, SLO 값, 재질의 빈도는 가정) | |
+| 12/2 18:20 | ARGUMENT 26 펀치라인 v3 · 논증 | |
+| 12/2 18:35 | A2 리뷰 (SLO · 시스템 · 펀치라인 · 논증) | IoT-J reject 25 %, TVLSI 60 %. 화산 감시 인용 정정 (설정 몫 101/589 약 17 %, 설정은 원격 변경 가능, 시간당 5회), 빠진 기준선 = 연속 warm-up (우리 이득은 R2 하나) (ARGUMENT 27) |
+| 12/2 18:45 | ARGUMENT 28: 연속 warm-up 기준선, L = ⌈(T_s/P) ln(1/ε)⌉, R2의 사용자 가치 (network 일치 판정 · cache · 감사), 예측 E1–E3, 펀치라인 v4 | |
+| 12/2 18:16 | X103 par4 배선 완료 | WNS +5.11 ns, DRC 0, 1,575,295 µm²; par4cg 시작 |
+| 12/2 19:00–19:05 | C1 근거 문헌 (21편, 원문) → **C1 = telemetry가 빈약한 지구물리 node (Iridium · 음향 modem)로 확정** | MERMAID: buffer 지진 213개 중 10개만 전송, 원격 문턱 변경 · buffer 요청; DART II; 극지 PASSCAL · GLISN. 저장 raw에 새 설정으로 다시 검출하는 시스템은 없음 (ARGUMENT 29, 29.1) |
 ## 2. download
 
 - 12/2 16:20: Zenodo · Dryad metadata JSON과 zip central directory (합계 1 MB 미만)
 - 12/2 17:17: Volcano OSDI 2006 PDF 1.5 MB
+- 12/2 18:50: 배치 근거 문헌 PDF 21편 약 110 MB (`tmp/me/paper/refs/deploy/`, git 밖), field node 후보 탐색 약 23 MB (scratchpad)
 - 12/2 17:38: vEpiSet base_info + MAT 1개 (136 MB, 구조 확인용; SM12 철회 뒤 삭제), 후보 탐색 agent의 label · metadata 약 17 MB
