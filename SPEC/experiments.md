@@ -1350,6 +1350,13 @@
 - **예측 (미리 적음):** T_s = 512에서는 모든 외생적 시작이 기준과 같고, T_s ≥ 2,048에서는 NBM · BirdVox 모두 lookback이 sketch보다 낫다
 - **출력:** `results/X100b_fixed_structure.md`
 
+### X98c. 재분석 (보고): 옮긴 threshold와 예산 곡선 (2026-12-02 12:55, J14 방법론 리뷰; 계산 전에 고정)
+
+- **방법 (새 실행 없음):** `results/X98_curves.csv.gz`와 `results/X100_curves.csv.gz`에서 (1) 옮긴 threshold: 다른 group에서 rho ≤ R로 고른 (구조, knob)을 그대로 적용 (X55 `budget` 규칙), (2) 지표 (a) (구조는 다른 group, 운영점은 자기 envelope)를 R = 3, 5, 10, 20배에서. 각 시작의 기준 대비 차, 95 % t, group 부호
+- **판정 (보고):** page-local 손실이 두 지표 · 모든 R에서 구간 상한 < 0인가
+- **예측:** BirdVox는 모든 R · 두 지표에서 손실; NBM은 큰 R에서 손실이 작아짐
+- **출력:** `results/X98c_budget_metric.md`
+
 ## 3. 일정 요약
 
 ```
