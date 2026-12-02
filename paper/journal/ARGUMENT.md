@@ -389,3 +389,15 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - page 안 channel당 시간: 2,048 / C sample → page-local 손실이 커진다 (X56: page 85 ms −0.19, 171 ms −0.09). lookback L page가 덮는 시간도 1/C → 같은 시간을 덮으려면 L × C page, 단 그 읽기는 모든 channel이 공유
 - 면적: 상태 · FIR history가 C배 (folding으로 logic은 공유)
 - 그러므로 어느 layout이 나은지는 **질의 선택도** (한 질의가 묻는 channel 비율)와 C가 정한다 → 범용 1단은 둘 다 지원하고, 서술자로 고른다
+
+**19.9 따로 저장 대 같이 저장: 정보량과 저장 공간 (12/2 18시, 정진님 질문).** 두 layout 모두 무손실이고 같은 sample을 같은 bit 수로 쓰므로 **정보량은 같다** (따로 저장이 data를 복제하지 않는다). 차이는 부가 비용뿐이다. 예시 node: mic 24 kHz + ECG 250 Hz + 3축 가속도 100 Hz, 16-bit → 48,000 + 500 + 600 = 49,100 B/s, 밤 10 h에 1.77 GB (두 layout 같음).
+
+| 부가 비용 | 따로 (stream별 page) | 같이 (interleave) |
+|---|---|---|
+| header | page마다 약 16 B → NAND spare 영역 (data 공간 0; ECC를 켰을 때 쓸 수 있는 spare byte 수는 datasheet로 확인할 것) | page마다 서술자 → spare 영역 |
+| index (시각 → page 주소) | stream별 page 목록: page당 4 B = 0.1 % | 고정 rate면 계산으로 (index 0) |
+| 덜 찬 page | flush마다 stream당 최대 4 KB 낭비: 낭비율 ≤ S × 4,096 / (T_f × R). 기호: S = stream 수, T_f = flush 간격 [s], R = 전체 data rate [B/s]. 예: S = 5, T_f = 60 s → 0.7 %. 느린 stream (1 Hz 온도는 page 하나 채우는 데 34분)일수록 커진다. NAND의 부분 program (page당 횟수 제한)으로 줄일 수 있음 | 낭비 없음 |
+| MCU RAM | stream마다 4 KB buffer (S × 4 KB) | buffer 하나 |
+| rate가 다를 때 | 문제없음 | sample 단위 interleave는 느린 신호를 빠른 rate로 맞춰야 해 낭비가 크다 (ECG를 24 kHz로 쓰면 96배) → block 단위 (EDF식, 신호마다 block 안 sample 수가 다름)로 해야 낭비 0 |
+
+결론: **저장 공간은 두 layout을 가르는 기준이 아니다** (둘 다 약 0.1–1 %). 가르는 것은 질의당 읽기 에너지 (질의 선택도)와 page 안 channel당 시간 (page-local 손실, lookback이 덮는 시간)이다 (19.8). rate가 다른 신호를 같이 저장하려면 block 단위 interleave여야 한다.
