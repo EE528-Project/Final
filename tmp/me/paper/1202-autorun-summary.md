@@ -41,6 +41,9 @@
 | 13:10 | X82 규칙 이탈 발견 | SoundTrap 상자가 등록 규칙 [onset, onset+10 s]가 아닌 label 중심 |
 | 13:26 | **X82 등록 규칙판** | MB01_02에서 call mask가 무작위보다 나쁨 → **K1′ '지지' → '결론 없음'**; BirdVox 밖 기전 증거는 HARP 두 unit뿐. 원고 · ledger · 한계 정정 |
 | 13:36 | 등록 시험 11개 코드 대 규칙 감사 | 판정 바뀌는 이탈 없음; 작은 이탈 5개 기록 (FX scale, X81 j′ = j, NBM 선택 script 커밋 · 바이트 동일 재현) |
+| 13:40– | Fig. 1 교체, 표 I 각주, 서론 정정 | 기준 대비 차 + 95 % 구간 (X98 · NBM), RV32IM 에너지는 추정 표기 |
+| 13:50 | J16 리뷰 반영 | call 길이 추정이 망가짐 (18 %가 표본 1개) → '0.06 page' 전제 삭제; FX는 bound; X82 SoundTrap 정보 없음; 'recover most of the loss' |
+| 13:58 | **X101 (hybrid oracle) 등록 · 실행** | call page만 page-local 대 call 없는 page만 page-local → self-masking 대 대비 제거 |
 | 13:40 | 재scan 결론을 예산과 무관하게 | scan당 에너지가 비슷하므로 어떤 예산이든 재scan 횟수는 같고 이득은 지연 → '녹음 front end 빠진 예산' 지적이 결론을 못 바꿈 |
 | 12:50 | **X100b · X98b (구조 고정 재분석)** | **T_s ≥ 2,048에서 두 data 모두 lookback > sketch**, T_s = 512에서는 모두 같음; 구조 고정 L sweep은 단조 수렴 → 설계 지침: '정규화가 page보다 빠르면 sketch, 느리면 lookback' (문헌의 '빠르면 무해'와 일치) |
 
@@ -55,6 +58,7 @@
 | J13 (12/2 12시) | Sensors J | 45 / 42 / 11 / 2 | 35 / 55 / 8 / 2 |
 | J14 (12/2 12:40) | Sensors J | 45 / 46 / 8 / 1 | 40 / 50 / 8 / 2 |
 | J15 (12/2 13:00) | Sensors J | 50 / 42 / 7 / 1 | 35 / 52 / 11 / 2 |
+| J16 (12/2 13:50) | Sensors J | 50 / 40 / 8 / 2 | 40 / 47 / 11 / 2 |
 
 ## 3. 정진님이 정할 것 · 알아 둘 것
 
