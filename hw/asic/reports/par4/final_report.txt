@@ -1,0 +1,34 @@
+== design area
+Design area 1575295 um^2 43% utilization.
+== core area
+core_um2 3702928.9024
+die_um2 3717839.5489000003
+== timing
+worst slack max 5.11
+worst slack min 0.24
+tns max 0.00
+== cells
+Cell type report:                        Count         Area
+  Macro                                      1    722109.36
+  Fill cell                             300055   2117309.42
+  Tap cell                               39545     49478.70
+  Antenna cell                            1015      2539.94
+  Clock buffer                            1374     29409.46
+  Timing Repair Buffer                    2141     16019.11
+  Inverter                                1521      5714.23
+  Clock inverter                           584      6627.61
+  Sequential cell                         9066    234894.03
+  Multi-Input combinational cell         51261    508502.69
+  Total                                 406563   3692604.55
+== power (vectorless, default activity)
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             1.98e-02   5.65e-04   8.49e-08   2.04e-02  32.0%
+Combinational          1.50e-03   3.29e-03   2.72e-07   4.80e-03   7.5%
+Clock                  1.16e-02   9.01e-03   1.75e-08   2.06e-02  32.3%
+Macro                  1.79e-02   1.65e-05   3.99e-05   1.80e-02  28.2%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  5.08e-02   1.29e-02   4.03e-05   6.38e-02 100.0%
+                          79.7%      20.2%       0.1%
