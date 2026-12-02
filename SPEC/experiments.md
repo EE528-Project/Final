@@ -1013,6 +1013,18 @@
 - **보고 (판정이 아니라 읽기 기준을 미리 적음):** 검출기별 unit 평균과 D2p 대비 차 (95 % t, 부호 뒤집기 p), NEFSC unit만도 따로. page-local − D2p의 상한 < 0이고 p ≤ 0.05이면 "unit 안 held-out에서도 손실 (탐색)"으로 원고에 쓴다
 - **출력:** `results/X67c_within_unit.md`
 
+### SM12. smoke: 동물이 아닌 실제 event — 두피 EEG 간질파 (vEpiSet) (2026-12-02 17:45, ARGUMENT 19.11 · 21 P3; audio가 아닌 EEG를 받기 전에 고정, 구조 확인용으로 IED 없는 환자 1명 (DA001003)의 MAT만 열어 봄)
+
+- **data:** vEpiSet (Lin et al., Sci. Data 2025; Figshare 10.6084/m9.figshare.28069568, CC BY 4.0). 환자당 20분 연속 EEG (500 Hz, 29 channel: 10–20 전극 19개 Fp1, F3, C3, P3, O1, F7, T3, T5, Fz, Cz, Pz, Fp2, F4, C4, P4, O2, F8, T4, T6 다음 T1, T2, A1, A2, ECG 2, EMG 4; 논문 순서를 행 순서로 가정). 장치는 병원 EEG라 battery 장치가 아니다 (신호 종류가 착용형 EEG가 기록하는 것과 같다는 뜻으로만 쓴다)
+- **환자 나눔 (zip 목록의 4 s epoch 이름으로만 셈, 결과 전에):** IED epoch 비율 0 < f < 0.20인 환자 = 드문 환자 (38명). pid 사전순 앞 5명 = smoke, 나머지 33명 = 확인용. f ≥ 0.20 (14명)은 확인 실험의 음성 대조군 (조밀) 후보
+- **stream (환자당 channel 하나):** 19개 두피 channel 가운데 (IED marker 시각 ± 50 ms의 |x| 중앙값) / (전체 |x| 중앙값)이 가장 큰 channel. 정수 변환: clip 없는 가장 큰 2의 거듭제곱 이득으로 int16 (SVDB 규칙)
+- **정답:** MAT `events`의 "!" (spike/sharp 위치)와 "! start" (연속 방전 시작). "! end" · 의식 상태 표시는 쓰지 않는다. 일치 창 ±0.1 s (±50 sample)
+- **검출기:** front-end = `firwin(16, [10, 50], fs=500)` (16 tap). D2p (stateful, page 단위 event, 기준), R2w (page-local), G1, G2 (lookback L = 1, 2). 구조 (T_b, T_s) ∈ {32, 128, 512} × {512, 2,048, 8,192}. page 16 (65.5 s)부터 채점
+- **지표:** (a) recall at 10 × 참 event byte (X100과 같음; 구조는 다른 환자에서 고름), (b) held-out recall 0.95의 byte (닿으면)
+- **GO 규칙 (미리 적음):** 실행 가능 (D2p 평균 recall (a) ≥ 0.3) 이고 page-local − D2p 평균 ≤ −0.03이면 **GO** (확인 실험 X110을 33명에 규칙 고정 뒤 실행). 실행 가능하지만 page-local − D2p > −0.03이면 **NO-GO (손실 안 보임)**: 신호 묶음 표에 '손실 없음 (탐색)'으로 싣는다. 실행 불가면 'R*·예산에 닿지 못함'으로 싣는다
+- **download:** 5명 MAT 약 0.68 GB (zip member 단위 range request), `host/realdata/vepiset/` (git 밖)
+- **출력:** `results/smoke/SM12_eeg_ied.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
