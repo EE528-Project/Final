@@ -5,8 +5,6 @@
 import sys as _s, pathlib as _p
 _s.path.insert(0, str(_p.Path(__file__).resolve().parent))
 
-import os
-
 import numpy as np
 import pandas as pd
 
@@ -21,16 +19,26 @@ SUMS = RES / "X112b_whale_sums.csv.gz"
 DETS = ["D2p", "R2w", "G2"]
 
 
+FILEMAP = {}
+_orig_unit_files = x75.unit_files
+
+
+def _unit_files(u):
+    if u in FILEMAP:
+        f = FILEMAP[u]
+        return [(f, x75.file_start(f.name), f.stat().st_size // 2)]
+    return _orig_unit_files(u)
+
+
+x75.unit_files = _unit_files      # one file per unit (no symlinks on this file system)
+
+
 def file_units():
     out = []
     for u, (key, d, names, site) in x112.NEW.items():
         for n in names:
             fu = "F_" + n
-            dd = x75.PCM / fu
-            dd.mkdir(exist_ok=True)
-            link = dd / (n + ".s16")
-            if not link.exists():
-                os.symlink(x75.PCM / u / (n + ".s16"), link)
+            FILEMAP[fu] = x75.PCM / u / (n + ".s16")
             x75.UNITS[fu] = ("harp", key, [])
             out.append(fu)
     return out
