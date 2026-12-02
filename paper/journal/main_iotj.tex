@@ -200,6 +200,11 @@ On the six Ridgecrest stations, a page answered at the start of a query (warm-up
 % X109_finite_window.md
 A finite-window normalizer whose window fits in the $L$ warm-up pages is exactly query-independent without a schedule. On seven design signals at $L=2$ it needed 1.67 times the streaming bytes (geometric mean; worst 4.42 times; one signal did not reach recall 0.95), while two pages of recursive warm-up needed 0.99 times: the recursion keeps a long memory in two registers and a short warm-up.
 
+\subsection{Cost in the reference deployment}
+\label{sec:eval:cost}
+% ARGUMENT 22 table (Table I of main_sensj: flash 9.7--31 uJ/page, RV32IM 72.7 uJ/page measured cycles, datapath sky130 10.2--11.8 uJ/page), ARGUMENT 23
+A three-component seismometer at 100\,Hz writes 12,656 pages a day. Scanning one day once costs 0.2--0.3\,\% of a 74\,J daily budget for the flash reads, 1.2\,\% in RV32IM firmware (board-measured cycles) and 0.2\,\% on the datapath (post-layout estimate, assuming its clock is gated while waiting); a 40\,Hz hydrophone writes 1,688 pages a day, eight times fewer. The warm-up adds at most $L+s$ page reads per query: for a one-page interval query at $T_s=8{,}192$ ($L^\ast=12$, $s=1$) that is 13 reads instead of one, at most 0.4\,mJ, and for a day-long re-query of one component 12 extra reads on 4,219 pages. Reads and energy therefore do not decide between the starts in C1; the link does. Our byte metric counts, for every candidate, its list entry and a fixed raw window around it, the window a user would fetch to inspect the candidate; it is therefore proportional to the number of candidates, which is what the link pays for. Page-local starts remain attractive where reads are scarce: short interval queries on flash whose read-disturb budget matters, and faster streams (structural vibration at 1\,kHz, acoustics at 24\,kHz) where a scan costs 2--9\,\% of the daily budget.
+
 % ---------------------------------------------------------------------------------------------------------- 7
 \section{Discussion and Limitations}
 \label{sec:limits}
