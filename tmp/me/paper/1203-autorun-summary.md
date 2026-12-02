@@ -17,7 +17,14 @@
 | 12/2 17:14 | A1 가상 리뷰 (펀치라인 · 시스템만, 아키텍처 리뷰어) | TVLSI reject 40 %, IoT-J 25 %; 1순위 시나리오 (왜 회수하지 않고 느린 radio로 다시 묻나), 2순위 기준선 (DSP MCU, 같은 공정 core, 유한 창 검출기). ARGUMENT 21 보완 (목적 하나 = node 에너지, label 없는 byte 예산 손잡이, R8 내림, R7 좁힘, 펀치라인 v2) |
 | 12/2 17:16 | 기준 배치 = 원격 field node (정진님 선택) | 화산 감시 OSDI 2006 원문: 지진 + 음향 100 Hz를 flash에 시각 붙은 block으로, 두 EWMA 비 trigger, 배치 전에 고정한 설정으로 검출 약 1–5 %, "현장에서 바꿔 보지 못했다" (p.7) → 질의 때 설정의 직접 동기 (`1202-deployment-evidence.md`) |
 
+| 12/2 17:30 | 실행 가능성 점검 (ARGUMENT 22) | 문제는 섬 (화산 감시). 그러나 최적화 MCU 대비 hardware 이득은 scan당 하루 예산의 최대 5–8 % (24 kHz 음향), 지진 · 진동은 2 % 이하; LoRa 용량 때문에 출력은 event 목록 + 선택적 창 가져오기 |
+| 12/2 17:35 | **정진님 결정: 선택지 3** | 주장 = 문제 · 방법 (firmware · hardware 무관), hardware는 보완 측정; venue 1순위 IoT-J (22.1) |
+| 12/2 17:40 | slot schedule R2 증명과 닫힌 식 (ARGUMENT 23) | 고정 (L, m, s)에서 질의 모양 무관 증명, (m, s)는 θ의 일부 |
+| 12/2 17:21 / 17:31 | X105 규칙 (같은 공정 core 기준선) · 준비 (core_asic wrapper, ISP_ASIC_CORE, config_core.mk) | 실행은 P&R 순서 뒤 |
+| 12/2 17:36 | **X109 유한 창 기준선** | 관문 통과; L = 2 안에서 정확한 유한 창은 byte 1.67배 (최악 4.42배, NSTDB는 0.95 못 닿음); G2 / FW2 0.59 (0.32–1.09) 결론 없음, 그러나 G2가 어떤 신호에서도 더 나쁘지 않음 → 재귀는 짧은 warm-up과 O(1) 상태로 긴 기억 |
+| 12/2 17:45–17:50 | SM12 (EEG 간질파) 규칙 → **철회 (실행 안 함)** | 정진님: 범용은 기준 배치 domain 안 (원격 field node: 지진 · infrasound · 구조 진동 · 환경 음향); ARGUMENT 24; 생체 신호 제외. 화산 지진 · 구조 진동 실제 event data 탐색 (agent) |
 ## 2. download
 
 - 12/2 16:20: Zenodo · Dryad metadata JSON과 zip central directory (합계 1 MB 미만)
 - 12/2 17:17: Volcano OSDI 2006 PDF 1.5 MB
+- 12/2 17:38: vEpiSet base_info + MAT 1개 (136 MB, 구조 확인용; SM12 철회 뒤 삭제), 후보 탐색 agent의 label · metadata 약 17 MB
