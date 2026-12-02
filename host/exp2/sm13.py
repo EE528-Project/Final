@@ -40,7 +40,8 @@ A0 = 16 * P
 R10 = 10.0
 S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
 NS = {"q": "http://quakeml.org/xmlns/bed/1.2"}
-B = "--b" in _s.argv                    # SM13b: X29a-style gain, truth = picks with station SNR >= 5, dropped picks masked
+VC = "--c" in _s.argv                    # SM13c: match window [P - 1 s, P + 5 s]
+VB = ("--b" in _s.argv) or VC                    # SM13b: X29a-style gain, truth = picks with station SNR >= 5, dropped picks masked
 SNR_MIN = 5.0
 EXCL = 5 * FS
 
@@ -98,7 +99,7 @@ def load(sta, cha):
     s = 2.0 ** math.floor(math.log2(s))
     xi = np.clip(np.rint(x * s), -32768, 32767).astype(np.int64)
     n = (len(xi) // P) * P
-    if B:                                # X29a: page noise (median mean absolute deviation, 2-15 Hz) to about 64 counts
+    if VB:                               # X29a: page noise (median mean absolute deviation, 2-15 Hz) to about 64 counts
         h = x26.q15(firwin(16, [2, 15], pass_zero=False, fs=FS))
         y = golden.filter_y(xi[:n], h, 0, n // P).astype(np.int64).reshape(-1, P)
         n0 = float(np.median(np.abs(y - (y.sum(1) >> 11)[:, None]).mean(1)))
@@ -109,7 +110,7 @@ def load(sta, cha):
     tr = tr[(tr > 0) & (tr < n)]
     tr = tr[[have[max(0, i - 5 * FS):i + FS].all() for i in tr]] if len(tr) else tr
     drop = np.zeros(0, np.int64)
-    if B:
+    if VB:
         snr = snr_of(xf[:n], tr)
         drop, tr = tr[snr < SNR_MIN], tr[snr >= SNR_MIN]
     return xi[:n], tr, float(m[:n].mean()), drop
@@ -144,7 +145,8 @@ def run(sc):
                 for d in dropped:
                     keep &= np.abs(pos - d) > EXCL
                 pos = pos[keep]
-            rows.append([sta, det, D.sname(det, kw), float(k), len(truth), len(pos), core.match(pos, truth, TOL),
+            tp = core.match(pos - 2 * FS, truth, 3 * FS) if VC else core.match(pos, truth, TOL)   # [P - 1 s, P + 5 s]
+            rows.append([sta, det, D.sname(det, kw), float(k), len(truth), len(pos), tp,
                          core.nbytes(pos, n_s), ideal, n_s, fill])
     return rows
 
@@ -195,7 +197,7 @@ def main():
     with Pool(min(jobs, JOBS)) as pool:
         out = pool.map(run, STATIONS, chunksize=1)
     rows = [r for rs in out for r in rs]
-    tag = "SM13b" if B else "SM13"
+    tag = "SM13c" if VC else "SM13b" if VB else "SM13"
     with gzip.open(OUT / f"{tag}_curves.csv.gz", "wt", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(COLS)
@@ -211,7 +213,7 @@ def main():
     nt = df[df.det == "D2p"].groupby("group").n_truth.first()
     fill = df.groupby("group").fill.first()
     L = [f"# {tag}: smoke, AVO Iliamna volcano-tectonic events (2026-12-02, exploratory)" +
-         (" - gain to ~64 counts of page noise, truth = picks with station SNR >= 5" if B else ""), "",
+         (" - gain to ~64 counts of page noise, truth = picks with station SNR >= 5" if VB else "") + (", window [P - 1 s, P + 5 s]" if VC else ""), "",
          f"Stations {', '.join(units)}; 7 days at 50 Hz from 2026-10-01; manual P picks of AVO earthquakes (truth per station: "
          + ", ".join(f"{u} {int(nt[u])}" for u in units) + "); data coverage " + ", ".join(f"{u} {100 * fill[u]:.1f} %" for u in units)
          + ". Scored from page 16. (a) bytes at held-out recall 0.95 (structure from the other stations), (b) held-out recall "

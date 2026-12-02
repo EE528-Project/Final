@@ -1044,6 +1044,13 @@
 - **GO 규칙:** SM13과 같음 (실행 가능 → S1 for G_L* ≤ 1.05 그리고 page-local 손실 → GO). 다시 실행 불가면 'C1 단일 channel 1단은 이 화산의 VT에서 R*에 닿지 못함'으로 확정하고, 확인 data를 Mount St. Helens (PNSN, SNR 중앙값 13–22)로 바꾸는 규칙을 따로 세운다
 - **출력:** `results/smoke/SM13b_avo.md`
 
+### SM13c. smoke (SM13b 실행 불가 뒤; 결과 전에 고정): 일치 창을 P 뒤로 (2026-12-02 21:00)
+
+- **SM13b 결과:** 실행 불가 (D2p recall at 10× 0.069). 진단: 검출이 P pick보다 0.5–4.5 s 늦게 찍힌다 (ILNE 중앙값 약 1 s, ILW 1–4.5 s; k = 3). ±1 s 창이 event 처음 몇 초에 있는 검출을 놓쳤다. Ridgecrest (X26)는 지연 보정 7 sample과 보조 ±3.2 s 창을 썼는데 SM13 · SM13b 규칙에서 빠뜨렸다 (규칙 작성 실수)
+- **바꾸는 것 (SM13b와 나머지 같음):** 일치 창 = [P − 1 s, P + 5 s] (P pick은 event의 가장 이른 도착이고 검출은 event의 처음 몇 초에 온다; 5 s는 event 길이 10–18 s보다 짧음). 정답 · 이득 · 제외 구간 · 지표 · GO 규칙은 SM13b와 같다
+- **주의:** 일치 창을 data를 본 뒤 바꾼 사후 변경이다. smoke (탐색)로만 쓰고, GO이면 확인 실험 (Katmai · Spurr)에서 이 창을 미리 고정해 시험한다
+- **출력:** `results/smoke/SM13c_avo.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
