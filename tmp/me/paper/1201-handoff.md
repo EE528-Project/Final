@@ -1,31 +1,32 @@
-# Handoff: 밤샘 자동화 (branch `tmp`)
+# Handoff: 자동화 (branch `tmp`)
 
-**마지막 갱신:** 12/2 16:00 KST. 단계마다 갱신한다. `/clear` 뒤 새 session은 이 문서부터 읽는다.
-
-> **사용자 연장 (12/1 00:5x):** "오후 10시까지 자동화 진행" → 종료 시각 12/1 22:00 KST. 종료 절차 (summary, Kakao, memory, push 알림)는 22:00에 한다.
+**마지막 갱신:** 12/2 16:10 KST. 12/1 저녁–12/2 16:00 자동화는 끝났다 (loop 멈춤). `/clear` 뒤 새 session은 이 문서부터 읽는다.
 
 ## 0. 새 session이 처음 할 일
 
-1. `CLAUDE.md`와 memory를 확인한다 (`MEMORY.md` index는 자동으로 읽힌다)
-2. 이 문서 → `tmp/me/paper/1201-autorun-plan.md` (단계 표) → `paper/journal/PLAN.md` §4–5 순서로 읽는다
-3. §3의 진행 중 작업을 **결과 파일로** 확인한다. `/clear`를 하면 이전 session의 background 작업 알림은 오지 않는다
-4. loop가 돌고 있지 않으면 §6의 명령으로 다시 시작한다
+1. `CLAUDE.md`와 memory를 확인한다 (`MEMORY.md` index는 자동으로 읽힌다; 특히 `esl-paper-status`, `review-after-substantive-change`, `downloads-auto-approved`)
+2. 이 문서 → `tmp/me/paper/1202-autorun-summary.md` (§0, §1 흐름 표, 맨 끝 '최종' 줄) → `paper/journal/ARGUMENT.md` 15–18절 순서로 읽는다
+3. 원고는 `paper/journal/main_sensj.tex` (투고 후보), 장부는 `paper/journal/supplement.tex`, 규칙 `SPEC/experiments.md` (X87–X102), 변경 기록 `SPEC/CHANGELOG.md`
+4. 돌고 있는 background 작업은 없다. 다음 작업은 사용자가 정한다 (§2 '다음')
 
 ## 1. 사람과 권한
 
 - 사용자는 정진 (HJJ), 팀원은 지환님 (LJH)뿐이다. 다른 이름을 지어내지 않는다
-- 지환님은 12/2까지 부재다. 방향과 범위는 우리가 정하고, 되돌릴 수 없거나 밖으로 나가는 일 (merge, 투고)만 사용자에게 묻는다
-- `tmp`에서만 공통 SPEC / defs / interface를 혼자 바꿀 수 있다 (QUESTIONS에 기록). `main` merge와 PR #31 merge는 하지 않는다. backup/main-1111, backup/main-1114는 동결
+- 방향과 범위는 우리가 정하고, 되돌릴 수 없거나 밖으로 나가는 일 (main merge, 투고)만 사용자에게 묻는다
+- `tmp`에서만 공통 SPEC / defs / interface를 혼자 바꿀 수 있다 (QUESTIONS에 기록). `main` merge는 하지 않는다. board는 SRAM programming만 (FLASH 쓰기 금지)
+- 새 data download는 묻지 않고 해도 된다 (12/2 15:15). untrusted 처리와 크기 기록은 그대로
+- 가상 리뷰는 큰 약점 하나를 새 data · 측정으로 푼 뒤에만 돌린다 (12/2 15:15)
 
-## 2. 방향과 핵심 결과
+## 2. 방향과 핵심 결과 (12/2 16:00)
 
-- **venue:** IEEE Internet of Things Journal (대안 IEEE Sensors Journal). 투고 목표 2027-01-31, 늦어도 2/28 (3월로 넘기지 않음). 4쪽 ESL letter (`paper/esl_v4`)는 v4.5에서 동결
-- **초안:** `paper/journal/main.tex` / `main.pdf` (IEEEtran, 7쪽). 계획은 `paper/journal/PLAN.md`
-- **주장:** host가 질의 때 filter와 threshold를 고르는 read-path 검출기에서, page 답이 질의 시작점에 좌우되지 않게 하는 세 방법 (page-local, 거꾸로 시작, lookback L)을 검증된 한 datapath (keep bit, 3 slot, 거꾸로 replay)로 지원하고, 언제 lookback이 필요한지 설계 규칙을 준다
-- **X55** (BirdVox 확인 실험, 새 구간, byte 예산 10배): page-local recall 0.22 vs stateful 0.41 (−0.19, 95 % −0.28 … −0.09), 거꾸로 시작 −0.21 (회복 못 함), L = 1 / 2는 유지 (+0.01 / +0.05)
-- **X56** (page 크기 sweep, 예측 미리 고정): page-local 손실이 page가 길수록 단조로 줄어든다 (43 ms −0.23, 85 ms −0.19, 171 ms −0.09, 341 ms −0.02). 43 ms에서는 L = 1도 부족 (−0.07), L = 2는 모든 크기에서 유지 → 설계 규칙: lookback 길이 L × P가 event 길이를 덮어야 한다 (L: lookback page 수, P: page당 sample 수)
-- **HW:** Q29 keep bit, Q30 3 slot, Q31 거꾸로 replay (RM_CTL.REV) 모두 RTL과 board에서 bit-exact. board 전력은 on-board sensor를 XADC로 읽어 측정 (X54). Vivado는 `AUTO_INCREMENTAL_CHECKPOINT 0` 유지
-- **12월 dataset:** 조사 보고서 `tmp/reports/페이지 로컬 검출 데이터셋 후보.md`. 후보를 r = event 길이 / page 길이, n = page당 event 수로 미리 분류한다. r ≳ 1이고 n ≪ 1이면 page-local 손실, n ≳ 1 (촘촘한 주기 event)이면 손실 없음
+- **venue:** IEEE Sensors Journal, 측정 중심 (정진님 12/2 08:30, 10:50). 원고 `main_sensj.tex` 10쪽, abstract 250 단어, 제목 'Adaptive Event Detection on Archived Flash Pages: Page-Level Normalization Loses Recall, Three Exogenous Starts, and a Read-Path Datapath'. `main.tex` = 전체본, `main_tcas.tex` = TCAS-I판 (보관)
+- **주장:** query 시점에 설정하는 recursive 검출기를 archive page에서 page 자기 통계로 시작하면 recall을 잃는다 → page의 event와 무관한 시작 (17값 sketch, 수렴 warm-up, lookback L, 4-page block)을 정확도 · 비용으로 비교 → 셋을 모두 지원하는 flash-bound datapath (RTL · board bit-exact, flash emulator)
+- **손실 (모두 6/6):** BirdVox X98 −0.191 (byte 맞춤), X99b −0.129 (수렴 기준); NBM X100 −0.073 (무작위 file fold), X102 −0.082 (녹음 경로 fold, site 정보 없음); X100c: T_s ≥ 2,048의 18/18 칸
+- **sketch 대 lookback:** BirdVox에서는 lookback이 sketch보다 나쁜 적 없음, NBM에서는 T_b에 따라 순위가 바뀜 → 설계 지침은 '정규화가 빠르면 sketch로 충분, 느리면 lookback이 나쁜 적 없지만 sketch가 확실히 나쁘지도 않음'
+- **기전:** X101 (BirdVox) 손실이 call page에 몰림 (판정은 여유 차로 결론 없음), X101b (NBM) 반반 (예측 틀림), X82 등록판 결론 없음 → '왜'는 주장하지 않음
+- **가상 리뷰:** J16 reject 50 % (시스템) / 40 % (방법론); J11–J16 내내 40–55 %
+- **다음 (새 측정이 필요, 효과 큰 순):** (1) site 단위 독립 data (여러 site 밤샘 annotated flight call 공개 data는 아직 못 찾음; BirdVox 한 밤, Baltic PB는 X57에서 floor, NBM은 clip), (2) 실제 NAND와 측정한 Cortex-M4, (3) 녹음 front end 포함 에너지 예산과 clock gating, (4) 믿을 수 있는 call 길이 (X60 추정은 18 %가 표본 1개)
+- **사용자 결정 대기:** 원고 검토, 카톡 초안 `tmp/1202-kakao-ljh.txt` 전송, 12/16 발표 deck 구성안, `tmp` merge 여부
 
 ## 3. 진행 중 / 대기 (갱신마다 고침)
 
@@ -67,39 +68,35 @@
 | 다음 단계 | (1) 원고에 SM3 · SM4 반영 — **완료 b93cb03**, (2) J2 시스템 리뷰 1순위인 node 수준 평가: radio protocol overhead를 넣은 에너지, duty cycle과 수명, datapath 없는 node 기준, ASIC 추정 (GE 가중치 script), (3) Icentia11k는 원리상 비용 없음이 예측되고 설계 set의 ECG가 이미 보였으므로 낮은 순위 | plan 파일 표 |
 | **12/2 16:00 종료 상태** | 원고 `paper/journal/main_sensj.tex` (10쪽, 제목 'Page-Level Normalization Loses Recall'). 12/2 오후: X100c, X82 등록판 (결론 없음), X101 · X101b (hybrid, 결론 없음), X102 (NBM 녹음 경로 fold: 손실 재현 −0.082, L = 2 동등 못 보임), limitations · 결론 정정. J16 reject 50 % (시스템) / 40 % (방법론). **리뷰는 큰 수정 뒤에만, 새 data download는 자동 승인 (정진님 15:15).** 다음: site 단위 독립 data, 녹음 front end 포함 에너지와 clock gating, 실제 NAND · 측정 M4, call 길이 | `tmp/me/paper/1202-autorun-summary.md`, `results/X102_nbm_chainfold.md` |
 
-## 4. 규칙 요약 (자세히는 plan 파일)
+## 4. 규칙 요약
 
-- rules before results: 규칙을 `SPEC/experiments.md`에 commit한 뒤 실행하고, 실행 뒤 바꾼 것은 `SPEC/CHANGELOG.md`에 적는다
-- worker 최대 2개. 평가 data는 battery sensor node나 wearable 기록만
-- 새 download는 dataset당 5 GB, 합계 10 GB까지만. 받은 data는 untrusted (새 빈 directory, script는 따로, `python3 -I`)
+- rules before results: 규칙을 `SPEC/experiments.md`에 commit한 뒤 실행하고, 실행 뒤 바꾼 것은 `SPEC/CHANGELOG.md`에 적는다. 원고 숫자는 results / CHANGELOG에 있는 것만
+- worker 최대 2개 (`host/exp2/_jobs.py`)
+- 받은 data는 untrusted (새 빈 directory, script는 따로, `python3 -I` / `-P`, 그 안에서 실행 금지); 'battery node data'라고 주장하지 않는다
 - 단계마다 commit하고 `tmp`에 push. message 끝에 `[P6]`과 attribution 두 줄
-- 문서는 한국어 (전문용어는 영어), 발표 자료는 영어, 논문과 deck은 public term만 (`TERMS.md`)
+- 문서는 한국어 (전문용어는 영어), 발표 자료는 영어, 논문과 deck은 public term만 (`TERMS.md`); 'first' / 'novel'을 단독으로 쓰지 않는다
+- 원고는 10쪽 유지 (넘으면 중복 문장부터 줄임)
 
 ## 5. 주요 파일
 
-- 11/30까지의 요약 `tmp/me/paper/1130-autorun-summary.md` (§0부터). 밤샘 요약은 22:00에 `tmp/me/paper/1201-autorun-summary.md`로 쓴다
-- Kakao 초안 `tmp/1130-kakao-ljh.txt` (한 메시지로, 지환님 아이디어는 출처 표시)
-- 실험 code `host/exp2/` (`x52.py` BirdVox loader와 unit별 모음, `x55.py` 확인 실험 틀과 held-out 선택, `x56.py` page 크기 sweep, `dets.py` 검출기), 결과 `results/X5*_*.md`
-- data `host/realdata/` (BirdVox 6.2 GB, git 밖)
+- 12/2 요약 `tmp/me/paper/1202-autorun-summary.md`, 카톡 초안 `tmp/1202-kakao-ljh.txt`
+- 리뷰 `tmp/me/paper/1202-rev-J1[1-6]-*.md`, 감사 `tmp/me/paper/1202-audit-rules.md`
+- 실험 code `host/exp2/` (x98 · x99 BirdVox, x100 · x100c · x101 · x102 NBM, `dets.py` 검출기), 결과 `results/X9*_*.md`, `results/X10*_*.md`
+- data `host/realdata/` (BirdVox, NBM 300 파일 `nbm/x100`; git 밖)
 
-## 6. loop 다시 시작 (새 session에 그대로 붙여 넣기)
+## 6. 다시 시작할 때
+
+자동화를 다시 돌릴 때는 사용자가 종료 시각과 작업을 정한다. 예:
 
 ```
-/loop Continue the overnight autorun in tmp/me/paper/1201-autorun-plan.md on git branch tmp (repo: the Final project). First read tmp/me/paper/1201-handoff.md (row "새 session 할 일 순서" gives the order) and tmp/me/paper/1201-root-cause.md. Direction (user, 11/30 21:50): analyze the root cause, generalize the principle and improve, rather than searching more datasets; run a small smoke test with a go/no-go rule before any full run (user, 22:00). Order: S6 node-level energy model X64 (fill host/exp2/x64_params.json from tmp/me/paper/1201-energy-sources.md, commit the SPEC X64 rule, run, update the draft's Energy section), SM5 smoke (recency-weighted write-time sketch), interpolated budget-recall re-analysis, J4 reviewer pair, then a principle-guided independent replication candidate (smoke first). Rules before results (commit each SPEC/experiments.md rule before running), post-hoc changes in SPEC/CHANGELOG.md, at most 2 worker processes, battery-node or wearable data only, new downloads at most 5 GB per dataset and 10 GB in total without asking, commit and push to tmp after each step, update the status table. Keep tmp/me/paper/1201-handoff.md current after every step. Stop at 2026-12-01 22:00 KST: write tmp/me/paper/1201-autorun-summary.md, update the Kakao draft and memory, send a push notification, then end the loop.
+/loop Continue on git branch tmp (repo: the Final project) until <종료 시각> KST. First read tmp/me/paper/1201-handoff.md and tmp/me/paper/1202-autorun-summary.md. Reply in Korean. Task: <작업, 예: site-disjoint independent data (search, download allowed), rule first>. Rules: rules before results, max 2 workers, commit+push tmp with [P6] and attribution lines, no main merge, no board FLASH writes, no deck production, virtual reviews only after a substantive change. At the end: summary, handoff, memory esl-paper-status, Kakao draft, push notification, ScheduleWakeup stop.
 ```
 
-## 7. 22:00 종료 절차
+## 7. 최근 commit (branch `tmp`)
 
-1. `tmp/me/paper/1201-autorun-summary.md`: 밤새 한 일, 결과, 남은 일
-2. Kakao 초안 갱신 (지환님 12/2 복귀)
-3. memory `esl-paper-status.md` 갱신
-4. 남은 tracked 변경 commit, push
-5. push 알림 한 줄, loop 종료 (`ScheduleWakeup` stop)
-
-## 8. 최근 commit (branch `tmp`)
-
-- 60f7e70 PLAN: PB / PB24 재현을 12월 맨 앞으로
-- 13c2840 PLAN: 12월 dataset 순서와 12/20 실험 동결
-- 684336a journal 초안에 X56 기전과 설계 규칙
-- e007665 X56 결과 (기전 지지)
-- 95de928 X56 규칙 (실행 전)
+- d4ac8cb 요약 최종 줄 (16:00)
+- c57b8dd 요약 · handoff · 카톡: 15:08 정정, 리뷰 · download 방침, X102
+- 16acc3f X102 결과와 원고 반영 (NBM 녹음 경로 fold, 손실 −0.082)
+- 7eda8b8 X102 규칙 (실행 전)
+- 78ffe4f 결론 정정 (NBM 재현, lookback > sketch를 flight call로 한정)
+- c180271 Limitations 정정 (X100 · X100c)
