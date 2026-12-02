@@ -1013,7 +1013,7 @@
 - **보고 (판정이 아니라 읽기 기준을 미리 적음):** 검출기별 unit 평균과 D2p 대비 차 (95 % t, 부호 뒤집기 p), NEFSC unit만도 따로. page-local − D2p의 상한 < 0이고 p ≤ 0.05이면 "unit 안 held-out에서도 손실 (탐색)"으로 원고에 쓴다
 - **출력:** `results/X67c_within_unit.md`
 
-### SM12. smoke: 동물이 아닌 실제 event — 두피 EEG 간질파 (vEpiSet) (2026-12-02 17:45, ARGUMENT 19.11 · 21 P3; audio가 아닌 EEG를 받기 전에 고정, 구조 확인용으로 IED 없는 환자 1명 (DA001003)의 MAT만 열어 봄)
+### SM12. smoke: 동물이 아닌 실제 event — 두피 EEG 간질파 (vEpiSet) — **철회 (12/2 17:50, 실행 안 함; 정진님: 신호는 기준 배치 (원격 field node, 느린 radio)의 domain 안에서 골라야 한다. EEG는 다른 domain. ARGUMENT 24)** (2026-12-02 17:45, ARGUMENT 19.11 · 21 P3; audio가 아닌 EEG를 받기 전에 고정, 구조 확인용으로 IED 없는 환자 1명 (DA001003)의 MAT만 열어 봄)
 
 - **data:** vEpiSet (Lin et al., Sci. Data 2025; Figshare 10.6084/m9.figshare.28069568, CC BY 4.0). 환자당 20분 연속 EEG (500 Hz, 29 channel: 10–20 전극 19개 Fp1, F3, C3, P3, O1, F7, T3, T5, Fz, Cz, Pz, Fp2, F4, C4, P4, O2, F8, T4, T6 다음 T1, T2, A1, A2, ECG 2, EMG 4; 논문 순서를 행 순서로 가정). 장치는 병원 EEG라 battery 장치가 아니다 (신호 종류가 착용형 EEG가 기록하는 것과 같다는 뜻으로만 쓴다)
 - **환자 나눔 (zip 목록의 4 s epoch 이름으로만 셈, 결과 전에):** IED epoch 비율 0 < f < 0.20인 환자 = 드문 환자 (38명). pid 사전순 앞 5명 = smoke, 나머지 33명 = 확인용. f ≥ 0.20 (14명)은 확인 실험의 음성 대조군 (조밀) 후보
