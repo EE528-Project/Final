@@ -1408,6 +1408,19 @@
 - **해석 한계:** post-layout 추정이고 silicon이 아니다. macro 전력은 compiler model이다 (clock edge마다 같은 값이라 clock gating 효과가 이 model에 크게 좌우된다). 지연 0 시뮬레이션이라 glitch 전력이 없다. 시험 87 하나뿐이다. X89의 macro 주변 전원망 short는 그대로 남는다 (signoff 아님). M4는 측정이 아니라 static bound다
 - **출력:** `results/X103_clock_gating.md`, report `hw/asic/reports/par4`, `hw/asic/reports/par4cg`
 
+### X105. 측정: 같은 공정 (sky130) 범용 core 기준선 — firmware 검출기의 page당 에너지 (2026-12-02 18:40, A1 리뷰 "기준선이 약하다", ARGUMENT 21 P2; 실행 전에 고정)
+
+- **동기:** 지금 MCU 기준은 Cortex-M4 static bound (측정 아님)와 nRF52840 cycle당 에너지 (다른 공정)다. 가속기와 같은 공정 · 같은 흐름 · 같은 활동 측정으로 core의 page당 에너지를 잰다
+- **대상 core:** SoC의 RV32IM core (`RISCV_TOP_netlist_ce`, Verilator 흐름이 Xilinx primitive를 평범한 logic으로 펼친 `hw/sim/verilator/core_ce_flat.v`; float 곱셈기의 DSP 4개는 firmware가 쓰지 않아 X83 시뮬레이션과 같이 stub) + 정수 register file (`REG_FILE`, 32 × 32 flop). custom float register file (CRF)은 firmware가 쓰지 않으므로 읽기 0으로 묶는다 (그 logic은 합성에서 지워진다). 새 ASIC wrapper `core_asic` (hw/asic/core/)
+- **build:** X103과 같은 ORFS 흐름 (sky130hd, 20 ns, utilization 40 %, `NUM_CORES=2`, ORFS 실행은 한 번에 하나). `core` (clock gating 없음)와 `core_cg` (X103 `par4cg`와 같은 `INFER_CLKGATES=1`, `MIN_NET_SIZE=8`)
+- **workload와 창:** `hw/sw/bench_page.c`의 X83 최적화 running mean firmware (FIR 펼침, O3), page 4개. full-SoC 시뮬레이션에서 core 자리에 routed netlist (gate model은 lib2v)를 넣고, 나머지 SoC는 RTL. (a) **firmware 창** = 최적화 firmware 구간의 앞뒤 cycle counter 읽기 사이, (b) **기다리는 core 창** = 가속기 running mode 구간 (B2)에서 core가 DMA · 가속기를 polling하는 동안. 창의 cycle 번호는 같은 firmware의 RTL 실행에서 먼저 얻는다 (core는 cycle 단위로 같아야 함, 아래 관문)
+- **유효성 관문:** gate 수준 실행이 RTL 실행과 같은 UART 출력 (RESULT: PASS, 같은 cycle 수 출력)을 내야 전력을 보고한다
+- **memory 에너지:** core의 명령 fetch와 data 접근 횟수를 시뮬레이션에서 센다. (i) **core logic만** (memory 0) = core 에너지의 하한, (ii) + OpenRAM sky130 macro 모델의 접근당 에너지 (가속기 page buffer와 같은 model, 접근한 bank만 clock) — 두 값을 모두 보고하고 결론은 (i)로 낸다
+- **비교 양 (page당):** E_fw = P_fw × T_fw. 기호: P_fw = firmware 창의 core 전력, T_fw = 측정 page당 cycle × 20 ns. 가속기 쪽 E_acc = P_acc,busy × 122–143 µs (X103) + P_wait × 같은 시간. 기호: P_acc,busy = X103의 바쁜 구간 전력, P_wait = 기다리는 core 창의 core 전력 (지금의 0.94 µJ 추정을 대체)
+- **예측 (미리 적음):** H1 (i) core logic만의 E_fw ≥ 3 × E_acc (clock gating을 둘 다 넣은 값끼리, 둘 다 뺀 값끼리 각각). H2 core 면적 (std cell) < 가속기 logic 면적. H3 firmware 창의 page당 cycle이 X83 측정 (303,132)의 ±2 % 안
+- **해석 한계:** core는 FPGA용으로 mapping된 netlist를 다시 합성한 것이라 처음부터 ASIC으로 합성한 core보다 클 수 있다 (그래서 면적 비교는 보조). Cortex-M4 같은 상용 MCU의 실측이 아니다. memory 모델은 compiler 출력이다. post-layout 추정이다
+- **출력:** `results/X105_core_baseline.md`, report `hw/asic/reports/core`, `hw/asic/reports/core_cg`
+
 ## 3. 일정 요약
 
 ```
