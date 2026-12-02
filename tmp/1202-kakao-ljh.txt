@@ -13,7 +13,7 @@
 3) 새 결과 (전부 규칙을 먼저 고정)
 - X98 (새 구간 1,800, byte 정확히 맞춤, 기준 하나): page-local 손실 −0.19, 6 unit 모두; lookback L = 2가 sketch보다 0.045 나음
 - X99 (T_s grid를 넓히고 96 page 수렴 기준; 하드웨어가 돌릴 수 있는 T_s ≤ 32,768로 다시 분석): 손실 −0.13 그대로, 기준의 최적 T_s는 8,192 (grid 안쪽), 고정 threshold는 크게 나빠서 적응형이 필요, L = 4 · 8이면 기준과 거의 같음 (4 page block 정규화와 lookback의 차이는 결론 없음)
-- X100 (독립 data: NBM 유럽 야간 철새 녹음 295 trial, 정진님 승인으로 받음): page-local 손실 재현 (−0.073, BirdVox보다 작음), lookback L = 2는 기준과 동등 (처음으로 판정 통과), 다만 이 data는 모두 T_s = 512를 골라 시작 사이 차이가 원리상 없었고, 구조를 고정해 보면 T_s ≥ 2,048에서 BirdVox · NBM 모두 lookback이 sketch보다 나아요 → 정규화가 page보다 빠르면 sketch, 느리면 lookback
+- X100 (독립 data: NBM 유럽 야간 철새 녹음 295 trial, 정진님 승인으로 받음): page-local 손실 재현 (−0.073, BirdVox보다 작음), lookback L = 2는 기준과 동등했지만 이 data는 모두 T_s = 512를 골라 시작 사이 차이가 원리상 없었어요. 모든 (T_b, T_s)를 고정해 보면 page-local 손실은 18칸 모두 남고, lookback은 BirdVox에서 sketch보다 나쁜 적이 없지만 NBM에서는 T_b에 따라 순위가 바뀌어서 'sketch냐 lookback이냐'는 구조에 따라 다르다고 정직하게 썼어요
 - 실제 검출기들이 block마다 정규화를 다시 시작한다는 근거를 PDF로 확인 (humpback archive, bird detection challenge 1위, 지진 검출기 둘) → 'page 단위 정규화는 허수아비' 지적에 답
 - X91: stateful · lookback은 chance보다 확실히 위, page-local은 chance 근처
 - X97: CFAR식 자기 검열 (검출 → 제거 → 재추정)로는 손실이 안 없어짐
@@ -24,6 +24,8 @@
 - 표 I의 8,601 cycle이 예전 PACT 값이었어서 running-mean board cycle로 정정했어요
 - Cortex-M4 추정이 두 개 섞여 있던 것을 최적화 bound 하나로 통일했어요
 - 녹음 자체 (page 쓰기)가 하루 예산의 27 %인데 예산에서 빠져 있어서 넣었어요
+- 속도 비율을 정확히 계산해 고쳤어요 (104 MHz 4.8–11.4배, 32 MHz 2.5–4.8배), '하루 재scan 약 1회'는 마이크 · ADC 전력을 뺀 예산에서라는 단서를 달았어요
+- X82에서 SoundTrap call 상자를 등록 규칙과 다르게 잡은 것을 발견해서 규칙대로 다시 돌렸어요
 
 5) 부탁드릴 것
 - Sensors J · 측정 중심 방향이 괜찮은지
