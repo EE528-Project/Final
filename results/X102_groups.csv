@@ -1,0 +1,30 @@
+group_key,trials,fold
+"F:(44100, 32, 1):fmt -fact-PEAK-data",54,g1
+"F:(44100, 16, 1):fmt -data",42,g2
+"F:(48000, 16, 1):fmt -data",35,g3
+A:18a6ed,34,g4
+"F:(44100, 16, 2):fmt -data",30,g5
+"F:(44100, 16, 1):fmt -data-LIST-id3 ",20,g6
+"F:(48000, 16, 1):fmt -LIST-data",18,g6
+"F:(44100, 16, 1):fmt -LIST-data",15,g5
+"F:(48000, 32, 1):fmt -fact-PEAK-data",15,g4
+A:d85e79,6,g3
+"F:(48000, 16, 1):fmt -data-LIST-id3 ",6,g6
+"F:(44100, 16, 2):fmt -data-LIST-id3 ",2,g3
+"F:(48000, 16, 2):fmt -data",2,g2
+A:1e5cf1,1,g3
+A:44f3ca,1,g2
+A:534b4c,1,g3
+A:61cbb0,1,g6
+A:6460d9,1,g2
+A:6b69c9,1,g3
+A:7a4f33,1,g5
+A:8944cd,1,g6
+A:a39b61,1,g2
+A:b6bd97,1,g3
+A:ba092d,1,g5
+A:c4e9c2,1,g6
+A:d1b0ae,1,g2
+"F:(44100, 32, 2):fmt -fact-PEAK-data",1,g3
+"F:(48000, 16, 2):fmt -LIST-data",1,g5
+"F:(48000, 32, 2):fmt -fact-PEAK-data",1,g6
