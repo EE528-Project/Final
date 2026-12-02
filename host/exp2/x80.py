@@ -69,6 +69,13 @@ def main():
           f"activity-independent {P_IDLE * 1e3:.1f} mW, so per page it costs " +
           ", ".join(f"{(P_ACC * 6079 / 50e6 + P_IDLE * max(0.0, ft - 6079 / 50e6)) * 1e6:.1f}" for ft in (129e-6, 199e-6, 306e-6, 376e-6)) +
           " uJ (page-local, + 0.94 uJ core) at reads of 129 / 199 / 306 / 376 us."]
+    (mt0, mt1), _ = COMPUTE["firmware, Cortex-M4 64 MHz, optimized (static bound)"]
+    (at0, at1), _ = COMPUTE["accelerator, running mean, board cycles; sky130 (X90), gated idle"]
+    allf = [t for (tt, _) in FLASH.values() for t in tt]
+    sp = {fk: (max(mt0, ft0) / max(at1, ft1), max(mt1, ft1) / max(at0, ft0)) for fk, ((ft0, ft1), _) in FLASH.items()}
+    L += ["", f"Ratios (12/2, J15): optimized Cortex-M4 bound / flash page read {mt0 / max(allf):.1f}-{mt1 / min(allf):.1f}; "
+          "night-scan speed-up of the datapath over that bound: " +
+          "; ".join(f"{fk} {a:.1f}-{b:.1f}" for fk, (a, b) in sp.items()) + " (opposite extremes paired)."]
     L += ["", f"Radio stage (reported in addition to the rule's pipelined time): sending the detected events takes {rad_t / 60:.1f} min "
           f"for the night ({rad_t / PAGES * 1e6:.0f} µs per page), longer than the accelerated flash-bound scan; after acceleration the "
           "radio, not the read path, sets the scan time unless the events are kept on the node until requested."]

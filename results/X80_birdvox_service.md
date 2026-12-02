@@ -37,6 +37,8 @@ Raw upload instead: 5.5 h of radio time and 296 J (4.0 days of the battery budge
 
 Ungated clock (X90 design as built): while the accelerator waits for a slower read it still draws the activity-independent 60.4 mW, so per page it costs 9.7, 13.9, 20.4, 24.6 uJ (page-local, + 0.94 uJ core) at reads of 129 / 199 / 306 / 376 us.
 
+Ratios (12/2, J15): optimized Cortex-M4 bound / flash page read 2.5-11.4; night-scan speed-up of the datapath over that bound: quad SPI 104 MHz 4.8-11.4; quad SPI 32 MHz 2.5-4.8 (opposite extremes paired).
+
 Radio stage (reported in addition to the rule's pipelined time): sending the detected events takes 2.6 min for the night (373 µs per page), longer than the accelerated flash-bound scan; after acceleration the radio, not the read path, sets the scan time unless the events are kept on the node until requested.
 
 ## Q2: point queries (extra reads of lookback; quad SPI 104 MHz, accelerator, sky130 gated idle)
