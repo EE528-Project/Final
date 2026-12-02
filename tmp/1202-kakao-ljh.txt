@@ -15,6 +15,7 @@
 - X99 (T_s grid를 넓히고 96 page 수렴 기준; 하드웨어가 돌릴 수 있는 T_s ≤ 32,768로 다시 분석): 손실 −0.13 그대로, 기준의 최적 T_s는 8,192 (grid 안쪽), 고정 threshold는 크게 나빠서 적응형이 필요, L = 4 · 8이면 기준과 거의 같음 (4 page block 정규화와 lookback의 차이는 결론 없음)
 - X100 (독립 data: NBM 유럽 야간 철새 녹음 295 trial, 정진님 승인으로 받음): page-local 손실 재현 (−0.073, BirdVox보다 작음), lookback L = 2는 기준과 동등했지만 이 data는 모두 T_s = 512를 골라 시작 사이 차이가 원리상 없었어요. 모든 (T_b, T_s)를 고정해 보면 page-local 손실은 18칸 모두 남고, lookback은 BirdVox에서 sketch보다 나쁜 적이 없지만 NBM에서는 T_b에 따라 순위가 바뀌어서 'sketch냐 lookback이냐'는 구조에 따라 다르다고 정직하게 썼어요
 - 실제 검출기들이 block마다 정규화를 다시 시작한다는 근거를 PDF로 확인 (humpback archive, bird detection challenge 1위, 지진 검출기 둘) → 'page 단위 정규화는 허수아비' 지적에 답
+- X101 (리뷰어가 가장 원한 '왜' 시험): call이 있는 page만 page-local로 시작하면 손실의 94 % (−0.165, 6 unit 모두), call 없는 page만 그렇게 하면 −0.010 → 손실은 page 안의 call 때문. 다만 사전 판정 여유 ±0.03을 0.006 차이로 못 채워 공식 판정은 '결론 없음'으로 적었어요
 - X91: stateful · lookback은 chance보다 확실히 위, page-local은 chance 근처
 - X97: CFAR식 자기 검열 (검출 → 제거 → 재추정)로는 손실이 안 없어짐
 - 하드웨어: sky130 P&R (50 MHz, logic 0.77 mm² + SRAM 0.72 mm²), 활동 기반 전력 76 mW (clock gating 없음), recursive STA/LTA mode 추가 (RTL 122/0, board 284/284와 실제 신호 74 trial bit-exact)
