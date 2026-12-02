@@ -614,3 +614,30 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 **25.6 정진님께 확인할 것.** (1) class: C1 (지구물리)을 주 배치로 하고 C2 · C3를 보조로 할지, 셋을 같은 무게로 할지. (2) SLO 값: R* = 0.95, δ = 0.05, 질의 처리 예산 10 %, 출력 예산 20 %. (3) 재질의 빈도는 문헌 근거가 없으므로 가정 + 민감도로 둘지.
 
 **25.7 확정 (12/2 18:15, 정진님 답).** (1) **C1 (지구물리: 화산 · 산사태 geophone + infrasound 100 Hz)이 주 배치**, C2 (구조 진동) · C3 (환경 음향)는 보조. (2) SLO 값은 초안대로: R* = 0.95 (0.90 · 0.99는 민감도), δ = 0.05, 질의 처리 예산 10 %, 출력 radio 예산 20 %. (3) 재질의 (Q-b) 빈도는 **가정 (하루 1회 이하) + 민감도**로 두고, 가정임을 원고에 밝힌다. 이 절이 문제 · 시스템의 기준이며, 다음 단계는 펀치라인 (CLAUDE.md 규칙 2단계)이다.
+
+## 26. 펀치라인과 논증 (12/2 18:20; 25절 확정 위에서, CLAUDE.md 규칙 2–3단계; 실험 전에 고정)
+
+**26.1 펀치라인 (v3).**
+- EN: *Re-run the trigger, not the deployment: a remote field node that keeps its raw log can answer later, re-parameterised trigger queries with the recall of a streaming trigger, provided each page's recursive state is warmed up on earlier pages; a staggered schedule does this for L extra page reads per query and gives every query that covers a page the same answer.*
+- 한국어: 배치를 다시 하지 말고 trigger를 다시 돌려라. raw log를 가진 원격 field node는 나중에 설정을 바꾼 trigger 질의에 stream trigger와 같은 recall로 답할 수 있다. 단, 각 page의 재귀 상태를 앞 page에서 데워야 한다. 엇갈린 schedule은 이것을 질의당 L page 추가 읽기로 하고, 한 page를 포함하는 모든 질의에 같은 답을 준다
+
+**26.2 논증 (요구 → 필연 → 명제 → 예측).**
+1. (문제, 25.1–25.2) 고정 설정 trigger는 현장에서 실패한다 (화산 감시 1–5 %). raw는 link로 못 보낸다 (C1에서도 120–670배). 그러므로 설정은 질의 때 정하고 (R1), 답은 node에서 만든다
+2. (SLO → 요구) S1 → R6 (stream trigger와 같은 recall, 허용 δ), S5 → R2 (질의 모양 무관), S3 · S6 → R3 (읽기 q + c), S2 → 출력 = event 목록
+3. (필연 1) R2 + R3 → 답은 page 창 (page c(k) … k)의 함수 (3.1). 현장 표준 trigger는 재귀 (recursive STA/LTA, 두 EWMA의 비; 화산 감시도 그랬다)이므로 R1에서 그 상태를 쓸 때 저장할 수 없다 → **남는 설계 변수는 재귀의 시작이다**
+4. (명제 A: 시작) page 자신의 통계로 시작하면 그 page의 event가 시작 통계에 들어가 threshold를 올린다 → recall 손실, 크기는 event 모양 (짧고 · 드물고 · 약하고 · 배경이 변함)에 달렸고 미리 정할 수 없다. 앞 page에서 시작하면 (lookback L) 오차가 (1 − 1/T_s)^{WP}로 줄어 stream trigger에 다가간다 (명제 2)
+5. (명제 B: 유한 창 대안) 창이 L page 안인 유한 창 trigger는 구성상 정확하지만 창이 짧아 (≤ L P / 2) 같은 recall에 더 많은 후보를 낸다. 재귀는 짧은 warm-up과 O(1) 상태로 긴 기억을 갖는다
+6. (명제 C: schedule) slot m개, 시작 간격 s의 엇갈린 schedule은 고정 (L, m, s)에서 R2를 지키고 (23절 S1 증명), 읽기 q + W + 1 (keep bit의 q(L + 2) 대신)이다
+7. (구현) firmware와 hardware 모두로 된다. hardware는 처리를 flash 읽기 아래로 내리며, 그 에너지 · 지연 이득은 C3 같은 고속 영역에서만 의미가 있다 (22절) → 보완 측정
+
+**26.3 예측과 확인 실험 (실험은 확인 · 증거 생산만).**
+
+| 명제 | 예측 | 확인 | 상태 |
+|---|---|---|---|
+| A (C1 주 배치) | AVO 화산 VT (M < 0이 92 %, 짧고 드물고 약하고 배경이 4–12배 변함)에서 page-local − stream < 0 (구간 상한 < 0), lookback L = 2 − stream이 δ 안 | smoke → 확인 (AVO Iliamna → 다른 화산), 규칙 먼저 | 계획 |
+| A (보조) | C3 음향에서 손실 (BirdVox, NBM: 이미 있음), C1 Ridgecrest (작음: −0.014, 이미 있음) | 기존 | 있음 |
+| B | C1에서도 유한 창이 후보를 더 낸다 | AVO에 FW 추가 | 계획 (설계 신호에서는 X109: 1.67배) |
+| C | bit-exact, 읽기 식 | RTL · board (기존), 23절 증명 | 있음 |
+| 구현 | 같은 공정 core 대비 page당 에너지 (보완) | X103, X105 | 진행 중 |
+
+**26.4 예측과 다르게 나오면 (규칙 5단계):** 예를 들어 AVO에서 손실이 없으면, 주장을 줄이지 말고 왜 없는지 (event가 강함, 배경이 page보다 느리게 변함 등)를 원리로 일반화해 '어떤 event 모양에서 시작이 중요한가'를 다시 세운다.
