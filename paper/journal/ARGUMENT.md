@@ -531,3 +531,33 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 **22.1 결정 (12/2 17:35, 정진님 "추천대로"): 선택지 3.** 주장은 문제 · 방법 (질의 때 설정한 적응형 1단을 page log 위에서: 시작 정책, slot schedule, layout, 질의 모양 무관, 읽기 제한, stream 수준 recall)이고 firmware · hardware 어느 쪽으로도 구현된다. hardware (X103 clock gating, X105 같은 공정 core)는 고속 stream × 큰 archive × 재질의 × 지연 요구 영역에서의 보완 측정으로 보인다. venue 1순위 IoT-J.
 - **출력 정의 수정 (19.10 · 20.2를 고침):** 1단 출력 = event 목록 (후보당 8 B). raw 창은 host가 고른 소수만 따로 가져온다 (Fetch). 목적 = stream마다 recall ≥ R*에서 **후보 수 (= 목록 byte)** 최소, node 에너지는 radio (목록 + 가져온 창) + 읽기 + 계산
 - **할 일 순서:** (1) 신호 묶음 평가를 이 목적으로 (동물 외 실제 event 포함; 후보 수 at recall 0.95, 최악값), (2) 유한 창 검출기 기준선, (3) slot schedule의 R2 증명과 닫힌 식, (4) 배치 class 표 · 하루 에너지 분해 (radio 포함), (5) X103 · X105 (영역 분석에 넣음)
+
+## 23. slot schedule의 성질: 질의 모양 무관 (R2) 증명과 닫힌 식 (12/2 17:40, A1 리뷰 우려 2 · 정의 4; 정의는 SPEC 02 3.6.4)
+
+**기호.** P = page당 sample 수 (2,048). L = lookback page 수 (L ≥ 1). m = state slot 수 (m ≥ 2). s = 시작 간격 = max(1, ⌈L / (m − 1)⌉). page 번호 k는 stream 안의 논리 번호 (19.7). c(k) = max(0, s ⌊(k − L) / s⌋) = page k의 답을 내는 run의 시작 page. W(k) = k − c(k) = warm-up page 수. slot(c) = (c / s) mod m = 시작 page c의 run이 쓰는 slot. 요청 = 연속 page a, a + 1, …, a + q − 1 (q ≥ 1).
+
+**명제 S1 (질의 모양 무관).** 고정한 (L, m, s)에서 page k의 답 (event 목록)은 page c(k) … k의 sample과 page c(k) 앞 15 sample에만 의존하고, k를 포함하는 모든 요청에서 bit 단위로 같다.
+
+증명.
+1. c(k)는 k만의 함수다 (요청 시작 a와 무관). log 처음에서 잘리는 경우 (c(k) = 0)도 같다
+2. 요청은 page c(a)부터 읽는다. c는 단조 비감소이므로 요청 안의 모든 k에서 c(a) ≤ c(k) ≤ k이고, run의 시작 page c(k)는 요청이 읽는 범위 안에 있다
+3. filter: 16-tap FIR 출력은 현재와 앞 15 sample에만 의존한다. 그러므로 page c(a) 앞 15 sample (history)부터 이어 간 filter 출력은, page c(k) 앞 15 sample부터 시작한 filter 출력과 page c(k) 이후에서 같다
+4. 재귀 상태: slot(c(k))는 page c(k)를 처리할 때 page c(k) 자신의 통계로 실리고, 그 뒤 page c(k) … k의 filter 출력으로만 갱신된다. 정수 (Q.16) 연산이므로 같은 입력에 같은 상태다
+5. slot이 page k 전에 덮어쓰이지 않음: slot(c)를 다시 쓰는 다음 시작 page는 c + ms이고, run c가 답을 내는 마지막 page는 c + L + s − 1이다. c + L + s − 1 < c + ms ⇔ L − 1 < (m − 1) s. s ≥ L / (m − 1) > (L − 1) / (m − 1)이므로 성립한다
+6. 그러므로 page k의 답은 (3)–(5)에 의해 page c(k) … k와 history로 정해지고, (1)에 의해 요청과 무관하다. ∎
+
+**따름 (설정마다).** W(k)가 (m, s)에 따라 다르므로 다른 (m, s)의 답은 같지 않다. 그래서 (L, m, s)는 질의 설정 θ의 일부다 (A1 정의 4).
+
+**닫힌 식 (요청 q page, 시작 a).**
+
+| 양 | 식 | 기호 · 비고 |
+|---|---|---|
+| warm-up | W(k) ∈ [L, L + s − 1] | s = 1이면 정확히 L |
+| flash 읽기 | q + W(a) + 1 ≤ q + L + s | +1은 page c(a) 앞 15 sample (history)을 위한 앞 page 읽기 |
+| keep bit 경로 (비교) | q (L + 1) + q | page마다 L page를 다시 읽음 (+ page마다 history) |
+| pass 수 | (q + W(a)) + 2 N_start | N_start = 읽은 page 중 s의 배수인 page 수 ≈ ⌈(q + W(a)) / s⌉; 시작 page만 통계 pass 2회 |
+| 살아 있는 run 수 | ⌈(L + s) / s⌉ ≤ m | 단계 5와 같은 조건 |
+| 상태 기억 | m × (재귀 상태 register) | running mean: (B, S) 2 × 32 bit; STA/LTA는 + 짧은 평균 |
+| 시작 오차 수축 (명제 2) | ≤ (1 − 1/T_s)^{W P} | T_s = 가장 긴 시간 상수 [sample] |
+
+**설계 공간.** m = L + 1 (s = 1)은 읽기 최소 (q + L + 1), m = 2 (s = L)는 slot 최소 (warm-up L … 2L − 1, 읽기 최대 q + 2L). 중간은 (m, s)로 고른다. 위 식은 firmware 구현에도 그대로 적용된다 (slot = 상태 변수 m벌).
