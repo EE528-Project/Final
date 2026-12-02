@@ -1089,6 +1089,17 @@
 - **보고:** file별 값, 6개 중 page-local이 낮은 file 수
 - **출력:** `results/X112b_whale_filewise.md`
 
+### X111b. 확인: 연속 warm-up을 L*에서, 그리고 network trigger를 pick 정답으로 채점 (2026-12-03 03:40, A3 리뷰 지적 2 "X111 E2는 L = 2 (L* = 12 아님)라 허수아비, schedule 답이 deep과 얼마나 다른지 없음"; 계산 전에 고정)
+
+- **data · 검출기:** X111과 같다 (Ridgecrest 6 station × 48 h, 20 Hz, RM 9 구조 · SL 구조, `x111.station`). 이번에는 T_s = 8,192 구조 (RM 3개, SL 4개, k는 X111 E2와 같음)에서 L = L* (= 12)를 쓴다
+- **답의 세 종류 (page마다):** (S) 고정 시작 schedule, s = 1: 모든 page W = L* (X111의 pa). (D) deep: W = L* + 32 (X111의 pb, 긴 연속 warm-up의 근사). (C) 연속 warm-up CW_{L*}: station마다 무작위 질의 계획 (길이 1–8 page, seed 20개)에서 질의 첫 page는 W = L*, 나머지는 W = L* + 32 (X111 E2와 같은 근사)
+- **network 정답:** `events.csv`의 catalog event 중 6 station 가운데 3개 이상에 pick이 있는 것 (그 station들의 data 구간 안). 정답 시각 = 그 station들 pick 중 가장 이른 것. trigger (3-of-6, 10 s 창, X111 E2와 같은 `triggers`)가 [정답 − 2 s, 정답 + 10 s] 안에 있으면 그 event는 검출. 채점은 X111 E2와 같은 page 범위 (page L* + 32부터)
+- **예측 (미리 적음):**
+  - E2* (L*에서 질의 계획 의존): CW_{L*}의 trigger 변화율 (X111 E2와 같은 대칭차 / 합집합)이 0보다 크고 (> 0.1 %), L = 2의 값 (평균 5.21 %)보다 작다. S는 구성상 0
+  - E3 (network 정확도): S의 network recall이 D와 0.01 안 (|S − D| ≤ 0.01, 구조 7개 평균), trigger 수 차이 ≤ 2 %. 즉 정확한 일치의 정확도 비용은 작다
+  - E4 (보고만): C의 network recall이 seed에 따라 흩어지는 폭 (최대 − 최소), S · D는 1개 값
+- **출력:** `results/X111b_network_truth.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
