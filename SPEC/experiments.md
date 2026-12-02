@@ -1301,6 +1301,16 @@
 - **예측 (미리 적음):** C-1 "지우지 못함" (call이 문턱 근처라 검출되지 않은 call energy가 남음); R2c − R2w는 +0.05 안팎의 부분 회복
 - **출력:** `results/X97_censored_start.md`
 
+### X98. 확인: 새 구간에서 byte를 정확히 맞춘 page-local · sketch · lookback 비교, 기준 하나 (2026-12-02 11시, 사용자 '측정 중심 재구성', J11 리뷰; 실행 전에 고정)
+
+- **data:** BirdVox-full-night 6 unit, unit마다 64 page 구간 300개를 X52 · X55 · X62 · X81 구간을 모두 뺀 나머지에서 `numpy.random.default_rng(9800 + unit 번호)`로 비복원 추출 (1,800 trial). 같은 밤의 새 구간 (한 밤이라는 한계는 남음)
+- **pipeline:** X55 / X62와 같다 (16-tap 2–9 kHz front-end, ±1,200 sample match, 1,200 병합, page 16부터 채점)
+- **검출기 (모두 page 단위 event):** D2p (기준: stateful, page 단위 event, 구간 처음부터 이어 감 = page 16 앞 16 page warm-up), R2w (page-local), Sa (앞 page의 17값 쓰기 시점 sketch로 시작), G1, G2 (lookback), Sk (앞 page 통계, oracle). 보고만: D2 (stateful, page 경계에서 event를 닫지 않음)
+- **1차 지표 (byte 일치):** byte 예산 정확히 10배에서의 held-out recall — unit 하나씩 빼고, 나머지 unit에서 (rho, recall) 상단 envelope를 보간한 평균이 가장 큰 구조를 고르고, 빠진 unit의 그 구조의 envelope 값 (`host/exp2/r1.py` `interp_held_out`, R = 10). unit별 차, 6 unit 평균, 95 % t 구간, 정확 sign-flip p
+- **판정:** **Q1** R2w − D2p: 구간 상한 < 0이면 "손실 확인 (byte 일치)". **Q2** Sa − G2: 구간이 ±0.05 안이면 "sketch가 lookback만큼 (flight call)", 하한 > 0 "sketch가 나음", 상한 < 0 "lookback이 나음", 그 밖 "결론 없음". **Q3** G2 − D2p: 구간이 ±0.05 안이면 "lookback = 기준 (동등)", 아니면 "동등 안 보임"
+- **예측 (미리 적음):** Q1 손실 확인; Q2 평균 |차| < 0.03 (판정은 검정력 때문에 "결론 없음"일 수 있음); Q3 평균이 ±0.05 안 (판정은 "동등 안 보임"일 수 있음)
+- **출력:** `results/X98_matched_bytes.md`
+
 ## 3. 일정 요약
 
 ```

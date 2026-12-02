@@ -321,3 +321,11 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 **17.4 X95 결과와 수정된 SLO 논증 (12/2 8시):** 시간으로는 가속기가 하루 600–926회 재질의를 허용하지만, **에너지로는 모든 설계가 하루 약 1회** (예산 20 %; scan 1회의 flash 읽기만 4–7 J). 그러므로 가속의 이유는 처리량이 아니다. 남는 정당화는 (1) **세션 지연**: 같은 1회 scan이 Cortex-M4로 17–22분 (30분 세션에서만), 가속기로 0.9–2.6분 (1–5분 세션) — host가 연결을 유지하는 동안 답을 받는다; (2) R5: 처리를 flash 읽기 하한에 붙여, 이후 비용을 줄이는 수단이 읽기 수 (lookback 비용을 질의당 상수로 묶는 slot 구조)뿐이 되게 한다. 즉 **속도는 세션 SLO를, 구조 (slot)는 읽기 = 에너지를 책임진다**는 분업으로 원고를 쓴다. S1 세션 길이의 근거는 아직 없음 (민감도로만)
 
 **16.7 X92 · X94 결과 (12/2 8시):** STA/LTA lane이 RTL에서 bit-exact (regression 122/0, folding 8/8), board (flash emulator) E3 284/284 bit-exact. 비용은 3 slot에 +857 LUT (+17.6 %) / +183 FF로 예측 (≤ 488)보다 큼 — 가변 shift (barrel) slot마다 2개. 원고에는 '구조는 그대로, 비용은 상태 lane과 가변 shift'로 쓴다. 다음 개선 후보: 시간 상수를 질의마다 바꾸지 않는다면 고정 shift로 비용을 줄일 수 있으나 R1과 충돌 → 하지 않음
+
+## 18. 측정 중심 재구성 (12/2 10:50, 사용자 결정; J11 리뷰 뒤)
+
+**18.1 주장.** query-time 검출에서 page 단위 정규화 (page 자신의 통계로 시작)는 page의 event가 시작 통계에 섞여 실패한다. 고치는 방법은 page의 event와 무관한 (외생적) 시작이고, 후보는 셋이다: (a) 쓰기 시점 17값 sketch (읽기 추가 없음, 쓰기 때 계산 · 저장), (b) 수렴 warm-up (stateful, W page 더 읽음; W ≤ 16 at T_s ≤ 2,048이면 whole-log와 같음), (c) lookback L (L page 더 읽음; 질의 모양 무관이 구성상 보장). 하드웨어 기여는 이 셋을 모두 처리 시간이 flash 읽기 이하로 지원하는 read-path datapath (RM_B0/S0 적재 = sketch, KEEP = warm-up, slot = lookback)이고, slot 구조는 읽기가 비쌀 때 · 구성상 결정성이 필요할 때의 선택이다.
+
+**18.2 비용 (기존 값):** 한 page 질의 추가 비용 — sketch: page 쓰기마다 4.05 µJ (ASIC 쓰기 경로, X64b) 또는 332 µJ (MCU), lookback L = 2: 25.1 µJ / 질의, 수렴 warm-up: X64의 '수렴까지 읽기' (BLE 질의 649 대 249 µJ). 예산은 녹음 (page 쓰기 48.1 µJ → 20.3 J/밤)을 포함해 다시 쓴다.
+
+**18.3 확인 시험 X98 (규칙 SPEC/experiments.md X98):** 새 구간에서 기준 하나 (D2p), byte 정확히 일치 (보간 held-out), page-local · sketch · lookback의 비교. 이것이 리뷰 공통 요구 (byte 일치, 고정 기준, sketch 대 lookback)를 한 번에 시험한다. 한 밤이라는 한계는 남는다 (원고에 그대로)
