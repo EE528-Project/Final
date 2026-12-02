@@ -194,7 +194,7 @@ Converged warm-up of $W$ pages & $W$: up to 4, 16, more than 32 at $T_s=512$, 2,
 Lookback over $L$ pages & $L$ ($L+s-1$ on slots with stagger $s$) & 12.5 or 25.1\,\textmu J for $L=1$ or 2; one-page query 248.9\,\textmu J$^{b}$ ($L=2$) & by construction\\
 Page-local (endogenous) & 0 & one-page query 236.4\,\textmu J$^{b}$ & by construction\\
 \bottomrule
-\multicolumn{4}{@{}p{0.97\columnwidth}@{}}{\scriptsize $^{a}$Modelled for the 147-value recency-weighted sketch, which stores and computes more values than the 17-value sketch; writing the page itself costs 48.1\,\textmu J. $^{b}$Node model: 104\,MHz quad SPI, BLE with data length extension, geometric mean over the design signals; per page of a 64-page scan: 105.2 ($L=2$), 113.4 (warm-up) and 122.0\,\textmu J (page-local).}
+\multicolumn{4}{@{}p{0.97\columnwidth}@{}}{\scriptsize $^{a}$Modelled for the 147-value recency-weighted sketch, which stores and computes more values than the 17-value sketch; writing the page itself costs 48.1\,\textmu J. $^{b}$Node model: 104\,MHz quad SPI, BLE with data length extension, geometric mean over the design signals; totals include sending each start's bytes at matched recall, so they differ by less than the reads; per page of a 64-page scan: 105.2 ($L=2$), 113.4 (warm-up) and 122.0\,\textmu J (page-local).}
 \end{tabular}
 \end{table}
 
