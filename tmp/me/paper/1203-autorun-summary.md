@@ -16,7 +16,6 @@
 | 12/2 16:50–17:09 | 정진님과 문제 재정의 | ARGUMENT 19.7 저장 model, 19.8 layout을 engine parameter로 (interleave 사례), 19.9 정보량 같음 · 부가 비용 0.1–1 %, 19.10 목적 (stream별 recall ≥ 0.95, byte 최소), 19.11 신호 묶음 (동물은 한 칸; 동물 외 실제 event 손실 증거가 얇음), 19.12 read disturb, 20 펀치라인 · 시스템 정의 |
 | 12/2 17:14 | A1 가상 리뷰 (펀치라인 · 시스템만, 아키텍처 리뷰어) | TVLSI reject 40 %, IoT-J 25 %; 1순위 시나리오 (왜 회수하지 않고 느린 radio로 다시 묻나), 2순위 기준선 (DSP MCU, 같은 공정 core, 유한 창 검출기). ARGUMENT 21 보완 (목적 하나 = node 에너지, label 없는 byte 예산 손잡이, R8 내림, R7 좁힘, 펀치라인 v2) |
 | 12/2 17:16 | 기준 배치 = 원격 field node (정진님 선택) | 화산 감시 OSDI 2006 원문: 지진 + 음향 100 Hz를 flash에 시각 붙은 block으로, 두 EWMA 비 trigger, 배치 전에 고정한 설정으로 검출 약 1–5 %, "현장에서 바꿔 보지 못했다" (p.7) → 질의 때 설정의 직접 동기 (`1202-deployment-evidence.md`) |
-
 | 12/2 17:30 | 실행 가능성 점검 (ARGUMENT 22) | 문제는 섬 (화산 감시). 그러나 최적화 MCU 대비 hardware 이득은 scan당 하루 예산의 최대 5–8 % (24 kHz 음향), 지진 · 진동은 2 % 이하; LoRa 용량 때문에 출력은 event 목록 + 선택적 창 가져오기 |
 | 12/2 17:35 | **정진님 결정: 선택지 3** | 주장 = 문제 · 방법 (firmware · hardware 무관), hardware는 보완 측정; venue 1순위 IoT-J (22.1) |
 | 12/2 17:40 | slot schedule R2 증명과 닫힌 식 (ARGUMENT 23) | 고정 (L, m, s)에서 질의 모양 무관 증명, (m, s)는 θ의 일부 |
@@ -29,7 +28,13 @@
 | 12/2 18:35 | A2 리뷰 (SLO · 시스템 · 펀치라인 · 논증) | IoT-J reject 25 %, TVLSI 60 %. 화산 감시 인용 정정 (설정 몫 101/589 약 17 %, 설정은 원격 변경 가능, 시간당 5회), 빠진 기준선 = 연속 warm-up (우리 이득은 R2 하나) (ARGUMENT 27) |
 | 12/2 18:45 | ARGUMENT 28: 연속 warm-up 기준선, L = ⌈(T_s/P) ln(1/ε)⌉, R2의 사용자 가치 (network 일치 판정 · cache · 감사), 예측 E1–E3, 펀치라인 v4 | |
 | 12/2 18:16 | X103 par4 배선 완료 | WNS +5.11 ns, DRC 0, 1,575,295 µm²; par4cg 시작 |
-| 12/2 19:00–19:05 | C1 근거 문헌 (21편, 원문) → **C1 = telemetry가 빈약한 지구물리 node (Iridium · 음향 modem)로 확정** | MERMAID: buffer 지진 213개 중 10개만 전송, 원격 문턱 변경 · buffer 요청; DART II; 극지 PASSCAL · GLISN. 저장 raw에 새 설정으로 다시 검출하는 시스템은 없음 (ARGUMENT 29, 29.1) |
+| 12/2 19:00–19:05 | C1 근거 문헌 (21편, 원문) → **C1 = telemetry가 빈약한 지구물리 node (Iridium · 음향 modem)로 확정** | MERMAID: buffer 지진 213개 중 10개만 전송, 원격 문턱 변경 · buffer 요청; DART II; 극지 PASSCAL · GLISN. 저장 raw에 새 설정으로 다시 검출하는 시스템은 없음 (ARGUMENT 29, 29.1) || 12/2 19:10 | **X111 연속 warm-up의 질의 경계 의존 (Ridgecrest 6 station)** | E1a 지지, **E1b 예측 실패** (L* 까지 데워도 page 36–41 % 다름) → ARGUMENT 30 원리: 결정 일치는 상태 오차가 아니라 여유 분포; 정확히 같은 답은 고정 시작으로만. E2: 3-of-6 network trigger 약 5 %가 질의 계획에 따라 바뀜 (지지) |
+| 12/2 19:55 | ARGUMENT 31 SLO 정리 | S6 삭제, C1에서 S3 · S4는 묶이지 않음, k는 page와 무관 (host가 예산으로 정함) |
+| 12/2 20:00–21:05 | SM13 · SM13b · SM13c (AVO Iliamna 화산 VT) | SM13 · 13b 실행 불가 (catalog 정답이 단일 station에서 약함; ±1 s 창이 P 뒤 검출을 놓침 — 규칙 작성 실수). SM13c (사후 창 변경, 탐색): 실행 가능, G_L* 0.933 (S1 만족), **page-local 손실 없음 (0.979)** → NO-GO. ARGUMENT 32 · 33: 손실 ∝ event의 page 통계 몫 × threshold 민감도 |
+| 12/2 21:15 | **주장 수정 (정진님 "그러자")** | ARGUMENT 34: page-local 기본 + 조건부 고정 시작 warm-up, 펀치라인 v5, 명제 P · A' · C, X112 계획 |
+| 12/2 21:25 | 같은 청음기에 지진과 고래 (정진님 질문) | NOAA/OSU AUH 원문: battery 자율 청음기가 T파와 고래 call을 함께 기록 (Matsumoto 2006 p.1) → 두 사용자가 한 archive를 다른 θ로 (ARGUMENT 34.4) |
+| 12/3 00:20 | SM15 규칙 (X112 실행 가능성: X75 HARP file에 ComCat 지진 정답) | 후보 121개 (200 km 안), 정답 = 청음기 SNR ≥ 5; 고래 쪽은 같은 file의 X75 (R2w − D2p −0.198, −0.112; G2 ≈ D2p). commit 2945fbb |
+
 ## 2. download
 
 - 12/2 16:20: Zenodo · Dryad metadata JSON과 zip central directory (합계 1 MB 미만)

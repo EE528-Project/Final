@@ -1,0 +1,200 @@
+% main_iotj.tex -- IEEE Internet of Things Journal version (regular paper), first draft 2026-12-03.
+% Basis: paper/journal/ARGUMENT.md sections 25 (problem, SLO, system), 29.1 (C1), 31 (SLO cleanup), 34 (claim v5).
+% Every number names its source (results/*.md) in a comment next to the paragraph. \pending{} marks numbers that
+% come from experiments still running (SM15 / X112) and must be filled from the result files, never by hand.
+% main.tex, main_sensj.tex, main_tcas.tex and supplement.tex are unchanged.
+\documentclass[journal]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\graphicspath{{../../results/}}
+\renewcommand{\arraystretch}{1.05}
+\newcommand{\pending}[1]{\textcolor{red}{[#1]}}
+\newtheorem{proposition}{Proposition}
+\hyphenation{page-local look-back hydro-phone}
+
+\begin{document}
+
+\title{Re-Triggering the Archive Before Retrieval: Query-Time Recursive Triggers over the Flash Log of Telemetry-Poor Geophysical Nodes}
+
+\author{Jeongjin Han and David Jeehwan Lee%
+\thanks{The authors are with the School of Electrical Engineering, KAIST, Daejeon, Republic of Korea.}}
+
+\markboth{}{Han and Lee: Re-Triggering the Archive Before Retrieval}
+
+\maketitle
+
+% ---------------------------------------------------------------------------------------------------------- abstract
+\begin{abstract}
+Ocean-bottom hydrophones, seismic floats and polar stations record for months to years and reach shore only through Iridium or acoustic modems that carry a few hundred bytes to a few megabytes a day. They keep the raw record in flash, send what an on-board trigger fixed before deployment selects, and are retrieved rarely: one float had transmitted 10 of the 213 earthquakes later found in its buffer. We let such a node re-run recursive triggers (running-mean normalizers and recursive STA/LTA) over its flash log with parameters chosen at query time and send only the resulting event list. Because a recursive trigger's state cannot be stored for parameters not yet chosen, the only design freedom left is where each page's recursion starts. Starting every page from its own statistics (page-local) costs no extra read and gives a page the same answer in every query, and we show when it keeps the streaming trigger's recall: when the queried events do not dominate their page's statistics. Earthquakes at seismic stations satisfy this (recall within 0.014 of the streaming trigger on 9,891 picks; bytes within 3\,\% on volcano-tectonic events), whereas short loud calls do not: on the same hydrophone recordings page-local detection lost 0.11--0.20 recall on blue-whale calls \pending{and its loss on earthquakes was X112}. For such queries a warm-up over earlier pages restores the recall (within 0.02), and we prove that starting the warm-up at a fixed function of the page number keeps every answer independent of how the query is cut, which a continuous warm-up does not: on six seismic stations it changed about 5\,\% of three-station coincidence triggers with the query plan. A read-path datapath implements both starts bit-exactly on an FPGA with a flash emulator.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Internet of Things, remote sensing nodes, ocean-bottom observation, event detection, STA/LTA, flash storage, in-storage processing, edge computing.
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------------------------------------------- 1
+\section{Introduction}
+\label{sec:intro}
+% sources: ARGUMENT 29, 29.1, 34.4; tmp/me/paper/1202-telemetry-poor-evidence.md (quotes checked in the PDFs)
+Many geophysical IoT nodes observe where no network reaches. A MERMAID float drifts at 1,500\,m with a hydrophone, keeps a year of continuous 40\,Hz data in flash, and sends over Iridium only the 240\,s windows its on-board trigger selects; when floats were recovered, 213 earthquakes were found in their buffers and ``only 10 of those had already been transmitted''~\cite{pipat2022}. A DART II tsunameter stores 15\,s pressure samples and sends 15-minute averages over a 600-baud acoustic modem, and is recovered after years~\cite{meinig2005}. Polar seismic stations send state of health over Iridium and are visited once a year~\cite{passcal}. Battery-powered autonomous hydrophones on the sea floor record T-phases of submarine earthquakes and whale calls on the same sensor and are analysed for both, but only after recovery, so ``opportunities are missed for observing seafloor eruptions or whale migration as they occur''~\cite{matsumoto2006}.
+
+These systems share a structure: the full record stays on the node, the link carries a small fraction of it, and the trigger that decides what is sent is configured before deployment. Operators can change the trigger's thresholds remotely and request past raw windows~\cite{simon2022,meinig2005}, but a changed trigger applies only to data recorded afterwards, and raw windows are expensive (Iridium costs a MERMAID operator about 75 US dollars per float and month~\cite{eso}). The volcano-monitoring network of Werner-Allen et al.\ found that its triggers, fixed before deployment, would have detected only 101 of 589 events even on the broadband data~\cite{volcano}.
+
+We ask the node to re-trigger its own archive. A user (a seismologist, or a bioacoustician on the same hydrophone) sends a query: a stream, a time interval and a trigger configuration $\theta$ (filter, detector, time constants, threshold, start policy). The node scans the flash pages and returns the event list, a few bytes per event, from which the user may request selected raw windows. The detectors are the ones in field use, recursive normalizers and recursive STA/LTA~\cite{trnkoczy,volcano}, whose state depends on all earlier samples. Since $\theta$ is chosen at query time, the state cannot be stored at write time, and a page's answer must be computed from pages the query reads.
+
+Three service levels follow from the deployment (Section~\ref{sec:system}): the answer should be as accurate as the streaming trigger with the same $\theta$ (S1), it should fit the link (S2), and a page should get the same answer in every query that covers it (S5), so that answers from different nodes and different times can be combined, cached and audited. Reads and energy are not binding at the sample rates of these nodes (Section~\ref{sec:system}). We show that S5 together with a bounded number of reads leaves one design variable, the start of each page's recursion, and that the right start depends on the queried events:
+\begin{itemize}
+\item \emph{Page-local start suffices when events do not dominate their page} (Proposition~\ref{prop:p}). Starting a page from its own statistics reads nothing extra and is query-independent; its error comes only from the events' share of the page statistics. On earthquakes at seismic stations it kept the streaming trigger's recall (Section~\ref{sec:eval}).
+\item \emph{Short loud calls need a warm-up} (Proposition~\ref{prop:a}). On whale and bird calls page-local detection lost recall, and a warm-up of $L\ge (T_s/P)\ln(1/\varepsilon)$ pages restored it.
+\item \emph{The warm-up must start at a fixed function of the page number} (Proposition~\ref{prop:c}). A staggered schedule with $m$ state slots does this at $q+L+s$ reads for a $q$-page query and keeps S5 exactly; the warm-up that seismologists use on continuous data, started before the query, changes page answers and network coincidence triggers with the query plan.
+\end{itemize}
+Both starts are parameters of $\theta$, because the deployer does not know which events will be queried: the same hydrophone serves a seismic user for whom page-local suffices and a bioacoustic user for whom it does not. A datapath on the flash read path implements both (Section~\ref{sec:impl}); the method is equally a firmware design.
+
+% ---------------------------------------------------------------------------------------------------------- 2
+\section{Related Work}
+\label{sec:related}
+\emph{Telemetry-poor observation.} Ocean floats~\cite{pipat2022,simon2022,sukhovich2015}, tsunameters~\cite{meinig2005}, autonomous hydrophones~\cite{matsumoto2006} and polar stations~\cite{passcal} trigger on board with a fixed configuration and transmit triggered windows or summaries; changes of the configuration apply to future data, and past data reach the user as raw windows on request or on recovery. Sensor-network systems for volcano monitoring fetched triggered windows from node flash~\cite{volcano}. None re-runs a trigger with a new configuration over the stored record.
+
+\emph{Sensor storage and computational storage.} Flash databases and indexes for sensor nodes~\cite{microhash,flashdb,antelope,sbits,embeddb} answer range queries from summaries fixed at write time; archival sensor systems push queries to the node~\cite{tsar,stonesdb}. Data-centre drives filter on the read path with stateless operators or per-request state~\cite{activeflash,summarizer,insider,biscuit,tscsd}; Summarizer notes that data spanning page boundaries would need ``a more complex Summarizer data management strategy''~\cite{summarizer}. The requirement that a page's answer not depend on the query has not been stated for read-path processing.
+
+\emph{Partitioned recursions and warm-up.} Linear recursive filters split exactly across blocks with carries~\cite{nehab}; overlapping blocks with a padding horizon let initialization errors decay in parallel time-series analysis~\cite{belletti}; stream compilers read a finite window's length before each partition~\cite{tilt}. Exponential smoothing is initialised by warm-up or backcasting~\cite{hyndman}, and seismological practice lets the long-term average settle before triggering~\cite{trnkoczy}. That a reference window containing the target raises its own threshold is the masking effect of CFAR detectors~\cite{rohling,gandhi}. Replicated per-window state in FPGA stream processors~\cite{glacier} and the auxiliary state of tail-canceling IIR filters~\cite{tiir} are the two ends of our slot schedule.
+
+% ---------------------------------------------------------------------------------------------------------- 3
+\section{System and Service Levels}
+\label{sec:system}
+% sources: ARGUMENT 25 (confirmed 25.7), 29.1, 31
+\emph{Deployment.} The reference deployment (C1) is a telemetry-poor geophysical node: a hydrophone or seismometer sampled at 20--100\,Hz, a flash archive of months to a year, and a link of Iridium short-burst data (about 360 bytes a day for state of health), Iridium dial-up (up to about 20\,MB a day, expensive) or an acoustic modem (600 baud)~\cite{pipat2022,meinig2005,passcal}. Contact is at surfacing (weekly for floats) or every few hours (modem polling). Land nodes with LoRa links share the structure and are an assumption here, not evidence. Each stream is written to its own pages (2,048 16-bit samples, 4\,KB), with a spare-area descriptor (stream, sequence number, time, rate).
+
+\emph{Queries.} A query is (stream, interval, $\theta$). An \emph{interval query} asks for a short interval suggested by external information (a catalog event, another node's trigger). A \emph{re-query} scans the archive again with a changed $\theta$ (new band, threshold, event type). Its frequency is set by the link budget and the user; we assume at most one a day and report sensitivity. The node returns an event list (8 bytes per event); raw windows are fetched separately for chosen events.
+
+\emph{Service levels.} With $R^\ast=0.95$ and $\delta=0.05$:
+\begin{itemize}
+\item S1 (accuracy): per stream, at recall $\ge R^\ast$ the bytes sent are at most $(1+\delta)$ times those of the streaming trigger with the same $\theta$.
+\item S2 (link): the output fits a fixed share (20\,\%) of the daily link budget.
+\item S5 (consistency): a page has the same answer in every query that covers it, and the host can reproduce it bit-exactly from the page and $\theta$.
+\end{itemize}
+Energy and latency do not bind in C1: a full scan of a day at 100\,Hz costs 0.2--1.2\,\% of a 74\,J daily budget, and latency is dominated by the contact interval. Reads matter only as an energy term and for read disturb; we report them. The threshold in $\theta$ is a per-page constant $k$; a byte budget is converted to $k$ by the host from earlier answers, because a query-wide top-$K$ would make a page's answer depend on other pages and break S5.
+
+% ---------------------------------------------------------------------------------------------------------- 4
+\section{Design}
+\label{sec:design}
+% sources: ARGUMENT 3.1-3.3, 23, 28, 30, 33, 34
+\emph{Detectors.} With FIR output $y_n$, the running-mean normalizer tracks a baseline and a scale,
+\begin{equation}
+b_{n}=b_{n-1}+\tfrac{1}{T_b}(y_n-b_{n-1}),\quad s_{n}=s_{n-1}+\tfrac{1}{T_s}(|y_n-b_{n}|-s_{n-1}),
+\label{eq:rm}
+\end{equation}
+and reports sample $n$ when $|y_n-b_n|>k\,s_n$; recursive STA/LTA adds a short average with time constant $T_a$ and reports when the ratio exceeds $k$. $T_b$, $T_a$, $T_s$ (samples), $k$ and the FIR are in $\theta$. All arithmetic is fixed-point (Q.16), so node and host compute the same bits.
+
+\emph{What is left to design.} S5 requires that page $j$'s answer be a function of data that every query covering $j$ reads; a bounded read count requires those data to be a bounded window of pages. The answer is therefore a function of pages $c(j),\dots,j$ for some start $c(j)\le j$ and the state at page $c(j)$. Since the state depends on $\theta$, it cannot be stored for every $\theta$; it must be computed from page $c(j)$ itself. The design variables are $c(j)$ and how the state is initialised there.
+
+\emph{Page-local start.} $c(j)=j$, with $b$ and $s$ initialised from page $j$'s mean and mean absolute deviation (two passes over a buffered page, no extra read).
+\begin{proposition}[page-local suffices]
+\label{prop:p}
+Let $\rho_E$ be the share of the page's mean absolute deviation contributed by the event samples. The page-local start scale exceeds the background scale by a factor of about $1/(1-\rho_E)$, which raises the effective threshold of the page's own events by the same factor until the start error decays (time constant $T_s$). The recall loss is therefore small when $\rho_E$ is small (events weak against a background that dominates the page) or when the operating point is insensitive to the threshold, and large for short, loud, rare events.
+\end{proposition}
+Earthquakes at seismic stations are long but weak against microseism and wind; the operating point at $R^\ast=0.95$ uses a low threshold whose bytes are set by false alarms. Short calls on a quiet hydrophone are the opposite.
+
+\emph{Warm-up.} $c(j)=j-W$: the recursion is initialised from page $j-W$'s statistics and run to page $j$.
+\begin{proposition}[warm-up]
+\label{prop:a}
+The relative start error of the scale shrinks by at most $(1-1/T_s)^{WP}\approx e^{-WP/T_s}$ over $W$ pages of $P$ samples, so $W\ge L^\ast=\lceil (T_s/P)\ln(1/\varepsilon)\rceil$ leaves at most a fraction $\varepsilon$ of it.
+\end{proposition}
+A small state error does not mean identical decisions: an event's decision flips with probability about $f_m(0)\,k\,\varepsilon$, where $f_m$ is the density of the margin $z-k$ near zero, and event boundaries move whenever the error is not zero. An approximate warm-up therefore approximates the streaming answer but does not reproduce it (Section~\ref{sec:eval:cons}).
+
+\emph{Fixed-start schedule.} A continuous warm-up starts one state $L$ pages before the query and runs to its end, so page $j$'s warm-up is $j-a+L$ for a query starting at page $a$ and its answer depends on $a$. We fix the start instead. With $m\ge 2$ state slots and stagger $s=\max(1,\lceil L/(m-1)\rceil)$, page $j$ takes its answer from the run started at
+\begin{equation}
+c(j)=\max\bigl(0,\;s\lfloor (j-L)/s\rfloor\bigr),\qquad W(j)=j-c(j)\in[L,\,L+s-1].
+\label{eq:cj}
+\end{equation}
+\begin{proposition}[query-shape independence]
+\label{prop:c}
+For fixed $(L,m,s)$, page $j$'s answer depends only on pages $c(j),\dots,j$ and the 15 samples before page $c(j)$, and is bit-identical in every query that covers $j$. A $q$-page query reads at most $q+L+s$ pages, and at most $\lceil (L+s)/s\rceil\le m$ runs are alive at once.
+\end{proposition}
+\begin{proof}
+$c(j)$ depends on $j$ only, and since $c$ is non-decreasing, a query starting at $a$ reads from $c(a)\le c(j)$, so every run it needs starts inside the pages it reads. The 16-tap FIR output after page $c(j)$ depends only on the samples from 15 before $c(j)$ on. The slot of run $c$ is $(c/s)\bmod m$; it is next overwritten at page $c+ms$, while run $c$ answers at most page $c+L+s-1$; $c+L+s-1<c+ms$ holds because $s\ge L/(m-1)$. With integer arithmetic, equal inputs give equal states.
+\end{proof}
+Page-local detection is the case $L=0$. $m=L+1$ ($s=1$) minimises reads ($q+L+1$) and $m=2$ ($s=L$) minimises state. The schedule pays for exact consistency with $m-1$ extra state registers and at most $s-1$ extra reads over a continuous warm-up.
+
+\emph{Design rule.} Both starts are in $\theta$: page-local for queries whose events do not dominate their page (Proposition~\ref{prop:p}), the fixed-start warm-up with $L=L^\ast$ otherwise. In C1 the warm-up's extra reads are not budget-bound.
+
+% ---------------------------------------------------------------------------------------------------------- 5
+\section{Implementation}
+\label{sec:impl}
+% sources: main_sensj.tex Section VII (board_v3, X84-X96), Table II; X103/X105 pending
+The query engine reads a page once into a 4\,KB buffer, replays it for the statistics passes, runs the FIR and $m=3$ state slots in a detection pass, and emits events; the firmware loads start states and steps the schedule. A datapath on an AHB-Lite RV32IM SoC with a flash emulator implements page-local, warm-up (keep bit), staggered slots and recursive STA/LTA in Q.16; on an Artix-7 it uses 5,528 LUTs and 3,832 flip-flops at 50\,MHz, and is bit-exact with the host reference on the board in 284 of 284 runs over all modes; with $L=2$ on three slots a page of a 32-page query takes 6,506 cycles against 6,079 page-local, and every one of 4,678 pages requested alone equals the same page within the whole request. Placed and routed in sky130 it meets 50\,MHz with no routing violations with 1.58\,mm$^2$ of placed cells and 4\,KB buffer macro. \pending{X103 clock-gated post-layout power; X105 same-process RV32IM baseline.} In C1 the engine's speed is not binding (Section~\ref{sec:system}); its role is to show that both starts and the schedule fit a small read-path circuit with exact host reproducibility.
+
+% ---------------------------------------------------------------------------------------------------------- 6
+\section{Evaluation}
+\label{sec:eval}
+All tests used rules and predictions registered before the data were scored; results that contradicted a prediction are reported as such. Recall is matched at equal bytes: either bytes at held-out recall 0.95 (structure chosen on other units) or recall at ten times the true-event bytes.
+
+\subsection{Earthquakes: page-local suffices}
+\label{sec:eval:eq}
+% X43 / main_sensj l.267 (Ridgecrest), SM13c_avo.md (AVO, exploratory), SM15/X112 (pending)
+On 9,891 analyst P picks in 48\,h of 2019 Ridgecrest aftershock recordings at six stations (20\,Hz), the running-mean normalizer lost nothing page-local, and a windowed STA/LTA lost 0.014. On a week of volcano-tectonic events at three stations of Iliamna volcano (Alaska Volcano Observatory, 50\,Hz; truth: manual P picks with station SNR $\ge5$; an exploratory test whose match window was changed after a failed first run), page-local detection needed 0.979 times the streaming trigger's bytes at recall 0.95, and the warm-up $L^\ast$ 0.933 times (S1 met). \pending{SM15 / X112: earthquakes on the DCLDE 2015 HARP recordings (catalog truth with hydrophone SNR $\ge 5$).}
+
+\subsection{Calls: page-local loses, warm-up restores}
+\label{sec:eval:calls}
+% X75_confirmatory.md, X77_pooled_independent.md, main_sensj abstract (BirdVox, NBM)
+On the same HARP hydrophone files, blue-whale D calls lost 0.198 and 0.112 recall page-local against the streaming trigger, while two pages of warm-up were within 0.019 and 0.007 (X75). Over 20 independent whale and fish units with time-split selection, page-local detection lost 0.054 (95\,\% interval $-0.087$ to $-0.020$, 16 of 20 negative). On bird flight calls the loss was 0.191 in a registered test on six recorders and 0.073 on independent European recordings, and starts that exclude the page's events recovered most of it.
+
+\subsection{Consistency: a continuous warm-up depends on the query cut}
+\label{sec:eval:cons}
+% X111_cut_dependence.md
+On the six Ridgecrest stations, a page answered at the start of a query (warm-up $L$) and the same page 32 pages into a query (warm-up $L+32$) gave different event sets on 0.19\,\% of active pages at $T_s=512$ but 77\,\% at $T_s=8{,}192$ for $L=2$ (Spearman $\rho=0.95$ over nine structures). Warming up to $L^\ast$ still left 36--41\,\% of pages different, against our prediction of at most 2\,\%; most differences are moved event boundaries, as the margin argument of Section~\ref{sec:design} explains. For the user this matters through coincidence triggers: with each station queried by its own random plan of 1--8-page queries, 4.6--6.2\,\% of three-of-six-station triggers (10\,s window) appeared or vanished relative to deep pages (mean 5.2\,\% over seven structures, 20 plans each). The fixed-start schedule changes none by construction (Proposition~\ref{prop:c}), which the board confirms (all pages equal alone and in the request).
+
+\subsection{Baseline: finite windows}
+\label{sec:eval:fw}
+% X109_finite_window.md
+A finite-window normalizer whose window fits in the $L$ warm-up pages is exactly query-independent without a schedule. On seven design signals at $L=2$ it needed 1.67 times the streaming bytes (geometric mean; worst 4.42 times; one signal did not reach recall 0.95), while two pages of recursive warm-up needed 0.99 times: the recursion keeps a long memory in two registers and a short warm-up.
+
+% ---------------------------------------------------------------------------------------------------------- 7
+\section{Discussion and Limitations}
+\label{sec:limits}
+The C1 evidence on accuracy is partly exploratory (Iliamna) \pending{and X112}; the call-type evidence comes from bioacoustic archives of the same instrument class. Re-query frequency is an assumption. Our largest prediction failure, the residual disagreement of warm-ups at $L^\ast$, changed the argument rather than the claim: exact consistency comes from fixing the start, not from warming longer. LoRa land nodes, structural vibration and environmental acoustics share the structure but were not the focus. Post-layout figures are estimates.
+
+% ---------------------------------------------------------------------------------------------------------- 8
+\section{Conclusion}
+A telemetry-poor geophysical node can re-trigger its flash archive with new parameters before retrieval and send only event lists. Page-local starts suffice for events that do not dominate their page, such as earthquakes at seismic stations; short loud calls on the same instrument need a warm-up, and a warm-up started at a fixed function of the page number keeps every answer independent of the query, which network coincidence triggers need.
+
+% ---------------------------------------------------------------------------------------------------------- refs
+\begin{thebibliography}{99}
+\bibitem{pipat2022} S.~Pipatprathanporn and F.~J.~Simons, ``One year of sound recorded by a MERMAID float in the Pacific: hydroacoustic earthquake signals and infrasonic ambient noise,'' \emph{Geophys. J. Int.}, vol.~228, no.~1, pp.~193--212, 2022.
+\bibitem{simon2022} J.~D.~Simon, F.~J.~Simons, and J.~C.~E.~Irving, ``Recording earthquakes for tomographic imaging of the mantle beneath the South Pacific by autonomous MERMAID floats,'' \emph{Geophys. J. Int.}, vol.~228, no.~1, pp.~147--170, 2022.
+\bibitem{sukhovich2015} A.~Sukhovich \emph{et~al.}, ``Seismic monitoring in the oceans by autonomous floats,'' \emph{Nature Commun.}, vol.~6, art.~8027, 2015.
+\bibitem{meinig2005} C.~Meinig, S.~E.~Stalin, A.~I.~Nakamura, and H.~B.~Milburn, ``Real-time deep-ocean tsunami measuring, monitoring, and reporting system: The NOAA DART II description and disclosure,'' NOAA PMEL, 2005.
+\bibitem{passcal} IRIS PASSCAL Polar Group, ``Advances in remote seismic station technology,'' presented at the Polar Technology Conf., 2016.
+\bibitem{matsumoto2006} H.~Matsumoto \emph{et~al.}, ``Autonomous hydrophones at NOAA/OSU and a new seafloor sentry system for real-time detection of acoustic events,'' in \emph{Proc. IEEE OCEANS}, 2006.
+\bibitem{eso} EarthScope-Oceans, ``The third generation MERMAID,'' Princeton University, web page (accessed Dec. 2026).
+\bibitem{volcano} G.~Werner-Allen, K.~Lorincz, J.~Johnson, J.~Lees, and M.~Welsh, ``Fidelity and yield in a volcano monitoring sensor network,'' in \emph{Proc. USENIX OSDI}, 2006.
+\bibitem{trnkoczy} A.~Trnkoczy, ``Understanding and parameter setting of STA/LTA trigger algorithm,'' in \emph{New Manual of Seismological Observatory Practice 2}, IS 8.1, GFZ Potsdam, 2012.
+\bibitem{microhash} D.~Zeinalipour-Yazti, S.~Lin, V.~Kalogeraki, D.~Gunopulos, and W.~A.~Najjar, ``MicroHash: An efficient index structure for flash-based sensor devices,'' in \emph{Proc. USENIX FAST}, 2005.
+\bibitem{flashdb} S.~Nath and A.~Kansal, ``FlashDB: Dynamic self-tuning database for NAND flash,'' in \emph{Proc. ACM/IEEE IPSN}, 2007.
+\bibitem{antelope} N.~Tsiftes and A.~Dunkels, ``A database in every sensor,'' in \emph{Proc. ACM SenSys}, 2011.
+\bibitem{sbits} S.~Fazackerley, N.~Ould-Khessal, and R.~Lawrence, ``Efficient flash indexing for time series data on memory-constrained embedded sensor devices,'' in \emph{Proc. SENSORNETS}, 2021, pp.~92--99.
+\bibitem{embeddb} J.~Schoenit, S.~Akins, and R.~Lawrence, ``EmbedDB: A high-performance time series database for embedded systems,'' in \emph{Proc. ICEIS}, 2024, pp.~240--249.
+\bibitem{tsar} P.~Desnoyers, D.~Ganesan, and P.~Shenoy, ``TSAR: A two tier sensor storage architecture using interval skip graphs,'' in \emph{Proc. ACM SenSys}, 2005.
+\bibitem{stonesdb} Y.~Diao, D.~Ganesan, G.~Mathur, and P.~Shenoy, ``Rethinking data management for storage-centric sensor networks,'' in \emph{Proc. CIDR}, 2007.
+\bibitem{activeflash} D.~Tiwari \emph{et~al.}, ``Active Flash: Towards energy-efficient, in-situ data analytics on extreme-scale machines,'' in \emph{Proc. USENIX FAST}, 2013, pp.~119--132.
+\bibitem{summarizer} G.~Koo \emph{et~al.}, ``Summarizer: Trading communication with computing near storage,'' in \emph{Proc. IEEE/ACM MICRO}, 2017, pp.~219--231.
+\bibitem{insider} Z.~Ruan, T.~He, and J.~Cong, ``INSIDER: Designing in-storage computing system for emerging high-performance drive,'' in \emph{Proc. USENIX ATC}, 2019, pp.~379--394.
+\bibitem{biscuit} B.~Gu \emph{et~al.}, ``Biscuit: A framework for near-data processing of big data workloads,'' in \emph{Proc. ACM/IEEE ISCA}, 2016, pp.~153--165.
+\bibitem{tscsd} K.~Zhang, T.~Wang, and Z.~Shao, ``Optimizing AI-based timeseries anomaly detection with in-storage computing,'' in \emph{Proc. IEEE NVMSA}, 2025, pp.~69--74.
+\bibitem{nehab} D.~Nehab, A.~Maximo, R.~S.~Lima, and H.~Hoppe, ``GPU-efficient recursive filtering and summed-area tables,'' \emph{ACM Trans. Graph.}, vol.~30, no.~6, 2011.
+\bibitem{belletti} F.~Belletti, E.~Sparks, M.~Franklin, and A.~M.~Bayen, ``Embarrassingly parallel time series analysis for large scale weak memory systems,'' arXiv:1511.06493, 2015.
+\bibitem{tilt} A.~Jayarajan, W.~Zhao, Y.~Sun, and G.~Pekhimenko, ``TiLT: A time-centric approach for stream query optimization and parallelization,'' in \emph{Proc. ASPLOS}, 2023.
+\bibitem{hyndman} R.~J.~Hyndman, A.~B.~Koehler, J.~K.~Ord, and R.~D.~Snyder, \emph{Forecasting with Exponential Smoothing: The State Space Approach}. Springer, 2008.
+\bibitem{rohling} H.~Rohling, ``Radar CFAR thresholding in clutter and multiple target situations,'' \emph{IEEE Trans. Aerosp. Electron. Syst.}, vol.~AES-19, no.~4, pp.~608--621, 1983.
+\bibitem{gandhi} P.~P.~Gandhi and S.~A.~Kassam, ``Analysis of CFAR processors in nonhomogeneous background,'' \emph{IEEE Trans. Aerosp. Electron. Syst.}, vol.~24, no.~4, pp.~427--445, 1988.
+\bibitem{glacier} R.~M\"uller, J.~Teubner, and G.~Alonso, ``Streams on wires: A query compiler for FPGAs,'' \emph{Proc. VLDB Endow.}, vol.~2, no.~1, pp.~229--240, 2009.
+\bibitem{tiir} A.~Wang and J.~O.~Smith, ``On fast FIR filters implemented as tail-canceling IIR filters,'' \emph{IEEE Trans. Signal Process.}, vol.~45, no.~6, pp.~1415--1427, 1997.
+\end{thebibliography}
+
+\end{document}
