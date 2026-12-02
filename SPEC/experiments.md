@@ -1082,6 +1082,13 @@
 - **download:** 4.66 GB (`host/realdata/dec/pcm/<unit>n/`, 변환 뒤 flac 삭제). 누적 약 27 GB
 - **출력:** `results/X112_two_users.md`, `results/X112_eq_curves.csv.gz`, `results/X112_whale_sums.csv.gz`, `results/X112_eq_truth.csv`
 
+### X112b. 탐색: X112 고래 쪽을 file 단위 held-out으로 (2026-12-03 01:45, X112 W 실행 불가 뒤; 계산 전에 고정; **탐색** — X112에서 unit 1개의 값을 이미 봤음)
+
+- **바꾸는 것 (ARGUMENT 35 원인 2):** unit = X112의 새 file 하나씩 (label ≥ 10인 file: 6개). 설정 (구조 · knob 곡선)은 다른 file들에서 고르고 그 file에서 채점 (SM13 `held_out`과 같은 방식), 지표 = 10× 정답 byte의 recall (`envelope_at`). 64-page 구간 · 대역 · TOL · label은 X75 / X112 그대로. 시간 절반 분할은 쓰지 않는다
+- **예측 (X112 W1 · W2와 같은 크기 기준):** W1 평균 R2w − D2p ≤ −0.03, W2 평균 G2 − D2p ≥ −0.02. D2p held-out recall < 0.3인 file은 빼고 (X75 규칙), 남은 file < 3이면 판정 안 함
+- **보고:** file별 값, 6개 중 page-local이 낮은 file 수
+- **출력:** `results/X112b_whale_filewise.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
