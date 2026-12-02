@@ -478,3 +478,29 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 | C3 | 평가: 같은 공정 core 대비 질의당 에너지 · 지연, 신호 묶음의 recall 제약 byte, 읽기 · read disturb, layout trade-off | X64 · X64b · X95 (추정 model) | X105, X107 (layout), X108 (read disturb), N_rd 출처 |
 
 **20.5 하지 않을 주장:** 'page-local은 항상 실패' (신호 의존), 'lookback이 sketch보다 항상 낫다' (X100c), 손실이 나는 조건의 예측, 실제 NAND · silicon 측정 (없음, 추정으로 명시).
+
+## 21. A1 리뷰 (펀치라인 · 시스템만, 12/2 17:50) 뒤의 보완 (`tmp/me/paper/1202-rev-A1-punchline.md`)
+
+**판정:** TVLSI / TCAS-I reject 40 / major 40 / minor 15 / accept 5; IoT-J 25 / 45 / 25 / 5. 가장 약한 가정: "현장 사용자가 data를 회수하지 않고 느린 radio로 설정을 바꿔 여러 번 다시 묻는다".
+
+**바로 고치는 것 (정의 수준, 이 절이 20절을 고친다):**
+1. **목적 하나로:** 주 목적 = stream마다 recall ≥ R*에서 **node 에너지** 최소 (읽기 + datapath + radio). byte B는 radio 항으로 보고한다 (20.2의 '목적'과 '비용'을 합침)
+2. **운영 손잡이는 label 없이:** 질의 때는 label이 없어 recall을 모르므로, 사용자는 **stream별 byte 예산** (또는 k)을 준다. recall ≥ R*는 평가 지표다 (held-out 보정 X41은 평가 도구)
+3. **R6에 허용 오차:** 'stream 검출기와 같은 recall'을 '같은 recall 제약에서 byte 비 1 ± δ' (δ는 미리 정함, 예 0.05)와 '결정 일치율'로. 연속 구간 안에서만
+4. **R2는 engine 설정 (m, s)마다:** m < L + 1이면 warm-up이 L … L + s − 1로 바뀐다 → (m, s)를 θ에 넣는다. slot schedule이 모든 (L, m, s)에서 R2를 지킨다는 증명과 읽기 · 면적 · warm-up의 닫힌 식을 원고에 넣는다
+5. **R8은 요구에서 내린다:** read disturb는 질의당 읽기가 아니라 block별 누적 읽기 (질의 빈도 · hot spot)의 문제다. X108 분석 (출처 있는 N_rd)에서 실제로 묶이면 그때 쓴다
+6. **R7은 '검출기 class 안에서 신호 · stream 무관'으로 좁힌다:** class = 1차 재귀 상태 검출기 (16절). R*에 닿지 못하는 신호는 주 표에 '실행 불가'로 같이 싣는다
+7. **multi-sensor는 지금 되는 범위로:** stream별 page + 공용 log + spare 서술자 (19.7)는 지금 engine으로 된다 (firmware가 논리적 앞 page를 넣음). interleave (stride replay, channel × slot 상태)는 만들고 평가하기 전까지 주장하지 않는다
+8. **R4 (재귀 검출기)를 결과로 정당화하고 유한 창 검출기를 기준선으로:** L page 길이의 boxcar 장기 평균 (running sum)은 R2 · R3 · R6를 구성상 정확히 지킨다. 비교 축: 같은 recall 제약의 byte, 읽기 (둘 다 q + L), 상태 기억 (재귀: register 하나 / boxcar: 창 sample 전부 = L page의 SRAM과 빠져나가는 sample 읽기). 현장 표준 (재귀 STA/LTA, EMA)이 재귀라는 점도 근거
+9. **빠진 요구를 적는다:** 질의 중 녹음 계속 (NAND busy, buffer 압력), 앞 page 사슬의 전원 차단 · bad block 일관성, ECC를 켰을 때 spare 사용자 byte, 질의당 지연 목표, W2를 θ에, 여러 stream 질의에서 R3가 stream별인지
+
+**새 측정 · 분석 (우선순위):**
+- P1 **시나리오와 Amdahl:** 배치 class를 숫자로 (link 종류 · 속도, 방문 간격, archive 크기, 하루 질의 수, 누가 어떻게 손잡이를 정하나) + 하루 node 에너지 분해 (센싱, ADC, 쓰기, 읽기, 계산, radio, sleep)를 firmware 대 engine으로, battery 수명이 의미 있게 바뀌는 질의 빈도
+- P2 **기준선:** 같은 공정 core (X105), DSP MCU (M4F CMSIS-DSP bound), keep-bit · page-local hardware (우리 engine mode), **유한 창 검출기** (software 정확도 + hardware 비용 추정)
+- P3 동물이 아닌 실제 event 두 종류 이상 (agent 탐색 중)
+- P4 X103 clock gating, 실제 query trace activity의 sky130 전력
+- P5 측정 에너지: board + 실제 SPI NAND + 전류 측정은 장비 (NAND, 전류계)가 필요 → 정진님 결정
+
+**펀치라인 v2 (A1 대안 1을 바탕으로):** *Re-running an adaptive first-stage detector over a sensor flash log with query-time parameters loses recall unpredictably unless its recursion is warmed up on earlier pages; a staggered-slot read-path engine supplies that warm-up for L extra page reads per query instead of L per page, keeps per-page processing under the flash read, and returns query-shape-invariant, bit-exact answers.* (같은 공정 기준선 대비 측정 배수가 나오면 끝에 붙인다)
+
+**venue:** 리뷰는 시스템 framing이 IoT-J에 더 맞는다고 봤다 (reject 25 대 40). 아키텍처 (TVLSI)로 가려면 P2의 강한 기준선과 slot schedule의 형식적 성질이 필요하다. 시나리오 (P1)가 두 venue 모두에서 1순위다.
