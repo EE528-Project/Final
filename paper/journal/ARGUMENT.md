@@ -764,3 +764,8 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 | A' + P (같은 node) | **같은 해양 청음기 녹음에서 지진은 page-local ≈ stream, 고래 call은 page-local 손실 · warm-up 회복** | X112 (규칙 먼저) | 계획 |
 | C | 연속 warm-up은 질의 계획에 의존, 고정 시작은 0 | X111 E2 지지 | 있음 |
 | 비용 | page-local 추가 읽기 0, warm-up q + L + s | 23절 식, RTL | 있음 |
+
+**34.4 '지진과 고래를 한 장비로 함께'는 실제 상황인가 (12/2 21:25, 정진님 질문; 원문 확인)**
+- **예, 같은 자율 청음기가 둘을 함께 기록하고 둘 다 분석 대상이다.** NOAA/OSU 자율 수중 청음기 (AUH): "The AUH is portable and battery-powered … allowing accurate localization of acoustic events such as T-waves (tertiary waves) and whale calls", 같은 data에서 "magmatic activity at the Lucky Strike segment of the Mid-Atlantic Ridge in 2001 [1] and the discovery of endangered right whales on the Scotian Shelf … in 2005 [2]"; 그리고 "it is not real-time and requires routine cruises for servicing. As a result, opportunities are missed for observing seafloor eruptions or whale migration as they occur" (Matsumoto et al. 2006, IEEE OCEANS, p.1)
+- MERMAID 지금 세대는 20 Hz 위를 걸러 "effectively avoids whale vocalizations—future versions … may well be designed to specifically capture those" (Pipatprathanporn & Simons 2022, p.2), 다음 sensor로 "high-frequency biological sounds (marine mammal vocalizations)" (Sukhovich et al. 2015, p.4) → 주 사례는 AUH로 하고 MERMAID는 같은 방향의 근거로만
+- **그래서 이야기는 '지진을 하다가 고래로 바꿈'이 아니라 '한 번 배치한 청음기 archive를 두 사용자 (지진 · 생물음향)가 각자 다른 θ로 다시 묻는 것'이다.** 이것이 R1 (질의 때 설정)의 가장 직접적인 동기가 되고, 같은 node에서 page-local이 한 사용자에게는 충분하고 다른 사용자에게는 손실을 내는 상황이다 (명제 P와 A'를 한 node에서 동시에)
