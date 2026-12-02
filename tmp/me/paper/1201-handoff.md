@@ -1,12 +1,12 @@
 # Handoff: 자동화 (branch `tmp`)
 
-**마지막 갱신:** 12/2 16:45 KST. **자동화 진행 중 (12/2 16:40 – 12/3 22:00, 정진님 지시).** 이번 자동화 요약은 `tmp/me/paper/1203-autorun-summary.md`. `/clear` 뒤 새 session은 이 문서부터 읽는다.
+**마지막 갱신:** 12/3 01:15 KST. **지금의 기준: `paper/journal/ARGUMENT.md` 34절 (page-local 기본 + 조건부 고정 시작 warm-up, 펀치라인 v5, IoT-J). 원고 초안 `paper/journal/main_iotj.tex`. 진행 중: X112 (`results/X112_run.log`, 결과 `results/X112_two_users.md`), par4cg P&R (scratchpad `orfs_x103/par4cg.log`).** **자동화 진행 중 (12/2 16:40 – 12/3 22:00, 정진님 지시).** 이번 자동화 요약은 `tmp/me/paper/1203-autorun-summary.md`. `/clear` 뒤 새 session은 이 문서부터 읽는다.
 
 ## 0. 새 session이 처음 할 일
 
 1. `CLAUDE.md`와 memory를 확인한다 (`MEMORY.md` index는 자동으로 읽힌다; 특히 `esl-paper-status`, `review-after-substantive-change`, `downloads-auto-approved`)
-2. 이 문서 → `tmp/me/paper/1202-autorun-summary.md` (§0, §1 흐름 표, 맨 끝 '최종' 줄) → `paper/journal/ARGUMENT.md` 15–18절 순서로 읽는다
-3. 원고는 `paper/journal/main_sensj.tex` (투고 후보), 장부는 `paper/journal/supplement.tex`, 규칙 `SPEC/experiments.md` (X87–X102), 변경 기록 `SPEC/CHANGELOG.md`
+2. 이 문서 → `tmp/me/paper/1203-autorun-summary.md` (§1 흐름 표) → `paper/journal/ARGUMENT.md` 25, 29.1, 31, 33, 34절 순서로 읽는다 (15–18절은 옛 기준)
+3. 원고는 `paper/journal/main_iotj.tex` (IoT-J 투고 후보, 12/3 초안; main_sensj.tex는 옛 판), 장부는 `paper/journal/supplement.tex`, 규칙 `SPEC/experiments.md` (X87–X102), 변경 기록 `SPEC/CHANGELOG.md`
 4. 진행 중 작업은 §3 맨 아래 표 줄 (X103 clock gating 등). background 작업 notification은 /clear 뒤 사라지므로 결과 파일로 확인한다
 
 ## 1. 사람과 권한
