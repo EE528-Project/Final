@@ -741,3 +741,26 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **예측 (손실) 실패의 해석 (규칙 5단계):** AVO VT는 station에서 약하고 (SNR 5–100, 다수가 5–10) 바람 · 빙하 배경이 page 통계를 지배한다. event가 page 통계에 차지하는 몫이 작아 자기 가림이 작다. recall 0.95를 지키는 운영점은 threshold가 낮아 byte를 false alarm이 정하므로, 시작 통계의 작은 부풀림은 차이를 내지 못한다. → 원리 정교화: *page-local 손실은 'event가 page 통계에서 차지하는 몫 × 운영점의 threshold 민감도'에 비례한다. 배경이 지배하는 약한 event에서는 작고, 배경 위로 뚜렷한 짧은 event (flight call, 고래 call, 합성 주입)에서 크다*
 - **논문에 주는 의미 (정직하게):** C1 지진 data (AVO, Ridgecrest −0.014)에서는 page-local도 S1을 거의 만족하고, page-local은 R2도 만족한다 (질의와 무관). 그러면 C1 지진만 보면 page-local이 읽기 0으로 충분하다. 우리 주장이 서는 근거는 둘이다: (1) **같은 node가 다른 event도 기록한다** — MERMAID 같은 해양 청음기는 지진 P와 함께 고래 call을 기록하고, 고래 call에서는 page-local이 손실을 냈다 (20 unit pooled −0.054, X77). 칩 설계 때 어떤 event를 물을지 모르므로 page-local을 안전하게 고를 수 없다. (2) C1에서는 읽기와 에너지가 묶이지 않으므로 (S3) warm-up L*의 추가 읽기는 사실상 공짜인 보험이다. 그리고 warm-up을 한다면 연속 warm-up이 아니라 고정 시작 (schedule)이어야 network trigger가 질의 계획과 무관하다 (X111 E2)
 - **다음:** 확인 실험은 '손실 재현'이 아니라 위 (1)을 같은 배치 class에서 보이는 쪽으로 다시 세운다 — 같은 해양 청음기 data에서 지진 (손실 없음 예측)과 고래 call (손실 예측)을 함께 (MERMAID 공개 trigger 구간은 짧아 불가 → NOAA 해저 청음기 data에서 지진 · 고래 동시; 규칙 먼저)
+
+## 34. 주장 수정: page-local 기본 + 조건부 고정 시작 warm-up (12/2 21:15, 정진님 "그러자"; 26 · 28절의 펀치라인과 논증을 이 절이 고친다)
+
+**34.1 펀치라인 v5.**
+- EN: *A telemetry-poor geophysical node can re-run recursive triggers over its flash log with new parameters before the data are ever retrieved. Restarting the recursion on every page from that page's own statistics costs no extra reads and gives every query the same answer, and it keeps the streaming trigger's recall when the queried events do not dominate their page; when they do, as for short loud calls on the same hydrophone, it loses recall, and a fixed-start warm-up restores it while keeping answers independent of the query cut, which a continuous warm-up does not.*
+- 한국어: telemetry가 빈약한 지구물리 node는 회수 전에 flash log에 재귀 trigger를 새 설정으로 다시 돌릴 수 있다. page마다 그 page 통계로 다시 시작하면 (page-local) 추가 읽기가 없고 모든 질의에 같은 답을 주며, 묻는 event가 page 통계를 지배하지 않으면 stream trigger의 recall을 지킨다. 지배하면 (같은 청음기의 짧고 큰 call) recall을 잃고, 고정 시작 warm-up이 질의 경계와 무관한 답을 지키면서 recall을 되찾는다. 연속 warm-up은 그렇지 못하다
+
+**34.2 논증 (요구 → 설계 → 명제 → 예측).**
+1. 문제 · SLO · 배치는 25, 29.1, 31절 그대로 (C1 = telemetry 빈약 지구물리 node; S1 정확도, S2 radio, S5 일관성이 묶임)
+2. R2 (S5) + R3 → 답은 page 창의 함수이고 남는 설계 변수는 재귀의 시작 (3.1–3.3)
+3. **명제 P (page-local로 충분한 조건):** page-local 시작의 오차는 page 통계에 들어간 event의 몫에서만 온다. event 에너지가 page 통계에서 차지하는 몫 ρ_E가 작고 (배경 지배), 운영점의 threshold 민감도가 낮으면 손실은 0에 가깝다. 기호: ρ_E = (page 안 event 구간의 |y − b| 합) / (page 전체 |y − b| 합). (증거: AVO VT 0.98배, Ridgecrest −0.014; 반례: flight call, 고래 call, 합성 주입)
+4. **명제 A' (조건부 warm-up):** ρ_E가 큰 event (짧고 크고 드문 call)에서는 page-local이 recall을 잃고, warm-up W ≥ (T_s / P) ln(1/ε)가 되찾는다 (명제 2)
+5. **명제 C (고정 시작):** warm-up을 한다면 시작을 page 번호의 고정 함수로 (23절 schedule) 정해야 R2가 정확히 지켜진다. 연속 warm-up은 page 답과 network trigger가 질의 계획에 따라 바뀐다 (X111: page 36–84 %, network trigger 약 5 %)
+6. **설계:** engine은 page-local과 고정 시작 warm-up을 모두 지원하고, 선택 (L, m, s; L = 0이면 page-local)은 θ의 일부다. 칩 설계 때는 어떤 event가 물어질지 모르므로 둘 다 필요하다. C1에서 warm-up의 추가 읽기는 예산에 묶이지 않는다 (S3)
+
+**34.3 예측과 확인.**
+
+| 명제 | 예측 | 확인 | 상태 |
+|---|---|---|---|
+| P | C1 지진에서 page-local ≈ stream | AVO (SM13c 0.98배, 탐색), Ridgecrest (X43 −0.014) | 있음 (탐색) |
+| A' + P (같은 node) | **같은 해양 청음기 녹음에서 지진은 page-local ≈ stream, 고래 call은 page-local 손실 · warm-up 회복** | X112 (규칙 먼저) | 계획 |
+| C | 연속 warm-up은 질의 계획에 의존, 고정 시작은 0 | X111 E2 지지 | 있음 |
+| 비용 | page-local 추가 읽기 0, warm-up q + L + s | 23절 식, RTL | 있음 |
