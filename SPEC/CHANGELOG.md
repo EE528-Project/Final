@@ -510,3 +510,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - E2 구현 오류 고침: coincidence 계산에서 (시각, station) 행을 `np.sort(axis=0)`로 열마다 따로 정렬해 station 번호가 섞였다 → network trigger가 0개로 나옴. 행을 그대로 두고 시각으로만 정렬하도록 고쳤고, trigger 집합 비교는 10 s 창 bucket 대신 '10 s 안에 짝이 없는 trigger'로 센다. 규칙 (정족수 3/6, 10 s, 계획 20개)은 그대로
 - E1c 추가 (탐색, E1 결과를 본 뒤 · 계산 전에 고정): page event 집합의 '조금이라도 다름' (E1) 외에, 한쪽 답에만 있는 event (다른 쪽에 ±1 s 안의 event가 없음)의 비율. E1의 큰 불일치가 경계 sample 흔들림인지 event 유무의 차이인지 가르기 위함
 - 첫 실행의 E1 결과 (바뀌지 않음): E1a 지지 (running mean L = 2: T_s = 512 최대 0.19 %, T_s = 8,192 최소 76.68 %, ρ = 0.95), **E1b 지지 안 됨** (L = L*에서도 최대 40.61 %)
+- X111 재실행 (E2 고침 + E1c): E1a 지지, E1b 지지 안 됨 (L = L*에서도 page 불일치 최대 40.6 %), E1c (탐색): 한쪽에만 있는 event가 L = L*에서 running mean 5.6 % 이하, STA/LTA 최대 13.3 % (예측 '< 10 %'는 running mean만 맞음), **E2 지지: L = 2, T_s = 8,192에서 3/6 network trigger의 4.6–6.2 % (평균 5.2 %)가 질의 계획에 따라 바뀜** (schedule은 구성상 0). `results/X111_cut_dependence.md`
