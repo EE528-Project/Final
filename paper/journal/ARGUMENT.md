@@ -579,9 +579,9 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 |---|---|---|---|---|---|
 | C1 지구물리 | 화산 · 산사태 · 유발지진 임시 관측망 | 3성분 geophone 100 Hz + infrasound 100 Hz, 16 bit | 800 B/s = 69 MB/일 | 약 2일 | 관측소 분석가 |
 | C2 구조 | 교량 · 사면 감시 | 3축 가속도 1 kHz | 6 KB/s = 518 MB/일 | 약 6시간 | 시설 운영자 |
-| C3 환경 음향 | 야생 · 불법 벌목 · 총성 감시 | mic 24 kHz (밤 10 h) | 48 KB/s = 1.73 GB/밤 | 하룻밤 미만 (더 큰 part 필요) | 생태 연구자 |
+| C3 환경 음향 | 야생 · 불법 벌목 · 총성 감시 | mic 24 kHz (밤 10 h) | 48 KB/s = 1.73 GB/밤 | 약 45분 (밤 하나에 2 GB 이상의 part 필요) | 생태 연구자 |
 
-- **B_link:** LoRa SF7 (약 5.5 kbit/s)에 EU868 1 % duty cycle이면 하루 약 577 KB이고, 그 전송 에너지는 약 83 J로 하루 예산 74 J보다 크다. 예산의 20 %를 쓰면 하루 약 103 KB다 (22절). C1조차 R_raw가 B_link의 약 670배다 → **raw는 어떤 class에서도 보낼 수 없다**
+- **B_link:** LoRa SF7 (약 5.5 kbit/s)에 EU868 1 % duty cycle이면 하루 약 577 KB이고, 그 전송 에너지는 약 83 J로 하루 예산 74 J보다 크다. 예산의 20 %를 쓰면 하루 약 103 KB다 (22절). C1조차 하루 raw (69 MB)가 duty cycle 한도 (577 KB)의 약 120배, 에너지 20 % 한도 (103 KB)의 약 670배다 → **raw는 어떤 class에서도 보낼 수 없다**
 - **(근거) 같은 구조의 실례:** 화산 감시 sensor network (OSDI 2006)는 지진 + infrasound를 100 Hz로 node flash에 쓰고, event가 나면 base station이 해당 구간을 가져갔다 (p.3). 하루 최대 "5 global event triggers an hour, each initiating a Fetch download cycle" (p.6), 가져오는 데 중앙값 186 s (p.8). 그리고 배치 전에 고정한 EWMA 설정 때문에 검출이 약 1–5 %였다 (p.7)
 
 **25.2 질의.** 질의 = (stream 집합, 시각 구간, θ). θ = (FIR 계수, 검출기 종류, 시간 상수 T_b · T_s, threshold 또는 byte 예산, 시작 정책과 (L, m, s)). 질의는 두 종류다.
