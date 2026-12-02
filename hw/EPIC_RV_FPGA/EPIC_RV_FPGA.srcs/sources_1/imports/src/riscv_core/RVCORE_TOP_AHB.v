@@ -193,6 +193,14 @@ module RVCORE_TOP #(
     wire            D_MEM_CSN;
 	wire            D_MEM_WEN;
 
+`ifdef ISP_ASIC_CORE
+    // [X105] ASIC baseline: core logic + integer register file in one block (hw/asic/core/core_asic.v)
+    core_asic riscv_top1 (
+        .CLK(clk), .RSTn(~rst), .CE(core_ce),
+        .I_MEM_CSN(), .I_MEM_DOUT(IMEM_DOUT), .I_MEM_ADDR(IMEM_ADDR),
+        .D_MEM_CSN(D_MEM_CSN), .D_MEM_DOUT(DMEM_DOUT), .D_MEM_DI(DMEM_DIN), .D_MEM_ADDR(DMEM_ADDR),
+        .D_MEM_WEN(D_MEM_WEN), .D_MEM_BE(D_MEM_BE));
+`else
     RISCV_TOP_netlist_ce
      riscv_top1 (
 		//General Signals
@@ -227,6 +235,7 @@ module RVCORE_TOP #(
 		.CRF_RD2       (CRF_RD2),
 		.CRF_WD       (CRF_WD)
 	);
+`endif
 
 
     assign DMEM_EN = ~D_MEM_CSN;
@@ -401,6 +410,7 @@ module RVCORE_TOP #(
     );
 
 
+`ifndef ISP_ASIC_CORE   // [X105] in core_asic
     REG_FILE #(
     .DWIDTH(32),
     .MDEPTH(32),
@@ -439,6 +449,7 @@ module RVCORE_TOP #(
 
     assign CRF_RD1 = (CRF_RA1 == 5'b0) ? 32'b0 : crd1_temp;
     assign CRF_RD2 = (CRF_RA2 == 5'b0) ? 32'b0 : crd2_temp;
+`endif
 
 
     SYNC_RAM_DP_WBE #(
