@@ -1365,6 +1365,16 @@
 - **원고 반영 규칙:** 설계 지침은 이 표에서 모든 T_b에 걸쳐 같은 부호인 것만 쓴다; 나머지는 '구조에 따라 다름'
 - **출력:** `results/X100c_full_structure.md`
 
+### X101. 확인 실험: 손실 기전 — call page만 page-local vs call 없는 page만 page-local (hybrid oracle) (2026-12-02 13:58, J16 방법론 M1; 실행 전에 고정)
+
+- **질문:** page-local 손실이 call이 든 page의 시작 통계에 call이 섞여서 (self-masking) 생기는가, 아니면 page마다 정규화해 page 사이 대비가 사라져서 (contrast removal: matched bytes에서 경보가 조용한 call 없는 page로 감) 생기는가
+- **data:** X98 표본 그대로 (BirdVox, unit 6개, unit당 300 fresh 구간, `x98.unit_trials`; 다른 검출기로 이미 본 표본이라 이 점을 보고에 적음). 채점 page 16부터, TOL, DMERGE, events_paged 그대로
+- **검출기 (모두 `dets._start_run`, 구조 T_b ∈ {32, 128, 512} × T_s ∈ {512, 2,048, 8,192}, knob D.KGRID):** OWN (모든 page를 자기 filter 출력 평균 · MAD로 시작), PREV (모든 page를 page j−1 통계로; page 0은 자기), HC (call page만 자기, 나머지 j−1), HF (call 없는 page만 자기, call page는 j−1). call page = 정답 onset이 그 page 안에 있는 page (label만 사용하는 oracle). 기준 D2p (X98과 같음)
+- **지표:** X98 지표 (a) (구조는 다른 unit, 운영점은 자기 envelope, R = 10)
+- **판정:** loss_C = HC − PREV, loss_F = HF − PREV (unit 6개, 95 % t). **M1** loss_C 상한 < 0 이고 loss_F가 ±0.03 안 → "self-masking이 손실을 만든다". **M2** loss_F 상한 < −0.03 → "대비 제거도 손실을 만든다". 둘 다 아니면 "결론 없음". 보고: OWN − PREV, (loss_C + loss_F) / (OWN − PREV), 각 검출기의 경보 중 call 없는 page에 떨어진 비율 (R ≈ 10 knob, pooled)
+- **예측:** M1 (X66의 call mask 결과와 같은 방향)
+- **출력:** `results/X101_hybrid.md`, `results/X101_curves.csv.gz`
+
 ## 3. 일정 요약
 
 ```
