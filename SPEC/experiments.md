@@ -1051,6 +1051,22 @@
 - **주의:** 일치 창을 data를 본 뒤 바꾼 사후 변경이다. smoke (탐색)로만 쓰고, GO이면 확인 실험 (Katmai · Spurr)에서 이 창을 미리 고정해 시험한다
 - **출력:** `results/smoke/SM13c_avo.md`
 
+### SM15. smoke (X112 실행 가능성): 같은 HARP 청음기 녹음의 지진 (2026-12-03 00:20, ARGUMENT 34.3; detector 결과를 보기 전에 고정)
+
+- **목적:** X112 (같은 해저 청음기에서 지진은 page-local ≈ stream, 고래 call은 page-local 손실 · warm-up 회복)의 지진 쪽이 data로 가능한지 본다. 고래 쪽은 같은 file에서 X75가 이미 쟀다 (HARP blue D call: R2w − D2p = CINMS-B_18 −0.198, DCPP-A_01 −0.112, G2 − D2p = −0.019, −0.007; X75 표). 이 smoke는 그 file에 지진 정답을 붙인다
+- **data (추가 download 없음):** X75가 받은 DCLDE 2015 HARP file 6개 (500 Hz s16): CINMS-B_18 (1), CINMS-B_19 (2), DCPP-A_01 (1), DCPP-A_02 (1), DCPP-C_01 (1). 설치 좌표는 각 deployment metadata JSON (CINMS-B 34.28N 120.03W / 34.29N 120.02W, DCPP-A 35.61N 121.24W, DCPP-C 35.40N 121.56W)
+- **catalog:** USGS ComCat (`host/realdata/harp_eq/m1_*.csv`, eventtype = earthquake, M ≥ 1.0, 반경 230 km로 받음) 중 site에서 진앙 거리 ≤ 200 km이고 발생 시각이 file 구간 안인 것 (data 구조 확인 때 센 후보 121개, 100 km 안 28개). 거리는 haversine, 진원 거리 = √(진앙 거리² + 깊이²)
+- **seismic θ의 신호 경로:** 500 Hz → 50 Hz (`scipy.signal.resample_poly(x, 1, 10)`, float), 대역 [3, 20] Hz (16-tap FIR, SM13과 같은 `x26.q15` · `golden.filter_y` 경로), 정수화 이득은 SM13b (X29a: page noise 약 64 count). page = 2,048 sample (41 s)
+- **정답 (station 수준, ARGUMENT 32 원리):** 예상 P 도착 t_P = 발생 + 진원 거리 / 6.0 km/s, S 도착 t_S = 발생 + 진원 거리 / 3.5 km/s. SNR = 1 s RMS envelope ([3, 20] Hz float)의 [t_P − 3 s, t_S + 10 s] 최댓값 / [t_P − 63 s, t_P − 3 s) 중앙값. **SNR ≥ 5인 지진만 정답**, 나머지 catalog 지진의 창은 제외 구간 (그 안의 검출은 세지 않음). 정답 창 = [t_P − 3 s, t_S + 10 s]이고, 창 안에 검출이 하나라도 있으면 그 지진은 검출됨 (지진 사이 간격이 창보다 훨씬 길어 1:1 짝짓기 불필요). 창 밖 검출은 false alarm
+- **검출기 · 지표:** SM13과 같다 (D2p, R2w, G2, GLs = L*, FW2; running-mean 구조 9개; page 16부터; group = file 6개; (a) held-out recall 0.95의 byte, (b) held-out 10× 정답 byte에서의 recall). byte의 정답 기준 (`core.ideal_bytes`)은 t_P 위치로 계산
+- **GO 규칙 (미리 적음):**
+  - 실행 가능: 정답 지진 ≥ 15개이고 정답이 3개 이상인 file이 3개 이상, 그리고 D2p가 (a)에 닿거나 (b) ≥ 0.3
+  - 명제 P와 맞음 (보고만, smoke): (a) R2w / D2p ≤ 1.10 (닿을 때) 그리고 (b) R2w − D2p ≥ −0.03
+  - **GO (X112 확인 실험을 이 HARP deployment의 나머지 file로 세움):** 실행 가능이면 GO. P와 맞는지는 판정하지 않고 X112에서 미리 고정해 시험한다
+  - **NO-GO이면:** 지진이 촘촘한 해저 청음기 data (예: OOI Axial Seamount 저주파 청음기 — 해저 화산 지진과 참고래 20 Hz call이 같은 sensor에 있음)를 다음 후보로 하고, 규칙을 따로 먼저 적는다
+- **주의:** 고래 쪽 (X75)은 이미 본 결과다. X112에서 '같은 file에서 두 사용자'를 말할 때 고래 쪽은 X75 결과를 인용하고, 확인은 새 file로 한다
+- **출력:** `results/smoke/SM15_harp_eq.md`, `results/smoke/SM15_curves.csv.gz`, `results/smoke/SM15_truth.csv` (지진별 거리, 규모, SNR)
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
