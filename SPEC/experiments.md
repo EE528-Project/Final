@@ -1067,6 +1067,21 @@
 - **주의:** 고래 쪽 (X75)은 이미 본 결과다. X112에서 '같은 file에서 두 사용자'를 말할 때 고래 쪽은 X75 결과를 인용하고, 확인은 새 file로 한다
 - **출력:** `results/smoke/SM15_harp_eq.md`, `results/smoke/SM15_curves.csv.gz`, `results/smoke/SM15_truth.csv` (지진별 거리, 규모, SNR)
 
+### X112. 확인: 같은 해저 청음기 archive를 두 사용자가 다시 묻는다 — 지진은 page-local로 충분, 고래 call은 warm-up 필요 (2026-12-03 01:00, SM15 GO 뒤; audio를 받기 전, 결과 전에 고정; ARGUMENT 34.3 명제 P · A')
+
+- **data (새 file만, SM15 · X75에 쓰지 않은 것):** DCLDE 2015 HARP 같은 deployment의 나머지 file 8개 (flac 4.66 GB, X75 `fetch`와 같은 변환: soxr로 500 Hz s16): CINMS18B_d06_120626_214731; DCPP01A_d01_121106_083945, 121109_191242, 121115_054102; DCPP02A_d11_130714_035358, 130716_210808; DCPP01C_d01_121106_094430, 121116_093845. data 구조 확인 때 센 수: 지진 후보 (ComCat M ≥ 1, 200 km 안) 152개, Bm label 1,497개 (file별 194, 0, 325, 52, 455, 380, 86, 5)
+- **지진 사용자 (seismic θ):** SM15와 모든 것이 같다 (50 Hz, [3, 20] Hz, 정답 = 청음기 SNR ≥ 5, 창 [t_P − 3 s, t_S + 10 s], 검출기 D2p · R2w · G2 · GLs · FW2, group = file, held-out). catalog는 `m1_*.csv` (m1_dcpp_early 포함). 주 지표 = (a) held-out recall 0.95의 byte (SM15에서 (b)는 모든 검출기가 약 0.02로 판별력이 없었으므로 주 지표에서 뺀다; (b)는 보고만)
+- **고래 사용자 (whale θ):** X75와 모든 것이 같다 (500 Hz, [20, 100] Hz, 64-page 구간, Bm label 중앙 = 정답, TOL 2,048, unit 안 시간 절반 선택 · 다른 절반 채점, 10× 정답 byte의 recall, 제외 규칙 'D2p held-out < 0.3' · '예산 안 설정 없음'). unit = deployment별 새 file 묶음 4개 (CINMS-B_18n, DCPP-A_01n, DCPP-A_02n, DCPP-C_01n). 검출기 D2p, R2w, G2 (lookback L = 2 = 고정 시작 s = 1과 page 답이 같음)
+- **예측과 판정 (미리 적음):**
+  - E (명제 P, 지진): 정답 ≥ 3인 file에서 (a) R2w / D2p의 기하평균 ≤ 1.10 → 지지. 그리고 GLs / D2p ≤ 1.05 (S1) 보고
+  - W1 (명제 A' 손실, 고래): 포함된 unit 평균 R2w − D2p ≤ −0.03 → 지지
+  - W2 (명제 A' 회복, 고래): 포함된 unit 평균 G2 − D2p ≥ −0.02 → 지지
+  - **종합 (같은 node에서 P와 A'):** E, W1, W2가 모두 지지이면 '지지'. 하나라도 아니면 그 항목을 그대로 쓰고 규칙 5단계 (근본 원인 · 원리)로 간다
+  - 실행 불가: 지진 정답 < 15이거나 정답 ≥ 3인 file < 3 → E 판정 안 함. 고래 포함 unit < 2 → W 판정 안 함. 표본이 작으므로 (unit 4개, file 8개) 유의성 검정은 하지 않고 미리 정한 크기 기준과 unit별 값만 쓴다
+- **민감도 (판정 바꾸지 않음):** 지진 SNR 기준 3 · 10, 고래 쪽 (a) 지표, 지진 쪽 (b) 지표, SM15 · X75 file을 합친 값 (in-sample 포함 표시)
+- **download:** 4.66 GB (`host/realdata/dec/pcm/<unit>n/`, 변환 뒤 flac 삭제). 누적 약 27 GB
+- **출력:** `results/X112_two_users.md`, `results/X112_eq_curves.csv.gz`, `results/X112_whale_sums.csv.gz`, `results/X112_eq_truth.csv`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
