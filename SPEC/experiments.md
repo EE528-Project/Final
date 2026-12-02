@@ -1383,6 +1383,17 @@
 - **예측:** loss_C < 0, loss_F 작음 (X101과 같은 방향); NBM은 page-local 손실 자체가 작음 (−0.073)
 - **출력:** `results/X101b_hybrid_nbm.md`, `results/X101b_curves.csv.gz`
 
+### X102. 확인 실험: NBM을 녹음 경로 단위 fold로 (2026-12-02 15:25, X100 · X100c · X101b 결과를 본 뒤; 실행 전에 고정)
+
+- **동기:** X100의 fold는 무작위 file 단위라 같은 녹음자 · 장비의 파일이 학습 fold와 시험 fold에 함께 들어간다 (J14–J16 방법론 리뷰 공통 지적). NBM에는 site · 녹음자 metadata가 없다 (Zenodo record, zip 확인)
+- **group (결과를 보기 전에 metadata만으로 셈, 29 group):** WAV header의 LIST/INFO IART (녹음자 이름, casefold)가 있으면 그 이름, 없으면 녹음 경로 서명 = (sample rate, bit, channel, chunk 순서). 같은 녹음자 · 장비 · 내보내기 도구의 파일은 같은 서명을 갖는다; 한 서명에 녹음자가 여럿 섞일 수 있으므로 "녹음 경로가 겹치지 않는 fold"이지 녹음자 단위가 보장되지 않는다. 녹음자 이름은 commit하지 않고 hash로만 쓴다
+- **fold 배정:** X100 trial (≥ 64 page, label 있음)을 group으로 묶고, trial 수 내림차순 (같으면 group 키 사전순)으로 trial이 가장 적은 fold (같으면 번호가 작은 fold)에 group 통째로 배정, 6 fold
+- **검출기 · 지표:** X100과 같음 (D2p 기준, R2w, Sa, Sk, P2, G1, G2; 구조 3 × 3; 지표 (a) R = 10, 구조는 다른 fold에서, (b) 옮긴 threshold; 95 % t 구간, sign-flip p)
+- **실행 가능성:** 모든 fold가 trial 20개 이상이고 기준 평균 recall ≥ 0.3. 아니면 판정 안 함
+- **판정:** Q1 page-local − 기준: 상한 < 0이면 "손실 재현", 하한 > −0.03이면 "손실 없음", 그 밖은 "결론 없음". Q2 lookback L = 2 − 기준: 구간이 ±0.05 안이면 "동등", 아니면 "동등 못 보임". 보고 (판정 없음): X100c처럼 모든 (T_b, T_s)에서 page-local · sketch · lookback − 기준
+- **예측:** Q1 손실 재현 (X100 −0.073보다 구간이 넓어짐), Q2는 fold 간 차이가 커져 동등을 못 보일 수 있음
+- **출력:** `results/X102_nbm_chainfold.md`, `results/X102_curves.csv.gz`, `results/X102_groups.csv` (group hash, trial 수, fold)
+
 ## 3. 일정 요약
 
 ```
