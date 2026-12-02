@@ -680,7 +680,7 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - E2 (network trigger): AVO 여러 station의 event 목록을 node마다 무작위 질의 구간으로 얻어 coincidence trigger를 세면, CW에서는 질의 계획에 따라 global trigger 수가 달라지고 SS에서는 같다
 - E3 (정확도): S1 (후보 수 1 + δ 안) — SS와 CW_L 모두, L = ⌈(T_s / P) ln(1/ε)⌉에서
 
-**28.5 펀치라인 v4 (A2 제안을 바탕으로, 28.1–28.3에 맞춤).** *Re-trigger the archive before retrieval: a telemetry-poor seismic node can answer re-parameterised STA/LTA queries over its flash log with a candidate list within δ of a streaming trigger at equal recall, provided each page's recursive state is warmed up over about T_s ln(1/ε) preceding samples; a staggered m-slot schedule does this for at most L + s extra page reads per query and, unlike a continuous warm-up, makes every page's answer independent of how the query is cut.* (C1의 실재성 근거 (문헌 탐색 중)에 따라 'telemetry-poor seismic node'를 확정한다)
+**28.5 펀치라인 v4 (A2 제안을 바탕으로, 28.1–28.3에 맞춤).** *Re-trigger the archive before retrieval: a telemetry-poor seismic node can answer re-parameterised STA/LTA queries over its flash log with a candidate list within δ of a streaming trigger at equal recall, provided each page's recursive state is warmed up over about T_s ln(1/ε) preceding samples; a staggered m-slot schedule does this for at most L + s extra page reads per query and, unlike a continuous warm-up, makes every page's answer independent of how the query is cut.* (29.1에 따라 'a telemetry-poor geophysical node'로 확정: 해양 float · 해저 · 극지 station, Iridium · 음향 modem; 'STA/LTA queries'는 'recursive trigger queries'로 — running mean과 recursive STA/LTA를 모두 덮음)
 
 ## 29. C1 배치의 근거 (12/2 19:00, A2 위험 1에 대한 문헌 탐색 결과, `tmp/me/paper/1202-telemetry-poor-evidence.md`; 핵심 인용 3개는 원문으로 다시 확인함)
 
