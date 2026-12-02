@@ -515,3 +515,9 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 ## 2026-12-02 SM13 · SM13b · SM13c (AVO Iliamna smoke)
 
 - SM13: 실행 불가 (D2p 0.077) — station에서 약한 VT, int16 이득이 순간 신호에 맞춰짐. SM13b (이득 보정, 정답 = station SNR ≥ 5): 실행 불가 (0.069) — 검출이 P보다 0.5–4.5 s 늦고 ±1 s 창이 놓침 (Ridgecrest 관행을 규칙에서 빠뜨림). SM13c (창 [P − 1 s, P + 5 s], 사후 변경, smoke만): 실행 가능, G_{L*} / D2p 0.933 (S1 만족), page-local 0.979 (손실 없음) → NO-GO. `results/smoke/SM13*_avo.md`, ARGUMENT 32 · 33
+
+## 2026-12-03 00:35 — SM15 결과 (X112 실행 가능성, HARP 지진)
+
+- 규칙 그대로 실행 (commit 2945fbb). ComCat 후보 121개 중 청음기 SNR ≥ 5 정답 25개 (file별 0, 3, 6, 2, 4, 10). 판정: **GO (실행 가능)**
+- 명제 P (보고만): (a) R2w / D2p 1.033 (file별 0.38–1.66으로 흩어짐), (b) R2w − D2p +0.009 → 맞음. G_L* 0.997, G2 0.914
+- 주의: (b) 10× 정답 byte에서 recall이 모든 검출기에서 약 0.02로 낮고, recall 0.95는 낮은 threshold (byte 1–5 MB / file)에서만 닿는다. 정답 25개는 작은 표본이다. X112 확인 실험은 같은 deployment의 새 file로, 이 주의를 규칙에 넣어 세운다
