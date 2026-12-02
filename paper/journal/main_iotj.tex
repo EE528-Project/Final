@@ -122,7 +122,25 @@ $c(j)$ depends on $j$ only, and since $c$ is non-decreasing, a query starting at
 \end{proof}
 Page-local detection is the case $L=0$. $m=L+1$ ($s=1$) minimises reads ($q+L+1$) and $m=2$ ($s=L$) minimises state. The schedule pays for exact consistency with $m-1$ extra state registers and at most $s-1$ extra reads over a continuous warm-up.
 
-\emph{Design rule.} Both starts are in $\theta$: page-local for queries whose events do not dominate their page (Proposition~\ref{prop:p}), the fixed-start warm-up with $L=L^\ast$ otherwise. In C1 the warm-up's extra reads are not budget-bound.
+\emph{Design rule.} Both starts are in $\theta$: page-local for queries whose events do not dominate their page (Proposition~\ref{prop:p}), the fixed-start warm-up with $L=L^\ast$ otherwise. In C1 the warm-up's extra reads are not budget-bound. Table~\ref{tab:starts} compares the starts.
+
+\begin{table}[t]
+\caption{Starts for a $q$-Page Query: Reads, State and Guarantees}
+\label{tab:starts}
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{0.9cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+Start & Reads & State & Same answer in every query (S5) & Accuracy (S1)\\
+\midrule
+Page-local ($L=0$) & $q$ & 1 & yes (by construction) & streaming recall if events do not dominate the page (Prop.~\ref{prop:p})\\
+Continuous warm-up & $q+L+1$ & 1 & no: depends on the query start & approximates streaming (Prop.~\ref{prop:a})\\
+Fixed-start schedule $(L,m,s)$ & $\le q+L+s$ & $m$ & yes (Prop.~\ref{prop:c}) & as a warm-up of $L$ to $L+s-1$ pages\\
+Finite window within $L$ pages & $q+L$ & window & yes & short memory: more bytes at equal recall\\
+\bottomrule
+\multicolumn{5}{@{}p{0.97\columnwidth}@{}}{\scriptsize State: copies of the recursive state (two 32-bit registers for the running mean; three for recursive STA/LTA). Reads include the page holding the 15 FIR history samples where needed. $L^\ast=\lceil (T_s/P)\ln(1/\varepsilon)\rceil$: 1, 3 and 12 pages for $T_s=512$, 2,048 and 8,192 samples at $\varepsilon=0.05$, $P=2{,}048$.}
+\end{tabular}
+\end{table}
 
 % ---------------------------------------------------------------------------------------------------------- 5
 \section{Implementation}
@@ -133,12 +151,39 @@ The query engine reads a page once into a 4\,KB buffer, replays it for the stati
 % ---------------------------------------------------------------------------------------------------------- 6
 \section{Evaluation}
 \label{sec:eval}
-All tests used rules and predictions registered before the data were scored; results that contradicted a prediction are reported as such. Recall is matched at equal bytes: either bytes at held-out recall 0.95 (structure chosen on other units) or recall at ten times the true-event bytes.
+All tests used rules and predictions registered before the data were scored; results that contradicted a prediction are reported as such. Recall is matched at equal bytes: either bytes at held-out recall 0.95 (structure chosen on other units) or recall at ten times the true-event bytes. Table~\ref{tab:evidence} summarises the evidence.
+
+\begin{table}[t]
+\caption{Evidence by Proposition}
+\label{tab:evidence}
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+Data (status) & Page-local vs.\ streaming & Warm-up vs.\ streaming\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Earthquakes (Prop.~\ref{prop:p}: no loss expected)}}\\
+Ridgecrest, 6 stations, 9,891 picks (registered) & running mean: no loss & --\\
+Iliamna VT, 3 stations (exploratory) & bytes 0.979$\times$ & $L^\ast$: 0.933$\times$\\
+HARP hydrophones, 25 events (smoke) & bytes 1.033$\times$, recall $+0.009$ & $L^\ast$: 0.997$\times$\\
+HARP, new files (registered) & \pending{X112 E} & \pending{X112}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Calls (Prop.~\ref{prop:a}: loss, recovery expected)}}\\
+HARP blue whale, 2 units (registered) & recall $-0.198$, $-0.112$ & $L=2$: $-0.019$, $-0.007$\\
+HARP, new files (registered) & \pending{X112 W1} & \pending{X112 W2}\\
+20 whale and fish units (pooled) & $-0.054$ ($-0.087$ to $-0.020$) & --\\
+Bird flight calls, 6 recorders (registered) & $-0.191$ & lookback $L=2$: $+0.026$\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Consistency (Prop.~\ref{prop:c})}}\\
+Ridgecrest, 3-of-6 triggers & -- & continuous: 4.6--6.2\,\% of triggers change; schedule: 0\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Earthquakes: page-local suffices}
 \label{sec:eval:eq}
 % X43 / main_sensj l.267 (Ridgecrest), SM13c_avo.md (AVO, exploratory), SM15/X112 (pending)
-On 9,891 analyst P picks in 48\,h of 2019 Ridgecrest aftershock recordings at six stations (20\,Hz), the running-mean normalizer lost nothing page-local, and a windowed STA/LTA lost 0.014. On a week of volcano-tectonic events at three stations of Iliamna volcano (Alaska Volcano Observatory, 50\,Hz; truth: manual P picks with station SNR $\ge5$; an exploratory test whose match window was changed after a failed first run), page-local detection needed 0.979 times the streaming trigger's bytes at recall 0.95, and the warm-up $L^\ast$ 0.933 times (S1 met). \pending{SM15 / X112: earthquakes on the DCLDE 2015 HARP recordings (catalog truth with hydrophone SNR $\ge 5$).}
+On 9,891 analyst P picks in 48\,h of 2019 Ridgecrest aftershock recordings at six stations (20\,Hz), the running-mean normalizer lost nothing page-local, and a windowed STA/LTA lost 0.014. On a week of volcano-tectonic events at three stations of Iliamna volcano (Alaska Volcano Observatory, 50\,Hz; truth: manual P picks with station SNR $\ge5$; an exploratory test whose match window was changed after a failed first run), page-local detection needed 0.979 times the streaming trigger's bytes at recall 0.95, and the warm-up $L^\ast$ 0.933 times (S1 met). On the DCLDE 2015 bottom-mounted HARP hydrophones off central and southern California, we took ComCat earthquakes within 200\,km as truth where the hydrophone showed them (SNR $\ge5$ in 3--20\,Hz): a smoke test on six files (25 events) found page-local detection at 1.033 times the streaming bytes and the warm-up $L^\ast$ at 0.997 times. \pending{X112 on eight new files.}
 
 \subsection{Calls: page-local loses, warm-up restores}
 \label{sec:eval:calls}
