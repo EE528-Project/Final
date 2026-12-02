@@ -1375,6 +1375,14 @@
 - **예측:** M1 (X66의 call mask 결과와 같은 방향)
 - **출력:** `results/X101_hybrid.md`, `results/X101_curves.csv.gz`
 
+### X101b. 확인 실험: X101을 NBM에서 (2026-12-02 14:02, X101 결과를 본 뒤; 실행 전에 고정)
+
+- **data:** X100의 NBM trial 그대로 (`x100.trials(host/realdata/nbm/x100)`, 6 무작위 file fold, 정답 = 2.5–8.5 kHz와 겹치는 종 label onset). call page = 정답 onset이 든 page
+- **검출기 · 지표:** X101과 같음 (OWN, PREV, HC, HF, 기준 D2p, 구조 3 × 3, 지표 (a), R = 10, group = fold)
+- **판정:** X101과 같은 M1 / M2 / 결론 없음. 보고: loss_C · loss_F, 비율, call 없는 page의 경보 비율
+- **예측:** loss_C < 0, loss_F 작음 (X101과 같은 방향); NBM은 page-local 손실 자체가 작음 (−0.073)
+- **출력:** `results/X101b_hybrid_nbm.md`, `results/X101b_curves.csv.gz`
+
 ## 3. 일정 요약
 
 ```

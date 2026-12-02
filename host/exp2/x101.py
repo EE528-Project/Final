@@ -3,6 +3,7 @@ OWN / PREV / HC (own start only on call pages) / HF (own start only on call-free
 
     cd host && python3 -P exp2/x101.py            # -> results/X101_curves.csv.gz, results/X101_hybrid.md
     cd host && python3 -P exp2/x101.py --analyse
+    cd host && python3 -P exp2/x101.py --nbm      # X101b -> results/X101b_curves.csv.gz, results/X101b_hybrid_nbm.md
 """
 import sys as _s, pathlib as _p
 _s.path.insert(0, str(_p.Path(__file__).resolve().parent))
@@ -28,8 +29,11 @@ A0 = 16 * P
 R = 10.0
 S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
 DETS = ["D2p", "OWN", "PREV", "HC", "HF"]
-CURVES = ROOT / "results" / "X101_curves.csv.gz"
-FREE = ROOT / "results" / "X101_free.csv"
+NBM = "--nbm" in _s.argv   # X101b: NBM trials of X100 (folds as groups)
+TAG = "X101b" if NBM else "X101"
+CURVES = ROOT / "results" / f"{TAG}_curves.csv.gz"
+FREE = ROOT / "results" / f"{TAG}_free.csv"
+OUT = ROOT / "results" / ("X101b_hybrid_nbm.md" if NBM else "X101_hybrid.md")
 
 
 def starts(y, callpg):
@@ -72,14 +76,20 @@ def run():
     agg = defaultdict(lambda: np.zeros(8, np.int64))
     fr = defaultdict(int)
     with Pool(JOBS) as pool:
-        for u in UNITS:
-            trs = x98.unit_trials(u)
+        if NBM:
+            import x100
+            trs = x100.trials(ROOT / "host/realdata/nbm/x100")
+            batches = [(g, [t for t in trs if t["group"] == g]) for g in x100.GROUPS]
+        else:
+            batches = ((u, None) for u in UNITS)
+        for u, trs in batches:
+            trs = trs if trs is not None else x98.unit_trials(u)
             for acc, free in pool.imap_unordered(run_trial, trs, chunksize=2):
                 for k, v in acc.items():
                     agg[(u,) + k] += v
                 for k, v in free.items():
                     fr[(u,) + k] += v
-            print(f"unit {u}: {len(trs)} trials", flush=True)
+            print(f"group {u}: {len(trs)} trials", flush=True)
             del trs
     with gzip.open(CURVES, "wt", newline="") as fh:
         w = csv.writer(fh)
@@ -96,8 +106,9 @@ def main():
     G = x52.group_pooled(df)
     groups = sorted(df.group.unique())
     r = {d: interp(G, d, groups, R) for d in DETS}
-    L = ["# X101: hybrid oracle starts on the X98 sample (2026-12-02, registered; sample already seen for other detectors)", "",
-         "Metric (a) at 10 x true-event bytes; six units. Call page = a page holding an annotated onset.", "",
+    L = [f"# {TAG}: hybrid oracle starts on the " + ("NBM trials of X100 (six random file folds)" if NBM else "X98 sample") +
+         " (2026-12-02, registered; sample already seen for other detectors)", "",
+         "Metric (a) at 10 x true-event bytes; six groups. Call page = a page holding an annotated onset.", "",
          "| detector | recall per unit | mean | diff to reference D2p (95 % t) |", "|---|---|---|---|"]
     for d in DETS:
         line = f"| {d} | " + ", ".join(f"{x:.3f}" for x in r[d]) + f" | {np.nanmean(r[d]):.3f} |"
@@ -112,8 +123,8 @@ def main():
     xc, mc, loc, hic = diff("HC", "PREV")
     xf, mf, lof, hif = diff("HF", "PREV")
     L += ["", f"- OWN - PREV: {mo:+.3f} ({loo:+.3f} to {hio:+.3f})",
-          f"- loss_C = HC - PREV: {mc:+.3f} ({loc:+.3f} to {hic:+.3f}), units lower {int((xc < 0).sum())}/6",
-          f"- loss_F = HF - PREV: {mf:+.3f} ({lof:+.3f} to {hif:+.3f}), units lower {int((xf < 0).sum())}/6",
+          f"- loss_C = HC - PREV: {mc:+.3f} ({loc:+.3f} to {hic:+.3f}), groups lower {int((xc < 0).sum())}/6",
+          f"- loss_F = HF - PREV: {mf:+.3f} ({lof:+.3f} to {hif:+.3f}), groups lower {int((xf < 0).sum())}/6",
           f"- (loss_C + loss_F) / (OWN - PREV): {(mc + mf) / mo:.2f}" if abs(mo) > 1e-9 else "- ratio undefined"]
     m1 = hic < 0 and lof > -0.03 and hif < 0.03
     m2 = hif < -0.03
@@ -130,7 +141,7 @@ def main():
         sh = [g.iloc[(g.rho - R).abs().argmin()] for _, g in q.groupby("struct")]
         L.append(f"- {d}: {np.median([s.free / max(s.M, 1) for s in sh]):.3f}")
     txt = "\n".join(L) + "\n"
-    (ROOT / "results" / "X101_hybrid.md").write_text(txt)
+    OUT.write_text(txt)
     print(txt)
 
 
