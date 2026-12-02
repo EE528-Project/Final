@@ -34,10 +34,19 @@
 | 12/2 21:15 | **주장 수정 (정진님 "그러자")** | ARGUMENT 34: page-local 기본 + 조건부 고정 시작 warm-up, 펀치라인 v5, 명제 P · A' · C, X112 계획 |
 | 12/2 21:25 | 같은 청음기에 지진과 고래 (정진님 질문) | NOAA/OSU AUH 원문: battery 자율 청음기가 T파와 고래 call을 함께 기록 (Matsumoto 2006 p.1) → 두 사용자가 한 archive를 다른 θ로 (ARGUMENT 34.4) |
 | 12/3 00:20 | SM15 규칙 (X112 실행 가능성: X75 HARP file에 ComCat 지진 정답) | 후보 121개 (200 km 안), 정답 = 청음기 SNR ≥ 5; 고래 쪽은 같은 file의 X75 (R2w − D2p −0.198, −0.112; G2 ≈ D2p). commit 2945fbb |
+| 12/3 00:35 | **SM15 (HARP 지진 smoke)** | GO: 청음기에 보이는 지진 25개; page-local 기하평균 0.934배 (명제 P와 맞음) |
+| 12/3 00:40 | IoT-J 원고 초안 `main_iotj.tex` | ARGUMENT 25–34 기준, 명제 P · A' · C와 증명, 표 2개 (시작 비교, 증거) |
+| 12/3 01:00–01:35 | **X112 (같은 청음기 두 사용자, 확인)** | download 4.37 GB. E 지지 (지진 0.984배) 그러나 판별력 낮음 (recall 0.95에 raw 5–47 %); 고래 W1 · W2 실행 불가 (unit 1개: −0.127, warm-up −0.030). ARGUMENT 35: 예산 안 검출 가능성이 먼저, 몰린 call에는 file 단위 held-out |
+| 12/3 02:15 | X112b (고래 file 단위, 탐색) | 판정 안 함 (file 1개); 방향은 6/6 (page-local < stream, warm-up ≥ stream − 0.001) |
+| 12/3 03:30 | **A3 가상 리뷰 (원고 전체)** | reject 50 / major 42 / minor 7 / accept 1. 숫자 지적 모두 확인 → 원고 수정 (sketch 복원, L* 불일치 25 % / 36–41 %, 기하평균, 고래 표시 정직하게, panes 인용). ARGUMENT 36 |
+| 12/3 03:40 | **X111b (L*에서 연속 warm-up, network 정답 채점)** | E2* 지지 (L*에서도 trigger 0.91 %가 질의 계획에 따라 바뀜), E3 일부 실패 (schedule recall +0.006, trigger +2.3 %로 기준 2 % 초과). ARGUMENT 37 |
+| 12/3 03:50 | X103 par4 GL 전력 | 78.3 mW (clock gating 없음, 현재 RTL), GL = RTL 25,876 clock. par4cg는 배선 중 (위반 약 61k, 수렴 느림) |
+| 12/3 04:15 | X113 규칙 (배치 전 θ 하나 대 두 사용자, 2 × 2) · 실행 | 실행 중 |
 
 ## 2. download
 
 - 12/2 16:20: Zenodo · Dryad metadata JSON과 zip central directory (합계 1 MB 미만)
 - 12/2 17:17: Volcano OSDI 2006 PDF 1.5 MB
 - 12/2 18:50: 배치 근거 문헌 PDF 21편 약 110 MB (`tmp/me/paper/refs/deploy/`, git 밖), field node 후보 탐색 약 23 MB (scratchpad)
+- 12/3 01:00: DCLDE 2015 HARP flac 8개 4.37 GB (X112; 변환 뒤 삭제, s16 약 2.4 GB 남김), ComCat catalog 약 0.5 MB
 - 12/2 17:38: vEpiSet base_info + MAT 1개 (136 MB, 구조 확인용; SM12 철회 뒤 삭제), 후보 탐색 agent의 label · metadata 약 17 MB
