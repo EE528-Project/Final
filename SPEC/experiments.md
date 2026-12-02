@@ -1025,6 +1025,17 @@
 - **download:** 5명 MAT 약 0.68 GB (zip member 단위 range request), `host/realdata/vepiset/` (git 밖)
 - **출력:** `results/smoke/SM12_eeg_ied.md`
 
+### SM13. smoke (ARGUMENT 28.4 E3): C1 실제 event에서 S1 정확도 — AVO Iliamna 화산 VT (2026-12-02 19:55; data를 받기 전에 고정)
+
+- **data:** AVO network AV (EarthScope FDSN, network DOI 10.7914/SN/AV), Iliamna station ILS, ILW, ILNE의 연직 성분 (ILS · ILNE BHZ, ILW SHZ; 50 Hz), 2026-10-01 00:00 – 10-08 00:00 UTC (7일; 11/8–15의 ak 'other event' 묶음을 피함). station은 태양광 + battery로 도는 산 위 원격 station이다 (C1의 육상 판; 실제로는 telemetry가 있음을 원고에 밝힌다)
+- **정답:** USGS ComCat에서 반경 20 km, 위 기간의 AVO (`av`) 지진의 그 station manual P pick. 일치 창 ±1 s (±50 sample)
+- **front-end:** `firwin(16, [2, 15], fs=50)`; 정수 변환은 X13과 같은 규칙 (clip 없는 가장 큰 2의 거듭제곱, X29a 이득 방식 없이)
+- **검출기 (running mean, 구조 (T_b, T_s) ∈ {32, 128, 512} × {512, 2,048, 8,192}):** D2p (stream, page 단위 event, 기준), R2w (page-local, 참고선), G_L (warm-up L page의 고정 시작 = schedule s = 1의 답; L = 2와 L* = ⌈(T_s / P) ln 20⌉), FW2 (유한 창, X109). page 16 (약 11분)부터 채점
+- **지표:** (a) S1 = held-out recall 0.95에서 후보 수 (byte) / D2p (station 하나를 빼고 구조 선택), (b) recall at 10 × 참 event byte (X100과 같음)
+- **GO 규칙 (미리 적음):** D2p가 (a)에서 recall 0.95에 닿거나 (b) ≥ 0.3이면 실행 가능. 실행 가능하고 G_{L*}의 (a) 비가 1.05 이하 (S1 만족) 이고 R2w가 (a) 비 ≥ 1.10 또는 (b) 차 ≤ −0.03이면 **GO** (확인 실험을 다른 화산 Katmai · Spurr station에 규칙 고정 뒤). 실행 불가면 'C1 진폭 검출기로 R*에 닿지 못함'으로 기록하고 원인을 해석 (규칙 5단계)
+- **download:** station 3개 × 7일 × 50 Hz miniSEED (약 0.1 GB)와 event별 phase-data QuakeML, `host/realdata/avo/` (git 밖)
+- **출력:** `results/smoke/SM13_avo.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
