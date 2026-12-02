@@ -401,3 +401,11 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 | rate가 다를 때 | 문제없음 | sample 단위 interleave는 느린 신호를 빠른 rate로 맞춰야 해 낭비가 크다 (ECG를 24 kHz로 쓰면 96배) → block 단위 (EDF식, 신호마다 block 안 sample 수가 다름)로 해야 낭비 0 |
 
 결론: **저장 공간은 두 layout을 가르는 기준이 아니다** (둘 다 약 0.1–1 %). 가르는 것은 질의당 읽기 에너지 (질의 선택도)와 page 안 channel당 시간 (page-local 손실, lookback이 덮는 시간)이다 (19.8). rate가 다른 신호를 같이 저장하려면 block 단위 interleave여야 한다.
+
+**19.10 목적 함수 (12/2 18:10, 정진님: "1단 범용, 여러 신호를 동시에 측정, 2단으로 보낼 때 miss를 최대한 없게, false alarm은 어느 정도 허용, 목적은 보내는 양을 줄이는 것").**
+
+- **정의:** stream s마다 recall_s ≥ R* 를 지키면서 보내는 양 B = Σ_s N_s × (8 + 2 W2) 를 최소로 한다. 기호: recall_s = stream s의 event 중 1단이 후보로 낸 비율 (일치 창 안), R* = 목표 recall (주 0.95, 민감도 0.90 · 0.99), N_s = stream s에서 낸 후보 수 (맞은 것 + false alarm), W2 = 후보마다 2단에 같이 보내는 raw 창의 sample 수, 8 = 후보 하나의 위치 · 크기 기록 byte. false alarm은 B를 늘리는 비용으로만 들어간다 (따로 제한하지 않음)
+- **제약은 stream마다:** 한 stream의 miss를 다른 stream의 recall로 메울 수 없다 (ECG의 놓친 박동은 새 소리를 더 잡아도 되살아나지 않음, A10). 그래서 stream마다 R*를 지키고 bytes는 합한다
+- **지표:** 보낸 byte (raw 대비 %) at held-out recall R* (X41 방법). 시작 정책의 비용 = (정책의 byte) / (stream 기준의 byte). 범용성 = 신호 묶음에서 이 비의 **최악값**. 기존 X48 (설계 7종): page-local 1.20배 (기하평균, 최악 Noise+inj 1.85배), lookback L = 2 0.99배 (0.96–1.02) — 이 목적 함수의 언어 그대로다
+- **실행 불가 신호:** 범용 1단이 적당한 byte로 R*에 닿지 못하는 신호 (BirdVox · NBM · 고래: 10배 예산에서 recall 0.2–0.7)는 'R*에 닿지 못함'으로 따로 보고하고, 보조 지표 (byte 예산 고정 시 recall)로만 비교한다. 지금까지 원고의 주 증거였던 flight call은 이 목적에서는 '어려운 신호' 칸이다
+- **아키텍처와의 연결:** recall을 지키려면 page-local은 k를 낮춰야 하고 false alarm이 늘어 B가 커진다. 그 byte는 radio 에너지다. lookback L = 2의 비용은 질의당 L page 읽기다. 그러므로 node 에너지 = 읽기 (q + L page) + datapath + radio (B)의 합을 정책마다 비교한다
