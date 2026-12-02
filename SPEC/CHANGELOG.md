@@ -500,3 +500,7 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 ## 2026-12-02 X109 (finite-window baseline)
 
 - X109 run (rules 9658639): Q1 gate passed (17,556 rows, FW2 = FWs), Q2 FW2 / SE33 1.674 (0.93-3.01, worst 4.42; NSTDB-ECG does not reach recall 0.95) -> outside 0.90-1.10; Q3 G2 / FW2 0.590 (0.32-1.09) -> inconclusive, G2 never above FW2 on any signal. `results/X109_finite_window.md`
+
+## 2026-12-02 X111 (실행 전 변경)
+
+- STA/LTA 계열은 규칙의 'recursive STA/LTA'에 맞춰 X93의 재귀 정의 (`x93.stalta_start`, 구조 (T_b, T_a, T_s) ∈ {32, 128} × {8, 32} × {512, 2,048, 8,192}, threshold 2, 3, 4, 5)를 쓴다. 규칙에 적은 'X43 구조 (sta, lta)'는 X43의 boxcar STA/LTA라서 재귀가 아니므로 쓰지 않는다 (결과를 보기 전에 바꿈). E2의 STA/LTA는 T_s = 8,192 구조 4개, k = 3. SS의 '0'은 구성상이며, 구현 확인은 기존 RTL 결과 (X84 · X74의 '혼자 요청한 page = 요청 안의 page')로 갈음한다
