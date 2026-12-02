@@ -570,3 +570,45 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **동물 call의 위치:** 야생 음향 감시는 이 domain의 정식 응용이므로 (4)의 한 칸으로 남는다. 다만 (1)–(3)에서 실제 event 증거가 함께 있어야 범용이라고 말할 수 있다
 - **지금 domain 안의 실제 event 증거:** 지진 Ridgecrest (손실 −0.014, 작음, X43), 음향 BirdVox · NBM (손실 −0.19 · −0.08), 고래 (해양 음향, −0.05 pooled), 총성 (손실 없음). 빈칸: **화산 지진 · infrasound, 구조 진동의 실제 event**
 - **다음:** 화산 지진 (분석가 pick이 있는 연속 data: 예 AVO · PNSN 화산 관측망, FDSN 공개)과 구조 진동 실제 event data를 찾는다
+
+## 25. 문제 정의 (SLO)와 시스템 정의 — 초안, 정진님 확인 대기 (12/2 18:05; CLAUDE.md '논문 작업 규칙' 1단계; 확인 전에는 펀치라인을 고치지 않는다)
+
+**25.1 사용자와 배치 class (원격 field node domain, 24절).** 공통: battery (+ 태양광) node, 여러 sensor, SPI NAND (1 Gbit, 4 KB 논리 page), 느린 link (LoRa 또는 위성 IoT). 기호: R_raw = 원시 data rate, B_link = link가 하루에 나를 수 있는 양.
+
+| class | 예 | sensor · rate | R_raw | archive (1 Gbit) | 사용자 |
+|---|---|---|---|---|---|
+| C1 지구물리 | 화산 · 산사태 · 유발지진 임시 관측망 | 3성분 geophone 100 Hz + infrasound 100 Hz, 16 bit | 800 B/s = 69 MB/일 | 약 2일 | 관측소 분석가 |
+| C2 구조 | 교량 · 사면 감시 | 3축 가속도 1 kHz | 6 KB/s = 518 MB/일 | 약 6시간 | 시설 운영자 |
+| C3 환경 음향 | 야생 · 불법 벌목 · 총성 감시 | mic 24 kHz (밤 10 h) | 48 KB/s = 1.73 GB/밤 | 하룻밤 미만 (더 큰 part 필요) | 생태 연구자 |
+
+- **B_link:** LoRa SF7 (약 5.5 kbit/s)에 EU868 1 % duty cycle이면 하루 약 577 KB이고, 그 전송 에너지는 약 83 J로 하루 예산 74 J보다 크다. 예산의 20 %를 쓰면 하루 약 103 KB다 (22절). C1조차 R_raw가 B_link의 약 670배다 → **raw는 어떤 class에서도 보낼 수 없다**
+- **(근거) 같은 구조의 실례:** 화산 감시 sensor network (OSDI 2006)는 지진 + infrasound를 100 Hz로 node flash에 쓰고, event가 나면 base station이 해당 구간을 가져갔다 (p.3). 하루 최대 "5 global event triggers an hour, each initiating a Fetch download cycle" (p.6), 가져오는 데 중앙값 186 s (p.8). 그리고 배치 전에 고정한 EWMA 설정 때문에 검출이 약 1–5 %였다 (p.7)
+
+**25.2 질의.** 질의 = (stream 집합, 시각 구간, θ). θ = (FIR 계수, 검출기 종류, 시간 상수 T_b · T_s, threshold 또는 byte 예산, 시작 정책과 (L, m, s)). 질의는 두 종류다.
+- Q-a **event 구간 질의:** 다른 node · 외부 정보 (지진 목록, 다른 station의 trigger)가 알려 준 시각의 짧은 구간 (분 단위)을 지금의 θ로 묻는다. 빈도: 하루 수 회 ~ 수십 회 (화산 감시: 시간당 최대 5회)
+- Q-b **재질의:** 설정을 바꿔 (새 대역, 새 threshold, 다른 종 · event 종류) 지난 archive 전체 (하루 ~ 이틀)를 다시 scan한다. 빈도: 하루 1회 이하 (에너지로 묶임, X95)
+
+**25.3 SLO (서비스가 지켜야 할 것).** 기호: R* = 목표 recall (0.95), δ = 허용 오차.
+- S1 **정확도:** stream마다, 같은 θ로 stream 검출기를 돌렸을 때와 비교해, recall ≥ R*에서 보내는 후보 수가 (1 + δ)배 이하 (δ = 0.05). 연속 구간 안에서; 끊긴 곳에서는 기준도 다시 시작
+- S2 **radio:** 출력 (event 목록 8 B/개 + 선택적으로 가져오는 raw 창)이 하루 B_link의 일부 (예: 20 %의 에너지 = 약 103 KB) 안
+- S3 **에너지:** 질의 처리 (읽기 + 계산)가 하루 예산의 정해진 몫 안. Q-b 1회 + Q-a N_a회가 예산 10 % 이하 (N_a는 민감도 1–120)
+- S4 **지연:** Q-a는 수 분 안 (화산 감시 Fetch 중앙값 186 s와 같은 급), Q-b는 다음 link 접속 전 (시간 단위). 지연은 field node에서 묶이는 조건이 아닐 수 있다 → 원고에 그대로 쓴다
+- S5 **일관성:** 같은 page는 어떤 질의에서도 같은 답 (R2), host가 같은 θ로 재현 가능 (bit-exact)
+- S6 **읽기:** 질의 하나의 읽기 ≤ q + c page (에너지 S3; block별 누적 읽기는 X108에서 확인)
+
+**25.4 시스템 정의 (20절을 고침).**
+- 쓰기: stream별 page (지금 engine으로 됨; interleave는 만들기 전까지 주장 안 함), spare 영역 서술자 (stream, 순번, 시각, rate, 앞 page 주소)
+- engine: page를 한 번 읽어 buffer, FIR, 재귀 상태 slot m개, 비교, 후보 목록. 시작 정책: page-local, 쓸 때 sketch, warm-up 유지, slot lookback. 구현은 firmware 또는 hardware (22.1)
+- 출력: event 목록 (후보당 8 B). raw 창은 host가 고른 후보만 따로 가져옴
+- 범용 범위: 이 domain (C1–C3)의 신호, 1차 재귀 검출기 class (running mean, recursive STA/LTA)
+
+**25.5 근거 상태.**
+
+| 항목 | 상태 |
+|---|---|
+| raw 전송 불가 (C1–C3) | 계산 (LoRa duty cycle, X64 출처) |
+| 고정 설정의 실패 · event 구간 가져오기 · 시간당 최대 5회 · 분 단위 지연 | 화산 감시 원문 (p.3, p.6, p.7, p.8) |
+| 재질의 (Q-b) 빈도 | **가정** (실례 문헌 없음) → 하루 1회 이하로 두고 민감도 |
+| δ = 0.05, R* = 0.95, 예산 몫 (20 %, 10 %) | **정의 (우리가 정함)** |
+
+**25.6 정진님께 확인할 것.** (1) class: C1 (지구물리)을 주 배치로 하고 C2 · C3를 보조로 할지, 셋을 같은 무게로 할지. (2) SLO 값: R* = 0.95, δ = 0.05, 질의 처리 예산 10 %, 출력 예산 20 %. (3) 재질의 빈도는 문헌 근거가 없으므로 가정 + 민감도로 둘지.
