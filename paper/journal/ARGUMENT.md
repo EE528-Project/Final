@@ -527,3 +527,7 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 1. **문제 · 방법 중심으로 (IoT-J / 시스템):** 기여 = 질의 때 설정한 적응형 1단을 page log 위에서 질의 모양과 무관하게, 제한된 읽기로, stream 수준 recall로 돌리는 방법 (시작 정책, slot schedule, layout). firmware · hardware 어느 쪽으로도 구현되고, hardware는 flash에 묶인 구현의 한 예와 그 비용으로 보인다
 2. **hardware가 필요한 영역을 찾아 좁힌다 (TVLSI / 아키텍처):** 고속 stream (kHz 이상) × 큰 archive × 하루 여러 번 재질의 × 지연 요구 (세션)가 겹치는 경우. 이 영역이 실제 배치에 있는지가 근거가 된다
 3. **둘을 합쳐:** 주장은 1, hardware는 2의 영역에서 측정 (X103, X105)으로 보완
+
+**22.1 결정 (12/2 17:35, 정진님 "추천대로"): 선택지 3.** 주장은 문제 · 방법 (질의 때 설정한 적응형 1단을 page log 위에서: 시작 정책, slot schedule, layout, 질의 모양 무관, 읽기 제한, stream 수준 recall)이고 firmware · hardware 어느 쪽으로도 구현된다. hardware (X103 clock gating, X105 같은 공정 core)는 고속 stream × 큰 archive × 재질의 × 지연 요구 영역에서의 보완 측정으로 보인다. venue 1순위 IoT-J.
+- **출력 정의 수정 (19.10 · 20.2를 고침):** 1단 출력 = event 목록 (후보당 8 B). raw 창은 host가 고른 소수만 따로 가져온다 (Fetch). 목적 = stream마다 recall ≥ R*에서 **후보 수 (= 목록 byte)** 최소, node 에너지는 radio (목록 + 가져온 창) + 읽기 + 계산
+- **할 일 순서:** (1) 신호 묶음 평가를 이 목적으로 (동물 외 실제 event 포함; 후보 수 at recall 0.95, 최악값), (2) 유한 창 검출기 기준선, (3) slot schedule의 R2 증명과 닫힌 식, (4) 배치 class 표 · 하루 에너지 분해 (radio 포함), (5) X103 · X105 (영역 분석에 넣음)
