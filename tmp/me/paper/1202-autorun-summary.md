@@ -72,3 +72,7 @@
 - download: NBM 일부 1 GB (전체 zip 15 GB는 속도 때문에 받지 않음)
 - 수업 deck (12/16) 구성안 확인 대기
 - download 누적 약 27.9 GB (ORFS image 4.86 GB 포함)
+
+---
+
+**최종 (12/2 16:00 종료):** 원고 `paper/journal/main_sensj.tex` 10쪽 (16acc3f 이후). page-local 손실은 BirdVox (X98 −0.191, X99b −0.129)와 NBM (X100 −0.073, 녹음 경로 fold X102 −0.082)에서 모두 6/6. J16 가상 리뷰 reject 50 % (시스템) / 40 % (방법론). 원고로 고칠 수 있는 것은 거의 고쳤고, 남은 것은 새 측정: 녹음 front end를 넣은 에너지 예산, 실제 NAND와 측정한 Cortex-M4, clock gating, site 단위 독립 data, 믿을 수 있는 call 길이. 리뷰는 이 중 하나를 푼 뒤에만 다시 돌린다.
