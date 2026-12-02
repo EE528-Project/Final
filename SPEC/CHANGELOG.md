@@ -533,3 +533,10 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 
 - file 단위 held-out, label ≥ 10인 file 6개. D2p ≥ 0.3인 file이 1개뿐이라 W1 · W2 **판정 안 함**
 - 설명 (판정 아님): page-local은 6개 file 모두에서 D2p보다 낮다 (−0.006 … −0.135). warm-up (G2)은 6개 모두 D2p − 0.001 이상이다. 다만 5개 file은 D2p recall이 0.02–0.22로 낮아 차이의 크기가 작다 (예산 안 검출 가능성이 먼저라는 ARGUMENT 35 원리와 같음)
+
+## 2026-12-03 03:40 — X111b 결과 (규칙 그대로)
+
+- 정답: 6 station 중 3개 이상에 pick이 있는 catalog event 2,009개
+- **E2* 지지:** L*에서 연속 warm-up은 질의 계획에 따라 3-of-6 trigger의 0.62–1.66 % (평균 0.91 %)를 바꾼다 (L = 2에서는 5.21 %). schedule은 구성상 0
+- **E3 지지 안 됨 (trigger 수 기준):** schedule (W = L*) 대 deep (W = L* + 32): network recall은 7 구조 모두 schedule이 같거나 높다 (+0.003 … +0.010, 평균 |차| 0.0061 ≤ 0.01). 그러나 trigger 수가 1.23–2.50 % 많아 (6 구조가 2 % 초과) 기준 (≤ 2 %)을 넘는다
+- 실행 메모: X111b가 끝날 무렵 par4 GL 전력 (OpenROAD)과 par4cg가 함께 돌아 잠시 worker 3개였다
