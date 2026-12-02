@@ -304,14 +304,14 @@ Fig.~\ref{fig:lookback} compares the bytes each detector needs with the pages a 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_j_budget.pdf}
-\caption{Flight calls: held-out recall against the byte budget, with structure and knob chosen on the other units and the knob interpolated to the exact budget (exploratory re-analysis; six units, both confirmatory samples). Page-local detection stays 0.12--0.28 below the stateful detector with page-scoped events at every budget (0.14--0.28 from three times on); two pages of lookback stay within 0.03 at the budgets shown here, though their intervals reach beyond 0.05. Precision at ten times the true-event bytes is 0.03 page-local and 0.05--0.07 for the others.}
+\caption{Flight calls: held-out recall against the byte budget, with the structure chosen on the other units and the operating point read from each unit's own recall-bytes envelope at the exact budget (per-unit oracle threshold) (exploratory re-analysis; six units, both confirmatory samples). Page-local detection stays 0.12--0.28 below the stateful detector with page-scoped events at every budget (0.14--0.28 from three times on); two pages of lookback stay within 0.03 at the budgets shown here, though their intervals reach beyond 0.05. Precision at ten times the true-event bytes is 0.03 page-local and 0.05--0.07 for the others.}
 \label{fig:budget}
 \end{figure}
 
 \subsection{Why Page-Local Detection Loses: The Start State}
 \label{sec:start}
 \begin{table*}[t]
-\caption{Start State of a Page-Local Running Mean. Flight calls: difference in held-out recall at ten times the true-event bytes, first / second sample (one value: first sample only). Registered: knob selected on the other units for the budget, against the stateful detector. Held-out interpolated: knob interpolated on the other units to the exact budget, against the stateful detector with page-scoped events (exploratory re-analysis). Design signals: bytes relative to the stateful detector at matched held-out recall 0.95. s: smoke test (exploratory, on the first sample). Each variant selects its own structure and knob.}
+\caption{Start State of a Page-Local Running Mean. Flight calls: difference in held-out recall at ten times the true-event bytes, first / second sample (one value: first sample only). Registered: knob selected on the other units for the budget, against the stateful detector. Held-out interpolated: structure chosen on the other units, operating point read from the unit's own recall-bytes envelope at the exact budget (per-unit oracle threshold), against the stateful detector with page-scoped events (exploratory re-analysis). Design signals: bytes relative to the stateful detector at matched held-out recall 0.95. s: smoke test (exploratory, on the first sample). Each variant selects its own structure and knob.}
 \label{tab:start}
 \centering\scriptsize
 \setlength{\tabcolsep}{4pt}
