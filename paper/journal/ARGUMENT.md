@@ -727,3 +727,10 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **S4 (지연)도 C1에서 묶이지 않는다:** 접속 간격 (주 단위)이 지배한다. 186 s (화산 감시 Fetch)는 C1 지연의 근거로 쓰지 않는다
 - **θ의 '예산' 손잡이 정의:** 질의 단위 top-K처럼 page 답이 다른 page에 의존하는 방식은 R2를 깨므로 쓰지 않는다. θ의 threshold는 **page와 무관한 k**이고, 사용자가 byte 예산을 주면 host가 앞서 받은 답 (또는 보정 구간)으로 k를 정해 보낸다
 - **Q-b (재질의) 빈도:** 에너지가 아니라 radio 예산과 사용자 판단이 정한다 (25.2의 '에너지로 묶임'을 고친다). 빈도는 가정 (하루 1회 이하) + 민감도 (25.7)
+
+## 32. SM13 (AVO) 실행 불가의 해석 (12/2 20:45, 규칙 5단계)
+
+- **사실:** AVO Iliamna VT에서 단일 station의 진폭 1단은 stream 기준조차 recall 0.08 (10× 예산)이었다. 시각 정렬은 맞았다 (큰 지진은 뚜렷이 보임)
+- **근본 원인:** (1) catalog 정답은 network (여러 station)로 만든 것이라 단일 channel에서 잡음 아래에 있는 event를 포함한다 (M < 0이 92 %, station peak SNR 중앙값 약 3.9). (2) 정수화 이득이 큰 순간 신호에 맞춰져 noise가 약 4 count였다
+- **일반화한 원리:** *1단의 일은 그 channel에서 검출 가능한 event를 놓치지 않는 것이다. 그러므로 recall은 channel별 검출 가능 event (data만으로 정한 SNR 기준 이상)에 대해 정의한다. network 수준의 event 목록은 1단 출력을 여러 node에서 맞춰 보는 2단 (coincidence)의 몫이다 — 바로 X111 E2의 network trigger가 그 2단이고, 거기서 R2가 필요하다.* 또한 1단 앞의 정수화는 noise가 충분한 bit를 갖도록 이득을 맞춰야 한다 (C1 node의 24-bit ADC를 16-bit로 저장할 때의 설계 조건)
+- **수정:** SM13b (정답 = station SNR ≥ 5인 event, X29a 이득). 결과가 다시 실행 불가면 확인 data를 SNR이 높은 Mount St. Helens로 바꾼다

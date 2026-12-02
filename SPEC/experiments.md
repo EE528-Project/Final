@@ -1036,6 +1036,14 @@
 - **download:** station 3개 × 7일 × 50 Hz miniSEED (약 0.1 GB)와 event별 phase-data QuakeML, `host/realdata/avo/` (git 밖)
 - **출력:** `results/smoke/SM13_avo.md`
 
+### SM13b. smoke (SM13 실행 불가 뒤, 원인 해석 · 개선; 결과 전에 고정): 단일 station에서 보이는 event만 정답으로, 이득 보정 (2026-12-02 20:45)
+
+- **SM13 결과:** 실행 불가 (D2p recall at 10× 예산 0.077). 진단 (`results/smoke/SM13_avo.md`): (1) AVO VT는 station 하나에서 약하다 (peak envelope / 사전 중앙값 약 3.9, M < 0이 92 %); AVO catalog는 여러 station을 함께 써서 만든 것이라 단일 channel 1단이 못 보는 event를 포함한다. (2) int16 변환 규칙이 큰 순간 신호에 이득을 맞춰 noise가 약 4 count가 됐다
+- **일반화한 원리 (ARGUMENT 32):** 1단의 recall은 그 channel에서 검출 가능한 event에 대해 정의해야 한다 (지진학의 station별 검출 한계와 같은 관행). 그리고 1단 앞의 정수화는 noise가 충분한 bit를 차지하도록 이득을 맞춰야 한다
+- **바꾸는 것 (나머지는 SM13과 같음):** (1) 이득: X29a와 같은 규칙 (2–15 Hz page noise의 중앙값 평균 절대 편차가 약 64 count가 되는 2의 거듭제곱, 넘치면 clip), (2) **정답 = SM13의 manual P pick 가운데, 그 station의 float data에서 '0.5 s RMS envelope의 P 뒤 5 s 최댓값 / P 앞 25 s 중앙값' ≥ 5인 event** (검출기와 무관하게 data만으로 정함; 기준 5는 결과를 보기 전에 정함). 정답에서 빠진 pick 주변은 false alarm으로도 세지 않도록 ±5 s를 채점에서 제외한다
+- **GO 규칙:** SM13과 같음 (실행 가능 → S1 for G_L* ≤ 1.05 그리고 page-local 손실 → GO). 다시 실행 불가면 'C1 단일 channel 1단은 이 화산의 VT에서 R*에 닿지 못함'으로 확정하고, 확인 data를 Mount St. Helens (PNSN, SNR 중앙값 13–22)로 바꾸는 규칙을 따로 세운다
+- **출력:** `results/smoke/SM13b_avo.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
