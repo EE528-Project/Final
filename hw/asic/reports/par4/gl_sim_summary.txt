@@ -1,0 +1,4 @@
+GLCHECK compared 25876 clocks, 0 mismatches
+PASS NONSTAT/expected_RUNNING_K1283S11015H_0_8 gap=0 misc=0 : 5 events, max DONE latency 8, errors 0
+4770.12 s, 445052 KB
+busy window 1610000 .. 516950000 ps

@@ -1,0 +1,16 @@
+Annotated 248664 pin activities.
+== annotation
+vcd         248664
+unannotated     2
+== power (VCD activity)
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             2.07e-02   2.09e-03   9.12e-08   2.28e-02  29.1%
+Combinational          6.31e-03   1.06e-02   2.54e-07   1.69e-02  21.6%
+Clock                  1.16e-02   9.01e-03   1.75e-08   2.06e-02  26.3%
+Macro                  1.79e-02   1.31e-05   3.99e-05   1.80e-02  22.9%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  5.65e-02   2.17e-02   4.03e-05   7.83e-02 100.0%
+                          72.2%      27.7%       0.1%
