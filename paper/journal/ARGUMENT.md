@@ -432,3 +432,49 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - block 하나가 하루에 받는 읽기 = (하루 scan 수) × (block의 page 수) + (그 block을 맞힌 점 질의 수) × (질의당 읽기). 하루 scan은 에너지로 약 1회 (X95)라 scan 몫은 정책과 무관하다. 차이가 나는 곳은 **같은 구간을 반복해서 묻는 점 질의 (hot block)** 하나뿐이고, 거기서 slot · keep bit 모두 최대 (L+1)배 = 3배다
 - 그러므로 read disturb는 (a) slot 구조가 keep bit보다 나은 또 하나의 이유 (연속 질의에서 (L+1)배 → +L), (b) 점 질의가 몰리는 경우 sketch · 상태 저장 정책을 고르는 이유가 된다. 범용 engine이 세 시작을 모두 지원하는 이유에 들어간다
 - **할 일 (X108 분석, 계산 전에 규칙 고정):** 질의 혼합 (scan 1회 / 일 + 점 질의 N_p / 일, hot block 집중도)에서 block별 하루 읽기와 N_rd까지의 일수를 정책마다 계산
+
+## 20. 정리: 펀치라인과 시스템 정의 (12/2 18:40, 19절 대화의 결론; 이 절이 원고의 기준이다)
+
+**20.1 펀치라인**
+- EN (원고): *Query the archive, not the stream: an on-device first-stage engine answers any later, reconfigured query over a multi-sensor flash log with the recall of a streaming detector, its processing hidden under the flash read and its reads bounded per query.*
+- 한국어: 녹음 뒤에 설정을 바꿔 묻는 질의에, 여러 sensor가 함께 저장된 flash log 위에서, stream으로 돌린 검출기와 같은 recall로 답하는 on-device 1단 범용 engine. 처리는 flash 읽기 시간 아래에 숨고, 읽기는 질의당 상수다
+
+**20.2 시스템 정의**
+
+```
+ sensors (S streams, mixed rates)
+   |  write path: per-stream pages or block interleave; descriptor in NAND spare
+   v
+ SPI NAND log (append) ------------------------------+
+   ^                                                 | page reads (q + L per query)
+   | query (streams, interval, theta)                v
+ host --BLE--> node MCU (index: time -> pages) --> read-path engine
+   ^                                                 | page buffer -> stride replay -> FIR
+   |                                                 | -> recursion lanes (channel x slot)
+   |                                                 | -> compare -> candidate FIFO
+   +---- candidates + raw windows W2 (bytes B) <-----+
+ second stage (host): classify candidates
+```
+
+| 요소 | 정의 |
+|---|---|
+| node | battery, sensor S개 (rate가 다름), MCU, SPI NAND (4 KB 논리 page), BLE. raw는 radio로 보낼 수 없다 (하룻밤 raw 전송 = 하루 예산의 4배) |
+| 쓰기 | stream별 page 또는 block 단위 interleave (19.8). 서술자 (stream / channel, stride, rate, 순번, 시각, 앞 page 주소)는 NAND spare 영역. 정보량은 두 layout이 같다 (19.9). 선택: 쓸 때 sketch |
+| 질의 | (stream 집합, 시각 구간, θ). θ = (FIR 계수 h, 검출기 종류 (running mean · STA/LTA), 시간 상수 T_b · T_s, threshold k). 녹음 뒤에 여러 번, 칩 설계 때 신호와 θ를 모른다 |
+| engine | page를 한 번 읽어 buffer에 담고, 서술자대로 stride replay (channel 분리), FIR, channel × slot 재귀 상태, 비교, 후보 FIFO. 시작 정책: page-local · sketch 적재 · warm-up 유지 · slot lookback (L) |
+| 출력 | 후보 (8 B) + 후보마다 raw 창 W2 → BLE → host의 2단이 판정 |
+| 목적 | stream마다 recall ≥ R* (0.95)을 지키며 보내는 byte B 최소 (19.10). false alarm은 byte 비용으로만 |
+| 비용 | node 에너지 = 읽기 (q + L page) + datapath + radio (B). block별 읽기 수 (read disturb, 19.12) |
+
+**20.3 요구 조건 (R1–R8)**
+R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 질의당 읽기 q + c. R4 적응형 재귀 검출기. R5 처리 ≤ flash 읽기. R6 stream 검출기와 같은 recall (연속 구간 안에서; 끊긴 곳에서는 기준도 다시 시작). **R7 신호 · layout 무관** (같은 칩이 어떤 sensor 조합에도). **R8 읽기 수 제한** (에너지 · read disturb: hot block에서도 질의당 상수).
+
+**20.4 주장 (기여 셋)과 증거 상태**
+
+| # | 주장 | 있는 증거 | 할 일 |
+|---|---|---|---|
+| C1 | 문제와 귀결: R1–R8에서 남는 설계 변수는 재귀의 시작이고, page 자신의 통계로 시작하면 신호에 따라 recall을 잃으며 어느 신호에서 잃을지 미리 알 수 없다 → 범용 engine은 외생적 시작을 기본으로 가져야 한다 | X48 (설계 7종, page-local byte 1.20배, 최악 1.85배), 동물 call (BirdVox, NBM, 고래 20 unit), X66 기전, 예측 실패 (X70, X75) | **동물이 아닌 실제 event 두 종류 이상** (19.11), 신호 묶음 최악값 표 (E-C) |
+| C2 | 구조: layout을 아는 read-path engine. slot lookback으로 읽기 q + L (keep bit의 q(L+1) 대신), 처리는 flash 읽기 아래, 한 datapath가 검출기 종류 · 시작 정책 · layout을 질의 때 고름 | RTL · board bit-exact, slot 면적 (X85, X73), sky130 P&R (X89, X90), STA/LTA lane (X92–X96) | **X103 clock gating** (진행 중), **X105 같은 공정 RV32IM core 기준선**, interleave (stride replay, channel 상태) RTL |
+| C3 | 평가: 같은 공정 core 대비 질의당 에너지 · 지연, 신호 묶음의 recall 제약 byte, 읽기 · read disturb, layout trade-off | X64 · X64b · X95 (추정 model) | X105, X107 (layout), X108 (read disturb), N_rd 출처 |
+
+**20.5 하지 않을 주장:** 'page-local은 항상 실패' (신호 의존), 'lookback이 sketch보다 항상 낫다' (X100c), 손실이 나는 조건의 예측, 실제 NAND · silicon 측정 (없음, 추정으로 명시).
