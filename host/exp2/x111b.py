@@ -99,7 +99,8 @@ def unmatched(a, b):
 
 
 def main():
-    with Pool(min(2, JOBS)) as pool:
+    jobs = int(_s.argv[_s.argv.index('--jobs') + 1]) if '--jobs' in _s.argv else JOBS
+    with Pool(min(jobs, JOBS)) as pool:
         res = pool.map(station, x26.STATIONS, chunksize=1)
     npg = min(n for *_, n in res)
     tru = truth(npg)
