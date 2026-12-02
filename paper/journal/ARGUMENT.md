@@ -231,7 +231,7 @@ block 자신의 신호로 정규화 통계를 만드는 연산자 (CFAR, block �
 - **H-B 지지 (F3 기각):** 다음 page 통계 (lookahead, 비인과 · 외생) 0.314 ≈ 앞 page 통계 0.322 ≪ page-local 0.775 → 시간 방향은 무관, 외생성이면 충분
 - **H-E 결론 없음:** L = 1의 miss가 page j−1에 call이 있을 때 1.64배 (1.30–2.12), 예측 2배에 못 미침
 - 증거 지도 갱신: 명제 C의 (ii) (외생 시작의 δ는 event와 독립, 내생 시작의 δ는 event 에너지로 커짐)는 **확인**, (iii) (필요한 history는 수렴과 별개)는 L = 2 0.163 · 앞 page 통계 (recursion 0) 0.322로 뒷받침 (수렴 16.8 page 대비)
-- **X82 (확인 · 조건부):** battery 녹음기 unit 3개 (HARP 2, SoundTrap 1)에서 call 위치 가리기가 무작위 가리기보다 조건부 miss를 0.336 (0.295–0.376) 더 줄임, 세 unit 모두 → 명제 3의 기전 (시작 통계 안의 event)이 BirdVox 밖에서도 재현. 이제 기전 증거는 X66 (BirdVox) + X82 (battery 녹음기)
+- **X82 (확인 · 조건부):** battery 녹음기 unit 3개 (HARP 2, SoundTrap 1)에서 call 위치 가리기가 무작위 가리기보다 조건부 miss를 0.336 (0.295–0.376) 더 줄임, 세 unit 모두 → 명제 3의 기전 (시작 통계 안의 event)이 BirdVox 밖에서도 재현. 이제 기전 증거는 X66 (BirdVox) + X82 (battery 녹음기) **[12/2 정정: SoundTrap 상자를 등록 규칙 [onset, onset+10 s]로 다시 돌리면 MB01_02에서 call mask가 더 나빠 K1′ 결론 없음 → BirdVox 밖 기전 증거는 HARP 두 unit뿐]**
 - **X83 (측정):** 최적화 firmware 303,132 cycle / page (6.06 ms), Cortex-M4 정적 하한 0.96–1.47 ms → flash의 2.6–47배, R5 위반 유지 (기준 ≥ 2배). 여유가 가장 작은 경우는 SIMD M4 + 32 MHz QSPI (2.6배)
 
 ## 13. E6 정리와 E1 구현 계획 (12/1 17시 반)
