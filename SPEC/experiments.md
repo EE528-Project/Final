@@ -1421,6 +1421,17 @@
 - **해석 한계:** core는 FPGA용으로 mapping된 netlist를 다시 합성한 것이라 처음부터 ASIC으로 합성한 core보다 클 수 있다 (그래서 면적 비교는 보조). Cortex-M4 같은 상용 MCU의 실측이 아니다. memory 모델은 compiler 출력이다. post-layout 추정이다
 - **출력:** `results/X105_core_baseline.md`, report `hw/asic/reports/core`, `hw/asic/reports/core_cg`
 
+### X109. 기준선: 유한 창 검출기 — L page 안에서 stream과 정확히 같은 답을 내는 검출기와 재귀 검출기 비교 (2026-12-02 17:50, A1 리뷰 우려 3 "재귀는 스스로 만든 문제", ARGUMENT 21 (8); 실행 전에 고정)
+
+- **동기:** 창이 L page 안에 들어가는 유한 창 (boxcar) 검출기는 lookback L로 돌리면 stream 답과 구성상 정확히 같다 (시작 문제가 없다). 재귀 검출기 (running mean)를 쓰는 이유를 결과로 보인다
+- **FW 검출기 (새, `dets.py`):** b[n] = 마지막 W sample의 평균, s[n] = C × (마지막 W개의 |y[i] − b[i]| 평균), 결정 (y − b) / s > k (D2와 같은 결정 꼴, C = √(π/2)). 기호: W = 창 길이 [sample], y = filter 출력. 창이 쌓이기 전 (run 처음)에는 있는 sample만으로 평균
+- **검출기 (variant `x109`, X48과 같은 신호 7종 · 채점 (page 16부터) · held-out 선택):** SE33 = stateful D2 (기준, X48과 같음), PL = page-local R2w, G2 = 재귀 lookback L = 2 (page 통계 시작), **FW2** = FW를 lookback L = 2로 (W ∈ {256, 512, 1,024, 2,048}; 2W − 1 ≤ 2P이므로 page k의 답이 stream FW와 정확히 같음), **FWs** = FW를 trial 전체에 stream으로 (같은 W)
+- **지표:** held-out recall 0.95의 byte (X41)를 SE33 대비 비로; 신호 7종 기하평균 (95 % t 구간)과 최악값. 후보 수 비 = byte 비 (W2 고정)
+- **판정 (미리 적음):** Q1 (관문) FW2와 FWs의 채점 구간 결정이 모두 같다 (불일치 0; 아니면 구현 오류로 보고 판정 안 함). Q2 FW2 / SE33 기하평균이 [0.90, 1.10] 안이면 "유한 창도 경쟁력 있음". Q3 G2 / FW2 기하평균의 95 % 구간 상한 ≤ 1.05이면 "재귀 lookback이 유한 창보다 나쁘지 않음", 하한 > 1.05이면 "유한 창이 낫다", 그 밖은 "결론 없음"
+- **비용 비교 (분석, data 없음):** 읽기는 둘 다 q + L. 상태 기억: 재귀 = (b, s) register 2개; FW = W개의 y와 W개의 |y − b| (2W × 16 bit, W = 2,048이면 8 KB) + 빠져나가는 sample을 빼는 경로. 그래서 Q3이 "나쁘지 않음"이면 재귀는 같은 정확도를 O(1) 상태로 낸다는 근거가 된다
+- **해석 한계:** 설계 신호 (실제 배경 + 합성 주입 5종, ECG 2종)뿐이다. 동물 외 실제 event 신호 묶음은 데이터를 확보한 뒤 같은 규칙으로 추가한다
+- **출력:** `results/X109_finite_window.md`, `results/X109_matched_bytes.csv`
+
 ## 3. 일정 요약
 
 ```
