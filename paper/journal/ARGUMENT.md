@@ -506,3 +506,24 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 **venue:** 리뷰는 시스템 framing이 IoT-J에 더 맞는다고 봤다 (reject 25 대 40). 아키텍처 (TVLSI)로 가려면 P2의 강한 기준선과 slot schedule의 형식적 성질이 필요하다. 시나리오 (P1)가 두 venue 모두에서 1순위다.
 
 **21.1 기준 배치 결정 (12/2 17:16, 정진님 선택): 원격 field node.** LoRa 또는 위성 link만 닿고 회수 비용이 큰 node (화산 · 빙하 · 구조물 · 야생 감시)로, 지진 · 진동 · 음향을 여러 sensor로 함께 기록한다. 근거로 쓸 숫자 (출처 확인 뒤 원고에): LoRa SF7 약 5.5 kbit/s에 EU 1 % duty cycle이면 평균 약 55 bit/s → 4 KB page 하나에 11.3분 이상 (X64 출처). 그러면 24 kHz audio (384 kbit/s)는 물론 3축 100 Hz 가속도 (4.8 kbit/s)도 raw로 못 보낸다 → A1의 "ECG · 가속도는 raw로 싸게 보낸다"는 BLE에서만 맞고 이 배치에서는 틀린다. 선행 배치 (PDF 원문으로 확인할 것): 화산 감시 sensor network (Werner-Allen et al., OSDI 2006: 지진 · 음향 raw를 node flash에 저장하고 event 구간을 base station이 가져옴), Lance (SenSys 2008: node가 flash의 raw 요약을 보내고 base station이 가져올 구간을 정함). P1 작업: 배치 class 표 (link 속도 · duty cycle, 방문 간격, archive 크기, 하루 질의 수, 손잡이를 정하는 방법) + 하루 node 에너지 분해.
+
+## 22. 실행 가능성 점검: 이 문제 정의는 서는가 (12/2 17:30, 정진님 "가능성 있는 문제 정의인가?")
+
+**문제 자체는 선다.** 화산 감시 (OSDI 2006)가 직접 증거다: 배치 전에 고정한 EWMA 설정으로 검출이 약 1–5 %였고 "현장에서 바꿔 보지 못했다". raw를 flash에 두고 설정을 질의 때 정하면 이것을 고칠 수 있고, 그때 시작 상태 · 질의 일관성 · 읽기 수 문제가 생긴다.
+
+**그러나 '전용 hardware가 필요하다'는 기준 배치에서 약하다 (추정, 표 I 값; 하루 예산 74 J, 하루 scan 1회).**
+
+| stream | page / 일 | flash 읽기 | RV32IM firmware | Cortex-M4 bound | datapath sky130 (CG 없음) |
+|---|---|---|---|---|---|
+| 지진 3성분 100 Hz | 12,656 | 0.2–0.3 % | 1.2 % | 0.2–0.3 % | 0.2 % |
+| 진동 3축 1 kHz | 126,562 | 1.7–2.8 % | 12.4 % | 1.6–2.5 % | 1.7–2.0 % |
+| 음향 24 kHz, 밤 10 h | 421,875 | 5.5–9.3 % | 41.4 % | 5.4–8.4 % | 5.8–6.7 % |
+
+- 최적화 MCU 대비 hardware가 아낄 수 있는 것은 scan 1회당 하루 예산의 최대 약 5–8 % (음향)이고, 지진 · 진동에서는 1–2 % 이하다
+- **LoRa link 한계:** EU 1 % duty cycle이면 하루 약 577 KB, 그 에너지 (17.5 µJ/bit)는 83 J로 하루 예산보다 크다. 예산 20 %면 하루 약 103 KB. 그러므로 후보마다 raw 창 W2를 보내는 출력 (recall 0.95에서 raw의 5–45 %, X48)은 이 배치에 맞지 않는다 → 출력은 **event 목록 (8 B/개)**, raw 창은 host가 고른 소수만 따로 가져온다 (화산 감시의 Fetch와 같음)
+- 이 배치에서 node 에너지를 정하는 것은 radio이고, 1단의 일은 **후보 수 (false alarm)를 줄이는 것** (= recall 제약 byte)이다. 계산 에너지는 부차적이다
+
+**귀결 (선택지):**
+1. **문제 · 방법 중심으로 (IoT-J / 시스템):** 기여 = 질의 때 설정한 적응형 1단을 page log 위에서 질의 모양과 무관하게, 제한된 읽기로, stream 수준 recall로 돌리는 방법 (시작 정책, slot schedule, layout). firmware · hardware 어느 쪽으로도 구현되고, hardware는 flash에 묶인 구현의 한 예와 그 비용으로 보인다
+2. **hardware가 필요한 영역을 찾아 좁힌다 (TVLSI / 아키텍처):** 고속 stream (kHz 이상) × 큰 archive × 하루 여러 번 재질의 × 지연 요구 (세션)가 겹치는 경우. 이 영역이 실제 배치에 있는지가 근거가 된다
+3. **둘을 합쳐:** 주장은 1, hardware는 2의 영역에서 측정 (X103, X105)으로 보완
