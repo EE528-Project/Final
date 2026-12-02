@@ -1342,6 +1342,14 @@
 - **추가 (2026-12-02 12:05, J13 방법론 리뷰의 탐색 발견 뒤; NBM audio를 처리하기 전, 결과 없음):** 검출기 **Sk** (page j−1의 통계로 시작, 읽기 없음 oracle sketch)와 **P2** (page j−2의 통계로 시작, 읽기 없음 — 한 page 간격 'guard gap')를 더한다. 판정 **N3** P2 − G2: ±0.05 안 → "간격 시작 (읽기 없음)이 lookback만큼", 상한 < 0 → "lookback 나음", 하한 > 0 → "간격 시작 나음", 그 밖 "결론 없음". **N4** P2 − Sk: 하한 > 0 → "간격이 도움", 그 밖 보고. 예측: N3 ±0.05 안, N4 간격이 도움 (리뷰어의 X98 · X99 탐색: P2 − G2 −0.009 / +0.012, P2 − P1 +0.032 / +0.069)
 - **출력:** `results/X100_nbm.md`
 
+### X100b · X98b. 재분석: 구조 (T_b, T_s)를 고정한 시작 비교 (2026-12-02 12:55, J14 방법론 리뷰 M1; 계산 전에 고정)
+
+- **이유:** held-out 선택에서 NBM은 모든 검출기가 T_s = 512 (시작 오차가 한 page 안에 사라짐, 수축 계수 (1 − 1/T_s)^{2P} ≈ 3·10^{-4})를 골라 시작 사이 차이가 구조상 없다; BirdVox도 검출기마다 다른 T_s를 골라 L sweep · lookback 초과가 구조 선택과 섞임
+- **방법 (새 실행 없음):** `results/X100_curves.csv.gz`, `results/X98_curves.csv.gz`, `results/X99b_curves_hwgrid.csv.gz`에서 구조를 하나씩 고정하고 (각 T_s, T_b = 32), group마다 그 group 자신의 envelope에서 정확히 10배 byte의 recall (지표 (a)와 같은 운영점)을 읽어 기준 (D2p / REF) 대비 차, 95 % t 구간, 6 group 부호. 시작: page-local, sketch, page j−1 · j−2 (있는 data만), L = 1, 2 (X99b는 4, 8도). 수축 계수 (1 − 1/T_s)^{LP}를 같이 적는다
+- **판정 (보고):** T_s ≥ 2,048인 구조에서 sketch − lookback L = 2의 구간 (상한 < 0이면 'lookback 나음'), page-local 손실이 모든 T_s에서 유지되는가
+- **예측 (미리 적음):** T_s = 512에서는 모든 외생적 시작이 기준과 같고, T_s ≥ 2,048에서는 NBM · BirdVox 모두 lookback이 sketch보다 낫다
+- **출력:** `results/X100b_fixed_structure.md`
+
 ## 3. 일정 요약
 
 ```
