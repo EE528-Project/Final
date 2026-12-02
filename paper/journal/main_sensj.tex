@@ -132,8 +132,8 @@ For $T_b\ge T_s$ the second term becomes $(n/T_s)(1-1/T_b)^n|e_b(0)|$, so the re
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_j_budget.pdf}
-\caption{Flight calls: recall against the byte budget, structure from the other units, each unit's own operating point (exploratory; six units, both registered samples). Page-local detection stays 0.12--0.28 below the stateful detector with page-scoped events at every budget; two pages of lookback stay within 0.03 at the budgets shown, though their intervals reach beyond 0.05.}
+\includegraphics[width=\columnwidth]{fig_j_diff.pdf}
+\caption{Recall minus the page-scoped stateful reference against the byte budget, on the registered fresh flight-call sample (left, X98) and on the independent recordings (right, X100): metric as in the text, mean and 95\,\% interval over six; dotted, the registered budget.}
 \label{fig:budget}
 \end{figure}
 
