@@ -628,6 +628,33 @@ def grid_x48():
     return g
 
 
+def _causal_mean(v, W):
+    """Mean of the last W samples (fewer at the start), via a cumulative sum in float64."""
+    cs = np.concatenate(([0.0], np.cumsum(v, dtype=np.float64)))
+    i = np.arange(len(v))
+    lo = np.maximum(i - W + 1, 0)
+    return (cs[i + 1] - cs[lo]) / (i + 1 - lo)
+
+
+def fw_window(y, W, **_):
+    """X109: finite-window (boxcar) counterpart of D2: b = mean of the last W samples, s = C x mean of the last W values
+    of |y - b|. With lookback L and 2W - 1 <= L * P its page answers equal the stream answers exactly."""
+    b = _causal_mean(y, W)
+    s = _causal_mean(np.abs(y - b), W) * C + EPS
+    return (y - b) / s, y - b, "k"
+
+
+def grid_x109():
+    """X109: finite-window baseline against stateful D2, page-local R2w and recursive lookback G2 (run_x2 variant x109)."""
+    S = [(a, b) for a in (32, 128, 512) for b in (512, 2048, 8192)]
+    g = [x for x in grid() if x[0] == "D2"]
+    g += [("R2w", per_page(d2_running_pageinit), dict(Tb=a, Ts=b)) for a, b in S]
+    g += [("G2", lookback(d2_running_pagestart, 2), dict(Tb=a, Ts=b)) for a, b in S]
+    for W in (256, 512, 1024, 2048):
+        g += [("FW2", lookback(fw_window, 2), dict(W=W)), ("FWs", fw_window, dict(W=W))]
+    return g
+
+
 def d2_running_blocktrim(y, Tb, Ts, k=2, **_):
     """X61 (one page via per_page): own-page start without the k of the 16 blocks (128 samples) with the largest mean
     absolute deviation about the page mean; m and s0 from the remaining samples, same statistic as R2w. A label-free

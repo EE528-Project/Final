@@ -496,3 +496,7 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - `experiments.md`: S1을 주 실험으로, MS1–MS7에 필요한 출력 (k 하나 요약, k sweep F1 vs α, board 시간과 model 예측, FP 1회 보정, α 범위의 link 곡선, bit-exact). E1–E10은 통제 실험. `README.md` MS1–MS7
 - 이유: SPEC이 합성 data 기준이라 주장이 toy 문제에 머물렀다. 실제 data에서 k를 data마다 정답으로 고른 "0.05 이내"는 튜닝이 들어간 값이라, 주장은 k 하나 고정 (0.10 이내)으로 한다
 - 합의: HJJ + LJH (2026-11-14). QUESTIONS 항목 없이 바로 반영
+
+## 2026-12-02 X109 (finite-window baseline)
+
+- X109 run (rules 9658639): Q1 gate passed (17,556 rows, FW2 = FWs), Q2 FW2 / SE33 1.674 (0.93-3.01, worst 4.42; NSTDB-ECG does not reach recall 0.95) -> outside 0.90-1.10; Q3 G2 / FW2 0.590 (0.32-1.09) -> inconclusive, G2 never above FW2 on any signal. `results/X109_finite_window.md`
