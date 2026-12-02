@@ -1311,6 +1311,16 @@
 - **예측 (미리 적음):** Q1 손실 확인; Q2 평균 |차| < 0.03 (판정은 검정력 때문에 "결론 없음"일 수 있음); Q3 평균이 ±0.05 안 (판정은 "동등 안 보임"일 수 있음)
 - **출력:** `results/X98_matched_bytes.md`
 
+### X99. 확인: grid 끝 · 수렴 기준 · 더 싼 해법 · 고정 threshold (2026-12-02 11:40, J12 방법론 리뷰의 '가장 가치 있는 한 가지'; 실행 전에 고정)
+
+- **data:** BirdVox 6 unit, unit마다 연속 두 64-page 구간 (i, i+1)이 모두 X52 · X55 · X62 · X81 · X98에서 안 쓰인 i를 `numpy.random.default_rng(9900 + unit 번호)`로 150개 (900 trial, 128 page = 10.9 s). page 0–95는 warm-up, **page 96–127 (32 page)만 채점**
+- **front-end · match · 병합:** X98과 같다. 모든 검출기는 page 단위 event
+- **검출기 (구조 T_b ∈ {32, 128} × T_s ∈ {512, 2,048, 8,192, 32,768, 65,536}):** REF (stateful, trial 처음부터 = 채점 전 96 page warm-up), R2w (page-local), B2 · B4 (정렬된 2 · 4 page block의 통계로 block 처음에서 시작해 그 page까지 이어 감; block 안의 뒤 page도 읽음), G1 · G2 · G4 · G8 (lookback), FX (고정 threshold: z = y / σ_u, σ_u = unit의 trial 첫 8 page 평균 |y|의 중앙값; 구조 없음)
+- **지표:** (a) X98과 같은 byte 일치 운영점 (구조는 다른 unit에서, 운영점은 그 unit 자신의 envelope에서 정확히 10배 — unit별 oracle threshold), (b) 옮긴 threshold: 다른 unit에서 rho ≤ 10으로 고른 (구조, knob)을 그대로 적용 (`x55.held_out(…, budget)`). unit별 REF 대비 차, 95 % t, 정확 sign-flip p
+- **판정 (지표 a 1차, b 보고):** **T1** R2w − REF 상한 < 0 → "grid를 넓히고 수렴 기준에서도 손실". **T3** B4 − G2: ±0.05 안 "block 정규화로 충분", 하한 > 0 "block 나음", 상한 < 0 "lookback 나음", 그 밖 "결론 없음". **T4** FX − REF: 하한 > −0.05 → "적응형 threshold 불필요 (R4 근거 없음)", 상한 < −0.05 → "적응형 필요", 그 밖 "결론 없음". 보고: 선택된 T_s 분포 (32,768 이상 비율), G1–G8의 REF 대비 차 (L에 대해 단조인가)
+- **예측 (미리 적음):** T1 손실 확인; 선택 T_s의 절반 이상이 32,768 이상; T3 "lookback 나음" (block 통계에도 page의 event가 들어감); T4 "적응형 필요"; G_L은 L이 커질수록 REF에 가까워짐
+- **출력:** `results/X99_extended.md`
+
 ## 3. 일정 요약
 
 ```
