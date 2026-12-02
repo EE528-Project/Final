@@ -39,6 +39,19 @@ WIN = 10 * FS                     # 10 s coincidence window
 QUORUM = 3
 
 
+TOLC = 20                         # E1c: +-1 s at 20 Hz
+
+
+def _unm(a, b, tol):
+    if not len(a):
+        return 0
+    if not len(b):
+        return len(a)
+    idx = np.clip(np.searchsorted(b, a), 1, len(b) - 1)
+    d = np.minimum(np.abs(a - b[idx - 1]), np.abs(a - b[idx]))
+    return int((d > tol).sum())
+
+
 def lstar(T):
     return max(1, math.ceil(T / P * math.log(1 / EPSL)))
 
@@ -83,8 +96,12 @@ def station(sta):
                 lo = L + DEEP
                 act = [j for j in range(lo, npg) if pa[j] or pb[j]]
                 diff = sum(1 for j in act if pa[j] != pb[j])
+                ea = np.array(sorted(p for j in range(lo, npg) for p in pa[j]))
+                eb = np.array(sorted(p for j in range(lo, npg) for p in pb[j]))
+                ua = _unm(ea, eb, TOLC)
+                ub = _unm(eb, ea, TOLC)
                 rows.append(dict(sta=sta, fam=fam, struct=name, T=T, L=L, k=k, pages=npg - lo, active=len(act),
-                                 differ=diff, frac=diff / max(1, len(act))))
+                                 differ=diff, frac=diff / max(1, len(act)), ev_a=len(ea), ev_b=len(eb), only=ua + ub))
                 evs[(name, L, k)] = (pa, pb)
     return sta, rows, evs, npg
 
@@ -108,25 +125,34 @@ def network(evs_all, name, L, k, npg, seed):
         times_ref.append(np.array(sorted(tr)))
 
     def triggers(lists):
-        allp = np.sort(np.concatenate([np.c_[t, np.full(len(t), i)] for i, t in enumerate(lists) if len(t)] or
-                                      [np.zeros((0, 2))]), axis=0) if any(len(t) for t in lists) else np.zeros((0, 2))
-        if not len(allp):
-            return set()
-        allp = allp[np.argsort(allp[:, 0], kind="stable")]
-        out, i = set(), 0
+        parts = [np.c_[t, np.full(len(t), i)] for i, t in enumerate(lists) if len(t)]
+        if not parts:
+            return np.zeros(0)
+        allp = np.concatenate(parts)
+        allp = allp[np.argsort(allp[:, 0], kind="stable")]       # rows kept intact (time, station)
+        out, i = [], 0
         t = allp[:, 0]
         while i < len(t):
             jj = np.searchsorted(t, t[i] + WIN, side="right")
             if len(set(allp[i:jj, 1].astype(int))) >= QUORUM:
-                out.add(int(t[i] // WIN))
+                out.append(t[i])
                 i = jj
             else:
                 i += 1
-        return out
+        return np.array(out)
+
+    def unmatched(a, b):                                          # triggers of a with no trigger of b within WIN
+        if not len(a):
+            return 0
+        if not len(b):
+            return len(a)
+        idx = np.clip(np.searchsorted(b, a), 1, len(b) - 1)
+        d = np.minimum(np.abs(a - b[idx - 1]), np.abs(a - b[idx]))
+        return int((d > WIN).sum())
 
     a, b = triggers(times_plan), triggers(times_ref)
-    u = a | b
-    return len(a ^ b) / max(1, len(u)), len(b)
+    ch = unmatched(a, b) + unmatched(b, a)
+    return ch / max(1, len(a) + len(b) - ch // 2), len(b)
 
 
 def main():
@@ -160,6 +186,13 @@ def main():
           f"max at 512 = {100 * e1a_lo:.2f} %, min at 8,192 = {100 * e1a_hi:.2f} %, rho = {rho:.2f} (p = {p:.3f}) -> "
           f"**{'supported' if (e1a_lo < 0.01 and e1a_hi > 0.01 and rho > 0.5) else 'not supported'}**",
           f"- E1b (L = L*: every structure <= 2 %): max = {100 * e1b:.2f} % -> **{'supported' if e1b <= 0.02 else 'not supported'}**"]
+    h = df.groupby(["fam", "struct", "T", "L"]).agg(ea=("ev_a", "sum"), eb=("ev_b", "sum"), only=("only", "sum")).reset_index()
+    h["frac"] = h.only / (h.ea + h.eb).clip(lower=1)
+    L += ["", "## E1c (exploratory, added after E1 was seen; fixed before computing): events present in one answer only "
+          "(no event of the other within +-1 s), share of all events of both answers", "",
+          "| family | structure | T_s | L | events (start, deep) | present in one only | share |", "|---|---|---|---|---|---|---|"]
+    for r in h.sort_values(["fam", "T", "struct", "L"]).itertuples():
+        L.append(f"| {r.fam} | {r.struct} | {r.T} | {r.L} | {r.ea}, {r.eb} | {r.only} | {100 * r.frac:.2f} % |")
     # E2 on the running-mean T_s = 8,192 structures and the STA/LTA T_s = 8,192 structures, L = 2, middle threshold
     L += ["", "## E2: 3-of-6 network triggers (10 s window) with random query plans (20 seeds), L = 2", "",
           "| structure | k | reference triggers | mean changed fraction (symmetric difference / union) | max |", "|---|---|---|---|---|"]
