@@ -45,6 +45,9 @@
 | 13:50 | J16 리뷰 반영 | call 길이 추정이 망가짐 (18 %가 표본 1개) → '0.06 page' 전제 삭제; FX는 bound; X82 SoundTrap 정보 없음; 'recover most of the loss' |
 | 14:00 | **X101 (hybrid oracle)** | call page만 page-local: −0.165 (6/6, 손실의 94 %); call 없는 page만: −0.010 (−0.036 – +0.017) → 판정은 '결론 없음' (±0.03 여유를 0.006 놓침), 그러나 손실은 call page에 있고 대비 제거 기여는 0.036 이하 |
 | 14:04 | **X101b (NBM에서 반복)** | 결론 없음, 예측 틀림: call page −0.029, call 없는 page −0.036 (둘 다 6/6) → NBM에서는 onset 없는 page가 손실의 절반 (label 누락 · page 넘는 call · 대비 제거 구분 불가). 원고에서 'call page에 손실'을 BirdVox로 한정 |
+| 15:08 | Limitations · 결론 정정 (새 숫자 없음) | X100 뒤 남은 낡은 문장 셋 ('등록 손실은 BirdVox 한 밤뿐', 'lookback 대 sketch는 이 data뿐', '독립 data 증거는 기술적') 정정; 결론에 NBM 재현, 'lookback > sketch'를 flight call로 한정 |
+| 15:15 | 정진님: 리뷰는 큰 수정 뒤에만; 새 data download는 자동으로 해도 됨 | memory `review-after-substantive-change`, `downloads-auto-approved` |
+| 15:30 | **X102 (NBM, 녹음 경로 단위 fold)** | NBM에 site metadata 없음 → WAV header의 녹음자 (IART, hash) 또는 형식 서명으로 29 group, 6 fold. **page-local 손실 재현 −0.082 (−0.120 – −0.043, 6/6, 9개 구조 칸 모두)**; lookback L = 2 동등 못 보임 (−0.030, −0.060 – −0.001). 원고 · ledger 반영, 10쪽 |
 | 13:40 | 재scan 결론을 예산과 무관하게 | scan당 에너지가 비슷하므로 어떤 예산이든 재scan 횟수는 같고 이득은 지연 → '녹음 front end 빠진 예산' 지적이 결론을 못 바꿈 |
 | 12:50 | X100b · X98b (구조 고정 재분석) — **13:08 X100c로 일부 정정** | ~~T_s ≥ 2,048에서 두 data 모두 lookback > sketch~~ (NBM은 T_b에 따라 순위가 뒤집힘), T_s = 512에서는 모두 같음; ~~구조 고정 L sweep은 단조 수렴~~ (아님: 느린 구조에서 L = 2가 기준을 0.02–0.04 넘음) → 설계 지침: '정규화가 page보다 빠르면 sketch, 느리면 lookback' (문헌의 '빠르면 무해'와 일치) |
 
@@ -64,7 +67,8 @@
 ## 3. 정진님이 정할 것 · 알아 둘 것
 
 - Sensors J판 원고 (`paper/journal/main_sensj.tex`) 검토
-- 남은 약점: 독립 data (NBM)는 녹음기 단위가 아닌 무작위 fold이고 label 완전성 미보장; 에너지 이득 없음 (clock gating 없음); M4는 static bound (측정 아님); 실제 NAND 없음
+- 남은 약점 (새 측정이 필요): site 단위 독립 data (NBM은 녹음 경로 단위 fold까지, site 정보 없음; 여러 site의 밤샘 annotated flight call data는 BirdVox 한 밤 · Baltic PB (이미 시험, floor) · NBM (clip) 말고 찾지 못함); 녹음 front end를 넣은 에너지 예산과 clock gating; 실제 NAND와 측정한 Cortex-M4; 믿을 수 있는 call 길이
+- 리뷰는 위 약점 중 하나를 새 data · 측정으로 풀었을 때만 다시 돌린다 (정진님 15:15)
 - download: NBM 일부 1 GB (전체 zip 15 GB는 속도 때문에 받지 않음)
 - 수업 deck (12/16) 구성안 확인 대기
 - download 누적 약 27.9 GB (ORFS image 4.86 GB 포함)

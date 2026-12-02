@@ -16,6 +16,7 @@
 - X100 (독립 data: NBM 유럽 야간 철새 녹음 295 trial, 정진님 승인으로 받음): page-local 손실 재현 (−0.073, BirdVox보다 작음), lookback L = 2는 기준과 동등했지만 이 data는 모두 T_s = 512를 골라 시작 사이 차이가 원리상 없었어요. 모든 (T_b, T_s)를 고정해 보면 page-local 손실은 18칸 모두 남고, lookback은 BirdVox에서 sketch보다 나쁜 적이 없지만 NBM에서는 T_b에 따라 순위가 바뀌어서 'sketch냐 lookback이냐'는 구조에 따라 다르다고 정직하게 썼어요
 - 실제 검출기들이 block마다 정규화를 다시 시작한다는 근거를 PDF로 확인 (humpback archive, bird detection challenge 1위, 지진 검출기 둘) → 'page 단위 정규화는 허수아비' 지적에 답
 - X101 (리뷰어가 가장 원한 '왜' 시험): call이 있는 page만 page-local로 시작하면 손실의 94 % (−0.165, 6 unit 모두), call 없는 page만 그렇게 하면 −0.010 → 손실은 page 안의 call 때문. 다만 사전 판정 여유 ±0.03을 0.006 차이로 못 채워 공식 판정은 '결론 없음'으로 적었어요. 같은 시험을 NBM에서 하면 손실이 call page와 call 없는 page에 반반 (−0.029 · −0.036)이라 예측이 틀렸고, label 누락이나 page를 넘는 call일 수 있어서 '왜'는 BirdVox에 한정해 썼어요
+- X102 (리뷰어가 매번 짚은 'NBM fold가 무작위 file 단위' 문제): NBM에는 site 정보가 없어서 WAV header의 녹음자 · 녹음 형식으로 29 group을 만들고 group이 fold를 넘지 않게 다시 나눴어요. page-local 손실은 그대로 재현 (−0.082, 6 fold 모두, 9개 구조 모두), lookback L = 2는 기준과 동등을 못 보였어요 (−0.030)
 - X91: stateful · lookback은 chance보다 확실히 위, page-local은 chance 근처
 - X97: CFAR식 자기 검열 (검출 → 제거 → 재추정)로는 손실이 안 없어짐
 - 하드웨어: sky130 P&R (50 MHz, logic 0.77 mm² + SRAM 0.72 mm²), 활동 기반 전력 76 mW (clock gating 없음), recursive STA/LTA mode 추가 (RTL 122/0, board 284/284와 실제 신호 74 trial bit-exact)
@@ -30,7 +31,7 @@
 
 5) 부탁드릴 것
 - Sensors J · 측정 중심 방향이 괜찮은지
-- 남은 큰 약점: 독립 data는 fold가 녹음기 단위가 아니고 label 완전성을 모르며, 실제 NAND · MCU 측정이 없어요
+- 가상 리뷰는 J11–J16 내내 reject 40–55 %에서 멈춰 있어요 (마지막 J16: 시스템 50 %, 방법론 40 %). 원고로 고칠 것은 거의 고쳤고, 남은 건 새 측정이 필요한 것들이에요: site가 다른 독립 data, 녹음 front end까지 넣은 에너지와 clock gating, 실제 NAND · 측정한 MCU, 믿을 수 있는 call 길이. 그래서 리뷰는 이 중 하나를 푼 뒤에만 다시 돌리기로 했어요
 - 12/16 발표 deck 구성안과 담당
 - tmp branch merge 여부
 
