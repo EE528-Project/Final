@@ -51,6 +51,7 @@ X83 & 14f962d, 12-01 17:2x & optimized running-mean firmware on the SoC; Cortex-
 X84 & ea3fa9c, 12-01 17:5x & programmable stagger, full-SoC RTL, BirdVox, $(L,s)=(2,2),(4,2)$ & bit-exact vs reference and per-page lookback & 12 / 12 runs, 378 / 378 pages & Architecture \\
 X84b & 9c24958, post hoc & same at $T_s=8{,}192$; X74 re-run with the new RTL & supplementary & 12 / 12; X74 24 / 24 unchanged & Architecture \\
 X88 & 317b429, 12-01 19:2x & QSPI flash read port (I9), behavioural flash model & reads bit-exact; 16,464 clocks/page $\pm$1\,\% & 8,448 reads 0 errors; 16,468 clocks & Architecture \\
+X96 & 573d7c8, 12-02 08:3x & board recursive STA/LTA on 74 trials (L=0; L=2 three slots) & whole requests bit-exact; one-page = whole on every page & met: 74/74 and 4,678/4,678 for both & Verification \\
 X97 & 41c8340, 12-02 08:3x & self-censored page start (detect, excise, re-estimate) on X55's segments & C-1 does not remove the loss (upper $<0$) & met: $-0.187$ ($-0.282$ to $-0.093$); censoring at 3 $-0.137$ & Results \\
 X95 & 9dd7762, 12-02 08:0x & SLO analysis (re-query throughput, sessions, point queries) from fixed inputs & counts of re-queries per day, session and point-query predictions & numeric predictions met; energy limits every design to about one full rescan a day, so speed serves the session SLO & Workload \\
 X94 & 27aaee0, 12-02 08:0x & v4 bitstream on the board (flash emulator, SRAM programming) & 50\,MHz; all E3 runs bit-exact & met: WNS 1.254\,ns; 284/284 bit-exact & Verification \\
