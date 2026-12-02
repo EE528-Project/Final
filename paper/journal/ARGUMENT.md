@@ -681,3 +681,13 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - E3 (정확도): S1 (후보 수 1 + δ 안) — SS와 CW_L 모두, L = ⌈(T_s / P) ln(1/ε)⌉에서
 
 **28.5 펀치라인 v4 (A2 제안을 바탕으로, 28.1–28.3에 맞춤).** *Re-trigger the archive before retrieval: a telemetry-poor seismic node can answer re-parameterised STA/LTA queries over its flash log with a candidate list within δ of a streaming trigger at equal recall, provided each page's recursive state is warmed up over about T_s ln(1/ε) preceding samples; a staggered m-slot schedule does this for at most L + s extra page reads per query and, unlike a continuous warm-up, makes every page's answer independent of how the query is cut.* (C1의 실재성 근거 (문헌 탐색 중)에 따라 'telemetry-poor seismic node'를 확정한다)
+
+## 29. C1 배치의 근거 (12/2 19:00, A2 위험 1에 대한 문헌 탐색 결과, `tmp/me/paper/1202-telemetry-poor-evidence.md`; 핵심 인용 3개는 원문으로 다시 확인함)
+
+**찾은 것: 'raw는 node에 다 두고, 느린 link로는 trigger된 것 · 요약만 보내고, 회수는 드물거나 없음'인 지구물리 배치는 실재한다.** 다만 link는 LoRa가 아니라 Iridium · 수중 음향 modem이다.
+- **MERMAID (해양 지진 float, 40 Hz):** 1년 buffer에 연속 기록, Iridium으로 trigger된 240 s 구간만 보냄. 회수된 float의 buffer에서 찾은 지진 213개 중 **"Only 10 of those had already been transmitted"** (Pipatprathanporn & Simons 2022, GJI). 원격으로 trigger 문턱을 바꾸고 buffer의 지난 구간을 요청할 수 있음: "the ability exists to request data from the buffer for up to 1 yr prior (which we have done with success)" (Simon et al. 2022, GJI)
+- **NOAA DART II (해저 압력, 쓰나미):** 15 s raw를 flash에, 15분 평균만 600 baud 음향 modem + Iridium으로. 명령 "Download one hour of high frequency data", "Change tsunami detection threshold (30 to 90 mm range)" (Meinig et al. 2005). 해저 장치 회수는 4년 이상 간격
+- **극지 지진 (PASSCAL, GLISN):** Iridium으로는 상태 정보 · 1 sps만, 전체 data는 12–14개월마다 방문 때 회수
+- **빈칸 (우리 기여의 자리):** 어느 시스템도 **저장된 지난 raw에 새 설정으로 검출을 다시 돌리지 않는다.** 바꾼 설정은 이후 data에만 적용되고, 지난 data는 raw 구간으로 가져온다 (Iridium 비용: MERMAID float당 월 약 75달러)
+
+**정의 수정 제안 (정진님 확인 필요; 25.1을 고친다):** C1 = **telemetry가 빈약한 지구물리 관측 node** (해양 지진 float, 해저 관측, 극지 · 빙상 지진). link = Iridium SBD/RUDICS (상태 약 360 B/일, 연속 최대 약 20 MB/일) 또는 수중 음향 modem. LoRa는 근거가 없으므로 '같은 구조의 육상 저가 node'라는 가정으로만 둔다. 문제의 동기: on-node trigger가 놓친 event (MERMAID 95 %)를 회수 전에, raw를 보내지 않고, 새 설정으로 찾는다.
