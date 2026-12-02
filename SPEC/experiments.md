@@ -1444,6 +1444,18 @@
 - **해석 한계:** 설계 신호 (실제 배경 + 합성 주입 5종, ECG 2종)뿐이다. 동물 외 실제 event 신호 묶음은 데이터를 확보한 뒤 같은 규칙으로 추가한다
 - **출력:** `results/X109_finite_window.md`, `results/X109_matched_bytes.csv`
 
+### X111. 확인 (ARGUMENT 28.4 E1 · E2): 연속 warm-up의 질의 경계 의존과 network trigger (2026-12-02 18:50, A2 위험 3; 논증 28절 뒤, 실행 전에 고정)
+
+- **data:** Ridgecrest 2019 (X26 · X43과 같음: station 6개 × 48 h, 20 Hz, 1–9 Hz front-end, X29a 이득). C1 domain의 지진 실제 data다 (지금 local에 있음). page = 2,048 sample = 102.4 s
+- **방식:** page k의 답을 warm-up W page로 낸다 (`lookback(fn, W)`: page k − W의 page 통계로 시작해 page k까지). 연속 warm-up CW_L에서 질의가 page k에서 시작하면 W = L, 질의 안 깊은 곳 (32 page 뒤)이면 W = L + 32. 엇갈린 schedule (s = 1)은 언제나 W = L이다 (23절, 구성상 같은 답)
+- **검출기:** running mean (구조 (T_b, T_s) ∈ {32, 128, 512} × {512, 2,048, 8,192}), recursive STA/LTA (X43 구조 (sta, lta) ∈ {8, 16, 32} × {256, 1,024, 4,096}); threshold k ∈ {3, 4, 5, 6} (STA/LTA는 X43의 ratio grid 중 2.5, 3, 4, 5)
+- **L:** L = 2와 L* = ⌈(T_s / P) ln(1/ε)⌉ (ε = 0.05; STA/LTA는 T_s 대신 lta)
+- **E1 지표:** page k (k ≥ L + 32)에서 W = L과 W = L + 32의 page 단위 event 집합이 다른 page 비율 (둘 중 하나라도 event가 있는 page 중). station · 구조 · k마다
+- **E2 지표 (network trigger):** 같은 시각 창 10 s 안에 station 6개 중 3개 이상에 event가 있으면 network trigger 1개 (화산 감시의 정족수 방식). station마다 질의 계획을 무작위로 (질의 길이 1–8 page 균일, 시작은 이어서; seed 0–19) 정해 CW_L로 답을 모으고, network trigger 집합이 '모든 page를 W = L + 32로 낸 경우'와 다른 비율 (대칭차 / 합집합)을 계획 20개에서 평균. SS (W = L 고정)는 계획과 무관하게 한 집합 (구성상)
+- **예측 (미리 적음):** E1a L = 2에서 불일치율은 T_s / (L P)가 클수록 크다 (running mean: T_s = 512에서 < 1 %, T_s = 8,192에서 > 1 %; 구조 9개의 순위 상관 Spearman ρ > 0.5). E1b L = L*에서 모든 구조의 불일치율 ≤ 2 %. E2 CW_L (L = 2)의 network trigger 집합 변동이 계획 사이에 0보다 크다 (T_s = 8,192 구조에서 평균 > 1 %), SS는 0
+- **해석 한계:** 실제 event 하나 data (Ridgecrest, 여진 많음). 정확도가 아니라 일관성 지표다. SS의 0은 구성상 (구현 확인으로 무작위 page 100개에서 질의 시작 3곳의 답이 같은지 본다)
+- **출력:** `results/X111_cut_dependence.md`
+
 ## 3. 일정 요약
 
 ```
