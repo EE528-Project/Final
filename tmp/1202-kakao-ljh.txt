@@ -13,6 +13,8 @@
 3) 새 결과 (전부 규칙을 먼저 고정)
 - X98 (새 구간 1,800, byte 정확히 맞춤, 기준 하나): page-local 손실 −0.19, 6 unit 모두; lookback L = 2가 sketch보다 0.045 나음
 - X99 (T_s를 65,536까지 넓히고 96 page 수렴 기준): 손실 −0.13 그대로, 기준의 최적 T_s는 8,192 (grid 안쪽), 4 page block 정규화보다 lookback이 나음, 고정 threshold는 크게 나빠서 적응형이 필요, L = 4 · 8이면 기준과 거의 같음
+- X100 (독립 data: NBM 유럽 야간 철새 녹음 295 trial, 정진님 승인으로 받음): page-local 손실 재현 (−0.073, BirdVox보다 작음), lookback L = 2는 기준과 동등 (처음으로 판정 통과), sketch도 기준과 0.01 안 → 기본은 sketch, lookback은 더 나을 때
+- 실제 검출기들이 block마다 정규화를 다시 시작한다는 근거를 PDF로 확인 (humpback archive, bird detection challenge 1위, 지진 검출기 둘) → 'page 단위 정규화는 허수아비' 지적에 답
 - X91: stateful · lookback은 chance보다 확실히 위, page-local은 chance 근처
 - X97: CFAR식 자기 검열 (검출 → 제거 → 재추정)로는 손실이 안 없어짐
 - 하드웨어: sky130 P&R (50 MHz, logic 0.77 mm² + SRAM 0.72 mm²), 활동 기반 전력 76 mW (clock gating 없음), recursive STA/LTA mode 추가 (RTL 122/0, board 284/284와 실제 신호 74 trial bit-exact)
@@ -25,7 +27,7 @@
 
 5) 부탁드릴 것
 - Sensors J · 측정 중심 방향이 괜찮은지
-- 남은 큰 약점: 정확도 증거가 BirdVox 한 밤 6 unit이라 새 밤 · 장소 data가 필요해요 (download 필요). 실제 NAND · MCU 측정도 없어요
+- 남은 큰 약점: 독립 data는 fold가 녹음기 단위가 아니고 label 완전성을 모르며, 실제 NAND · MCU 측정이 없어요
 - 12/16 발표 deck 구성안과 담당
 - tmp branch merge 여부
 

@@ -29,7 +29,12 @@
 | 9–10시 | X96 board STA/LTA 74 trial | L = 0 · L = 2 모두 74/74 bit-exact, 4,678/4,678 page |
 | 10:50 | 정진님: **측정 중심 재구성** | ARGUMENT 18: page 단위 정규화 실패 + 외생적 시작 세 가지 (sketch · warm-up · lookback) 비교 + 셋을 지원하는 flash-bound datapath |
 | 11시 | X98 (새 구간 1,800, byte 정확히 일치, 기준 하나) | page-local −0.191 (6 unit 모두); **lookback L = 2가 sketch보다 0.045 나음** (6 unit 모두); L = 2 대 기준 +0.026 (동등 안 보임) |
-| 11시– | Sensors J판 재구성 | 진행 중 |
+| 11시 | Sensors J판 재구성 (10쪽), J12 리뷰 | 시스템 reject 50, 방법론 35 (major 50); 정정 E-4 (byte 일치 지표는 unit별 oracle 운영점) |
+| 11:30 | X99 (T_s 65,536까지, 96 page 수렴 기준, block 정규화, 고정 threshold, L sweep) | 손실 −0.132, 기준 최적 T_s 8,192 (grid 안쪽), 고정 threshold −0.242, L = 4 · 8 기준과 0.021 안 |
+| 11:45 | J13 리뷰 · X99b · 문헌 | J13 시스템 45, 방법론 35 (major 55); X99b: 하드웨어 grid (T_s ≤ 32,768)로 다시 — 손실 −0.129, block 대 lookback 결론 없음; block마다 정규화를 다시 시작하는 발표 검출기 4개 (PDF 원문 확인) |
+| 11:45 | 정진님: 새 data 승인 → NBM (유럽 야간 철새 녹음) 300 파일 (zip 범위 요청, 1 GB) | |
+| 12:37 | **X100 (독립 data)** | **page-local 손실 재현 −0.073 (6 fold 모두), lookback L = 2 기준과 동등 (±0.05, 처음 통과)**, sketch · page j−1 · j−2 모두 기준의 0.01 안 (guard-gap 효과 없음) |
+| 12:40– | 원고 반영, J14 리뷰 | 진행 중 |
 
 ## 2. 가상 리뷰
 
@@ -38,10 +43,13 @@
 | J9 (12/1 21시) | TCAS-I | 60 / 35 / 4 / 1 | desk 15 / reject 45 / major 35 / minor+ 5 |
 | J10 (12/2 8시) | TCAS-I | 60 / 34 / 5 / 1 | desk 20 / reject 45 / major 30 / minor+ 5 |
 | J11 (12/2 9시) | Sensors J | 55 / 37 / 7 / 1 | 50 / 40 / 8 / 2 |
+| J12 (12/2 11시) | Sensors J | 50 / 40 / 8 / 2 | 35 / 50 / 13 / 2 |
+| J13 (12/2 12시) | Sensors J | 45 / 42 / 11 / 2 | 35 / 55 / 8 / 2 |
 
 ## 3. 정진님이 정할 것 · 알아 둘 것
 
 - Sensors J판 원고 (`paper/journal/main_sensj.tex`) 검토
-- 남은 약점: 정확도 확증이 BirdVox 한 밤 6 unit; 에너지 이득 없음 (clock gating 없는 구현); M4는 static bound (측정 아님)
+- 남은 약점: 독립 data (NBM)는 녹음기 단위가 아닌 무작위 fold이고 label 완전성 미보장; 에너지 이득 없음 (clock gating 없음); M4는 static bound (측정 아님); 실제 NAND 없음
+- download: NBM 일부 1 GB (전체 zip 15 GB는 속도 때문에 받지 않음)
 - 수업 deck (12/16) 구성안 확인 대기
 - download 누적 약 27.9 GB (ORFS image 4.86 GB 포함)
