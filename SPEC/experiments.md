@@ -1186,7 +1186,7 @@
 - **실행 가능 조건:** 질의된 정답 사건 ≥ 15, 그중 ≥ 3인 station ≥ 3. 못 미치면 판정하지 않는다
 - **출력:** `results/X117_targeted_requery.md`
 
-### X117b. 확인 (X117 결과 뒤): pick 답에서 page-local은 잃고 고정 시작 warm-up은 stream과 같다 (2026-12-03 13:35, ARGUMENT 44; 결과 전에 고정)
+### X117b. 확인 (X117 결과 뒤): pick 답에서 page-local은 잃고 고정 시작 warm-up은 stream과 같다 (2026-12-03 13:24 commit 8d6de89, ARGUMENT 44; 결과 전에 고정)
 
 - **data:** SM16 (2015-01-27 + 7일, G10D · G02D · FS13D · FS09D; X116b와 다른 배치 · station · 해). 목표 재질의 결과는 본 적 없음 (SM16에서 본 것은 집합 지표뿐)
 - **방법:** X117 (2)와 글자 그대로 같다 (Mq는 catalog만으로, 창 tp ± 60 s, 답 = 창 안 첫 trigger, 정답 창 그대로, (구조, k)는 다른 세 station에서 held-out). θ0 daily list는 SM16에서 고른 것이라 in-sample → 보고만

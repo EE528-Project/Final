@@ -27,7 +27,7 @@ Pages read per query: R2w 4 (window pages only); GLs 4 + L* (L* = 3, 12, 12, 12)
 
 ## Reading (added after the result)
 
-- Event-weighted (45 queried truth events): theta0 daily list 0.36 (16/45 by station mean of 0.20, 0.33, 0.71, 0.20), targeted R2w 38/45 = 0.84, GLs 42/45 = 0.93, D2p 42/45 = 0.93.
+- Event-weighted (45 queried truth events): theta0 daily list 13/45 = 0.29 (station mean 0.36 of 0.20, 0.33, 0.71, 0.20), targeted R2w 38/45 = 0.84, GLs 42/45 = 0.93, D2p 42/45 = 0.93.
 - Page-local misses (7): 6 are answered but wrong - the first trigger in the window falls before the event window, while a trigger
   inside the event window also exists. Four are noise triggers 35-48 s before the predicted P, two are ~4 s before it (possibly true
   onsets earlier than the 6 km/s prediction; the truth window was fixed, so they count as misses). None sit at page starts
