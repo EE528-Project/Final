@@ -1,6 +1,6 @@
 # Handoff: 자동화 (branch `tmp`)
 
-**마지막 갱신:** 12/3 11:40 KST. **지금의 기준: `paper/journal/ARGUMENT.md` 34절 (펀치라인 v5, IoT-J)와 35–42절. 원고 `paper/journal/main_iotj.tex` 7쪽, 그림 2개, pending 없음. 핵심 새 증거: 자율 해저 지진계 등록 확인 X116b 종합 지지 (42절). A5 리뷰 진행 중 (`tmp/me/paper/1203-rev-A5-iotj.md`). 실험 · P&R 진행 중인 것 없음.** **자동화 진행 중 (12/2 16:40 – 12/3 22:00).** 요약은 `tmp/me/paper/1203-autorun-summary.md`. **주의:** background 대기 script에서 `pgrep -f "<script>"`는 대기 script 자신에 걸린다.
+**마지막 갱신:** 12/3 12:00 KST. **기준: `paper/journal/ARGUMENT.md` 34–43절, 원고 `paper/journal/main_iotj.tex` (A5 반영). 진행 중: X117 (목표 재질의 대 고정 daily list, SPEC X117) — θ0 단계 끝 (D2p Tb=512 Ts=512 k=26.5, SM16 recall 0.344), X116b 본 계산은 11:58 system 메모리 부족으로 Claude Code가 멈춤, 사용자 확인 뒤 worker 1개로 다시 실행.** A5: reject 0.30 / major 0.57 / minor 0.11 / accept 0.02 (`tmp/me/paper/1203-rev-A5-iotj.md`). 자동화 12/2 16:40 – 12/3 22:00. 요약 `tmp/me/paper/1203-autorun-summary.md`.
 
 ## 0. 새 session이 처음 할 일
 
