@@ -629,3 +629,8 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - A6 (`tmp/me/paper/1203-rev-A6-iotj.md`): reject 0.27 / major 0.60 / minor 0.11 / accept 0.02. 가장 큰 지적: X117 이득은 질의 때 θ가 아니라 기록에서 옴 (write-time 낮은 threshold log로 41/45 — 결과 파일로 확인, 탐색)
 - 원고: 절 이름 'Looking up the stored record …', 단위 통일 (θ0 13/45, 25/83; 사건 수로), θ0가 놓친 32개 중 26–29 회수, 답의 정밀도 (134개 중 38 visible, 33 약한 catalog 사건 창, 63 그 밖), 종합 불지지를 초록 · 표 · 기여에 명시, write-time log 기준선 문단, novelty 재진술 (S5 + 고정 시작 schedule + link 몫 평가; 재실행 자체는 VoxNet), 결론 문장, 숫자 수정 (θ0 0.4–1.7/일, ≤ 6.3 entries/일, '평균' 9개/일, raw 창 12 KB · 170배, OBS recall 차 평균 0.03 · 한 station 0.12)
 - 결과 파일: `X117_targeted_requery.md` Reading의 '16/45' → 13/45. SPEC X117b 머리 시각 13:35 → 13:24 commit 8d6de89
+
+## 2026-12-03 14:21 — X118 결과: 종합 불지지 (V1 · V2 불지지)
+
+- 실행 가능 (file 6개). held-out J: θs −0.020, θw D2p 0.046 (R2w 0.045, GLs 0.044). V1 +0.066 < 0.20, V2 0.046 < 0.30
+- θs는 예측대로 존재를 가리지 못함 (J ≤ 0). θw도 15분 존재를 거의 가리지 못함: 한 단계 에너지 trigger의 판별력 부족 (X113 θw 10× recall 0.14, X115와 같은 원인)
