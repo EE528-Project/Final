@@ -1289,6 +1289,24 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X125. 판정 (문제 A): 8 kB/h 상한에서 저장 후보를 순위 · 검토 되먹임으로 고르면 현행 시간 순 전송이 놓친 참고래 시간 presence를 되찾는가 (2026-12-03 19:01, ARGUMENT 58 · 59; 후보 계산 전에 고정)
+
+- **data:** 개발 = DCLDE 2013 NOPP6 CH10 7일 (`host/realdata/narw2013`, 168시간). 확인 = NEFSC 6개 배치 각 1일 (`host/realdata/narw_nefsc`, X67과 같은 파일 · label). 판정은 확인 data만으로 한다. 개발 data는 아래 τ와 N을 정하는 데만 쓰고 결과는 보고만 한다
+- **정답:** label `Species = RIWH`, `Detection_Confidence = Detected`. 시간 h가 presence = 그 시간에 Detected upcall이 1개 이상. Possibly_Detected만 있는 시간은 채점에서 뺀다
+- **후보 검출기 (고정, spectrogram correlation, Mellinger · Clark 방식):** 2 kHz, Hann 256 sample, hop 64 (32 ms); 50–300 Hz bin만; 주파수 bin마다 지난 60 s의 중앙값을 빼고 (배경 제거) 음수는 0; kernel = 1.0 s 동안 80 → 160 Hz로 선형 상승하는 띠 (중심 ±15 Hz는 +1, 바깥 ±15–45 Hz는 −1/2로 합 0); 점수 = kernel과의 상관; 후보 = 2 s 안 국소 최대 중 점수 ≥ τ. 후보 item이 참 = 후보 시각이 어떤 Detected label의 [start − 1 s, end + 1 s] 안
+- **τ (개발 data에서):** 상한 없이 모든 후보를 받으면 시간 presence recall ≥ 0.95가 되는 가장 큰 τ. 확인 data에 그대로 쓴다
+- **link:** session 2시간마다 (0, 2, 4 … 시). session마다 item N개. **N (개발 data에서):** F가 전체 후보의 20 %를 보내는 가장 작은 N (Baumgartner 2019 p7). 확인 data에 그대로 쓴다 (장치 설정). 민감도: N/2, 2N 보고
+- **정책 (ARGUMENT 58.3):** F, R1, D, S0, S. 지연 상한 24시간 (그보다 늦게 확인된 시간은 미확인). S의 되먹임은 검토 주기 T_r마다: T_r = 2 h (주), 24 h (현행 analyst, 0시 검토). 검토는 완벽 (참 item이면 확인). 확인 data의 각 1일 파일은 앞뒤가 없으므로 그 날 마지막 시간까지 보낸 뒤 24시간 동안 session을 더 연다 (기록은 node에 남아 있음); F · R1은 이 연장의 영향이 없다
+- **지표:** cap-attributable recall = (상한 없이 참 후보가 있는 presence 시간 중 24시간 안 확인된 비율). 부: label 기준 recall (presence 시간 전체 중 확인 비율), 확인 지연 중앙값. 확인 data 6일의 시간을 모아 (pooled) 계산하고, 날마다 값도 표에
+- **판정 (미리 적음):**
+  - G (관문, 현장 실패 재현): F의 cap-attributable 놓침 (1 − recall) ≥ 0.05. 아니면 '우리 data에서 상한이 presence를 잃게 하지 않는다'로 보고하고 P1–P3은 판정하지 않는다 (문제 A의 참고래 근거가 우리 설정에서 재현되지 않음)
+  - P1 (주): S (T_r = 2 h)의 놓침 ≤ 0.5 × F의 놓침
+  - P2: S (T_r = 2 h) recall ≥ R1 recall (차이 보고; 같으면 저장의 몫 없음으로 해석)
+  - P3: S (T_r = 24 h) recall ≥ F recall
+  - 보고: D, S0의 값 (어느 요소가 몫을 내는지), N/2 · 2N 민감도
+- **해석 한계:** 완벽한 검토 가정; 후보 검출기는 LFDCS가 아님 (점수 순서가 다를 수 있음); 확인 data는 6일; item 크기를 정하지 않고 N으로 맞춤 (현장 20 %에 맞춘 것이지 byte 단위 재현이 아님)
+- **출력:** `results/X125_narw_retrieval.md`, `results/X125_rows.jsonl`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
