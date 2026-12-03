@@ -1125,6 +1125,17 @@
 - **해석 한계:** list만 센다 (raw 창은 따로 가져온다는 원고 가정). (b)는 in-sample 상한이다. 하루 질의 1회 가정
 - **출력:** `results/X114_link_share.md`
 
+### X115. 확인 (작음): SBD 몫 운영점 (하루 9개)에서의 정확도와 명제 P — Iliamna (2026-12-03 11:45, X114 P2 판정 불가 · ARGUMENT 40; 계산 전에 고정)
+
+- **질문:** SBD만 있는 node의 서비스 수준 (stream당 하루 후보 ≤ 9)에서 stream trigger는 VT event를 얼마나 잡는가, 그 운영점에서도 page-local · warm-up이 stream과 같은가
+- **data · 흐름:** SM13c 그대로 (Iliamna ILS · ILW · ILNE, 7일, 정답 = station SNR ≥ 5 수동 P pick, 창 [P − 1 s, P + 5 s]). k grid만 넓힌다: 1.0–6.0 (0.25 간격) + 6.5–30 (0.5 간격)
+- **지표:** held-out SBD recall. 다른 두 station에서 '하루 후보 ≤ 9'를 만족하는 (구조, k) 가운데 평균 recall이 가장 큰 것을 골라 남은 station에 적용한 recall (그 station의 하루 후보 수도 보고; 9를 넘을 수 있음)
+- **예측 (미리 적음):**
+  - B1: D2p의 held-out SBD recall 평균 ≥ 0.3
+  - B2 (명제 P): R2w − D2p 평균 ≥ −0.05, GLs − D2p 평균 ≥ −0.05
+- **해석 한계:** station 3개, 탐색 smoke와 같은 data (SM13c의 창은 결과 뒤에 바뀐 것). 그래서 '확인 (작음)'으로 적고 원고에는 탐색과 같은 무게로 쓴다
+- **출력:** `results/X115_sbd_operating_point.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
