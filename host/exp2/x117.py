@@ -9,6 +9,7 @@ ROOT = _p.Path(__file__).resolve().parents[2]
 THETA0 = len(_s.argv) > 1 and _s.argv[1] == "theta0"      # first step: SM16 data, stream D2p, extended k
 os.environ["OBS_DIR"] = str(ROOT / "host" / "realdata" / ("obs7d" if THETA0 else "obs7d_x116b"))
 from multiprocessing import Pool  # noqa: E402
+import gc  # noqa: E402
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -63,6 +64,7 @@ def run(args):
     y = golden.filter_y(xi, h, 0, len(xi) // P).astype(float)
     n = len(y)
     evq = [r for r in ev if r["a"] >= A0 and r["tp"] + QW < n]
+    del xi
     out = {}
     days = (n - A0) / FS / 86400
     perday0 = None
@@ -83,6 +85,8 @@ def run(args):
                 out[(r["id"], det, sn, float(k))] = (ans >= 0, hit, anyin)
             if det == "D2p" and sn == s0 and float(k) == k0:
                 perday0 = len(pos) / days
+        del z, s
+        gc.collect()
     rows = []
     for r in evq:
         base = dict(sta=sta, id=r["id"], mag=r["mag"], snr=r["snr"], truth=bool(r["snr"] >= sm16.SNR_MIN), days=days)
