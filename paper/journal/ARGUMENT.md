@@ -823,3 +823,10 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **사실:** 한 station (ILW)은 threshold를 30까지 올려도 하루 36개 아래로 내려가지 않는다. 내려가는 station에서 SBD 몫 (9개/일)의 recall은 0.21–0.33 (in-sample)
 - **근본 원인:** SBD 몫은 하루 진짜 event 수 (0.4–4.7)와 같은 크기다. 그 예산에서는 VT보다 큰 비지진 transient (바람 · 얼음 · 장비)가 상위 몇 개를 차지하고, 1단 에너지 trigger는 그것을 VT와 구별하지 못한다
 - **원리:** *link 몫이 진짜 event 수와 같은 크기가 되면, 1단 trigger의 서비스 수준은 시작 정책이 아니라 판별력이 정한다.* 이 논문의 범위 (1단 trigger의 재실행)는 dial-up 급 link까지이고, SBD 급 node는 2단 (분류 · 다중 station 일치)이 필요하다 — Discussion에 범위로 적는다. 시작 정책의 차이는 이 예산에서도 보이지 않았다 (page-local 0.24 대 stream 0.21, in-sample)
+
+## 42. SM16 · X116 · X116b: C1 해저 지진계에서 확인 (12/3 11:40)
+
+- **사실:** 자율 OBS (Cascadia Initiative, battery, 회수형)에서 지진은 예산 안에 검출된다 (recall 0.95에 raw의 0.04 % 안팎, 하루 후보 1–40개). page-local은 stream과 같거나 적은 byte (0.75배)로 같은 운영점에 닿고 recall 차이는 −0.024, warm-up은 1.00배. 등록 확인 (X116b) 종합 지지
+- **청음기와의 차이 (35 · 38절 원리의 확인):** 같은 해저 · 같은 지진 사용자인데 청음기 (HARP)는 recall 0.95에 raw 5–47 %, 지진계는 0.04 %. 판별력은 sensor가 event 대역에 맞는지가 정하고, 시작 정책의 비교는 예산 안에서 검출 가능한 data에서만 의미가 있다 — 그 data에서 명제 P가 등록 실험으로 지지됐다
+- **S2:** 해저 지진계의 recall 0.95 운영점은 하루 1–40개로 SBD 몫 (9개)과 같은 자릿수다. 40절의 'S1은 dial-up 급 서비스'는 청음기 · Iliamna에서의 결론이고, sensor가 맞는 C1 node에서는 SBD 급에 가깝다
+- **논문에 주는 의미:** C1 지진의 주 증거를 탐색 (Iliamna, Ridgecrest)에서 등록 확인 (X116b)으로 바꾼다. 과정 (SM16 reader 버그 → 재실행, X116 판정 불가 → 21일 X116b)을 그대로 적는다
