@@ -698,3 +698,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-03 20:51 [P6] ARGUMENT 61: 문제 A 선행연구 (Lance, CarTel/ICEDB, Europa Clipper, RAPID, DMON). 57.3 정정; 순위 · 이월은 선행연구, group 확인 되먹임만 미발견 (효과 작음)
 - 2026-12-03 21:39 [P6] X126 결과: 모두 지지 (F 0.790, R1 0.979, D 0.900, S0 · S 1.000; 75 node-day, 놓침 240시간). 되먹임 몫은 N/2에서만 (+0.030). ARGUMENT 62
 - 2026-12-03 21:50 [P6] 원고 v7 (ARGUMENT 63): 제목 'Streaming-Accurate Re-Runs ...', S5 → 재현성 성질 R, SLO-W, Related Work (+Lance 상세, CarTel, RAPID, Europa), Gorda (X123), 새 절 sec:eval:retrieval (X122b, X125, X126, fig_retrieval), X124 공개, 한계 · 결론 · data · bib. 12쪽
+- 2026-12-03 22:00 [P6] A8 가상 리뷰 (reject 0.45 / major 0.47 / minor 0.08) 반영 1차: 기여를 '재귀 trigger 재실행의 시작점' (E1 (a))으로 세움, abstract 250 단어, 최적성 가정 (≥ L warm-up) 명시, 'matched or beat' → '11/12 station 5 % 이내, 1곳 더 적음', 8 kB/h → 후보 예산으로, ranking은 known 명시, 에너지 문장 모순 제거, 숫자 불일치 (7 % → 0.82–1.07, M 5.4, Gorda 4/4), 내부 label (X75, E1) 제거, Spearman r_s
