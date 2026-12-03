@@ -176,6 +176,9 @@ HARP, new files by file (exploratory) & below streaming in 6 of 6 ($-0.006$ to $
 20 whale and fish units (pooled, exploratory) & $-0.054$ ($-0.087$ to $-0.020$) & --\\
 Bird flight calls, 6 recorders (registered) & $-0.191$ & lookback $L=2$: $+0.026$\\
 \midrule
+\multicolumn{3}{@{}l}{\emph{Link (S2)}}\\
+Iliamna, HARP eq., HARP whale (registered) & list at recall 0.95: 0.5--870\,KB/day; fits dial-up share, not SBD & --\\
+\midrule
 \multicolumn{3}{@{}l}{\emph{Query-time configuration}}\\
 HARP, whale user, seismic vs.\ whale $\theta$ (registered; overall not supported) & recall at 10$\times$: 0.060 vs.\ 0.141 & --\\
 \midrule
@@ -190,6 +193,11 @@ Ridgecrest, 2,009 network events & -- & schedule vs.\ deep: recall $+0.006$, tri
 \label{sec:eval:theta}
 % X113_cross_theta.md
 On the eight new HARP files we crossed two users with two configurations fixed in advance (registered): a seismic trigger ($\theta_s$: 50\,Hz, 3--20\,Hz) and a whale trigger ($\theta_w$: 500\,Hz, 20--100\,Hz), both with the streaming running mean. The whale user under $\theta_s$ recalled 0.060 of the calls at ten times the true-event bytes against 0.141 under $\theta_w$, and $\theta_s$ never reached recall 0.95 in any file: a node whose trigger was configured for earthquakes misses most of the calls in its own archive. The reverse did not hold as we predicted: the earthquake user needed only 1.20 times the bytes under $\theta_w$, because on these hydrophones earthquakes reach recall 0.95 only at operating points dominated by false alarms, where even the band changes the bytes little (Section~\ref{sec:eval:eq}).
+
+\subsection{Does the list fit the link?}
+\label{sec:eval:s2}
+% X114_link_share.md
+At the S1 operating point (held-out recall 0.95) the node returns 66--1,185 candidates a day per stream on the Iliamna stations, 1,500--17,000 on the HARP earthquakes and 26,000--109,000 on the HARP whale calls, i.e. 0.5--870\,KB of list a day: within a fifth of an Iridium dial-up budget for every data set and start (registered prediction supported), but tens to thousands of times the share of a short-burst-data link (nine entries a day). Recall 0.95 is an operating point dominated by false alarms (the Iliamna stations saw 0.4--4.7 true events a day), so S1 as defined is a service level for dial-up-class links; for a short-burst-only node the service level is a fixed number of candidates a day, whose accuracy lies outside the thresholds we measured and is not evaluated here.
 
 \subsection{Earthquakes: page-local suffices}
 \label{sec:eval:eq}
