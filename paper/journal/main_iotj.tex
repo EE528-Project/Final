@@ -241,6 +241,9 @@ A three-component seismometer at 100\,Hz writes 12,656 pages a day. Scanning one
 A telemetry-poor geophysical node can re-trigger its flash archive with new parameters before retrieval and send only event lists. Page-local starts suffice for events that do not dominate their page, such as earthquakes at seismic stations; short loud calls on the same instrument need a warm-up, and a warm-up started at a fixed function of the page number keeps every answer independent of the query, so a network operator can reproduce and audit every trigger; in our six-station test the warm-up's dependence on the query plan changed about 1\,\% of coincidence triggers without changing their recall.
 
 % ---------------------------------------------------------------------------------------------------------- refs
+\section*{Data Availability}
+All recordings and catalogs used here are public. Ridgecrest 2019 waveforms and analyst picks: Southern California Earthquake Data Center (network CI). Iliamna waveforms and picks: Alaska Volcano Observatory network AV (doi:10.7914/SN/AV) via the EarthScope FDSN services. HARP hydrophone recordings and blue-whale labels: DCLDE 2015 workshop data in the NOAA NCEI passive bioacoustic archive. Earthquake catalog for the hydrophone sites: USGS ComCat. Bird flight calls: BirdVox-full-night~\cite{birdvox} and a second public European flight-call set used in our earlier tests. The prediction rules (registered before scoring, with their dates), scripts, per-file results and RTL will be released with the final version.
+
 \begin{thebibliography}{99}
 \bibitem{pipat2022} S.~Pipatprathanporn and F.~J.~Simons, ``One year of sound recorded by a MERMAID float in the Pacific: hydroacoustic earthquake signals and infrasonic ambient noise,'' \emph{Geophys. J. Int.}, vol.~228, no.~1, pp.~193--212, 2022.
 \bibitem{simon2022} J.~D.~Simon, F.~J.~Simons, and J.~C.~E.~Irving, ``Recording earthquakes for tomographic imaging of the mantle beneath the South Pacific by autonomous MERMAID floats,'' \emph{Geophys. J. Int.}, vol.~228, no.~1, pp.~147--170, 2022.
@@ -269,6 +272,7 @@ A telemetry-poor geophysical node can re-trigger its flash archive with new para
 \bibitem{hyndman} R.~J.~Hyndman, A.~B.~Koehler, J.~K.~Ord, and R.~D.~Snyder, \emph{Forecasting with Exponential Smoothing: The State Space Approach}. Springer, 2008.
 \bibitem{rohling} H.~Rohling, ``Radar CFAR thresholding in clutter and multiple target situations,'' \emph{IEEE Trans. Aerosp. Electron. Syst.}, vol.~AES-19, no.~4, pp.~608--621, 1983.
 \bibitem{gandhi} P.~P.~Gandhi and S.~A.~Kassam, ``Analysis of CFAR processors in nonhomogeneous background,'' \emph{IEEE Trans. Aerosp. Electron. Syst.}, vol.~24, no.~4, pp.~427--445, 1988.
+\bibitem{birdvox} V.~Lostanlen, J.~Salamon, A.~Farnsworth, S.~Kelling, and J.~P.~Bello, ``BirdVox-full-night: A dataset and benchmark for avian flight call detection,'' in \emph{Proc. IEEE ICASSP}, 2018, pp.~266--270.
 \bibitem{panes} J.~Li, D.~Maier, K.~Tufte, V.~Papadimos, and P.~A.~Tucker, ``No pane, no gain: Efficient evaluation of sliding-window aggregates over data streams,'' \emph{SIGMOD Rec.}, vol.~34, no.~1, pp.~39--44, 2005.
 \bibitem{tangwongsan} K.~Tangwongsan, M.~Hirzel, S.~Schneider, and K.-L.~Wu, ``General incremental sliding-window aggregation,'' \emph{Proc. VLDB Endow.}, vol.~8, no.~7, pp.~702--713, 2015.
 \bibitem{glacier} R.~M\"uller, J.~Teubner, and G.~Alonso, ``Streams on wires: A query compiler for FPGAs,'' \emph{Proc. VLDB Endow.}, vol.~2, no.~1, pp.~229--240, 2009.
