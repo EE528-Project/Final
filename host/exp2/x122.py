@@ -8,6 +8,9 @@ _s.path.insert(0, str(_p.Path(__file__).resolve().parent))
 ROOT = _p.Path(__file__).resolve().parents[2]
 RES = ROOT / "results"
 DEPS = [("obs7d_x116b", "X116b"), ("obs_aacse", "X120")]
+RANK = os.environ.get("X122_POLICY") == "rank"      # X122b: requests by peak within the day, rest dropped
+OUTTAG = "X122b" if RANK else "X122"
+ALL_DEPS = DEPS + [("obs_gorda", "X123")]
 SHARE = 4_000_000          # Iridium dial-up, 20 % of the budget, bytes per daily contact
 QUERY_B = 50
 ENTRY_B = 8
@@ -62,9 +65,12 @@ def dep(dirname, tag):
     import x26
     from sm13 import grid_sm13, MERGE, A0, P, lstar
     from x6 import golden
-    other = [t for d, t in DEPS if t != tag][0]
+    if tag == "X123":
+        cur_o = pd.concat([pd.read_csv(RES / f"{t}_curves.csv.gz") for _, t in DEPS])
+    else:
+        other = [t for d, t in DEPS if t != tag][0]
+        cur_o = pd.read_csv(RES / f"{other}_curves.csv.gz")
     cur = pd.read_csv(RES / f"{tag}_curves.csv.gz")
-    cur_o = pd.read_csv(RES / f"{other}_curves.csv.gz")
     units = sorted(cur.group.unique())
     thS = choose(cur, units, "GLs")
     thF = choose_all(cur_o, "D2p")
@@ -97,6 +103,15 @@ def dep(dirname, tag):
                     backlog += [(c - 1, -pk[i], int(pos[i])) for i in sel]
                 else:
                     backlog += [(c - 1, int(pos[i]), int(pos[i])) for i in sel]
+                if RANK and name == "S":
+                    backlog = sorted(it for it in backlog if it[0] == c - 1)     # today's list only, by peak
+                    n_ok = max(0, (SHARE - b) // WIN_B)
+                    for it in backlog[:n_ok]:
+                        b += WIN_B
+                        arrive[it[2]] = c
+                    backlog = []
+                    maxb = max(maxb, b)
+                    continue
                 backlog.sort()
                 keep = []
                 for item in backlog:
@@ -150,7 +165,7 @@ def dep(dirname, tag):
         res.update(s5_pages=pages, s5_diff_fixed=diff_fixed, s5_diff_cont=diff_cont, ppd=ppd)
         rows.append(res)
         print(json.dumps(res, default=str), flush=True)
-    with open(RES / "X122_rows.jsonl", "a") as fh:
+    with open(RES / f"{OUTTAG}_rows.jsonl", "a") as fh:
         for r in rows:
             fh.write(json.dumps(r, default=str) + "\n")
 
@@ -158,9 +173,10 @@ def dep(dirname, tag):
 def report():
     import numpy as np
     import pandas as pd
-    df = pd.DataFrame([json.loads(l) for l in open(RES / "X122_rows.jsonl")])
+    df = pd.DataFrame([json.loads(l) for l in open(RES / f"{OUTTAG}_rows.jsonl")])
     df = df.drop_duplicates("unit", keep="last").sort_values(["tag", "unit"])
-    L = ["# X122: end-to-end trace simulation, daily dial-up contact (2026-12-03, confirmatory)", "",
+    L = [f"# {OUTTAG}: end-to-end trace simulation, daily dial-up contact (2026-12-03, confirmatory)"
+         + (" - S' requests windows by peak within the day, the rest dropped" if RANK else ""), "",
          f"Share {SHARE} B per daily contact; query {QUERY_B} B; list entries {ENTRY_B} B; raw window +-{WIN_S} s at {FS} Hz, 16 bit "
          f"({WIN_B} B). S: stored record, GLs theta from the other stations of the deployment, list then windows by peak. "
          "F: streaming D2p fixed before deployment (theta from the other deployment), windows in time order.", "",
@@ -172,6 +188,25 @@ def report():
                  f"{r.F_d1:.2f} | {r.F_d7:.2f} | {r.S_maxbytes} / {r.F_maxbytes} | {r.S_backlog_end} / {r.F_backlog_end} | "
                  f"{r.s5_diff_fixed} / {r.s5_diff_cont} ({r.s5_pages}) |")
     L += ["", "theta: " + "; ".join(f"{r.unit} S {r.thS} F {r.thF}" for r in df.itertuples()), ""]
+    if RANK:
+        z = df[df.tag == "X123"]
+        h1 = len(z) == 4 and float(np.median(z.S_d1)) >= 0.90
+        h2 = len(z) == 4 and int((z.S_d7 >= z.F_d7).sum()) >= 3
+        g3 = bool((df.S_maxbytes <= SHARE).all() and (df.F_maxbytes <= SHARE).all())
+        f = lambda x: "supported" if x else "not supported"  # noqa: E731
+        o = df[df.tag != "X123"]
+        L += ["## Decisions (fixed before the Z5 analysis)", "",
+              f"- H1 (S' within 1 day, median over the Z5 stations >= 0.90): {np.median(z.S_d1) if len(z) else float('nan'):.2f} -> **{f(h1)}**",
+              f"- H2 (S' within 7 days >= F on >= 3 of 4 Z5 stations): {int((z.S_d7 >= z.F_d7).sum())} -> **{f(h2)}**",
+              f"- G3 (no day over the share): **{f(g3)}**; G4 (fixed-start differing pages): {int(z.s5_diff_fixed.sum())}; "
+              f"continuous warm-up differing pages (report): {int(z.s5_diff_cont.sum())}",
+              f"- Report only (seen data, X116b + X120 with S'): within 1 day median {np.median(o.S_d1) if len(o) else float('nan'):.2f}; "
+              f"S' >= F within 7 days on {int((o.S_d7 >= o.F_d7).sum())} of {len(o)}",
+              f"- **Overall: {f(h1 and h2)}**"]
+        txt = "\n".join(L) + "\n"
+        (RES / f"{OUTTAG}_e2e_rank.md").write_text(txt)
+        print(txt)
+        return
     g1 = float(np.median(df.S_d1)) >= 0.90
     g2 = int((df.S_d7 >= df.F_d7).sum()) >= 6
     g3 = bool((df.S_maxbytes <= SHARE).all() and (df.F_maxbytes <= SHARE).all())
@@ -198,7 +233,7 @@ if __name__ == "__main__":
     elif cmd == "report":
         report()
     else:
-        (RES / "X122_rows.jsonl").unlink(missing_ok=True)
-        for d, t in DEPS:
+        (RES / f"{OUTTAG}_rows.jsonl").unlink(missing_ok=True)
+        for d, t in (ALL_DEPS if RANK else DEPS):
             subprocess.run([_s.executable, "-P", __file__, "dep", d, t], check=True)
         report()
