@@ -596,3 +596,7 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - A5 (`tmp/me/paper/1203-rev-A5-iotj.md`): reject 0.30 / major 0.57 / minor 0.11 / accept 0.02. 지적을 결과 파일과 git으로 확인한 뒤 고침
 - SPEC 머리 시각 정정: SM16 10:55→10:52, X116 11:10→11:05, X116b 11:20→11:17 (commit 시각; 규칙 commit이 data 받기 전이라는 순서는 그대로, 머리에 적은 시각만 commit보다 늦게 적혀 있었음)
 - 원고: OBS station별 비 (0.82, 1.07, 1.02, 0.35; 기하평균 0.75는 FS05B 하나가 정함), 판정 안 한 X116 주의 방향, 'X116b는 X116 숫자를 본 뒤 정함' · 'E1 1 %는 smoke 값의 10배' 공개, SBD 몫에 맞는 station은 4개 중 1개, X115 등록 판정 (B2 not supported)과 해석, in-sample page-local 숫자 삭제, X75 예측 변수 3개 미지지 공개, Prop. A 방향 표현 ('multiplied by at most'), Iliamna 66–1,262, 초록의 자기모순 구 삭제, 'larger where detectable' 삭제, data availability에 Cascadia 7D와 인용
+
+## 2026-12-03 12:05 — X117 구현 보충 (결과 전): k 범위
+
+- 저장된 SM16 curve는 k ≤ 6이어서 하루 9개 이하인 stream 설정이 없다 (가장 적은 설정도 SM16 평균 29개/일). 규칙의 θ0를 정할 수 없으므로, θ0는 SM16 data에서 stream D2p를 X115와 같은 k 범위 (1–6 0.25 간격 + 6.5–30 0.5 간격)로 다시 계산해 고른다 (선택 규칙은 그대로). 목표 재질의의 k도 같은 범위. 결과는 아직 보지 않음
