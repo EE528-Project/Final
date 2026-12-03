@@ -1289,6 +1289,18 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X136. 확인 (C2, A9 E1, FPGA 측정): 읽기가 구속인 음향 node에서 정해진 출발점이 조회마다 streaming과 같은 답을 q + L + s page로 내는가 (2026-12-04 08:57, ARGUMENT 71; board 실행 전에 고정)
+
+- **환경:** Arty A7-100T, v4 bitstream (SRAM, flash emulator 64 page, tR 2,500 clock, 50 MHz), firmware `fw/isp_fw`에 3.6.4 dispatch 추가 (tau bits [23:20] = 시작 간격 st; UART 적재, 보드 설정 FLASH는 쓰지 않음)
+- **data:** Powdermill AudioMoth (X131 acoustic, 녹음 32 kHz · 배포 44.1 kHz 파일 그대로), Recording 1 · 2 · 4의 30분 unit. 전처리 X131과 같음 (seg − 평균 → int16, 16-tap bandpass [640, 8000] Hz는 board가 한다)
+- **θ (고정):** T_b = 128, T_s ∈ {512, 2048, 8192}, k = 4.5. L = L* = ⌈(T_s/P) ln 20⌉ = 1, 3, 12. m = 3, st = max(1, ⌈L/2⌉) = 1, 2, 6 (st = 1은 3.6.2 경로)
+- **조회 (고정):** 녹음마다 annotation box 20개 (seed 136, box가 있는 unit에서 무작위), 창 = [begin − 0.25 s, end + 0.25 s]를 덮는 page, q ≤ 32 (긴 box는 앞 32 page). 같은 창을 한 page 늦게 자른 두 번째 요청도 보낸다
+- **board 적재:** 조회마다 64 page chunk, 시작 A = c(start) − st (st의 배수라 page 번호 함수가 보존됨; 3.6.2는 A = start − L − 1)
+- **지표:** M1 기준 model (fixed-point golden, page별 warm-up W(k) 정의)과 bit 단위 일치; M2 두 요청의 공유 page 답 일치; M3 fixed-point streaming (unit 전체 한 run, golden)과 조회 page의 event J (0.1 s 짝); M4 읽기 = npages + start − c(start) + history 1, t_dev; M5 조회 에너지 = 읽기 × 9.7–31 µJ, 재시작 방식 (파일 단위 = 녹음 시작부터, 자정 = 00:00부터 연속 기록 가정) 읽기 × 같은 값
+- **예측:** P1: M1 100 %. P2: M2 100 %. P3: T_s마다 M3 합산 J ≥ 0.99. P4: 읽기 ≤ q + L + st (모든 조회), t_dev가 page당 cycle의 선형 model ± 10 % 안. P5: 조회 에너지 중앙값이 schedule ≤ 74 J의 0.01 %, 파일 단위 재시작 ≥ 1 %
+- **원고 (결과 전 고정):** 모두 지지 → System에 C2 추가, 평가에 'Read-bound node on the FPGA' 절 (board 측정), Discussion 계산 문단을 이 측정으로 바꿈. 불지지 → 근본 원인 해석 · 원리 일반화 · 개선 뒤 새 예측으로 재확인 (CLAUDE.md)
+- **출력:** `results/X136_c2_board.md`
+
 ### X135. 민감도 (A9 E3, 기존 curve 재분석): station별 표와 R* = 0.8, 0.9에서 고정 시작 = streaming인가 (2026-12-04 07:52; 계산 전에 고정)
 
 - **data:** 판정에 쓴 OBS 20 station의 curve (X116b, X120, X123, X129b W1), 새 data 없음

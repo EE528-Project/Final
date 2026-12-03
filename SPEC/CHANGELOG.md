@@ -715,3 +715,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-04 07:52 [P6] A9 E1 글 보강: 'Where the read bound matters'에 32 kHz 녹음기 계산 (자정 재시작 조회 1건 = 하루 예산의 9–28 %, 매시 재시작 0.4–1.2 %, schedule 175 page = 1.7–5.4 mJ); 기존 '24 kHz는 하루 몇 %' (실제 13–42 %) 정정. 군더더기 줄여 12쪽
 - 2026-12-04 07:53 [P6] X135 결과 (A9 E3, 기존 curve): P1 · P2 지지 — GLs가 R* 0.8에서 20/20, 0.9에서 19/20 station 5 % 이내 (나머지는 더 적음), D2p가 닿는 곳 모두 닿음. station별 표는 results/X135_sensitivity.md (공개 자료). 원고 한 문장; 12쪽
 - 2026-12-04 07:54 [P6] A9: 명제 2 (읽기 하한) 문장에 가정 명시 (질의마다 연속 page 한 번 forward pass, page 한 번 읽기; run = 시작부터 마지막 답 page까지 살아 있는 forward 재귀). 12쪽
+- 2026-12-04 08:56 [P6] 사실 정정: Powdermill WAV는 녹음 32 kHz, 배포 파일은 44.1 kHz (77 파일 모두). X131은 파일 rate (44.1 kHz)로 계산해 결과는 그대로; 원고 · 기록의 '32 kHz' 표현을 고침
