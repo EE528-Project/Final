@@ -1289,6 +1289,15 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X129b. 확인 (X129 가능성 미달 뒤): 큰 표본을 같은 AACSE 배치의 새 station · 새 기간에서 (2026-12-04 00:36, X129 W1 가능성 미달 — station마다 정답 2개; data를 받기 전에 고정)
+
+- **원인 (X129 W1):** Blanco는 육지에서 멀어 ComCat M ≥ 1 사건이 드물다 (21일 정답 16, station마다 2). 큰 표본에는 catalog가 촘촘한 배치가 필요하다
+- **배치:** EarthScope XO (AACSE, 알래스카, 2018-05–2019-09), X120의 4 station (LA32, LA33, LA34, LT13)은 뺀다
+- **창:** 2018-08-01부터 21일 (W1), 2018-08-22부터 21일 (W2), 고정. ref = X120과 같은 규칙. 수직 channel이 두 창을 덮고 각 창 fill ≥ 0.95인 OBS station을 ref에서 가까운 순으로 8개
+- **방법 · 예측 · 가능성:** X129와 같다 (F1–F3, F3 bootstrap, F4 일치도는 X127 방법으로 따로; 창마다 정답 ≥ 15이고 정답 ≥ 3인 station ≥ 4)
+- **출력:** `results/X129bw1_aacse2_confirm.md`, `results/X129bw2_aacse2_confirm.md`
+- **X132 data 수정 (계산 전, 같은 시각):** X132의 확인 data를 Blanco에서 X129b 16 unit으로 바꾼다 (Blanco는 정답이 너무 적다). Blanco는 보고만
+
 ### X132. 확인 (X128 불지지 뒤, 새 data): 조회 형식에 맞춰 설정을 고르면 catalog 조회가 몫을 다 쓰는 고정 trigger보다 지진을 더 회수하는가 — Blanco (2026-12-04 00:35, ARGUMENT 65 원인 해석; X129 Blanco 조회 계산 전에 고정)
 
 - **원인 가설 (ARGUMENT 65):** X128의 조회는 일일 목록용 θ를 썼고, B1은 자기 지표로 구조를 골랐다. 질의 시점 설정은 질의 형식에 맞춰 골라야 한다
