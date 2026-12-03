@@ -30,6 +30,45 @@ from x6 import golden  # noqa: E402
 from x13 import ROOT  # noqa: E402
 
 DD = ROOT / "host" / "realdata" / "obs7d"
+
+
+def _records(path):
+    """seis.records with two reader fixes for this data (SM16 first run read only 2 of 4 stations):
+    SEED rate with factor > 0 and multiplier < 0 is -factor / multiplier (seis.records returned 1 / rate), and
+    encoding 3 (32-bit integers, word order from blockette 1000) is decoded."""
+    import struct
+    from datetime import timedelta
+    raw = open(path, "rb").read()
+    off = 0
+    while off + 64 <= len(raw):
+        yr, doy, hh, mm, ss, _, fr = struct.unpack(">HHBBBBH", raw[off + 20:off + 30])
+        nsamp = struct.unpack(">H", raw[off + 30:off + 32])[0]
+        fac, mul = struct.unpack(">hh", raw[off + 32:off + 36])
+        data_off = struct.unpack(">H", raw[off + 44:off + 46])[0]
+        b = struct.unpack(">H", raw[off + 46:off + 48])[0]
+        enc, reclen, wo = None, 512, 1
+        while b:
+            btype, nxt = struct.unpack(">HH", raw[off + b:off + b + 4])
+            if btype == 1000:
+                enc, wo, reclen = raw[off + b + 4], raw[off + b + 5], 1 << raw[off + b + 6]
+            b = nxt
+        if fac > 0 and mul > 0:
+            sr = fac * mul
+        elif fac > 0 and mul < 0:
+            sr = -fac / mul
+        elif fac < 0 and mul > 0:
+            sr = -mul / fac
+        else:
+            sr = 1.0 / (fac * mul)
+        t = datetime(yr, 1, 1, hh, mm, ss, tzinfo=timezone.utc) + timedelta(days=doy - 1, microseconds=fr * 100)
+        if nsamp and enc in (10, 11):
+            yield t, float(sr), seis.mseed._steim(raw[off + data_off:off + reclen], nsamp, enc == 11)
+        elif nsamp and enc == 3:
+            yield t, float(sr), np.frombuffer(raw[off + data_off:off + data_off + 4 * nsamp], dtype=">i4" if wo else "<i4").astype(np.int64)
+        off += reclen
+
+
+seis.records = _records
 OUT = ROOT / "results" / "smoke"
 FS, BAND, SNR_MIN, RMAX = 50, [3, 20], 5.0, 200.0
 SEL = json.loads((DD / "select.json").read_text())
