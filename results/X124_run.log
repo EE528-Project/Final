@@ -1,0 +1,39 @@
+Running as unit: run-rcec6028bc9cb44a3b994226c3f81a6ec.scope; invocation ID: 2cf9a4f8ab8341459adcda62a19349f1
+{"tag": "X116b", "unit": "FS01B", "theta": ["GLs(Tb=128,Ts=2048)", 6.0], "Ls": 3, "lookups": 76, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 49, "truth_in_lookups": 7, "truth_flip": 0, "daily_events_per_day": 13.428836689543074}
+{"tag": "X116b", "unit": "FS05B", "theta": ["GLs(Tb=512,Ts=2048)", 6.0], "Ls": 3, "lookups": 75, "diff_cont": 1, "diff_fixed": 0, "ev_diff": 1, "ev_union": 48, "truth_in_lookups": 20, "truth_flip": 0, "daily_events_per_day": 13.809796595629402}
+{"tag": "X116b", "unit": "FS20B", "theta": ["GLs(Tb=128,Ts=2048)", 6.0], "Ls": 3, "lookups": 75, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 8, "truth_in_lookups": 3, "truth_flip": 0, "daily_events_per_day": 1.0952597299981939}
+{"tag": "X116b", "unit": "G10B", "theta": ["GLs(Tb=512,Ts=512)", 6.0], "Ls": 1, "lookups": 58, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 35, "truth_in_lookups": 15, "truth_flip": 0, "daily_events_per_day": 9.571617640419}
+{"tag": "X120", "unit": "LA32", "theta": ["GLs(Tb=512,Ts=512)", 3.0], "Ls": 1, "lookups": 53, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 176, "truth_in_lookups": 4, "truth_flip": 0, "daily_events_per_day": 484.20004063572327}
+{"tag": "X120", "unit": "LA33", "theta": ["GLs(Tb=512,Ts=512)", 3.0], "Ls": 1, "lookups": 51, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 162, "truth_in_lookups": 9, "truth_flip": 0, "daily_events_per_day": 301.2440457377641}
+{"tag": "X120", "unit": "LA34", "theta": ["GLs(Tb=512,Ts=512)", 3.0], "Ls": 1, "lookups": 53, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 214, "truth_in_lookups": 11, "truth_flip": 0, "daily_events_per_day": 396.9602221419541}
+{"tag": "X120", "unit": "LT13", "theta": ["GLs(Tb=512,Ts=2048)", 6.0], "Ls": 3, "lookups": 65, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 33, "truth_in_lookups": 6, "truth_flip": 0, "daily_events_per_day": 2.28575943651797}
+{"tag": "X123", "unit": "GB030", "theta": ["GLs(Tb=512,Ts=8192)", 6.0], "Ls": 12, "lookups": 3, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 11, "truth_in_lookups": 1, "truth_flip": 0, "daily_events_per_day": 65.57272383510926}
+{"tag": "X123", "unit": "GB100", "theta": ["GLs(Tb=512,Ts=8192)", 6.0], "Ls": 12, "lookups": 7, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 18, "truth_in_lookups": 3, "truth_flip": 0, "daily_events_per_day": 17.095575785623982}
+{"tag": "X123", "unit": "GB210", "theta": ["GLs(Tb=512,Ts=512)", 6.0], "Ls": 1, "lookups": 17, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 75, "truth_in_lookups": 13, "truth_flip": 0, "daily_events_per_day": 487.86677973180423}
+{"tag": "X123", "unit": "GB220", "theta": ["GLs(Tb=512,Ts=8192)", 6.0], "Ls": 12, "lookups": 9, "diff_cont": 0, "diff_fixed": 0, "ev_diff": 0, "ev_union": 76, "truth_in_lookups": 7, "truth_flip": 0, "daily_events_per_day": 302.81550535037024}
+# X124: does query dependence change answers at operating points? (2026-12-03, decisive)
+
+Lookups: one per cataloged earthquake (ComCat M >= 1 within 200 km), from the page holding P - 120 s, 600 s long; compared with the daily queries on the same pages. Continuous warm-up = field practice (page statistics L* pages before the query start, run on); fixed-start = GLs.
+
+| deployment | station | theta | events/day | lookups | differing lookups (continuous) | differing events / union | truth flips (of truth in lookups) | differing lookups (fixed-start) |
+|---|---|---|---|---|---|---|---|---|
+| X116b | FS01B | GLs(Tb=128,Ts=2048) k=6.0 | 13 | 76 | 0 (0.00 %) | 0 / 49 | 0 (7) | 0 |
+| X116b | FS05B | GLs(Tb=512,Ts=2048) k=6.0 | 14 | 75 | 1 (1.33 %) | 1 / 48 | 0 (20) | 0 |
+| X116b | FS20B | GLs(Tb=128,Ts=2048) k=6.0 | 1 | 75 | 0 (0.00 %) | 0 / 8 | 0 (3) | 0 |
+| X116b | G10B | GLs(Tb=512,Ts=512) k=6.0 | 10 | 58 | 0 (0.00 %) | 0 / 35 | 0 (15) | 0 |
+| X120 | LA32 | GLs(Tb=512,Ts=512) k=3.0 | 484 | 53 | 0 (0.00 %) | 0 / 176 | 0 (4) | 0 |
+| X120 | LA33 | GLs(Tb=512,Ts=512) k=3.0 | 301 | 51 | 0 (0.00 %) | 0 / 162 | 0 (9) | 0 |
+| X120 | LA34 | GLs(Tb=512,Ts=512) k=3.0 | 397 | 53 | 0 (0.00 %) | 0 / 214 | 0 (11) | 0 |
+| X120 | LT13 | GLs(Tb=512,Ts=2048) k=6.0 | 2 | 65 | 0 (0.00 %) | 0 / 33 | 0 (6) | 0 |
+| X123 | GB030 | GLs(Tb=512,Ts=8192) k=6.0 | 66 | 3 | 0 (0.00 %) | 0 / 11 | 0 (1) | 0 |
+| X123 | GB100 | GLs(Tb=512,Ts=8192) k=6.0 | 17 | 7 | 0 (0.00 %) | 0 / 18 | 0 (3) | 0 |
+| X123 | GB210 | GLs(Tb=512,Ts=512) k=6.0 | 488 | 17 | 0 (0.00 %) | 0 / 75 | 0 (13) | 0 |
+| X123 | GB220 | GLs(Tb=512,Ts=8192) k=6.0 | 303 | 9 | 0 (0.00 %) | 0 / 76 | 0 (7) | 0 |
+
+## Decisions (fixed before computing)
+
+- P1 (continuous warm-up: differing lookups, pooled >= 1 %): 1 / 542 = 0.18 % -> **not supported**
+- P2 (report: truth earthquakes whose detection flips >= 1): 0 -> **not supported**
+- Implementation check (fixed-start differing lookups = 0): 0
+- **Direction (fixed in the rule): S5 leaves the centre; shorten to the warm-up / page-local / optimality paper**
+
