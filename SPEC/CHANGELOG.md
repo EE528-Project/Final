@@ -695,3 +695,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-03 19:01 [P6] 문제 A 정의 (ARGUMENT 58: 문제 · SLO-W/SLO-E · 시스템 · 정책 F/R1/D/S0/S, 요구마다 근거 · [H]), 논증 (59), X125 규칙 등록 (참고래 8 kB/h 상한, 개발 DCLDE · 확인 NEFSC 6일)
 - 2026-12-03 19:12 [P6] X125 결과: G · P1 · P2 · P3 모두 지지 (확인 NEFSC 6일: F 0.824, R1 0.912, D · S0 · S 1.000); 개발 data에서는 순위가, 확인 data에서는 저장 (지연 여유)이 주역. ARGUMENT 60
 - 2026-12-03 19:57 [P6] X126 규칙 등록 (Cape Cod Bay 2019 참고래, 5 channel × 15일, X125 고정값 그대로, 검토자 = 공개 CNN label ≥ 0.75), waveform 받기 전
+- 2026-12-03 20:51 [P6] ARGUMENT 61: 문제 A 선행연구 (Lance, CarTel/ICEDB, Europa Clipper, RAPID, DMON). 57.3 정정; 순위 · 이월은 선행연구, group 확인 되먹임만 미발견 (효과 작음)

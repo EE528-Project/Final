@@ -1016,3 +1016,23 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
   - 즉 두 요소 중 어느 것이 필요한지는 data의 혼선 정도에 달린다 ([E]). S는 둘 다 가지므로 두 조건 모두에서 1.000 (N, N/2, 2N 모두)
 - **한계 (원고에 그대로 적을 것):** 확인 data의 상한 탓 놓침 시간은 34시간 중 6시간뿐 (작은 n); 완벽한 검토 가정; 후보 검출기는 LFDCS가 아님; N은 현장 20 %에 맞춘 것이지 byte 재현이 아님; label 기준 recall은 S도 0.919 (후보 검출기 한계가 남음 — 상한이 아니라 검출기 몫)
 - **문제 A에 대한 결론:** '기록은 node에 있고 요구 주기가 link 주기보다 길다'가 성립하면, 같은 8 kB/h에서 저장 후보를 순위 · 되먹임으로 고르는 것이 현행 시간 순 전송의 상한 탓 놓침을 없앤다 (참고래 확인 data, 지진 X122b와 같은 방향). 다음: 펀치라인 (59.1) 확정은 정진님 확인 뒤; 원고 구조 재편과 venue는 그 다음
+
+## 61. 문제 A 선행연구 (12/3 20:51; 출처: tmp/me/paper/1203-probA-prior-systems.md, 1203-probA-prior-downlink.md; 아래 핵심 인용은 PDF 원문 대조함)
+
+**61.1 정정:** 57.3의 '무엇을 요청할지 고르는 방법과 그 성과는 어느 문헌에도 없다'는 현장 관행 조사 범위에서 나온 과장이었다. 연구 문헌에 있다:
+- **Lance (SenSys 2008):** node가 data 단위마다 몇 byte 요약을 보내고 ("a concise summary si of the contents of the ADU", p.172), base station이 policy module로 가치를 매겨 가치/비용 순으로 저장 raw를 당겨온다. 화산 현장에서 data의 약 11 %를 내려받아 최적의 99.5 % / 93.3 %. 가치는 더하기 (knapsack), 마감 개념과 '받은 것의 확인' 되먹임은 없음
+- **CarTel / ICEDB (SenSys 2006):** 연결마다 요약을 보내고 뭍이 우선순위 순서 (예: 덜 받은 구역 먼저)를 돌려줌 (ICEDB 원 논문 PDF는 미확보)
+- **Europa Clipper onboard 설계 (Wagstaff KDD 2019, p7):** 관측을 priority bin에 저장, 여러 downlink pass에 걸쳐 보냄, "This table can be updated at any time by commands sent from Earth"
+- **RAPID (SIGCOMM 2007):** DTN에서 contact마다 utility 순서로 보내고 packet마다 deadline, ack로 전달된 packet 삭제
+- **DMON/LFDCS:** 우리 baseline F 그대로 (시간당 8 kB까지 실시간 전송, 순위 · 이월 · archive 요청 없음; 읽은 두 문헌 범위)
+
+**61.2 우리 결과를 선행연구에 비추면:**
+- 지진 X122b ('목록 먼저, 순위로 raw 요청')는 Lance와 같은 구조 → 기여로 주장 못 함 (Lance를 해양 node에 적용한 확인)
+- 참고래 F → R1 (0.824 → 0.912)은 점수 순위 효과 (Lance · RAPID 계열), D (이월)는 저장 + 지연 여유 (Europa 다중 pass, RAPID 계열)
+- 검토한 문헌 (34편)에서 찾지 못한 것: 하나의 확인으로 그 group (시간대)의 나머지 item 가치가 0이 되는 **group 단위 확인 목표**와, **사람 검토 결과**를 node로 되돌려 확인된 group을 건너뛰는 것; '마감 > link 주기'로 정의한 SLO. 그런데 우리 data에서 이 부분 (S0 → S)의 몫은 작았다: X125 개발 data N에서 0, N/2에서 0.910 → 1.000; 확인 data에서는 0
+- **결론 (검토한 범위 안):** 문제 A에서 효과가 큰 요소 (순위, 이월)는 선행연구에 있고, 새로울 수 있는 요소 (group 확인 되먹임)는 효과가 작다. 문제 A 단독으로는 기여가 얇다
+
+**61.3 추천 (자동화 기간 규칙대로 진행하되, 방향 결정은 정진님 확인 사항으로 남김):**
+1. X126을 끝까지 돌려 S0 → S (되먹임)의 몫을 큰 표본에서 잰다. 몫이 크면 group 확인 목표를 기여 후보로 유지, 작으면 버린다
+2. 원고의 중심은 증명된 부분 (고정 시작 schedule의 S5 · 읽기 하한, warm-up = streaming 정확도, page-local의 예측 불가 손실)으로 두고, 문제 A의 현장 근거 (DMON 67 %)와 X125 · X126은 '저장 기록이 왜 필요한가'를 보이는 응용 절로 넣는 안을 1순위로 추천한다. Lance · CarTel · RAPID · Europa는 Related Work에 넣는다
+3. ICEDB 원 논문 (또는 MIT thesis), Baumgartner 2013 JASA, LFDCS Reference Guide를 확보해 DMON 전송 순서와 ICEDB 되먹임을 확인한다 (미확보)
