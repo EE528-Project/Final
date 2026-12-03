@@ -1199,6 +1199,20 @@
 - **실행 가능 조건:** 질의된 정답 ≥ 15, 그중 ≥ 3인 station ≥ 3
 - **출력:** `results/X117b_targeted_requery.md`
 
+### X118. 확인: SBD 몫 안의 두 번째 사용자 — 15분 고래 존재 여부를 배치 때 θs 기록 대 질의 때 θw로 (2026-12-03 14:05, A6 M1 · ARGUMENT 47; 결과 전에 고정)
+
+- **data:** X112의 HARP file (DCLDE 2015, `x112.eq_files()`, 500 Hz PCM)과 Bm label (`x75.labels`). label이 10개 이상인 file만 쓴다. 이 file에서 본 것은 집합 recall (X112, X113)뿐, period 존재 지표는 보지 않음
+- **답:** 15분 period마다 존재 (1 bit). period 정답 = 그 period에 Bm label이 1개 이상. file 시작부터 15분 단위, A0 이전과 끝의 불완전 period는 제외
+- **θs (배치 때 기록):** stream D2p, 50 Hz [3, 20] Hz (X113의 θs 경로), (구조, k)와 개수 threshold c ∈ {1, 2, 3, 5, 10, 20}: period의 trigger 수 ≥ c이면 존재. **θw (질의 때):** 500 Hz [20, 100] Hz (X113의 θw 경로), 같은 방식; 시작은 D2p (stream), R2w, GLs
+- **선택:** (구조, k, c)는 다른 file들의 J 평균이 가장 큰 것 (held-out, file 단위)
+- **예측:**
+  - V1: held-out J 평균 θw (D2p) − θs (D2p) ≥ 0.20
+  - V2: held-out J 평균 θw (D2p) ≥ 0.30
+  - 보고: θw R2w · GLs의 J, period별 TPR · FPR, 하루 답 크기
+  - **종합:** V1 · V2 모두 지지이면 'SBD 몫 안에서 두 번째 사용자에게는 질의 때 θ가 필요하다' 지지
+- **실행 가능 조건:** 존재 period ≥ 2이고 부재 period ≥ 2인 file ≥ 3. 못 미치면 판정하지 않는다
+- **출력:** `results/X118_presence.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
