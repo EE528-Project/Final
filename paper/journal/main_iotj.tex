@@ -180,15 +180,15 @@ $c(j)$ depends on $j$ only, and since $c$ is non-decreasing, a query starting at
 \end{proof}
 \begin{proposition}[optimality of the schedule]
 \label{prop:opt}
-Consider any scheme that keeps R, recomputes every page's answer from the raw record (no stored state), gives every page at least $L\ge1$ pages of warm-up, and keeps at most $m\ge2$ runs alive. Its worst $q$-page query reads at least $q+L+\lceil L/(m-1)\rceil$ pages. The schedule of Proposition~\ref{prop:c} with $s=\lceil L/(m-1)\rceil$ attains this bound.
+Consider any scheme that keeps R, recomputes every page's answer from the raw record (no stored state), gives every page at least $L\ge1$ pages of warm-up, answers a query in one forward pass over consecutive pages (each page read once), and keeps at most $m\ge2$ runs (forward recursions, each alive from its start to its last answered page) at once. Its worst $q$-page query reads at least $q+L+\lceil L/(m-1)\rceil$ pages. The schedule of Proposition~\ref{prop:c} with $s=\lceil L/(m-1)\rceil$ attains this bound.
 \end{proposition}
 \begin{proof}
 Under R each page $j$ is answered by a run whose start $c(j)\le j-L$ depends on $j$ only; let $C$ be the set of starts and $g$ its largest gap, between $c_i<c_{i+1}$. Page $j=c_{i+1}+L-1$ cannot use $c_{i+1}$ or a later start, so a query starting at $j$ reads from $c_i$ on, plus the page holding the 15 FIR history samples: $q+g+L$ pages. While that query answers $j$, the answering run, the run started at $c_{i+1}$ and every run started in $(c_{i+1},j]$ are alive, since each answers later pages of a long query; with gaps at most $g$ there are at least $\lfloor (L-1)/g\rfloor$ of the last. Hence $m\ge 2+\lfloor (L-1)/g\rfloor=1+\lceil L/g\rceil$, so $g\ge\lceil L/(m-1)\rceil$. The schedule has gap $s$ and reads at most $q+L+s$.
 \end{proof}
-Epoch-aligned windows~\cite{panes,tangwongsan} obtain query independence by sharing partial aggregates under an associative combine; a recursion whose normalization depends on the data has none, so runs must be replicated, and Proposition~\ref{prop:opt} gives the price.
+Epoch-aligned windows~\cite{panes,tangwongsan} share partial aggregates under an associative combine; a data-normalized recursion has none, so runs must be replicated, at the price of Proposition~\ref{prop:opt}.
 Page-local detection is the case $L=0$. $m=L+1$ ($s=1$) minimises reads ($q+L+1$) and $m=2$ ($s=L$) minimises state. The schedule pays for exact consistency with $m-1$ extra state registers and at most $s-1$ extra reads over a continuous warm-up.
 
-\emph{Design rule.} Both starts are in $\theta$. The fixed-start warm-up with $L=L^\ast$ is the default, since it keeps R (Proposition~\ref{prop:c}) and approaches the streaming state (Proposition~\ref{prop:a}); page-local detection saves the $L+s$ extra reads for query types on which it has been checked against the streaming trigger, because its loss could not be predicted from the data beforehand (Section~\ref{sec:eval:rho}). In C1 the warm-up's extra reads are not budget-bound. Table~\ref{tab:starts} compares the starts.
+\emph{Design rule.} Both starts are in $\theta$. The fixed-start warm-up with $L=L^\ast$ is the default, since it keeps R (Proposition~\ref{prop:c}) and approaches the streaming state (Proposition~\ref{prop:a}); page-local detection saves the $L+s$ extra reads for query types on which it has been checked against the streaming trigger, because its loss could not be predicted (Section~\ref{sec:eval:rho}). Table~\ref{tab:starts} compares the starts.
 
 \begin{table}[t]
 \caption{Starts for a $q$-Page Query: Reads, State and Guarantees}
