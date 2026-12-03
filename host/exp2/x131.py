@@ -179,9 +179,9 @@ def infra():
 def acoustic():
     from scipy.io import wavfile
     d = R / "x131_acoustic" / "x"
-    wavs = sorted(glob.glob(str(d / "**" / "*.wav"), recursive=True))
+    wavs = sorted(glob.glob(str(d / "**" / "*.wav"), recursive=True) + glob.glob(str(d / "**" / "*.WAV"), recursive=True))
     anns = sorted(glob.glob(str(d / "**" / "*.txt"), recursive=True)) + sorted(glob.glob(str(d / "**" / "*.csv"), recursive=True))
-    for rec in ("Recording_1", "Recording_2", "Recording_4"):
+    for rec in (_s.argv[2:] or ("Recording_1", "Recording_2", "Recording_4")):
         segs = sorted([w for w in wavs if _p.Path(w).name.startswith(rec + "_Segment")], key=lambda w: int(_p.Path(w).stem.split("_")[-1]))
         if not segs:
             print("acoustic", rec, "no files"); continue
