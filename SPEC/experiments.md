@@ -1289,6 +1289,17 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X132. 확인 (X128 불지지 뒤, 새 data): 조회 형식에 맞춰 설정을 고르면 catalog 조회가 몫을 다 쓰는 고정 trigger보다 지진을 더 회수하는가 — Blanco (2026-12-04 00:35, ARGUMENT 65 원인 해석; X129 Blanco 조회 계산 전에 고정)
+
+- **원인 가설 (ARGUMENT 65):** X128의 조회는 일일 목록용 θ를 썼고, B1은 자기 지표로 구조를 골랐다. 질의 시점 설정은 질의 형식에 맞춰 골라야 한다
+- **data (확인):** X129 Blanco 8 station × 두 창 (W1, W2) = 16 unit. 개발용으로 X128의 12 station도 같은 방법으로 계산하되 보고만 한다
+- **B1:** X128과 같다 (D2p, k = 3 후보, 매일 peak |z| 큰 순 9개, 구조는 같은 창의 다른 station에서 recall 평균 최대)
+- **조회 (형식에 맞춘 θ):** GLs, 구조 grid × k ∈ {2, 2.5, …, 6}. 같은 창의 다른 station에서 조회 recall 평균이 최대인 (구조, k) (held-out). 질의 = 하루 최대 9개 catalog 사건, 규모 큰 순. 답 = 예상 P ± 60 s 안 첫 trigger. 조회하지 않은 정답은 분모에 넣는다. 정답 = X129와 같다 (SNR ≥ 5)
+- **예측:** P1: Blanco 16 unit 합산 정답 가중 recall 조회 − B1 ≥ +0.10. P2: 두 창 각각 station 평균 조회 ≥ B1
+- **결정 (결과 전 고정):** 둘 다 지지 → 원고에 '질의 형식에 맞춘 설정이면 조회가 앞선다 (새 배치에서 확인)'를 X128 뒤에 적는다. 불지지 → 조회 이득 주장을 원고에서 접고 (Gorda 같은 잡음 많은 배치에서만 보고), 한계에 적는다
+- **보고:** X128 θ (일일 목록용)로 한 조회는 Blanco curves가 있을 때만; 개발 12 station 결과
+- **출력:** `results/X132_lookup_tuned.md`
+
 ### X131. 확인 (범용 1단, 신호 4종): 고정 시작 warm-up이 streaming trigger와 같은 event를 내는가 — 육상 지진 · 공중음파 · 구조물 진동 · 환경 음향 (2026-12-03 22:48, 사용자 '범용이면 타겟 응용의 신호를 다 덮어야'; data를 받기 전에 고정)
 
 - **data (tmp/me/paper/1203-datasearch-4class.md):** (1) 육상 지진 HV Kīlauea 6 station HHZ 100 Hz, 2021-08-20부터 21일; label ComCat reviewed (15 km). (2) 공중음파 3E Yasur YIF1–5 CDF 400 Hz, 2016-07-27T04:25:30–08-01T22:01; label 없음 (제3자 code 실행 필요라 쓰지 않음). (3) 구조물 진동 CI.MIK, MIKB HNZ 100 Hz, 2024-08-05부터 21일; label ComCat M ≥ 1 (50 km). (4) 환경 음향 Powdermill AudioMoth 32 kHz, Recording 1 · 2 · 4 segment를 이어 붙인 연속 3구간; label 사람 annotation box
