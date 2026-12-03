@@ -1,0 +1,42 @@
+Running as unit: run-r9a839a48c0c74d5db9eed70f223e21ca.scope; invocation ID: 87911fd40bf8456f84e14dd75fce3503
+{"unit": "FS01B", "tag": "X116b", "n_truth": 7, "thS": ["GLs(Tb=128,Ts=2048)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 13.381216701282282, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 1200850, "S_backlog_end": 0, "F_cand_per_day": 12.524056912588044, "F_d1": 1.0, "F_d7": 1.0, "F_maxbytes": 1116000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "FS05B", "tag": "X116b", "n_truth": 20, "thS": ["GLs(Tb=512,Ts=2048)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 13.809796595629402, "S_d1": 0.9, "S_d7": 0.9, "S_maxbytes": 432338, "S_backlog_end": 0, "F_cand_per_day": 13.809796595629402, "F_d1": 0.9, "F_d7": 0.9, "F_maxbytes": 420000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "FS20B", "tag": "X116b", "n_truth": 3, "thS": ["GLs(Tb=128,Ts=2048)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 1.0952597299981939, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 60090, "S_backlog_end": 0, "F_cand_per_day": 0.9523997652158208, "F_d1": 1.0, "F_d7": 1.0, "F_maxbytes": 48000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "G10B", "tag": "X116b", "n_truth": 15, "thS": ["GLs(Tb=512,Ts=512)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 9.571617640419, "S_d1": 0.7333333333333333, "S_d7": 0.7333333333333333, "S_maxbytes": 504386, "S_backlog_end": 0, "F_cand_per_day": 11.095457264764311, "F_d1": 0.9333333333333333, "F_d7": 0.9333333333333333, "F_maxbytes": 612000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "LA32", "tag": "X120", "n_truth": 4, "thS": ["GLs(Tb=512,Ts=512)", 3.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 485.4857803187647, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 3999834, "S_backlog_end": 0, "F_cand_per_day": 18.28607549214376, "F_d1": 1.0, "F_d7": 1.0, "F_maxbytes": 876000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "LA33", "tag": "X120", "n_truth": 9, "thS": ["GLs(Tb=512,Ts=512)", 3.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 303.2440852447173, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 3999858, "S_backlog_end": 0, "F_cand_per_day": 9.428757675636627, "F_d1": 1.0, "F_d7": 1.0, "F_maxbytes": 300000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "LA34", "tag": "X120", "n_truth": 11, "thS": ["GLs(Tb=512,Ts=512)", 3.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 398.57930174282103, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 3999730, "S_backlog_end": 0, "F_cand_per_day": 30.33393252212389, "F_d1": 1.0, "F_d7": 1.0, "F_maxbytes": 1164000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "LT13", "tag": "X120", "n_truth": 6, "thS": ["GLs(Tb=512,Ts=2048)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 2.28575943651797, "S_d1": 0.8333333333333334, "S_d7": 0.8333333333333334, "S_maxbytes": 144146, "S_backlog_end": 0, "F_cand_per_day": 2.28575943651797, "F_d1": 0.8333333333333334, "F_d7": 0.8333333333333334, "F_maxbytes": 144000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "GB030", "tag": "X123", "n_truth": 1, "thS": ["GLs(Tb=512,Ts=8192)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 65.71558379989163, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 2713858, "S_backlog_end": 0, "F_cand_per_day": 60.62024505598699, "F_d1": 1.0, "F_d7": 1.0, "F_maxbytes": 2556000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "GB100", "tag": "X123", "n_truth": 3, "thS": ["GLs(Tb=512,Ts=8192)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 17.000335809102403, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 1056754, "S_backlog_end": 0, "F_cand_per_day": 13.857416583890192, "F_d1": 1.0, "F_d7": 1.0, "F_maxbytes": 1020000, "F_backlog_end": 0, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "GB210", "tag": "X123", "n_truth": 13, "thS": ["GLs(Tb=512,Ts=512)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 487.9620197083258, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 3999930, "S_backlog_end": 0, "F_cand_per_day": 523.6293909156583, "F_d1": 0.0, "F_d7": 0.15384615384615385, "F_maxbytes": 3996000, "F_backlog_end": 4003, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+{"unit": "GB220", "tag": "X123", "n_truth": 7, "thS": ["GLs(Tb=512,Ts=8192)", 6.0], "thF": ["D2p(Tb=512,Ts=2048)", 6.0], "S_cand_per_day": 302.5774054090663, "S_d1": 1.0, "S_d7": 1.0, "S_maxbytes": 3998954, "S_backlog_end": 0, "F_cand_per_day": 281.29127065649266, "F_d1": 0.5714285714285714, "F_d7": 1.0, "F_maxbytes": 3996000, "F_backlog_end": 1184, "s5_pages": 37969, "s5_diff_fixed": 0, "s5_diff_cont": 0, "ppd": 2109}
+# X122b: end-to-end trace simulation, daily dial-up contact (2026-12-03, confirmatory) - S' requests windows by peak within the day, the rest dropped
+
+Share 4000000 B per daily contact; query 50 B; list entries 8 B; raw window +-60 s at 50 Hz, 16 bit (12000 B). S: stored record, GLs theta from the other stations of the deployment, list then windows by peak. F: streaming D2p fixed before deployment (theta from the other deployment), windows in time order.
+
+| deployment | station | truth | S cand/day | S within 1 d | S within 7 d | F cand/day | F within 1 d | F within 7 d | max bytes S / F | backlog end S / F | S5 pages differing: fixed / continuous (of pages) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| X116b | FS01B | 7 | 13 | 1.00 | 1.00 | 13 | 1.00 | 1.00 | 1200850 / 1116000 | 0 / 0 | 0 / 0 (37969) |
+| X116b | FS05B | 20 | 14 | 0.90 | 0.90 | 14 | 0.90 | 0.90 | 432338 / 420000 | 0 / 0 | 0 / 0 (37969) |
+| X116b | FS20B | 3 | 1 | 1.00 | 1.00 | 1 | 1.00 | 1.00 | 60090 / 48000 | 0 / 0 | 0 / 0 (37969) |
+| X116b | G10B | 15 | 10 | 0.73 | 0.73 | 11 | 0.93 | 0.93 | 504386 / 612000 | 0 / 0 | 0 / 0 (37969) |
+| X120 | LA32 | 4 | 485 | 1.00 | 1.00 | 18 | 1.00 | 1.00 | 3999834 / 876000 | 0 / 0 | 0 / 0 (37969) |
+| X120 | LA33 | 9 | 303 | 1.00 | 1.00 | 9 | 1.00 | 1.00 | 3999858 / 300000 | 0 / 0 | 0 / 0 (37969) |
+| X120 | LA34 | 11 | 399 | 1.00 | 1.00 | 30 | 1.00 | 1.00 | 3999730 / 1164000 | 0 / 0 | 0 / 0 (37969) |
+| X120 | LT13 | 6 | 2 | 0.83 | 0.83 | 2 | 0.83 | 0.83 | 144146 / 144000 | 0 / 0 | 0 / 0 (37969) |
+| X123 | GB030 | 1 | 66 | 1.00 | 1.00 | 61 | 1.00 | 1.00 | 2713858 / 2556000 | 0 / 0 | 0 / 0 (37969) |
+| X123 | GB100 | 3 | 17 | 1.00 | 1.00 | 14 | 1.00 | 1.00 | 1056754 / 1020000 | 0 / 0 | 0 / 0 (37969) |
+| X123 | GB210 | 13 | 488 | 1.00 | 1.00 | 524 | 0.00 | 0.15 | 3999930 / 3996000 | 0 / 4003 | 0 / 0 (37969) |
+| X123 | GB220 | 7 | 303 | 1.00 | 1.00 | 281 | 0.57 | 1.00 | 3998954 / 3996000 | 0 / 1184 | 0 / 0 (37969) |
+
+theta: FS01B S ['GLs(Tb=128,Ts=2048)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; FS05B S ['GLs(Tb=512,Ts=2048)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; FS20B S ['GLs(Tb=128,Ts=2048)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; G10B S ['GLs(Tb=512,Ts=512)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; LA32 S ['GLs(Tb=512,Ts=512)', 3.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; LA33 S ['GLs(Tb=512,Ts=512)', 3.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; LA34 S ['GLs(Tb=512,Ts=512)', 3.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; LT13 S ['GLs(Tb=512,Ts=2048)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; GB030 S ['GLs(Tb=512,Ts=8192)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; GB100 S ['GLs(Tb=512,Ts=8192)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; GB210 S ['GLs(Tb=512,Ts=512)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]; GB220 S ['GLs(Tb=512,Ts=8192)', 6.0] F ['D2p(Tb=512,Ts=2048)', 6.0]
+
+## Decisions (fixed before the Z5 analysis)
+
+- H1 (S' within 1 day, median over the Z5 stations >= 0.90): 1.00 -> **supported**
+- H2 (S' within 7 days >= F on >= 3 of 4 Z5 stations): 4 -> **supported**
+- G3 (no day over the share): **supported**; G4 (fixed-start differing pages): 0; continuous warm-up differing pages (report): 0
+- Report only (seen data, X116b + X120 with S'): within 1 day median 1.00; S' >= F within 7 days on 7 of 8
+- **Overall: supported**
+
