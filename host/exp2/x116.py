@@ -7,7 +7,10 @@
 import sys as _s, pathlib as _p, os, json, csv, io, gzip
 _s.path.insert(0, str(_p.Path(__file__).resolve().parent))
 ROOT = _p.Path(__file__).resolve().parents[2]
-D = ROOT / "host" / "realdata" / "obs7d_x116"
+B = "--b" in _s.argv                       # X116b: same stations, 2013-05-03 + 21 days
+D = ROOT / "host" / "realdata" / ("obs7d_x116b" if B else "obs7d_x116")
+TAG = "X116b" if B else "X116"
+DAYS = 21 if B else 7
 os.environ["OBS_DIR"] = str(D)
 from datetime import datetime, timedelta, timezone  # noqa: E402
 import numpy as np  # noqa: E402
@@ -51,15 +54,21 @@ def select():
 
 
 def fetch():
-    o = json.loads((D / "order.json").read_text())
+    if B:
+        D.mkdir(parents=True, exist_ok=True)
+        o = json.loads((D.parent / "obs7d_x116" / "order.json").read_text())
+        o["start"] = "2013-05-03T00:00:00"
+        o["order"] = ["G10B", "FS20B", "FS01B", "FS05B"] + [x for x in o["order"] if x not in ("G10B", "FS20B", "FS01B", "FS05B")]
+    else:
+        o = json.loads((D / "order.json").read_text())
     a = datetime.fromisoformat(o["start"])
     if not (D / "select.json").exists():
-        (D / "select.json").write_text(json.dumps(dict(start=o["start"], days=7, n_m2=o["n_m2"], stations={})))
+        (D / "select.json").write_text(json.dumps(dict(start=o["start"], days=DAYS, n_m2=o["n_m2"], stations={})))
     import sm16  # noqa: E402  (reader fix; needs select.json -> write a provisional one)
     chosen, total = {}, 0
     for s in o["order"]:
         v = o["meta"][s]
-        for d in range(7):
+        for d in range(DAYS):
             t0 = a + timedelta(days=d)
             f = D / f"{s}_{v['cha']}_{t0:%Y%m%d}.mseed"
             if not (f.exists() and f.stat().st_size > 0):
@@ -71,7 +80,7 @@ def fetch():
                     f.write_bytes(b"")
             total += f.stat().st_size
         paths = sorted(str(p) for p in D.glob(f"{s}_{v['cha']}_*.mseed") if p.stat().st_size > 0)
-        _, m = sm16.seis.grid(paths, a.replace(tzinfo=timezone.utc), 7 * 86400, float(v["rate"]))
+        _, m = sm16.seis.grid(paths, a.replace(tzinfo=timezone.utc), DAYS * 86400, float(v["rate"]))
         fill = float(m.mean())
         print(s, "fill", round(fill, 3), flush=True)
         if fill >= 0.95:
@@ -80,10 +89,10 @@ def fetch():
             break
     la = sum(v["lat"] for v in chosen.values()) / len(chosen)
     lon = sum(v["lon"] for v in chosen.values()) / len(chosen)
-    q = (f"https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime={a:%Y-%m-%d}&endtime={(a + timedelta(days=8)):%Y-%m-%d}"
+    q = (f"https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime={a:%Y-%m-%d}&endtime={(a + timedelta(days=DAYS + 1)):%Y-%m-%d}"
          f"&latitude={la:.3f}&longitude={lon:.3f}&maxradiuskm=230&minmagnitude=1.0&eventtype=earthquake")
     (D / "comcat_m1.csv").write_bytes(F.get(q))
-    (D / "select.json").write_text(json.dumps(dict(start=o["start"], days=7, n_m2=o["n_m2"], stations=chosen), indent=1))
+    (D / "select.json").write_text(json.dumps(dict(start=o["start"], days=DAYS, n_m2=o["n_m2"], stations=chosen), indent=1))
     print("chosen", list(chosen), "bytes", total)
 
 
@@ -100,8 +109,8 @@ def run():
     rows = [r for rs, _, _ in res for r in rs]
     evs = pd.DataFrame([e for _, es, _ in res for e in es])
     RES = ROOT / "results"
-    evs.to_csv(RES / "X116_truth.csv", index=False)
-    with gzip.open(RES / "X116_curves.csv.gz", "wt", newline="") as fh:
+    evs.to_csv(RES / f"{TAG}_truth.csv", index=False)
+    with gzip.open(RES / f"{TAG}_curves.csv.gz", "wt", newline="") as fh:
         w = csv.writer(fh); w.writerow(sm16.sm15.COLS); w.writerows(rows)
     df = pd.DataFrame(rows, columns=sm16.sm15.COLS)
     df = df[df.n_truth > 0].copy()
@@ -123,8 +132,8 @@ def run():
         r = np.asarray(a, float) / np.asarray(b, float); r = r[np.isfinite(r) & (r > 0)]
         return float(np.exp(np.mean(np.log(r)))) if len(r) else np.nan
     c = A["D2p"] / nraw
-    L = ["# X116: autonomous OBS, 2012-13 deployment - earthquakes within budget, page-local (2026-12-03, confirmatory)", "",
-         f"Window {sel['start']} + 7 days (M>=2 within 150 km: {sel['n_m2']}); stations " +
+    L = [f"# {TAG}: autonomous OBS, 2012-13 deployment - earthquakes within budget, page-local (2026-12-03, confirmatory)", "",
+         f"Window {sel['start']} + {sel['days']} days (M>=2 within 150 km: {sel['n_m2']}); stations " +
          ", ".join(f"{s} ({v['cha']}, {v['rate']:.0f} Hz, {v['km']:.0f} km)" for s, v in sel["stations"].items()) +
          f". Truth (SNR >= 5): {len(vis)}; per station: " + ", ".join(f"{s} {int(per.get(s, 0))}" for s in sel["stations"]) + ".", "",
          "| detector | (a) bytes per station | (c) % of raw | (a) geo. ratio to D2p | (b) recall at 10x | (b) mean |", "|---|---|---|---|---|---|"]
@@ -151,7 +160,7 @@ def run():
           f"{'yes' if np.all(cand[~np.isnan(cand)] <= 9) else 'no'} (report only)",
           f"- **Overall: {f(e1 and e2 and e3 and e4)}**"]
     txt = "\n".join(L) + "\n"
-    (RES / "X116_obs_confirm.md").write_text(txt)
+    (RES / f"{TAG}_obs_confirm.md").write_text(txt)
     print(txt)
 
 
