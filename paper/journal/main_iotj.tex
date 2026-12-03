@@ -82,6 +82,28 @@ Both starts are parameters of $\theta$, because the deployer does not know which
 
 \emph{Queries.} A query is (stream, interval, $\theta$). An \emph{interval query} asks for a short interval suggested by external information (a catalog event, another node's trigger). A \emph{re-query} scans the archive again with a changed $\theta$ (new band, threshold, event type). Its frequency is set by the link budget and the user; we assume at most one a day and report sensitivity. The node returns an event list (8 bytes per event); raw windows are fetched separately for chosen events.
 
+\emph{Messages.} A query carries the stream, the interval and $\theta$: 16 FIR taps in Q15 (32 bytes) or the index of a stored filter, the time constants, $k$ and the start $(L,m,s)$, about 50 bytes uplink with a new filter. An answer is a list of 8-byte entries (32-bit sample position and 32-bit peak); Table~\ref{tab:sizes} sets the answers we evaluate against the link shares.
+\begin{table}[t]
+\caption{Answer Sizes Against Daily Link Shares (20\,\% of the Budget)}
+\label{tab:sizes}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Item & Size & Share it fits\\
+\midrule
+Iridium short-burst data, share of 360\,B/day & 72\,B/day & --\\
+Iridium dial-up, share of 20\,MB/day & 4\,MB/day & --\\
+Query with a new 16-tap filter (uplink) & $\approx$50\,B & SBD\\
+One pick per cataloged earthquake (8\,B each) & 8--50\,B/day & SBD\\
+15-min presence of a call type & 12\,B/day & SBD\\
+OBS earthquake list at recall 0.95 (1--40/day) & $\le$0.32\,KB/day & dial-up\\
+Hydrophone and land lists at recall 0.95 & 0.5--870\,KB/day & dial-up\\
+Raw window, $\pm$60\,s at 50\,Hz, 16 bit & 12\,KB & neither (per event)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \emph{Service levels.} With $R^\ast=0.95$ and $\delta=0.05$:
 \begin{itemize}
 \item S1 (accuracy): per stream, at recall $\ge R^\ast$ the bytes sent are at most $(1+\delta)$ times those of the streaming trigger with the same $\theta$.
