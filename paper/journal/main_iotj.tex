@@ -68,8 +68,14 @@ Both starts are parameters of $\theta$, because the deployer does not know which
 % ---------------------------------------------------------------------------------------------------------- 3
 \section{System and Service Levels}
 \label{sec:system}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_system.pdf}
+\caption{The node keeps the raw record in flash pages. A query from the shore host names a stream, an interval and the trigger configuration $\theta$, including the start policy; the query engine re-runs the recursive trigger over the pages it reads and returns only an event list over the link.}
+\label{fig:system}
+\end{figure*}
 % sources: ARGUMENT 25 (confirmed 25.7), 29.1, 31
-\emph{Deployment.} The reference deployment (C1) is a telemetry-poor geophysical node: a hydrophone or seismometer sampled at 20--100\,Hz, a flash archive of months to a year, and a link of Iridium short-burst data (about 360 bytes a day for state of health), Iridium dial-up (up to about 20\,MB a day, expensive) or an acoustic modem (600 baud)~\cite{pipat2022,meinig2005,passcal}. Contact is at surfacing (weekly for floats) or every few hours (modem polling). Land nodes with LoRa links share the structure and are an assumption here, not evidence. Each stream is written to its own pages (2,048 16-bit samples, 4\,KB), with a spare-area descriptor (stream, sequence number, time, rate).
+\emph{Deployment.} Fig.~\ref{fig:system} shows the system. The reference deployment (C1) is a telemetry-poor geophysical node: a hydrophone or seismometer sampled at 20--100\,Hz, a flash archive of months to a year, and a link of Iridium short-burst data (about 360 bytes a day for state of health), Iridium dial-up (up to about 20\,MB a day, expensive) or an acoustic modem (600 baud)~\cite{pipat2022,meinig2005,passcal}. Contact is at surfacing (weekly for floats) or every few hours (modem polling). Land nodes with LoRa links share the structure and are an assumption here, not evidence. Each stream is written to its own pages (2,048 16-bit samples, 4\,KB), with a spare-area descriptor (stream, sequence number, time, rate).
 
 \emph{Queries.} A query is (stream, interval, $\theta$). An \emph{interval query} asks for a short interval suggested by external information (a catalog event, another node's trigger). A \emph{re-query} scans the archive again with a changed $\theta$ (new band, threshold, event type). Its frequency is set by the link budget and the user; we assume at most one a day and report sensitivity. The node returns an event list (8 bytes per event); raw windows are fetched separately for chosen events.
 
