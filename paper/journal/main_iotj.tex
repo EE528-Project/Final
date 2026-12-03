@@ -116,9 +116,15 @@ A small state error does not mean identical decisions: an event's decision flips
 
 \emph{Fixed-start schedule.} A continuous warm-up starts one state $L$ pages before the query and runs to its end, so page $j$'s warm-up is $j-a+L$ for a query starting at page $a$ and its answer depends on $a$. We fix the start instead. With $m\ge 2$ state slots and stagger $s=\max(1,\lceil L/(m-1)\rceil)$, page $j$ takes its answer from the run started at
 \begin{equation}
-c(j)=\max\bigl(0,\;s\lfloor (j-L)/s\rfloor\bigr),\qquad W(j)=j-c(j)\in[\min(j,L),\,L+s-1].
+c(j)=\max\bigl(0,\;s\lfloor (j-L)/s\rfloor\bigr),\qquad W(j)=j-c(j)\in[\min(j,L),\,L+s-1]\quad\text{(Fig.~\ref{fig:schedule})}.
 \label{eq:cj}
 \end{equation}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_schedule.pdf}
+\caption{Fixed-start schedule with $L=4$, $s=2$, $m=3$. A run starts every $s$ pages at $c(j)$, warms up for $L$ pages and answers the next $s$ pages; each page is always answered by the same run, so a query over pages 9--12 reads pages 4--12 and returns the same answers as any other query covering them.}
+\label{fig:schedule}
+\end{figure}
 \begin{proposition}[query-shape independence]
 \label{prop:c}
 For fixed $(L,m,s)$, page $j$'s answer depends only on pages $c(j),\dots,j$ and the 15 samples before page $c(j)$, and is bit-identical in every query that covers $j$. A $q$-page query reads at most $q+L+s$ pages, and at most $\lceil (L+s)/s\rceil\le m$ runs are alive at once.

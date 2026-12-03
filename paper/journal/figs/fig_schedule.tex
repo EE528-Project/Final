@@ -1,0 +1,26 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,patterns}
+\begin{document}
+\begin{tikzpicture}[font=\scriptsize, x=5mm, y=5mm, >={Latex[length=1.4mm]}]
+% pages 0..15 shown as j0+0..15 ; L=4, s=2, m=3 ; runs start at even pages
+\foreach \p in {0,...,15} { \draw[line width=0.3pt] (\p,0) rectangle (\p+1,0.8); \node at (\p+0.5,0.4) {\tiny \p}; }
+\node[anchor=east] at (-0.2,0.4) {page $j$};
+\foreach \r/\c in {0/0,1/2,2/4,3/6,4/8,5/10} {
+  \pgfmathtruncatemacro{\slot}{mod(\r,3)}
+  \pgfmathsetmacro{\yy}{-1.3-1.1*\slot}
+  \draw[line width=0.4pt] (\c,\yy) rectangle (\c+4,\yy+0.7);
+  \fill[blue!8] (\c+4,\yy) rectangle (\c+6,\yy+0.7);
+  \draw[draw={rgb,255:red,0;green,32;blue,96}, line width=0.8pt] (\c+4,\yy) rectangle (\c+6,\yy+0.7);
+}
+\foreach \s in {0,1,2} { \node[anchor=east] at (-0.2,-0.95-1.1*\s) {slot \s}; }
+% query a=9..12
+\draw[line width=0.8pt] (9,1.1) -- (9,1.4) -- (13,1.4) -- (13,1.1);
+\node[above] at (11,1.4) {query pages 9--12};
+\draw[<->, line width=0.4pt] (4,-4.9) -- node[below] {pages read: 4--12 ($\le q+L+s=10$)} (13,-4.9);
+% legend
+\draw[line width=0.4pt] (0,-7.0) rectangle (0.8,-6.5); \node[anchor=west] at (0.9,-6.75) {warm-up ($L=4$ pages)};
+\fill[blue!8] (7,-7.0) rectangle (7.8,-6.5); \draw[draw={rgb,255:red,0;green,32;blue,96}, line width=0.8pt] (7,-7.0) rectangle (7.8,-6.5);
+\node[anchor=west] at (7.9,-6.75) {answers its $s=2$ pages};
+\end{tikzpicture}
+\end{document}
