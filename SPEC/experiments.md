@@ -1171,6 +1171,21 @@
 - **정답 · 검출기 · 지표 · 예측 E1–E4 · S2 · 실행 가능 조건:** X116과 글자 그대로 같다
 - **출력:** `results/X116b_obs_confirm.md`
 
+### X117. 확인: SBD 몫 안에서 catalog 목표 재질의 대 배치 전 고정 daily list (2026-12-03 11:55, A5 M1 · ARGUMENT 43; 결과 전에 고정)
+
+- **이미 본 것 (공개):** X116b의 recall 0.95 운영점의 하루 후보 수 (12, 15, 1, 40)와 X116b 표. 9개/일에서의 recall과 목표 질의 결과는 보지 않았다
+- **data:** X116b (2013-05-03 + 21일, G10B · FS20B · FS01B · FS05B), SM16 (2015-01-27 + 7일, 4 station). 둘 다 이미 받은 data
+- **(1) 배치 전 고정 daily list θ0:** SM16 curve (`results/smoke/SM16_curves.csv.gz`)에서 stream D2p의 (구조, k) 가운데 SM16 모든 station에서 하루 후보 ≤ 9인 것 중 SM16 평균 recall이 가장 큰 것 (없으면 평균 ≤ 9). 그대로 X116b에 적용 (`results/X116b_curves.csv.gz`): station별 recall과 하루 후보 수
+- **(2) 목표 재질의:** X116b의 ComCat M ≥ 1, 200 km 사건 (SNR을 모르는 사용자가 묻는 목록). 질의 수가 SBD 몫을 넘지 않도록 질의 사건은 M ≥ Mq로 한다. Mq는 0.1 단위로 '모든 station에서 질의 사건 수 / 일 ≤ 9'인 가장 작은 값이다 (catalog만으로 정함). 질의 창 Q = [tp − 60 s, tp + 60 s] (tp = 6 km/s 예측 P 도착). 답 = Q 안 첫 trigger 하나 (entry 1개), 없으면 답 없음. hit = 답이 그 사건의 정답 창 [a, b) 안 (정답 = SNR ≥ 5, SM16과 같은 정의). recall = hit / 질의된 정답 사건. 시작: R2w (page-local, 질의 page만 읽음), GLs (고정 시작 warm-up), D2p (stream, 참조). (구조, k)는 다른 세 station의 hit 비율 평균이 가장 큰 것 (held-out)
+- **예측:**
+  - T1a: 목표 재질의 R2w의 held-out recall 평균 ≥ 0.90
+  - T1b: 목표 재질의 R2w 평균 − θ0 daily list 평균 ≥ +0.10 (같은 정답 사건 집합: 질의된 정답 사건)
+  - T2 (명제 P, 짧은 질의): 목표 R2w − 목표 D2p ≥ −0.05
+  - 보고: GLs − D2p, 질의당 읽은 page 수 (R2w, GLs), θ0의 X116b 하루 후보 수, 질의 entry / 일
+  - **종합:** T1a · T1b · T2 모두 지지이면 'SBD node에서 목표 재질의가 고정 trigger보다 많은 지진을 몫 안에서 pick한다' 지지
+- **실행 가능 조건:** 질의된 정답 사건 ≥ 15, 그중 ≥ 3인 station ≥ 3. 못 미치면 판정하지 않는다
+- **출력:** `results/X117_targeted_requery.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
