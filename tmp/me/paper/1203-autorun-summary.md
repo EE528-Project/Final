@@ -48,11 +48,16 @@
 | 12/3 10:05 | **A4 가상 리뷰** | reject 40 / major 50 / minor 9 / accept 1. 오류 14건 확인 후 수정 |
 | 12/3 10:08 | **X114 (S2 link 몫)** | P1 지지 (list 0.5–870 KB/일, dial-up 몫 안), P2 판정 불가 (SBD 몫이 k 범위 밖); ARGUMENT 40 |
 | 12/3 10:17 | **X115 (SBD 운영점, k ≤ 30)** | 정보 없음 (held-out이 ILW 하나, 그마저 몫 밖); in-sample recall 0.21–0.33; ARGUMENT 41: SBD node는 2단 필요 |
+| 12/3 10:20–10:50 | 원고 형식 | data availability, Fig. 1 시스템 (TikZ, Visio형), Fig. 2 고정 시작 schedule |
+| 12/3 10:55–11:05 | **SM16 (자율 OBS smoke)** | 첫 실행은 reader 버그 (int32, rate 표기)로 station 2개 → 고쳐 재실행 GO: 정답 83, recall 0.95에 raw 0.10 % |
+| 12/3 11:16 | X116 (2012–13 OBS, 7일) | 판정 불가 (정답 18, station 2개); 방향은 모두 예측 쪽 |
+| 12/3 11:36 | **X116b (같은 station, 다음 21일)** | **종합 지지**: 정답 45, stream 0.039 % raw, page-local 0.75배 · recall −0.024, warm-up 1.00배, 하루 1–40개. ARGUMENT 42. 원고 반영 |
 
 ## 2. download
 
 - 12/2 16:20: Zenodo · Dryad metadata JSON과 zip central directory (합계 1 MB 미만)
 - 12/2 17:17: Volcano OSDI 2006 PDF 1.5 MB
 - 12/2 18:50: 배치 근거 문헌 PDF 21편 약 110 MB (`tmp/me/paper/refs/deploy/`, git 밖), field node 후보 탐색 약 23 MB (scratchpad)
+- 12/3 11:00–11:30: Cascadia Initiative OBS (7D) miniSEED 231 MB (SM16) + 426 MB (X116) + 1.3 GB (X116b), ComCat CSV
 - 12/3 01:00: DCLDE 2015 HARP flac 8개 4.37 GB (X112; 변환 뒤 삭제, s16 약 2.4 GB 남김), ComCat catalog 약 0.5 MB
 - 12/2 17:38: vEpiSet base_info + MAT 1개 (136 MB, 구조 확인용; SM12 철회 뒤 삭제), 후보 탐색 agent의 label · metadata 약 17 MB
