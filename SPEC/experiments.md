@@ -1136,7 +1136,7 @@
 - **해석 한계:** station 3개, 탐색 smoke와 같은 data (SM13c의 창은 결과 뒤에 바뀐 것). 그래서 '확인 (작음)'으로 적고 원고에는 탐색과 같은 무게로 쓴다
 - **출력:** `results/X115_sbd_operating_point.md`
 
-### SM16. smoke: 자율 해저 지진계 (Cascadia Initiative OBS)의 지진 — C1에서 예산 안에 검출되는 지진이 있는가 (2026-12-03 10:55, A4 리뷰 M1 · ARGUMENT 35 · 40; data를 받기 전, 결과 전에 고정)
+### SM16. smoke: 자율 해저 지진계 (Cascadia Initiative OBS)의 지진 — C1에서 예산 안에 검출되는 지진이 있는가 (2026-12-03 10:52 commit, A4 리뷰 M1 · ARGUMENT 35 · 40; data를 받기 전, 결과 전에 고정)
 
 - **목적:** C1 (battery로 돌고 telemetry 없이 회수하는 해저 장비)에서 지진이 예산 안에 검출되는 data를 찾는다. 청음기 (HARP)는 지진이 recall 0.95에 raw 5–47 %를 요구했다 (X112). 해저 지진계는 sensor가 지진 대역에 맞다
 - **data:** Cascadia Initiative 자율 OBS, FDSN network 7D (EarthScope FDSN dataselect), 연직 성분 (HHZ 또는 BHZ; 둘 다 있으면 HHZ), 50 Hz로 (원 rate가 50 Hz가 아니면 `resample_poly`). **고르는 법 (검출 결과를 보지 않음):** (1) 기준점 Mendocino 근해 (40.5N, 125.5W)에서 150 km 안에 있고 연직 성분이 있는 7D station 전부의 운영 기간을 metadata로 얻는다. (2) 그중 4개 이상이 동시에 운영된 기간에서, ComCat 지진 (M ≥ 2.0, 기준점 150 km 안) 수가 가장 많은 7일 창을 고른다. (3) 그 7일에 data가 있는 station 가운데 기준점에 가까운 4개
@@ -1150,7 +1150,7 @@
 - **download 규칙:** 받은 miniSEED는 `host/realdata/obs7d/` (새 디렉터리, git 무시), 크기를 기록. parser는 기존 `host/realdata/mseed.py`를 쓰고 data 디렉터리에서 실행하지 않는다
 - **출력:** `results/smoke/SM16_obs_eq.md`, `SM16_curves.csv.gz`, `SM16_truth.csv`
 
-### X116. 확인: 자율 해저 지진계에서 지진은 예산 안에 검출되고 page-local로 충분하다 (2026-12-03 11:10, SM16 GO 뒤; data를 받기 전, 결과 전에 고정; ARGUMENT 34 명제 P, 40 S2)
+### X116. 확인: 자율 해저 지진계에서 지진은 예산 안에 검출되고 page-local로 충분하다 (2026-12-03 11:05 commit 1d8fc72, SM16 GO 뒤; data를 받기 전, 결과 전에 고정; ARGUMENT 34 명제 P, 40 S2)
 
 - **data (SM16과 겹치지 않음):** Cascadia Initiative 7D, 기준점 (40.5N, 125.5W) 150 km 안, **2012–13 배치** (station 이름 끝이 B; SM16은 2014–15의 D). 고르는 법 (검출 결과를 보지 않음): (1) 2012-09-01 – 2013-06-30에서 연직 성분 station 4개 이상이 동시에 운영된 7일 창 가운데 ComCat M ≥ 2 (기준점 150 km 안) 수가 가장 많은 창. (2) 그 창에서 기준점에 가까운 순서로 station을 받아, 받은 data의 fill (7일 중 sample이 있는 비율)이 0.95 이상인 것 4개 (못 미치면 다음 station). reader는 SM16의 고친 reader
 - **정답 · 검출기 · 지표:** SM16과 같다. (a) held-out recall 0.95의 byte, (b) held-out 10× recall, (c) (a) / raw byte, (d) recall 0.95 운영점의 하루 후보 수 (X114 방식, held-out 구조)
@@ -1164,7 +1164,7 @@
 - **실행 가능 조건:** 정답 ≥ 15, 정답 ≥ 3인 station ≥ 3, D2p가 (a)에 닿음. 못 미치면 판정하지 않는다
 - **출력:** `results/X116_obs_confirm.md`, `X116_curves.csv.gz`, `X116_truth.csv`
 
-### X116b. 확인 (X116 판정 불가 뒤): 같은 station, 겹치지 않는 다음 21일 (2026-12-03 11:20, X116 결과 뒤 · X116b data를 받기 전에 고정)
+### X116b. 확인 (X116 판정 불가 뒤): 같은 station, 겹치지 않는 다음 21일 (2026-12-03 11:17 commit 33aed89, X116 결과 뒤 · X116b data를 받기 전에 고정)
 
 - **원인 해석:** X116은 지진 수 부족으로 판정 불가 (정답 18). 원리: 실행 가능 조건은 event 수에 묶이므로, 확인 data는 기간을 event 수로 정해야 한다
 - **data:** X116의 station 4개 (G10B, FS20B, FS01B, FS05B), **2013-05-03 00:00 – 05-24 00:00 UTC (21일; X116의 7일과 겹치지 않음, 본 적 없음)**. fill < 0.95인 station은 X116 순서의 다음 station으로 바꾼다. ComCat M ≥ 1, 200 km

@@ -590,3 +590,9 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2013-05-03 + 21일, G10B · FS20B · FS01B · FS05B (fill 1.0, 1.3 GB). 정답 45 (15 · 3 · 7 · 20)
 - E1 지지 (D2p가 recall 0.95에 raw의 0.002–0.122 %, 중앙값 0.039 %), E2 지지 (R2w / D2p 0.749), E3 지지 ((b) −0.024), E4 지지 (GLs / D2p 0.999), S2 지지 (하루 후보 1–40개, list ≤ 0.32 KB/일; SBD 몫 9개/일은 한 station 빼고 넘음)
 - 결과 파일 머리의 'M ≥ 2: 14'는 X116 주의 값을 물려받은 표기 (21일에 대해 센 값 아님)
+
+## 2026-12-03 11:55 — A5 리뷰 반영 (원고 문장 · 표기)
+
+- A5 (`tmp/me/paper/1203-rev-A5-iotj.md`): reject 0.30 / major 0.57 / minor 0.11 / accept 0.02. 지적을 결과 파일과 git으로 확인한 뒤 고침
+- SPEC 머리 시각 정정: SM16 10:55→10:52, X116 11:10→11:05, X116b 11:20→11:17 (commit 시각; 규칙 commit이 data 받기 전이라는 순서는 그대로, 머리에 적은 시각만 commit보다 늦게 적혀 있었음)
+- 원고: OBS station별 비 (0.82, 1.07, 1.02, 0.35; 기하평균 0.75는 FS05B 하나가 정함), 판정 안 한 X116 주의 방향, 'X116b는 X116 숫자를 본 뒤 정함' · 'E1 1 %는 smoke 값의 10배' 공개, SBD 몫에 맞는 station은 4개 중 1개, X115 등록 판정 (B2 not supported)과 해석, in-sample page-local 숫자 삭제, X75 예측 변수 3개 미지지 공개, Prop. A 방향 표현 ('multiplied by at most'), Iliamna 66–1,262, 초록의 자기모순 구 삭제, 'larger where detectable' 삭제, data availability에 Cascadia 7D와 인용
