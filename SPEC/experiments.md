@@ -1307,6 +1307,22 @@
 - **해석 한계:** 완벽한 검토 가정; 후보 검출기는 LFDCS가 아님 (점수 순서가 다를 수 있음); 확인 data는 6일; item 크기를 정하지 않고 N으로 맞춤 (현장 20 %에 맞춘 것이지 byte 단위 재현이 아님)
 - **출력:** `results/X125_narw_retrieval.md`, `results/X125_rows.jsonl`
 
+### X126. 재확인 (X125 뒤, 새 data · 큰 표본): Cape Cod Bay 2019 참고래, 녹음기 5대 × 15일 (2026-12-03 19:57, X125 한계 '확인 data의 상한 탓 놓침 6시간'; waveform을 받기 전에 고정)
+
+- **data:** DCLDE 2027 공개본 'Array Monitoring of NARW in Cape Cod Bay' (MARU 5대, 2 kHz, 2019-02-17 – 06-12, 5-channel 15분 FLAC; `noaa-passive-bioacoustic/dclde/2027/`). 날짜는 waveform · label을 보기 전에 달력으로만 고른다: 2019-02-18부터 8일 간격 15일 (02-18, 02-26, 03-06, 03-14, 03-22, 03-30, 04-07, 04-15, 04-23, 05-01, 05-09, 05-17, 05-25, 06-02, 06-10). 각 날짜 d와 다음날 d+1을 받는다 (d+1은 상한 경쟁과 24시간 지연을 위해서만; 채점은 d의 시간만). channel 5개를 각각 별도 node로 본다 (node = channel × 날짜, 75 node-day)
+- **검토자 (reviewer):** 공개 label은 사람 label이 아니라 CNN 검출기 (Koogu) 출력이다. 이것을 뭍의 검토자로 쓴다: item이 '참' = 같은 channel의 score ≥ 0.75 selection의 [begin − 1 s, end + 1 s] 안 (0.75는 논문이 고른 threshold, precision 0.857; Garcia et al. 2025 ESR 56:101). 그래서 이 시험의 지표는 **같은 검토자 기준의 상대 지표** (상한 없을 때 확인되는 시간 중 상한에서 확인되는 비율)이고, 사람 기준 presence recall은 재지 않는다
+- **고정값 (X125에서 가져옴, 다시 맞추지 않음):** 후보 검출기와 τ = 347.13, session 2시간, N = 24 item/session (민감도 N/2, 2N), 정책 F, R1, D, S0, S (T_r = 2 h), S (T_r = 24 h), 지연 상한 24시간. session은 d 00:00 UTC부터 d+1 끝까지; d+1 후보도 같은 예산을 두고 경쟁한다
+- **지표:** cap-attributable recall (X125와 같음), node-day를 모아 계산. 추가 보고: node-day별 F와 S의 차이 분포, 하루 후보 수
+- **판정 (미리 적음):**
+  - 실행 가능 조건: F의 상한 탓 놓침 시간 (pooled) ≥ 30. 아니면 'not feasible'로 보고하고 판정 안 함
+  - G: F 놓침 ≥ 0.05
+  - P1: S (T_r = 2 h) 놓침 ≤ 0.5 × F 놓침
+  - P2: S (T_r = 2 h) recall ≥ R1 recall
+  - P3: S (T_r = 24 h) recall ≥ F recall
+  - P4 (새): node-day 중 S < F인 비율 ≤ 10 % (S가 드물게라도 F보다 나쁜 경우가 있는지)
+- **해석 한계:** 검토자 = CNN (사람 아님); 5대가 같은 만 안 (수 km–십수 km)에 있어 node가 서로 독립은 아님; 후보 검출기와 τ는 DCLDE 2013 (2009, 다른 장비 이득)에서 정함 — 그대로 두는 것이 '배치 전 고정 설정'의 조건이다
+- **출력:** `results/X126_ccb_retrieval.md`, `results/X126_rows.jsonl`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
