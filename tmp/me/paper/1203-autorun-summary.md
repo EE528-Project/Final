@@ -52,6 +52,10 @@
 | 12/3 10:55–11:05 | **SM16 (자율 OBS smoke)** | 첫 실행은 reader 버그 (int32, rate 표기)로 station 2개 → 고쳐 재실행 GO: 정답 83, recall 0.95에 raw 0.10 % |
 | 12/3 11:16 | X116 (2012–13 OBS, 7일) | 판정 불가 (정답 18, station 2개); 방향은 모두 예측 쪽 |
 | 12/3 11:36 | **X116b (같은 station, 다음 21일)** | **종합 지지**: 정답 45, stream 0.039 % raw, page-local 0.75배 · recall −0.024, warm-up 1.00배, 하루 1–40개. ARGUMENT 42. 원고 반영 |
+| 12/3 11:45 | A5 리뷰 | reject 0.30 / major 0.57 / minor 0.11 / accept 0.02. 문장 · 표기 오류 수정 (station별 비, 공개 사항, X115 판정, Prop. A 표현, Cascadia data availability) |
+| 12/3 11:55–13:21 | **X117 (목표 재질의 대 고정 daily list, SBD 몫)** | 종합 불지지: **T1b 지지 (0.36 → 0.93, +0.33)**, page-local pick 0.84 (T1a · T2 불지지). 메모리: `dets.lookback` view 문제 고침 (bit-identical), 20 GB cgroup |
+| 12/3 13:30 | X117b (SM16, 복제) | 종합 불지지: 세 시작이 0.04 안 (44절 원리 철회 → 45절). 재질의 이득은 유지 (0.83–0.87 대 0.34) |
+| 12/3 13:31 | 원고 | 초록 · 기여 · 새 절 'Re-querying within a short-burst-data share' · 증거 표 · 한계 (8쪽) |
 
 ## 2. download
 
