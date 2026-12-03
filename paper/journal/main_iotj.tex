@@ -128,16 +128,22 @@ and reports sample $n$ when $|y_n-b_n|>k\,s_n$; recursive STA/LTA adds a short a
 \emph{Page-local start.} $c(j)=j$, with $b$ and $s$ initialised from page $j$'s mean and mean absolute deviation (two passes over a buffered page, no extra read).
 \begin{proposition}[page-local start-scale inflation]
 \label{prop:p}
-Let a page of $P$ samples contain $n_E$ event samples, let $d_n=|y_n-\bar y|$ with $\bar y$ the page mean, and let $\rho_E=\sum_{n\in E}d_n/\sum_{n}d_n$ be the events' share of the page's deviation. If the background deviation per sample is $s_B=\sum_{n\notin E}d_n/(P-n_E)$, the page-local start scale is
+Let a page of $P$ samples contain a set $E$ of event samples, let $d_n=|y_n-\bar y|$ with $\bar y$ the page mean, let $s_B$ be the mean deviation of the background (with background samples inside $E$ having the same mean deviation), and let
 \begin{equation}
-s_0=\frac{1}{P}\sum_n d_n=\frac{1-n_E/P}{1-\rho_E}\,s_B\approx\frac{s_B}{1-\rho_E}\quad(n_E\ll P),
+\rho_E=\frac{\sum_{n\in E}(d_n-s_B)}{\sum_{n}d_n}
+\label{eq:rhoe}
+\end{equation}
+be the events' share of the page's deviation in excess of the background. Then the page-local start scale is exactly
+\begin{equation}
+s_0=\frac{1}{P}\sum_n d_n=\frac{s_B}{1-\rho_E},
 \label{eq:infl}
 \end{equation}
 and, with the baseline at the page mean, an event sample $t$ samples into the page is reported only if its streaming margin $|y-b|/(k\,s_B)$ exceeds $1+\frac{\rho_E}{1-\rho_E}\,(1-1/T_s)^{t}$.
 \end{proposition}
 \begin{proof}
-$\sum_n d_n=\sum_{n\notin E}d_n/(1-\rho_E)=(P-n_E)\,s_B/(1-\rho_E)$, which gives (\ref{eq:infl}). The scale recursion in (\ref{eq:rm}) is linear in $s$ with input $|y_n-b_n|$; the difference between the page-local run and a run started at $s_B$ obeys $e_{n}=(1-1/T_s)\,e_{n-1}$, so $e_t=(s_0-s_B)(1-1/T_s)^{t}$ and the threshold at sample $t$ is $k(s_B+e_t)$ up to the input both runs share.
+$\sum_n d_n=P\,s_B+\sum_{n\in E}(d_n-s_B)=P\,s_B+\rho_E\sum_n d_n$, so $\sum_n d_n=P\,s_B/(1-\rho_E)$, which gives (\ref{eq:infl}). The scale recursion in (\ref{eq:rm}) is linear in $s$ with input $|y_n-b_n|$; the difference between the page-local run and a run started at $s_B$ obeys $e_{n}=(1-1/T_s)\,e_{n-1}$, so $e_t=(s_0-s_B)(1-1/T_s)^{t}$ and the threshold at sample $t$ is $k(s_B+e_t)$ up to the input both runs share.
 \end{proof}
+The excess form makes $\rho_E$ independent of how wide the scoring window around an event is, since background samples inside it add nothing on average.
 The loss is therefore small when $\rho_E$ is small (events weak against a background that dominates the page) or the operating point is insensitive to the threshold, and large for short, loud, rare events.
 Earthquakes at seismic stations are long but weak against microseism and wind; the operating point at $R^\ast=0.95$ uses a low threshold whose bytes are set by false alarms. Short calls on a quiet hydrophone are the opposite. Proxies for $\rho_E$ (recall slope, event density, label length per page) did not predict the loss size across call-type units in a registered test ($|\rho|\le0.5$, $p\ge0.39$, 5--7 units); measuring $\rho_E$ itself is tested in Section~\ref{sec:eval:rho}.
 
