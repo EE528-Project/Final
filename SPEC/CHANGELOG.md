@@ -661,3 +661,8 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - E1 · E9: 알래스카 page-local 2.76은 0.95에 닿은 3 station의 기하평균, warm-up 0.80은 LT13 한 station (0.42)에서 옴 → station별로 적음
 - E2 한계 절 '배치 하나' → 둘. E3 OBS 목록 1–413/일, ≤ 3.3 KB/일 (X120). E4 · E6 page-local '쓸 수 있다' · 'Prop. P 지지' 문장을 Cascadia로 한정. E5 증거 표 머리 고침. E7 ρ_E 이야기 (call의 ρ_E가 크다, 알래스카 coda가 ρ_E를 올린다)는 X119c와 모순 → 삭제 · 고침, 소절 제목 고침. E8 '18 unit' 범위 고침. E10 · E11 결론 문장 고침. E12 label 중복 제거. E13 Data Availability에 XO. E14 명제 P '정확히'는 배경 scale 기준임을 명시, baseline 차이 언급
 - E15 (비용 절의 1 kHz 표기)는 확인하지 못해 반영하지 않음
+
+## 2026-12-03 16:00 — 명제 (schedule 최적성) 추가 (ARGUMENT 53)
+
+- S5 + raw 재계산 + warm-up ≥ L + 동시 run ≤ m 이면 최악 질의 읽기 ≥ q + L + ⌈L/(m−1)⌉, 명제 C의 schedule이 이 하한에 닿음. 증명을 원고에 넣고, `host/exp2/opt_schedule_check.py` (N = 18 page의 모든 시작 집합 전수 탐색, L 1–5, m 2–4)로 확인: 모두 일치
+- 초록 · 기여 · 표 II · 관련 연구 (pane/epoch 정렬과의 차이)에 반영. A7 '기여가 얇다'에 대한 답
