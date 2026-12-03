@@ -14,7 +14,9 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 RES = ROOT / "results"
-OUT = RES / "X119_rho.jsonl"
+EXCESS = os.environ.get("X119_MODE") == "excess"            # X119c: excess-deviation rho_E
+TAG = "X119c" if EXCESS else "X119"
+OUT = RES / f"{TAG}_rho.jsonl"
 PG = 2048
 
 
@@ -32,8 +34,22 @@ def rho_e(y, wins):
     pages = np.flatnonzero(mp.any(1))
     if not len(pages):
         return np.nan, 0
-    r = (dp[pages] * mp[pages]).sum(1) / np.maximum(dp[pages].sum(1), 1e-30)
-    return float(np.median(r)), int(len(pages))
+    if not EXCESS:
+        r = (dp[pages] * mp[pages]).sum(1) / np.maximum(dp[pages].sum(1), 1e-30)
+        return float(np.median(r)), int(len(pages))
+    clean = np.flatnonzero(~mp.any(1))
+    r = []
+    for j in pages:
+        out = ~mp[j]
+        if out.sum() >= 256:
+            sb = dp[j][out].mean()
+        else:
+            prev = clean[clean < j]
+            if not len(prev):
+                continue
+            sb = dp[prev[-1]].mean()
+        r.append(max(0.0, float((dp[j][mp[j]] - sb).sum() / max(dp[j].sum(), 1e-30))))
+    return (float(np.median(r)) if r else np.nan), len(r)
 
 
 def harp_one(uf):
@@ -121,8 +137,10 @@ def report():
     r1 = rs >= 0.5 and p <= 0.05
     r2 = lo <= 0.03 and hi >= 0.05
     f = lambda x: ("supported" if x else "not supported") if feas else "not judged (not feasible)"  # noqa: E731
-    T = ["# X119: event share rho_E vs page-local loss (2026-12-03, confirmatory)", "",
-         "rho_E = median over truth pages of sum_{truth samples} |y - b| / sum_{page} |y - b| (b = page mean). Loss = stream minus "
+    T = [f"# {TAG}: event share rho_E vs page-local loss (2026-12-03, {'re-test on the same units' if EXCESS else 'confirmatory'})", "",
+         ("rho_E (excess) = median over truth pages of sum_{truth samples} (|y - b| - s_B) / sum_{page} |y - b|, s_B = mean |y - b| "
+          "outside the truth windows of the page (or of the nearest earlier clean page)." if EXCESS else
+          "rho_E = median over truth pages of sum_{truth samples} |y - b| / sum_{page} |y - b| (b = page mean).") + " Loss = stream minus "
          "page-local held-out recall at 10x the true-event bytes (fixed sources: X112 eq, X112b whale, SM16, X116b).", "",
          "| unit | kind | truth windows | truth pages | rho_E | loss |", "|---|---|---|---|---|---|"]
     for r in df.itertuples():
@@ -141,7 +159,7 @@ def report():
               f"- Q2 (LA32 and LT13 > LA33): **{'supported' if q2 else 'not supported'}**",
               f"- **Overall: {'supported' if (q1 and q2) else 'not supported'}**"]
     txt = "\n".join(T) + "\n"
-    (RES / "X119_rho_e.md").write_text(txt)
+    (RES / ("X119c_rho_excess.md" if EXCESS else "X119_rho_e.md")).write_text(txt)
     print(txt)
 
 
