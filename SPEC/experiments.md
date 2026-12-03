@@ -1252,6 +1252,24 @@
 - **종합:** R1 · R2 지지이면 '초과 편차 ρ_E가 손실 순위를 예측' 지지 (같은 unit 재시험)
 - **출력:** `results/X119c_rho_excess.md`
 
+### X123. 확인 (세 번째 OBS 배치): 고정 시작 warm-up이 기본값으로 stream을 따라간다 (2026-12-03 16:40, ARGUMENT 52 · A7 R3-2; data를 받기 전에 고정)
+
+- **배치 선택 (metadata만으로):** EarthScope에서 7D · XO 말고 미국 서해안 앞바다의 2012–2015 OBS 배치 둘 (X9 Blanco, Z5 Gorda) 중 OBS (고도 < −100 m) station이 많은 것 → **Z5** (44 대 30)
+- **창:** 2014-02-01부터 21일 (주 배치 2013-10–2014-07의 가운데 달 첫날, 고정). ref = 150 km 안에 다른 OBS가 가장 많은 OBS. 수직 channel (HHZ > BHZ > EHZ)이 창을 덮고 fill ≥ 0.95인 station을 ref에서 가까운 순으로 4개. 정답 · 탐지기 · held-out 방법은 X120과 같다 (ComCat M ≥ 1, 230 km, SNR ≥ 5)
+- **예측:** F1: D2p (c) 중앙값 ≤ 1 %. F2: D2p가 recall 0.95에 닿는 모든 station에서 GLs도 닿고, GLs / D2p (a) 기하평균 ≤ 1.05. F3: (b) GLs − D2p 평균 ≥ −0.02. page-local (R2w)은 보고만 (예측 없음, ARGUMENT 52)
+- **가능성:** 정답 ≥ 15이고 정답 ≥ 3인 station ≥ 3. 아니면 판정하지 않음
+- **종합:** F1 · F2 · F3 모두 지지이면 지지. **출력:** `results/X123_gorda_confirm.md`
+
+### X122. 확인 (end-to-end trace simulation): 저장 기록 + 질의 + raw 창 요청이 dial-up 몫 안에서 지진 raw를 하루 안에 가져온다 (2026-12-03 16:40, A7 R1-3; 계산 전에 고정)
+
+- **data:** X116b (Cascadia 4) · X120 (알래스카 4) station, 21일씩. 정답 = 각 실험의 SNR ≥ 5 지진
+- **시스템 S (저장 기록):** 매일 한 번 접속. host가 전날 하루의 질의를 보냄 (θ: GLs, 구조와 k는 같은 배치의 다른 3 station에서 '평균 recall ≥ 0.95인 k 중 가장 큰 k'와 그때 평균 byte가 가장 작은 구조로 고름). node는 목록 (8 B/entry)을 보내고, host는 그 날 남은 몫으로 목록 entry의 ±60 s raw 창 (50 Hz, 16 bit, 12,000 B)을 peak 내림차순으로 요청; 못 받은 entry는 다음 날로 넘김 (backlog, 오래된 날 먼저). 몫: Iridium dial-up 20 %, 4 MB/일 (질의 50 B 상향 포함)
+- **기준 F (배치 전 고정 trigger):** node가 stream D2p로 돌고, θ (구조, k)는 **다른 배치** 4 station에서 같은 규칙으로 고름. 검출마다 raw 창을 같은 몫으로 보냄 (목록 없음, 시간 순, 넘치면 backlog)
+- **지표:** 정답 지진 중 그 지진을 덮는 raw 창이 발생 후 1일 안 / 7일 안에 육지에 도착한 비율 (station별), 21일 동안 하루 byte 최대 (≤ 몫인지), 마지막 날 backlog
+- **예측:** G1: S의 1일 안 도착 비율 station 중앙값 ≥ 0.90 (8 station). G2: S의 7일 안 도착 비율 ≥ F의 것인 station이 8개 중 ≥ 6. G3: 하루 byte가 몫을 넘는 날 0 (S, F 모두; 구성상 참이어야 함 — 구현 확인용)
+- **S5 부분 (같은 실행):** 각 날 d를 (A) d에서 시작한 질의와 (B) d−1에서 시작한 질의로 두 번 물어 d의 page 답을 비교. G4: 고정 시작 (GLs)은 다른 page 0개 (모든 station, 모든 날). G5: 연속 warm-up (질의 시작 L* page 앞에서 d2_running_pagestart를 이어 돌림, 같은 θ)은 적어도 한 station에서 다른 page > 0
+- **종합:** G1 · G2 · G4 · G5 지지이면 지지 (G3은 구현 확인). **출력:** `results/X122_e2e.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
