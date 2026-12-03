@@ -553,3 +553,8 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - par4cg (PLACE_DENSITY 0.35)는 1시간 13분에 배선 DRC 0으로 끝남. GL = RTL (25,876 clock)
 - G1 · G2 · G4 지지 (std cell 면적 1.029배, macro 전력 0.48배), **G3 · G5 지지 안 됨**: 전체 전력 66.0 대 78.3 mW (0.843배), page당 에너지 9.0–10.4 µJ (M4 bound 하한 9.5 µJ와 겹침)
 - clock network이 20.6 → 27.9 mW로 늘어 flop · macro 절감 (−20.6 mW)의 상당 부분을 깎음 (CTS가 gate 161 → 3,690 복제, 배선 1.20배)
+
+## 2026-12-03 10:35 — X105 보류 (실행 안 함, 결과 없음)
+
+- 이유: X103 결과 (ARGUMENT 39)로 논문은 datapath의 에너지 이득을 주장하지 않는다. X105는 P&R 2회 + full-SoC gate 수준 흐름 신설이 필요한데 주장에 쓰이지 않는다. 원고는 범용 core 비교가 static bound임을 명시
+- 규칙은 그대로 둔다 (나중에 에너지 주장이 다시 필요하면 그대로 실행)
