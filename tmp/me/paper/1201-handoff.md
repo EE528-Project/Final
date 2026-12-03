@@ -1,11 +1,11 @@
 # Handoff: 자동화 (branch `tmp`)
 
-**마지막 갱신:** 12/3 04:45 KST. **지금의 기준: `paper/journal/ARGUMENT.md` 34절 (page-local 기본 + 조건부 고정 시작 warm-up, 펀치라인 v5, IoT-J)와 35–38절 (X112 · A3 리뷰 · X111b · X113 해석). 원고 `paper/journal/main_iotj.tex` (A3 리뷰 수정, X111b · X113 반영, 6쪽). 끝난 것: X112, X112b, X111b, X113, par4 GL 전력 78.3 mW (`hw/asic/reports/par4/`). 진행 중: par4cg 상세 배선 (scratchpad `orfs_x103/par4cg.log`, 위반 약 61k, 1 iteration ≈ 1 h; 22시까지 못 끝나면 원고에 X103 pending 유지).** **자동화 진행 중 (12/2 16:40 – 12/3 22:00).** 요약은 `tmp/me/paper/1203-autorun-summary.md`. `/clear` 뒤 새 session은 이 문서부터 읽는다. **주의:** background 대기 script에서 `pgrep -f "<script>"`를 쓰면 대기 script 자신의 명령줄에 걸려 끝나지 않는다 (12/3 X113이 30분 늦음) — pid로 기다리거나 결과 파일로 확인한다.
+**마지막 갱신:** 12/3 10:30 KST. **지금의 기준: `paper/journal/ARGUMENT.md` 34절 (펀치라인 v5, IoT-J)와 35–41절 (X112 · A3 · X111b · X113 · X103 · A4 · X114 · X115 해석). 원고 `paper/journal/main_iotj.tex` 7쪽, pending 없음. 실험 · P&R 진행 중인 것 없음. 남은 큰 약점 (A4): C1에서 S2 운영점의 정확도 (SBD 급은 1단 범위 밖으로 한정), 그림 없음, data availability 문장 없음.** **자동화 진행 중 (12/2 16:40 – 12/3 22:00).** 요약은 `tmp/me/paper/1203-autorun-summary.md`. **주의:** background 대기 script에서 `pgrep -f "<script>"`는 대기 script 자신에 걸린다 — pid나 결과 파일로 기다린다.
 
 ## 0. 새 session이 처음 할 일
 
 1. `CLAUDE.md`와 memory를 확인한다 (`MEMORY.md` index는 자동으로 읽힌다; 특히 `esl-paper-status`, `review-after-substantive-change`, `downloads-auto-approved`)
-2. 이 문서 → `tmp/me/paper/1203-autorun-summary.md` (§1 흐름 표) → `paper/journal/ARGUMENT.md` 25, 29.1, 31, 33, 34–38절 순서로 읽는다 (15–18절은 옛 기준)
+2. 이 문서 → `tmp/me/paper/1203-autorun-summary.md` (§1 흐름 표) → `paper/journal/ARGUMENT.md` 25, 29.1, 31, 33, 34–41절 순서로 읽는다 (15–18절은 옛 기준)
 3. 원고는 `paper/journal/main_iotj.tex` (IoT-J 투고 후보, 12/3 초안; main_sensj.tex는 옛 판), 장부는 `paper/journal/supplement.tex`, 규칙 `SPEC/experiments.md` (X87–X102), 변경 기록 `SPEC/CHANGELOG.md`
 4. 진행 중 작업은 §3 맨 아래 표 줄 (X103 clock gating 등). background 작업 notification은 /clear 뒤 사라지므로 결과 파일로 확인한다
 
