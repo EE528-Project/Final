@@ -1,6 +1,6 @@
 # Handoff: 자동화 (branch `tmp`)
 
-**마지막 갱신:** 12/3 10:30 KST. **지금의 기준: `paper/journal/ARGUMENT.md` 34절 (펀치라인 v5, IoT-J)와 35–41절 (X112 · A3 · X111b · X113 · X103 · A4 · X114 · X115 해석). 원고 `paper/journal/main_iotj.tex` 7쪽, pending 없음. 실험 · P&R 진행 중인 것 없음. 남은 큰 약점 (A4): C1에서 S2 운영점의 정확도 (SBD 급은 1단 범위 밖으로 한정), 그림 없음, data availability 문장 없음.** **자동화 진행 중 (12/2 16:40 – 12/3 22:00).** 요약은 `tmp/me/paper/1203-autorun-summary.md`. **주의:** background 대기 script에서 `pgrep -f "<script>"`는 대기 script 자신에 걸린다 — pid나 결과 파일로 기다린다.
+**마지막 갱신:** 12/3 10:20 KST. **지금의 기준: `paper/journal/ARGUMENT.md` 34절 (펀치라인 v5, IoT-J)와 35–41절 (X112 · A3 · X111b · X113 · X103 · A4 · X114 · X115 해석). 원고 `paper/journal/main_iotj.tex` 7쪽, pending 없음. 실험 · P&R 진행 중인 것 없음. 남은 큰 약점 (A4): C1에서 S2 운영점의 정확도 (SBD 급은 1단 범위 밖으로 한정), 그림 없음, data availability 문장 없음.** **자동화 진행 중 (12/2 16:40 – 12/3 22:00).** 요약은 `tmp/me/paper/1203-autorun-summary.md`. **주의:** background 대기 script에서 `pgrep -f "<script>"`는 대기 script 자신에 걸린다 — pid나 결과 파일로 기다린다.
 
 ## 0. 새 session이 처음 할 일
 
