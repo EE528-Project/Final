@@ -1213,7 +1213,7 @@
 - **실행 가능 조건:** 존재 period ≥ 2이고 부재 period ≥ 2인 file ≥ 3. 못 미치면 판정하지 않는다
 - **출력:** `results/X118_presence.md`
 
-### X120. 확인: 다른 지역 · 다른 network의 자율 해저 지진계 (AACSE, 알래스카)에서 X116b 재현 (2026-12-03 14:45, major revision 계획 · ARGUMENT 49 전; waveform을 받기 전, 결과 전에 고정)
+### X120. 확인: 다른 지역 · 다른 network의 자율 해저 지진계 (AACSE, 알래스카)에서 X116b 재현 (2026-12-03 14:31, major revision 계획 · ARGUMENT 49 전; waveform을 받기 전, 결과 전에 고정)
 
 - **이미 본 것 (공개):** network XO (AACSE 2018–19)의 station 목록 (105개, 수심 100 m 아래 73개)만 봤다. waveform · catalog는 보지 않았다
 - **data 고르는 법 (검출 결과와 catalog 수를 보지 않음):** (1) OBS = XO station 중 elevation < −100 m. (2) 기준점 = 반경 150 km 안 다른 OBS가 가장 많은 OBS의 위치 (동률이면 목록 순서 첫째). (3) 창 = **2018-07-01 00:00 UTC부터 21일** (고르지 않음). (4) 기준점에서 가까운 순서로 그 창 전체에 운영된 연직 성분 (HHZ > BHZ > EHZ 우선) station을 받아, fill ≥ 0.95인 것 4개. reader는 SM16의 고친 reader. (5) ComCat M ≥ 1, station 무게중심 230 km
@@ -1221,7 +1221,7 @@
 - **종합:** E1–E4 모두 지지이면 '두 번째 해저 지진계 배치에서 명제 P와 S1 예산 재현' 지지
 - **출력:** `results/X120_aacse_confirm.md`
 
-### X119. 확인: event 몫 ρ_E가 page-local 손실을 예측한다 (2026-12-03 14:50, ARGUMENT 49.4 명제 P 정량; ρ_E를 계산하기 전에 고정)
+### X119. 확인: event 몫 ρ_E가 page-local 손실을 예측한다 (2026-12-03 14:33, ARGUMENT 49.4 명제 P 정량; ρ_E를 계산하기 전에 고정)
 
 - **이미 본 것 (공개):** 각 unit의 page-local 손실 (아래 출처)은 이미 봤다. ρ_E는 어느 unit에서도 계산한 적 없다. X75의 대리 변수 (label 길이 / page 등) 시험은 불지지였다
 - **unit과 손실 (출처 고정):** 손실 = stream (D2p) − page-local (R2w)의 held-out recall at 10× true-event byte.
@@ -1237,14 +1237,14 @@
 - **출력:** `results/X119_rho_e.md`
 - **실행 순서:** X120이 끝난 뒤 (worker 2개 한도)
 
-### X119b. 확인 (X120 결과 뒤): 알래스카 station은 ρ_E가 크다 (2026-12-03 15:00, ARGUMENT 50; X120 station의 ρ_E를 계산하기 전에 고정)
+### X119b. 확인 (X120 결과 뒤): 알래스카 station은 ρ_E가 크다 (2026-12-03 14:52, ARGUMENT 50; X120 station의 ρ_E를 계산하기 전에 고정)
 
 - **data:** X120 station 4개 (`host/realdata/obs_aacse`)와 X119의 Cascadia 8 station. ρ_E 정의 · 정답 창은 X119와 같다
 - **예측:** Q1: X120 station ρ_E 중앙값 > Cascadia 8 station ρ_E 중앙값. Q2: ρ_E(LA32) > ρ_E(LA33) 그리고 ρ_E(LT13) > ρ_E(LA33)
 - **종합:** Q1 · Q2 모두 지지이면 'X120의 page-local 손실은 ρ_E로 설명된다' 지지
 - **출력:** `results/X119_rho_e.md`의 X119b 절 (X119 판정과 따로 적음; X120 station은 X119 판정에 넣지 않는다)
 
-### X119c. 재시험 (X119 뒤, 같은 unit): 초과 편차 ρ_E가 page-local 손실을 예측한다 (2026-12-03 15:05, ARGUMENT 51; 초과 편차 ρ_E를 계산하기 전에 고정)
+### X119c. 재시험 (X119 뒤, 같은 unit): 초과 편차 ρ_E가 page-local 손실을 예측한다 (2026-12-03 14:56, ARGUMENT 51; 초과 편차 ρ_E를 계산하기 전에 고정)
 
 - **이미 본 것 (공개):** unit 손실, 창 몫 ρ_E (X119). 같은 unit이라 독립 확인이 아니다 — 원고에는 '같은 unit의 재시험'으로 적는다
 - **ρ_E (초과 편차):** page마다 d_n = |y_n − 평균|; s_B = 그 page에서 정답 창 밖 sample의 d 평균 (창 밖 sample이 256개 미만이면, 정답 창이 없는 가장 가까운 앞 page의 d 평균); ρ_E(page) = Σ_{창 안}(d_n − s_B) / Σ_{page} d_n, 0 아래는 0. unit 값 = 정답 창이 걸친 page의 중앙값
@@ -1252,7 +1252,7 @@
 - **종합:** R1 · R2 지지이면 '초과 편차 ρ_E가 손실 순위를 예측' 지지 (같은 unit 재시험)
 - **출력:** `results/X119c_rho_excess.md`
 
-### X123. 확인 (세 번째 OBS 배치): 고정 시작 warm-up이 기본값으로 stream을 따라간다 (2026-12-03 16:40, ARGUMENT 52 · A7 R3-2; data를 받기 전에 고정)
+### X123. 확인 (세 번째 OBS 배치): 고정 시작 warm-up이 기본값으로 stream을 따라간다 (2026-12-03 15:30, ARGUMENT 52 · A7 R3-2; data를 받기 전에 고정)
 
 - **배치 선택 (metadata만으로):** EarthScope에서 7D · XO 말고 미국 서해안 앞바다의 2012–2015 OBS 배치 둘 (X9 Blanco, Z5 Gorda) 중 OBS (고도 < −100 m) station이 많은 것 → **Z5** (44 대 30)
 - **창:** 2014-02-01부터 21일 (주 배치 2013-10–2014-07의 가운데 달 첫날, 고정). ref = 150 km 안에 다른 OBS가 가장 많은 OBS. 수직 channel (HHZ > BHZ > EHZ)이 창을 덮고 fill ≥ 0.95인 station을 ref에서 가까운 순으로 4개. 정답 · 탐지기 · held-out 방법은 X120과 같다 (ComCat M ≥ 1, 230 km, SNR ≥ 5)
@@ -1260,7 +1260,7 @@
 - **가능성:** 정답 ≥ 15이고 정답 ≥ 3인 station ≥ 3. 아니면 판정하지 않음
 - **종합:** F1 · F2 · F3 모두 지지이면 지지. **출력:** `results/X123_gorda_confirm.md`
 
-### X122. 확인 (end-to-end trace simulation): 저장 기록 + 질의 + raw 창 요청이 dial-up 몫 안에서 지진 raw를 하루 안에 가져온다 (2026-12-03 16:40, A7 R1-3; 계산 전에 고정)
+### X122. 확인 (end-to-end trace simulation): 저장 기록 + 질의 + raw 창 요청이 dial-up 몫 안에서 지진 raw를 하루 안에 가져온다 (2026-12-03 15:30, A7 R1-3; 계산 전에 고정)
 
 - **data:** X116b (Cascadia 4) · X120 (알래스카 4) station, 21일씩. 정답 = 각 실험의 SNR ≥ 5 지진
 - **시스템 S (저장 기록):** 매일 한 번 접속. host가 전날 하루의 질의를 보냄 (θ: GLs, 구조와 k는 같은 배치의 다른 3 station에서 '평균 recall ≥ 0.95인 k 중 가장 큰 k'와 그때 평균 byte가 가장 작은 구조로 고름). node는 목록 (8 B/entry)을 보내고, host는 그 날 남은 몫으로 목록 entry의 ±60 s raw 창 (50 Hz, 16 bit, 12,000 B)을 peak 내림차순으로 요청; 못 받은 entry는 다음 날로 넘김 (backlog, 오래된 날 먼저). 몫: Iridium dial-up 20 %, 4 MB/일 (질의 50 B 상향 포함)
@@ -1269,6 +1269,14 @@
 - **예측:** G1: S의 1일 안 도착 비율 station 중앙값 ≥ 0.90 (8 station). G2: S의 7일 안 도착 비율 ≥ F의 것인 station이 8개 중 ≥ 6. G3: 하루 byte가 몫을 넘는 날 0 (S, F 모두; 구성상 참이어야 함 — 구현 확인용)
 - **S5 부분 (같은 실행):** 각 날 d를 (A) d에서 시작한 질의와 (B) d−1에서 시작한 질의로 두 번 물어 d의 page 답을 비교. G4: 고정 시작 (GLs)은 다른 page 0개 (모든 station, 모든 날). G5: 연속 warm-up (질의 시작 L* page 앞에서 d2_running_pagestart를 이어 돌림, 같은 θ)은 적어도 한 station에서 다른 page > 0
 - **종합:** G1 · G2 · G4 · G5 지지이면 지지 (G3은 구현 확인). **출력:** `results/X122_e2e.md`
+
+### X122b. 재확인 (X122 뒤, 새 data): 순위 요청 정책 S'로 Z5 station에서 1일 안 도착 (2026-12-03 15:40, ARGUMENT 54; Z5 waveform 분석 전에 고정)
+
+- **data:** X123이 고른 Z5 station 4개 (X122에 쓰지 않은 data). X116b · X120 8 station에도 S'를 돌려 보고만 함 (이미 본 data, 판정에 안 넣음)
+- **S':** 매일 한 번 접속; 전날 질의 (θ: GLs, 같은 배치 다른 3 station에서 X122와 같은 규칙); 목록을 받은 뒤 그 날 entry를 peak 내림차순으로 (몫 − 질의 − 목록 byte) / 12,000개까지만 창 요청, 나머지는 버림 (backlog 없음)
+- **F:** X122와 같음, θ는 X116b + X120 8 station 전체에서 같은 규칙으로 (Z5 배치 전 고정)
+- **예측:** H1: S' 1일 안 도착 비율 Z5 4 station 중앙값 ≥ 0.90. H2: S' 7일 안 도착 ≥ F 7일 안 도착인 Z5 station ≥ 3/4. G3 · G4는 구현 확인으로 같이 보고, 연속 warm-up page 차이는 보고만
+- **가능성:** X123이 feasible일 때만 판정. **출력:** `results/X122b_e2e_rank.md`
 
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 

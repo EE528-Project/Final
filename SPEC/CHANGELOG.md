@@ -635,7 +635,7 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 실행 가능 (file 6개). held-out J: θs −0.020, θw D2p 0.046 (R2w 0.045, GLs 0.044). V1 +0.066 < 0.20, V2 0.046 < 0.30
 - θs는 예측대로 존재를 가리지 못함 (J ≤ 0). θw도 15분 존재를 거의 가리지 못함: 한 단계 에너지 trigger의 판별력 부족 (X113 θw 10× recall 0.14, X115와 같은 원인)
 
-## 2026-12-03 15:05 — 정정: X116b의 page-local 비 0.351은 G10B (FS05B가 아님)
+## 2026-12-03 14:37 — 정정: X116b의 page-local 비 0.351은 G10B (FS05B가 아님)
 
 - `x116.py`는 station별 값을 이름순 (FS01B, FS05B, FS20B, G10B)으로 출력하는데, 결과 파일 머리는 다른 순서로 station을 적었다. A5 리뷰가 이를 FS05B로 읽었고, 확인 없이 원고 (11:55)에 따랐다. curve에서 직접 다시 계산해 확인: G10B 220,728 → 77,389 byte (0.351). 원고 · 결과 파일 주석 고침, `x116.py`는 표 머리에 순서를 적도록 고침 (X120 결과 파일에도 주석 달 예정)
 - 그림: Fig. 3 (OBS station별 recall 0.95 byte), Fig. 4 (저장 기록 조회) 추가 (`host/exp2/fig_iotj.py`, Origin 형식)
@@ -656,13 +656,23 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 초과 편차 ρ_E: Spearman 0.023 (p 0.93), 3분위 손실 +0.041 / +0.023 → R1 · R2 불지지. X119b Q1 · Q2도 불지지 (AACSE 중앙값 0.212 < Cascadia 0.383)
 - 고래 call은 ρ_E 0.004–0.05인데 손실 최대 0.135, OBS 지진은 ρ_E 0.29–0.61인데 손실 ≤ 0.12 → 손실 크기는 시작 scale 배율만으로 정해지지 않음 (ARGUMENT 52). 같은 unit의 추가 재시험은 하지 않음
 
-## 2026-12-03 15:40 — A7 가상 리뷰 (reject 0.28, major 0.62) 지적 반영 (file과 대조해 확인한 것만)
+## 2026-12-03 15:06 — A7 가상 리뷰 (reject 0.28, major 0.62) 지적 반영 (file과 대조해 확인한 것만)
 
 - E1 · E9: 알래스카 page-local 2.76은 0.95에 닿은 3 station의 기하평균, warm-up 0.80은 LT13 한 station (0.42)에서 옴 → station별로 적음
 - E2 한계 절 '배치 하나' → 둘. E3 OBS 목록 1–413/일, ≤ 3.3 KB/일 (X120). E4 · E6 page-local '쓸 수 있다' · 'Prop. P 지지' 문장을 Cascadia로 한정. E5 증거 표 머리 고침. E7 ρ_E 이야기 (call의 ρ_E가 크다, 알래스카 coda가 ρ_E를 올린다)는 X119c와 모순 → 삭제 · 고침, 소절 제목 고침. E8 '18 unit' 범위 고침. E10 · E11 결론 문장 고침. E12 label 중복 제거. E13 Data Availability에 XO. E14 명제 P '정확히'는 배경 scale 기준임을 명시, baseline 차이 언급
 - E15 (비용 절의 1 kHz 표기)는 확인하지 못해 반영하지 않음
 
-## 2026-12-03 16:00 — 명제 (schedule 최적성) 추가 (ARGUMENT 53)
+## 2026-12-03 15:16 — 명제 (schedule 최적성) 추가 (ARGUMENT 53)
 
 - S5 + raw 재계산 + warm-up ≥ L + 동시 run ≤ m 이면 최악 질의 읽기 ≥ q + L + ⌈L/(m−1)⌉, 명제 C의 schedule이 이 하한에 닿음. 증명을 원고에 넣고, `host/exp2/opt_schedule_check.py` (N = 18 page의 모든 시작 집합 전수 탐색, L 1–5, m 2–4)로 확인: 모두 일치
 - 초록 · 기여 · 표 II · 관련 연구 (pane/epoch 정렬과의 차이)에 반영. A7 '기여가 얇다'에 대한 답
+
+## 2026-12-03 15:40 — 기록 시각 정정
+
+- 12/3 오후 SPEC · ARGUMENT · handoff에 적은 시각 몇 개가 실제 (git commit 시각)보다 10–70분 늦게 적혀 있었다 (예: X122 · X123 규칙 '16:40' → 실제 commit 15:30). 모두 commit 시각으로 고침. 규칙 commit은 모두 해당 결과 commit보다 앞선다 (순서는 바뀌지 않음)
+
+## 2026-12-03 15:40 — X122 결과 (end-to-end): 종합 불지지 (G1 · G2 · G5 불지지; G3 · G4 지지)
+
+- G1: S 1일 안 도착 중앙값 0.87 (< 0.90). G2: S ≥ F인 station 5/8 (< 6). G3 · G4 지지. **G5 불지지: 연속 warm-up도 다른 page 0개 (8 station × 37,969 page)**
+- 알래스카 세 station에서 S의 θ (같은 배치 다른 station에서 고름)가 k = 3이라 후보 300–485/일 → 창이 몫을 넘어 backlog (날짜 순)이 쌓여 1일 안 0.00–1.00. F는 Cascadia에서 고른 k = 6으로 후보 9–30/일
+- 해석과 재시험 → ARGUMENT 54, X122b (Z5 station, 결과 전)

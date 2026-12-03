@@ -106,7 +106,7 @@
 - 78ffe4f 결론 정정 (NBM 재현, lookback > sketch를 flight call로 한정)
 - c180271 Limitations 정정 (X100 · X100c)
 
-## 12/3 15:20 갱신 — major revision (사용자: "major revision을 지금 다 수정하자", "push를 하자")
+## 12/3 15:02 갱신 — major revision (사용자: "major revision을 지금 다 수정하자", "push를 하자")
 
 - 펀치라인 v6 (ARGUMENT 49): S5 중심. 제목 · 초록 · 기여 다시 씀. 명제 P 정확식 (초과 편차 ρ_E) + 증명
 - X120 (알래스카 OBS, 등록): 종합 불지지 — page-local 2.76배, warm-up 0.80배 (ARGUMENT 50)
@@ -115,7 +115,7 @@
 - 정정: X116b 0.351은 G10B (이름순 열)
 - 진행 중: A7 가상 리뷰 → tmp/me/paper/1203-rev-A7-iotj.md. 다음: 확인된 지적만 반영, 구현 절 보강 (12쪽까지 여유), Kakao 초안 v6 반영
 
-## 12/3 16:15 갱신
+## 12/3 15:17 갱신
 
 - A7 리뷰 (reject 0.28, major 0.62): E1–E14를 file과 대조해 반영, E15는 확인 못해 보류. 리뷰 원문 tmp/me/paper/1203-rev-A7-iotj.md
 - 새 명제 (ARGUMENT 53): 고정 시작 schedule이 읽기 최적 (q + L + ⌈L/(m−1)⌉), 증명 + host/exp2/opt_schedule_check.py 전수 확인. pane/epoch 정렬과의 차이를 관련 연구 · 명제 뒤에 적음
