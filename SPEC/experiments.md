@@ -1289,6 +1289,17 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X131. 확인 (범용 1단, 신호 4종): 고정 시작 warm-up이 streaming trigger와 같은 event를 내는가 — 육상 지진 · 공중음파 · 구조물 진동 · 환경 음향 (2026-12-03 22:48, 사용자 '범용이면 타겟 응용의 신호를 다 덮어야'; data를 받기 전에 고정)
+
+- **data (tmp/me/paper/1203-datasearch-4class.md):** (1) 육상 지진 HV Kīlauea 6 station HHZ 100 Hz, 2021-08-20부터 21일; label ComCat reviewed (15 km). (2) 공중음파 3E Yasur YIF1–5 CDF 400 Hz, 2016-07-27T04:25:30–08-01T22:01; label 없음 (제3자 code 실행 필요라 쓰지 않음). (3) 구조물 진동 CI.MIK, MIKB HNZ 100 Hz, 2024-08-05부터 21일; label ComCat M ≥ 1 (50 km). (4) 환경 음향 Powdermill AudioMoth 32 kHz, Recording 1 · 2 · 4 segment를 이어 붙인 연속 3구간; label 사람 annotation box
+- **전처리 (고정):** int16로 맞춘 뒤 16-tap bandpass (datapath와 같은 golden 모델). 대역: 육상 · 구조물 [2, 25] Hz; 공중음파는 40 Hz로 decimate 뒤 [0.8, 10] Hz; 음향 [640, 8000] Hz. page 2048 sample
+- **설정 (label 없이 고정):** OBS와 같은 구조 grid (sample 단위 (T_b, T_s)) × k ∈ {3, 4.5, 6}. 고정 시작은 L* page warm-up (GLs). 기준 = 기록 전체 한 번의 streaming (D2p). page-local (R2w)은 보고만
+- **지표:** X127과 같은 event 일치도 J (1 s, 음향은 0.1 s 안 짝), class별로 unit 합산. label 있는 class는 같은 설정에서 정답 검출률 차 (정답: 지진은 SNR ≥ 5 · 창 [P − 3 s, S + 10 s], 음향은 annotation box와 겹침)
+- **예측:** P1: 각 class에서 설정별 J (unit 합산)의 중앙값 ≥ 0.99. P2: 각 class에서 설정의 ≥ 90 %가 J ≥ 0.95. P3: label 있는 세 class에서 설정별 |검출률 차|의 중앙값 ≤ 0.02
+- **원고에 주는 것 (결과 전 고정):** 네 class 모두 P1 · P2 지지 → '현장 재귀 trigger의 재실행이 원격 현장 node의 신호 다섯 종류 (해저 지진 포함)에서 streaming과 같은 event를 낸다'고 적는다. 어긋난 class → 그 class를 범위에서 빼지 않고, 원인 (배경 변화 속도 대비 warm-up 길이, sample rate 대비 시정수)을 해석해 원리로 적고 새 예측으로 다시 확인한다
+- **한계 (미리 적음):** 구조물 station은 건물 (상시 전원)이다; 음향은 6.4 h, 새소리만; 공중음파는 label 없음
+- **출력:** `results/X131_four_classes.md`
+
 ### X128. 재확인 (A8 리뷰 N1): SBD 몫을 다 쓰는 고정 trigger와 비교해도 catalog 조회가 지진을 더 회수하는가 (2026-12-03 22:38, A8 N1 'θ0는 몫의 5–20 %만 쓴다'; 계산 전에 고정)
 
 - **data:** OBS 12 station (X116b, X120, X123), 21일씩, 같은 적재 · filter · 정답 (SNR ≥ 5, 창 [a, b))
