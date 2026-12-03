@@ -155,7 +155,7 @@ The relative start error of the scale is multiplied by at most $(1-1/T_s)^{WP}\a
 \end{proposition}
 A small state error does not mean identical decisions: an event's decision flips with probability about $f_m(0)\,k\,\varepsilon$, where $f_m$ is the density of the margin $z-k$ near zero, and event boundaries move whenever the error is not zero. An approximate warm-up therefore approximates the streaming answer but does not reproduce it (Section~\ref{sec:eval:cons}).
 
-\emph{Fixed-start schedule.} A continuous warm-up starts one state $L$ pages before the query and runs to its end, so page $j$'s warm-up is $j-a+L$ for a query starting at page $a$ and its answer depends on $a$. We fix the start instead. With $m\ge 2$ state slots and stagger $s=\max(1,\lceil L/(m-1)\rceil)$, page $j$ takes its answer from the run started at
+\emph{Fixed-start schedule.} Warming a recursive trigger up is field practice: a real-time picker ignores its output for a set time after it starts on a stream (60\,s by default in SeisComP's picker, to let its filters settle~\cite{scautopick}), so the warm-up begins wherever the processed data begin. Applied to a query, a continuous warm-up starts one state $L$ pages before the query and runs to its end, so page $j$'s warm-up is $j-a+L$ for a query starting at page $a$ and its answer depends on $a$. We fix the start instead. With $m\ge 2$ state slots and stagger $s=\max(1,\lceil L/(m-1)\rceil)$, page $j$ takes its answer from the run started at
 \begin{equation}
 \begin{aligned}
 c(j)&=\max\bigl(0,\;s\lfloor (j-L)/s\rfloor\bigr),\\
@@ -449,6 +449,7 @@ All recordings and catalogs used here are public. Ridgecrest 2019 waveforms and 
 \bibitem{indeck2025} K.~L.~Indeck \emph{et~al.}, ``Glider surveillance for near-real-time detection and spatial management of North Atlantic right whales,'' \emph{Oceanography}, 2025.
 \bibitem{dclde2013} NOAA Northeast Fisheries Science Center, ``DCLDE 2013 NOAA NEFSC baleen whale (including North Atlantic right whale) annotations,'' NOAA NCEI passive bioacoustic archive, 2022.
 \bibitem{garcia2025} M.~L.~Garcia \emph{et~al.}, ``Acoustic abundance estimation for Critically Endangered North Atlantic right whales in Cape Cod Bay, Massachusetts, USA,'' \emph{Endang. Species Res.}, vol.~56, pp.~101--115, 2025.
+\bibitem{scautopick} gempa GmbH and GFZ, ``scautopick: phase detection and picking (parameter initTime),'' SeisComP documentation, ver.~5.5, accessed Dec. 2026. [Online]. Available: https://docs.gempa.de/seiscomp/5.5.19/apps/scautopick.html
 \end{thebibliography}
 
 \end{document}
