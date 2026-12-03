@@ -222,52 +222,8 @@ With activity from a gate-level run that matched the RTL on every clock, it draw
 % ---------------------------------------------------------------------------------------------------------- 6
 \section{Evaluation}
 \label{sec:eval}
-Rules and predictions were registered before scoring; tests whose rule was changed after seeing data, or that pool earlier tests, are marked exploratory, and failed predictions are reported as such. Recall is matched at equal bytes: either bytes at held-out recall 0.95 (structure chosen on other units) or recall at ten times the true-event bytes. \emph{Definitions.} Bytes count the 8-byte list entries of an answer. Ocean-bottom records are the vertical channel resampled to 50\,Hz in 16 bits. An earthquake is visible (truth) when its 3--20\,Hz envelope (1-s RMS) peaks within $[P-3\,\mathrm{s}, S+10\,\mathrm{s}]$ (1-D velocities 6 and 3.5\,km/s) at least five times above its median over the preceding 60\,s, and it is detected when a trigger falls in that window; a pick is the first trigger in a lookup window. Table~\ref{tab:evidence} summarises the evidence.
+Rules and predictions were registered before scoring; tests whose rule was changed after seeing data, or that pool earlier tests, are marked exploratory, and failed predictions are reported as such. Recall is matched at equal bytes: either bytes at held-out recall 0.95 (structure chosen on other units) or recall at ten times the true-event bytes. \emph{Definitions.} Bytes count the 8-byte list entries of an answer. Ocean-bottom records are the vertical channel resampled to 50\,Hz in 16 bits. An earthquake is visible (truth) when its 3--20\,Hz envelope (1-s RMS) peaks within $[P-3\,\mathrm{s}, S+10\,\mathrm{s}]$ (1-D velocities 6 and 3.5\,km/s) at least five times above its median over the preceding 60\,s, and it is detected when a trigger falls in that window; a pick is the first trigger in a lookup window.
 
-\begin{table}[t]
-\caption{Evidence by Proposition}
-\label{tab:evidence}
-\centering\scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
-\toprule
-Data (status) & Page-local vs.\ streaming & Warm-up vs.\ streaming\\
-\midrule
-\multicolumn{3}{@{}l}{\emph{Earthquakes (page-local vs.\ streaming; warm-up in the last column)}}\\
-Ridgecrest, 6 stations, 9,891 picks (exploratory) & running mean: no loss & --\\
-Ocean-bottom seismometers, 4 stations, 21 days, 45 eq. (registered) & bytes 0.749$\times$, recall $-0.024$ & $L^\ast$: 0.999$\times$\\
-Second OBS deployment, larger eq., 30 eq. (registered; not supported) & bytes 2.76$\times$, recall $-0.032$ & $L^\ast$: 0.80$\times$\\
-Third OBS deployment, 24 eq. (registered; supported) & bytes 1.66$\times$ (reported) & $L^\ast$: 0.999$\times$\\
-Iliamna VT, 3 stations (exploratory) & bytes 0.976$\times$ & $L^\ast$: 0.877$\times$\\
-HARP hydrophones, 25 events (smoke) & bytes 0.934$\times$, recall $+0.009$ & $L^\ast$: 0.997$\times$\\
-HARP, 8 new files, 39 events (registered) & bytes 0.984$\times$ (prediction met; recall 0.95 needs 5--47\,\% of raw) & $L^\ast$: 1.000$\times$\\
-\midrule
-\multicolumn{3}{@{}l}{\emph{Calls (page-local loss; warm-up recovery, Prop.~\ref{prop:a})}}\\
-HARP blue whale, 2 units (registered test, overall not judged) & recall $-0.198$, $-0.112$ & $L=2$: $-0.019$, $-0.007$\\
-HARP, new files (registered: not feasible; one unit) & $-0.127$ & $L=2$: $-0.030$\\
-HARP, new files by file (exploratory) & below streaming in 6 of 6 ($-0.006$ to $-0.135$) & $L=2$: $\ge -0.001$ in 6 of 6\\
-20 whale and fish units (pooled, exploratory) & $-0.054$ ($-0.087$ to $-0.020$) & --\\
-Bird flight calls, 6 recorders (registered) & $-0.191$ & lookback $L=2$: $+0.026$\\
-\midrule
-\multicolumn{3}{@{}l}{\emph{Link (S2)}}\\
-Iliamna, HARP eq., HARP whale (registered) & list at recall 0.95: 0.5--870\,KB/day; fits dial-up share, not SBD & --\\
-Ocean-bottom seismometers, two deployments (registered) & 1--413 candidates/day ($\le$3.3\,KB/day) & --\\
-Catalog lookups, OBS (registered, not supported overall; replication not supported) & picks 38--42/45 vs fixed trigger 13/45; 69--72/83 vs 25/83; $\le$6.3 entries/day & starts within 0.05 (replication)\\
-\midrule
-\multicolumn{3}{@{}l}{\emph{Stored-record retrieval (S2 within the deadline)}}\\
-\midrule
-Ranked raw-window requests, dial-up share, third OBS deployment (registered) & all visible eq. within 1 day on 4/4 stations vs fixed trigger 0.00--1.00 & --\\
-Right whale, 8\,kB/h cap, two data sets (registered) & hours confirmed in 24\,h: stored rank 1.000 vs time order 0.79--0.82 & --\\
-\midrule
-\multicolumn{3}{@{}l}{\emph{Query-time configuration}}\\
-HARP, whale user, seismic vs.\ whale $\theta$ (registered; overall not supported) & recall at 10$\times$: 0.060 vs.\ 0.141 & --\\
-\midrule
-\multicolumn{3}{@{}l}{\emph{Consistency (Prop.~\ref{prop:c})}}\\
-Ridgecrest, 3-of-6 triggers & -- & continuous: 4.6--6.2\,\% ($L=2$), 0.6--1.7\,\% ($L^\ast$) of triggers change; schedule: 0\\
-Ridgecrest, 2,009 network events & -- & schedule vs.\ deep: recall $+0.006$, triggers $+2.1\,\%$\\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Earthquakes: four ocean-bottom deployments}
 \label{sec:eval:eq}
