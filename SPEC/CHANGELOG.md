@@ -700,3 +700,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-03 21:50 [P6] 원고 v7 (ARGUMENT 63): 제목 'Streaming-Accurate Re-Runs ...', S5 → 재현성 성질 R, SLO-W, Related Work (+Lance 상세, CarTel, RAPID, Europa), Gorda (X123), 새 절 sec:eval:retrieval (X122b, X125, X126, fig_retrieval), X124 공개, 한계 · 결론 · data · bib. 12쪽
 - 2026-12-03 22:00 [P6] A8 가상 리뷰 (reject 0.45 / major 0.47 / minor 0.08) 반영 1차: 기여를 '재귀 trigger 재실행의 시작점' (E1 (a))으로 세움, abstract 250 단어, 최적성 가정 (≥ L warm-up) 명시, 'matched or beat' → '11/12 station 5 % 이내, 1곳 더 적음', 8 kB/h → 후보 예산으로, ranking은 known 명시, 에너지 문장 모순 제거, 숫자 불일치 (7 % → 0.82–1.07, M 5.4, Gorda 4/4), 내부 label (X75, E1) 제거, Spearman r_s
 - 2026-12-03 22:13 [P6] X127 결과: P1 · P2 지지 (J 0.992, 정답 검출 차 0), 하루 재시작 J 0.9998 (stride 하루 고정 시작으로 해석); ARGUMENT 64; 원고 문단 추가
+- 2026-12-03 23:36 [P6] X128 결과: P1 · P2 불지지 (B1 0.697 vs 조회 0.717); 원고에서 '3배' 삭제, X128 문단; ARGUMENT 65

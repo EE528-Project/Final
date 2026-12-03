@@ -122,7 +122,7 @@ def run():
     from r1 import envelope_at
     from x114 import held_m
     sel = sm16.SEL
-    with Pool(2) as pool:
+    with Pool(1) as pool:   # one worker (X130 uses the other)
         res = pool.map(sm16.run, list(sel["stations"]), chunksize=1)
     rows = [r for rs, _, _ in res for r in rs]
     evs = pd.DataFrame([e for _, es, _ in res for e in es])
