@@ -706,3 +706,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-04 04:33 [P6] X132 결과: P1 · P2 지지 (확인 16 unit, 정답 56: B1 0.500, 형식 맞춘 조회 0.929, +0.429). 개발 12 station (보고): 둘 다 0.756 (동률). ARGUMENT 66
 - 2026-12-04 04:33 [P6] X131 공중음파가 4시간 멈춘 원인: Yasur 파일은 첫 record 뒤 header가 little-endian이라 blockette 사슬을 무한히 따라감. `exp2/seis.py` records()가 record마다 byte 순서를 판정하고 (연도 1950–2100), word order 0인 Steim word를 뒤집고, 사슬 길이를 묶도록 고침. 이어진 record 시각 간격 0, 값 범위 정상. vectorized `steim_fast` (400 record × 4 파일 bit 일치) 적용, class별 row 파일로 두 worker 재시작
 - 2026-12-04 04:40 [P6] 원고: Table III (evidence by proposition) 삭제 — 네 번째 배치 · X127 · X128 · X132가 빠진 낡은 요약이고 13쪽째를 혼자 차지; 12쪽
+- 2026-12-04 06:05 [P6] X130 결과: P1 · P2 · P3 지지 (수직 channel 무손실 2.9–5.9 MB/day, dial-up 몫 안 8/12; 다성분 10–21 MB/day, 7/7 초과; SBD는 압축 하루의 0.0025 % 이하). 고정 결정대로 'Does the list fit the link?'에 문단, Table I에 두 행: dial-up 단일 channel node는 압축 원본을 보낼 수 있고, 선택은 다성분 · SBD · float에서 필요

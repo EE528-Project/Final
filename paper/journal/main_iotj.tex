@@ -100,6 +100,8 @@ One pick per cataloged earthquake (8\,B each) & 8--50\,B/day & SBD\\
 OBS earthquake list at recall 0.95$^\ast$ (1--413/day) & $\le$3.3\,KB/day & dial-up\\
 Hydrophone and land lists at recall 0.95 & 0.5--870\,KB/day & dial-up\\
 Raw window, $\pm$60\,s at 50\,Hz, 16 bit & 12\,KB & neither (per event)\\
+OBS raw day, vertical, lossless (FLAC, Steim2) & 2.9--5.9\,MB & dial-up on 8 of 12\\
+OBS raw day, 3--4 components, lossless & 10--21\,MB & neither\\
 \multicolumn{3}{@{}l}{\scriptsize $^\ast$First two OBS deployments (one Gorda station needed 51\,\% of raw).}\\
 \bottomrule
 \end{tabular}
@@ -295,6 +297,8 @@ A finite-window normalizer whose window fits in the $L$ warm-up pages is exactly
 \label{sec:eval:s2}
 % X114_link_share.md
 At the S1 operating point (held-out recall 0.95) the node returns 66--1,262 candidates a day per stream on the Iliamna stations, 1,500--17,000 on the HARP earthquakes and 26,000--109,000 on the HARP whale calls, i.e. 0.5--870\,KB of list a day: within a fifth of an Iridium dial-up budget for every data set and start (registered prediction supported), but tens to thousands of times the share of a short-burst-data link (nine entries a day). On these channels recall 0.95 is an operating point dominated by false alarms (the Iliamna stations saw 0.4--4.7 true events a day), so S1 there is a service level for dial-up-class links; on the ocean-bottom seismometers, whose band matches the events, the same point needed only 1--40 candidates a day (Section~\ref{sec:eval:eq}); for a short-burst-only node the service level is a fixed number of candidates a day. Raising the threshold to 30 on the Iliamna data (registered follow-up), one station never fell below 36 candidates a day, so the held-out comparison was possible only on that station, outside the share (its registered verdicts, stream recall $\ge0.3$ supported and page-local within 0.05 not supported, rest on that one point and we do not read them as evidence); and on the other two the best in-sample recall at nine a day was 0.21--0.33: at a budget comparable to the true event rate, non-volcanic transients take the budget and a one-stage energy trigger, whatever its start, cannot separate them. Such nodes need a second stage (classification or coincidence across stations), which is outside this paper.
+
+\emph{Could the node send the raw record instead?} A registered comparison on the twelve ocean-bottom stations compressed each stored day losslessly (FLAC, xz, and the Steim2 miniSEED the archive serves; best per day). The vertical channel needed 2.9--5.9\,MB a day and fit the dial-up share on 8 of 12 stations, as predicted; with the horizontal and pressure channels (measured on seven stations) a day needed 10--21\,MB and fit on none; the short-burst share is under 0.003\,\% of a compressed day. A dial-up node with one channel of interest can therefore ship its compressed record, and selection matters for multi-component nodes, short-burst links and floats.
 
 \subsection{Why the configuration must be chosen at query time}
 \label{sec:eval:theta}
