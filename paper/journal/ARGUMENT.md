@@ -817,3 +817,9 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **X114 사실:** recall 0.95 (S1 운영점)에서 하루 후보는 Iliamna 66–1,185, HARP 지진 1,500–17,000, 고래 26,000–109,000개. list로 0.5–870 KB/일이라 dial-up 몫에는 들지만 SBD 몫 (9개/일)의 수십–만 배다
 - **해석:** S1의 recall 0.95는 false alarm이 지배하는 운영점이다 (Iliamna 정답 event는 하루 0.4–4.7개). 그러므로 (1) 이 서비스는 dial-up 급 link (또는 surfacing마다 MB 급 전송)를 전제한다. SBD만 있는 node에서는 recall 0.95가 아니라 '하루 n개' 예산 운영점이 서비스 수준이다. (2) SBD 운영점의 정확도는 우리 k 범위 밖이라 측정하지 않았다 — 다음에 필요한 측정은 k를 넓힌 곡선 (높은 threshold)이다
 - **원리:** *S2는 link 급마다 다른 운영점을 정하고, 시작 정책의 비교 (S1)는 그 운영점에서 해야 한다.* 지금의 S1 (recall 0.95)은 dial-up 급 node의 서비스 수준으로 한정해 적는다
+
+## 41. X115 해석 (12/3 10:25)
+
+- **사실:** 한 station (ILW)은 threshold를 30까지 올려도 하루 36개 아래로 내려가지 않는다. 내려가는 station에서 SBD 몫 (9개/일)의 recall은 0.21–0.33 (in-sample)
+- **근본 원인:** SBD 몫은 하루 진짜 event 수 (0.4–4.7)와 같은 크기다. 그 예산에서는 VT보다 큰 비지진 transient (바람 · 얼음 · 장비)가 상위 몇 개를 차지하고, 1단 에너지 trigger는 그것을 VT와 구별하지 못한다
+- **원리:** *link 몫이 진짜 event 수와 같은 크기가 되면, 1단 trigger의 서비스 수준은 시작 정책이 아니라 판별력이 정한다.* 이 논문의 범위 (1단 trigger의 재실행)는 dial-up 급 link까지이고, SBD 급 node는 2단 (분류 · 다중 station 일치)이 필요하다 — Discussion에 범위로 적는다. 시작 정책의 차이는 이 예산에서도 보이지 않았다 (page-local 0.24 대 stream 0.21, in-sample)
