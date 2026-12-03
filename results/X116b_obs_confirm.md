@@ -23,3 +23,5 @@ Window 2013-05-03T00:00:00 + 21 days (M>=2 within 150 km: 14); stations G10B (BH
 - **Overall: supported**
 
 Note: the "M>=2 within 150 km: 14" in the header is carried over from the X116 week (order.json), not counted for these 21 days.
+
+Note (2026-12-03 15:05): the per-station columns of the table are in sorted station order (FS01B, FS05B, FS20B, G10B), not in the order of the header line. The page-local ratio 0.351 belongs to G10B.

@@ -136,7 +136,7 @@ def run():
          f"Window {sel['start']} + {sel['days']} days (M>=2 within 150 km: {sel['n_m2']}); stations " +
          ", ".join(f"{s} ({v['cha']}, {v['rate']:.0f} Hz, {v['km']:.0f} km)" for s, v in sel["stations"].items()) +
          f". Truth (SNR >= 5): {len(vis)}; per station: " + ", ".join(f"{s} {int(per.get(s, 0))}" for s in sel["stations"]) + ".", "",
-         "| detector | (a) bytes per station | (c) % of raw | (a) geo. ratio to D2p | (b) recall at 10x | (b) mean |", "|---|---|---|---|---|---|"]
+         "| detector | (a) bytes per station (" + ", ".join(units) + ") | (c) % of raw | (a) geo. ratio to D2p | (b) recall at 10x | (b) mean |", "|---|---|---|---|---|---|"]
     for d in A:
         L.append(f"| {d} | " + ", ".join("-" if np.isnan(v) else f"{v:.0f}" for v in A[d]) + " | " +
                  ", ".join("-" if np.isnan(v) else f"{100 * v:.3f}" for v in A[d] / nraw) +
