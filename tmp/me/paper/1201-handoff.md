@@ -114,3 +114,11 @@
 - 원고: 고정 시작 warm-up을 기본값으로, page-local은 확인된 질의 종류에만. 새 절 sec:eval:rho. Fig. 3 (8 station), Fig. 4 (조회), 답 크기 표. 10쪽, \pending 없음
 - 정정: X116b 0.351은 G10B (이름순 열)
 - 진행 중: A7 가상 리뷰 → tmp/me/paper/1203-rev-A7-iotj.md. 다음: 확인된 지적만 반영, 구현 절 보강 (12쪽까지 여유), Kakao 초안 v6 반영
+
+## 12/3 16:15 갱신
+
+- A7 리뷰 (reject 0.28, major 0.62): E1–E14를 file과 대조해 반영, E15는 확인 못해 보류. 리뷰 원문 tmp/me/paper/1203-rev-A7-iotj.md
+- 새 명제 (ARGUMENT 53): 고정 시작 schedule이 읽기 최적 (q + L + ⌈L/(m−1)⌉), 증명 + host/exp2/opt_schedule_check.py 전수 확인. pane/epoch 정렬과의 차이를 관련 연구 · 명제 뒤에 적음
+- 구현 절: datapath 그림 (figs/fig_datapath.tex) + schedule과 연결. 원고 10쪽
+- Kakao 초안 tmp/1203-kakao-ljh.txt를 v6로 다시 씀
+- 다음 후보: A8은 새 data가 생길 때만. E15 (비용 절 1 kHz 표기) 확인
