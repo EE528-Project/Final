@@ -82,7 +82,7 @@ def run(args):
                 ans = pos[i] if i < len(pos) and pos[i] < q1 else -1
                 hit = ans >= 0 and r["a"] <= ans < r["b"]
                 anyin = bool(((pos >= r["a"]) & (pos < r["b"])).any())
-                out[(r["id"], det, sn, float(k))] = (ans >= 0, hit, anyin)
+                out.setdefault(r["id"], []).append((det, sn, float(k), ans >= 0, hit, anyin))
             if det == "D2p" and sn == s0 and float(k) == k0:
                 perday0 = len(pos) / days
         del z, s
@@ -90,16 +90,15 @@ def run(args):
     rows = []
     for r in evq:
         base = dict(sta=sta, id=r["id"], mag=r["mag"], snr=r["snr"], truth=bool(r["snr"] >= sm16.SNR_MIN), days=days)
-        for (eid, det, sn, k), (a, hit, anyin) in out.items():
-            if eid == r["id"]:
-                rows.append(dict(base, det=det, struct=sn, k=k, answered=a, hit=hit, daily=anyin))
+        for det, sn, k, a, hit, anyin in out.get(r["id"], []):
+            rows.append(dict(base, det=det, struct=sn, k=k, answered=a, hit=hit, daily=anyin))
     return rows, perday0, fill
 
 
 def main():
     s0, k0, rec0_sm16, rule0, pd0_sm16 = theta0()
     stas = list(sm16.SEL["stations"])
-    with Pool(2) as pool:
+    with Pool(1) as pool:            # 1 worker: 2 workers exceeded the 20 GB limit (OOM in the cgroup, 12:38)
         res = pool.map(run, [(s, s0, k0) for s in stas], chunksize=1)
     df = pd.DataFrame([r for rs, _, _ in res for r in rs])
     df.to_csv(RES / "X117_events.csv.gz", index=False)

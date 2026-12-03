@@ -608,3 +608,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 ## 2026-12-03 12:05 — X117 재실행 (정진님 지시: 메모리 20 GB, worker 2개)
 
 - `systemd-run --user --scope -p MemoryMax=20G`로 두 worker 합계를 20 GB로 묶음. x117.py는 검출기마다 중간 배열을 해제 (계산 내용 · 규칙은 그대로)
+- 12:38: 20 GB cgroup 안에서 worker 2개가 OOM (결과 없음). worker 1개로 다시 실행 (같은 한도). 계산 · 규칙 그대로
