@@ -1150,6 +1150,20 @@
 - **download 규칙:** 받은 miniSEED는 `host/realdata/obs7d/` (새 디렉터리, git 무시), 크기를 기록. parser는 기존 `host/realdata/mseed.py`를 쓰고 data 디렉터리에서 실행하지 않는다
 - **출력:** `results/smoke/SM16_obs_eq.md`, `SM16_curves.csv.gz`, `SM16_truth.csv`
 
+### X116. 확인: 자율 해저 지진계에서 지진은 예산 안에 검출되고 page-local로 충분하다 (2026-12-03 11:10, SM16 GO 뒤; data를 받기 전, 결과 전에 고정; ARGUMENT 34 명제 P, 40 S2)
+
+- **data (SM16과 겹치지 않음):** Cascadia Initiative 7D, 기준점 (40.5N, 125.5W) 150 km 안, **2012–13 배치** (station 이름 끝이 B; SM16은 2014–15의 D). 고르는 법 (검출 결과를 보지 않음): (1) 2012-09-01 – 2013-06-30에서 연직 성분 station 4개 이상이 동시에 운영된 7일 창 가운데 ComCat M ≥ 2 (기준점 150 km 안) 수가 가장 많은 창. (2) 그 창에서 기준점에 가까운 순서로 station을 받아, 받은 data의 fill (7일 중 sample이 있는 비율)이 0.95 이상인 것 4개 (못 미치면 다음 station). reader는 SM16의 고친 reader
+- **정답 · 검출기 · 지표:** SM16과 같다. (a) held-out recall 0.95의 byte, (b) held-out 10× recall, (c) (a) / raw byte, (d) recall 0.95 운영점의 하루 후보 수 (X114 방식, held-out 구조)
+- **예측 (미리 적음):**
+  - E1 (예산 안 검출): D2p (c) 중앙값 ≤ 1 %
+  - E2 (명제 P, bytes): R2w / D2p (a) 기하평균 ≤ 1.10
+  - E3 (명제 P, recall): (b) R2w − D2p 평균 ≥ −0.05
+  - E4 (S1 for warm-up): GLs / D2p (a) 기하평균 ≤ 1.05
+  - S2 (보고 + 판정): recall 0.95의 하루 list (D2p)가 dial-up 몫 (4 MB/일) 안 — 판정 · SBD 몫 (9개/일) 안인지는 보고만
+  - **종합:** E1–E4 모두 지지이면 'C1 해저 지진계에서 page-local 재검출이 stream과 같은 정확도로 예산 안에 지진을 찾는다' 지지
+- **실행 가능 조건:** 정답 ≥ 15, 정답 ≥ 3인 station ≥ 3, D2p가 (a)에 닿음. 못 미치면 판정하지 않는다
+- **출력:** `results/X116_obs_confirm.md`, `X116_curves.csv.gz`, `X116_truth.csv`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가

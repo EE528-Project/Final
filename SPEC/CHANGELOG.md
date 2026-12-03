@@ -573,3 +573,8 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 
 - 첫 실행 (`results/smoke/SM16_obs_eq_run1_reader_bug.md`): G10D (int32 인코딩 3)와 G02D (rate 표기 factor > 0, multiplier < 0)를 `seis.records`가 읽지 못해 fill 0 → 판정 NO-GO (station 2개). 읽은 두 station (FS09D, FS13D)은 정답 62개, recall 0.95에 raw의 0.13 %
 - 고침: `sm16.py` 안에서만 reader를 고침 (공용 `seis.py`는 예전 결과 재현을 위해 그대로). 규칙 · station 선택 · 창은 바꾸지 않음. 다시 실행한 결과로 판정
+
+## 2026-12-03 11:05 — SM16 결과 (reader 고친 재실행): GO
+
+- station 4개 fill 1.000, 정답 83 (G10D 16, G02D 5, FS13D 30, FS09D 32). D2p가 recall 0.95에 raw의 0.02–0.13 % (중앙값 0.10 %) → 실행 가능 · 예산 안 검출 가능 → **GO**
+- 보고만 (명제 P): (a) R2w / D2p 기하평균 0.979, GLs 1.001, FW2 0.970; (b) 10× recall R2w − D2p −0.040 (G10D 0.75 대 0.83)
