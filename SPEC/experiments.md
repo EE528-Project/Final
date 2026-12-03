@@ -1113,6 +1113,18 @@
 - **주의:** 대역이 다른 두 사용자를 고른 것이라 결과는 예상 가능한 쪽이다. 이 실험은 '질의 때 θ가 필요한 상황이 같은 장비에서 실제로 생긴다'를 수치로 보이는 것이고, 같은 event 종류 안에서 θ를 바꾸는 이득 (threshold · 시간 상수)은 따로 다룬다
 - **출력:** `results/X113_cross_theta.md`
 
+### X114. 확인: S2 (link) — C1 data에서 event list가 link 몫에 들어가는가 (2026-12-03 11:10, A4 리뷰 M1 "S2를 한 번도 평가하지 않음"; 계산 전에 고정)
+
+- **질문:** S1 운영점 (held-out recall 0.95)과 link 몫 운영점에서 node가 보내는 event list가 C1 link의 20 % 몫 (S2)에 들어가는가, 들어가는 운영점에서 recall은 얼마인가
+- **data (이미 있는 곡선만, 새 검출 없음):** Iliamna 3 station (`results/smoke/SM13c_curves.csv.gz`, 50 Hz), HARP 지진 4 file (`results/X112_eq_curves.csv.gz`, 50 Hz), HARP 고래 6 file (`results/X113_curves.csv.gz`의 `wh|w`, 500 Hz). Ridgecrest (X43)는 곡선 구조가 달라 뺀다. 검출기: stream D2p, page-local R2w, warm-up GLs (Iliamna · HARP 지진; 고래는 D2p만)
+- **link 몫 (S2, 원고 C1 정의):** Iridium SBD 하루 약 360 B의 20 % = 72 B = list 9개/일/stream; Iridium dial-up 하루 20 MB의 20 % = 4 MB = list 50만 개/일. list 1개 = 8 B
+- **지표:** (a) held-out recall 0.95 운영점 (구조 · k는 다른 group에서; 못 닿으면 '못 닿음')의 하루 후보 수와 list byte. (b) 하루 후보 ≤ 9인 운영점 가운데 최대 recall (그 group 안에서 고른 값이라 낙관적 상한; group 평균)
+- **예측 (미리 적음):**
+  - P1: (a)에서 recall 0.95에 닿는 모든 data · 검출기의 list는 dial-up 몫 (4 MB/일) 안에 든다
+  - P2: (b) SBD 몫 (9개/일)에서의 recall이 Iliamna는 0.5 이상, HARP 지진 · 고래는 0.5 미만
+- **해석 한계:** list만 센다 (raw 창은 따로 가져온다는 원고 가정). (b)는 in-sample 상한이다. 하루 질의 1회 가정
+- **출력:** `results/X114_link_share.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
