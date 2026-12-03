@@ -1136,6 +1136,20 @@
 - **해석 한계:** station 3개, 탐색 smoke와 같은 data (SM13c의 창은 결과 뒤에 바뀐 것). 그래서 '확인 (작음)'으로 적고 원고에는 탐색과 같은 무게로 쓴다
 - **출력:** `results/X115_sbd_operating_point.md`
 
+### SM16. smoke: 자율 해저 지진계 (Cascadia Initiative OBS)의 지진 — C1에서 예산 안에 검출되는 지진이 있는가 (2026-12-03 10:55, A4 리뷰 M1 · ARGUMENT 35 · 40; data를 받기 전, 결과 전에 고정)
+
+- **목적:** C1 (battery로 돌고 telemetry 없이 회수하는 해저 장비)에서 지진이 예산 안에 검출되는 data를 찾는다. 청음기 (HARP)는 지진이 recall 0.95에 raw 5–47 %를 요구했다 (X112). 해저 지진계는 sensor가 지진 대역에 맞다
+- **data:** Cascadia Initiative 자율 OBS, FDSN network 7D (EarthScope FDSN dataselect), 연직 성분 (HHZ 또는 BHZ; 둘 다 있으면 HHZ), 50 Hz로 (원 rate가 50 Hz가 아니면 `resample_poly`). **고르는 법 (검출 결과를 보지 않음):** (1) 기준점 Mendocino 근해 (40.5N, 125.5W)에서 150 km 안에 있고 연직 성분이 있는 7D station 전부의 운영 기간을 metadata로 얻는다. (2) 그중 4개 이상이 동시에 운영된 기간에서, ComCat 지진 (M ≥ 2.0, 기준점 150 km 안) 수가 가장 많은 7일 창을 고른다. (3) 그 7일에 data가 있는 station 가운데 기준점에 가까운 4개
+- **정답 · 검출기 · 지표:** SM15와 같다 (ComCat M ≥ 1.0, station 200 km 안; t_P = 발생 + 진원 거리 / 6.0, t_S = 발생 + 진원 거리 / 3.5; SNR ≥ 5 in [3, 20] Hz → 정답, 나머지 창 제외; 정답 창 [t_P − 3 s, t_S + 10 s]; D2p, R2w, G2, GLs, FW2, 9 구조; group = station; (a) held-out recall 0.95의 byte, (b) held-out 10× 정답 byte의 recall). 추가로 (c) recall 0.95 운영점의 raw 대비 byte 비 (bytes / 2n)
+- **GO 규칙 (미리 적음):**
+  - 실행 가능: 정답 ≥ 15개, 정답 ≥ 3인 station ≥ 3개, D2p가 (a)에 닿음
+  - **예산 안 검출 가능 (이 smoke의 핵심):** D2p의 (c) 중앙값 ≤ 5 % (X112 청음기는 5–47 %)
+  - **GO (확인 실험 X116을 다른 7일 · station으로 세움):** 둘 다 만족
+  - 보고만: 명제 P와 맞는지 ((a) R2w / D2p 기하평균, (b) 차)
+  - **NO-GO이면:** 원고의 C1 지진 근거는 지금대로 (지진계 탐색 + 청음기 판별력 낮음) 두고 한계로 적는다
+- **download 규칙:** 받은 miniSEED는 `host/realdata/obs7d/` (새 디렉터리, git 무시), 크기를 기록. parser는 기존 `host/realdata/mseed.py`를 쓰고 data 디렉터리에서 실행하지 않는다
+- **출력:** `results/smoke/SM16_obs_eq.md`, `SM16_curves.csv.gz`, `SM16_truth.csv`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
