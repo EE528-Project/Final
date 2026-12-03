@@ -676,3 +676,8 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - G1: S 1일 안 도착 중앙값 0.87 (< 0.90). G2: S ≥ F인 station 5/8 (< 6). G3 · G4 지지. **G5 불지지: 연속 warm-up도 다른 page 0개 (8 station × 37,969 page)**
 - 알래스카 세 station에서 S의 θ (같은 배치 다른 station에서 고름)가 k = 3이라 후보 300–485/일 → 창이 몫을 넘어 backlog (날짜 순)이 쌓여 1일 안 0.00–1.00. F는 Cascadia에서 고른 k = 6으로 후보 9–30/일
 - 해석과 재시험 → ARGUMENT 54, X122b (Z5 station, 결과 전)
+
+## 2026-12-03 15:52 — X123 결과 (Z5 Gorda): 종합 지지 (F1 · F2 · F3 지지)
+
+- station GB100 · GB210 · GB220 · GB030 (정답 24: 3 · 13 · 7 · 1). F1 D2p raw 0.544 % 중앙값, F2 GLs가 D2p가 닿는 모든 station에서 닿고 비 0.999, F3 −0.000. page-local은 보고만: 1.66배
+- 주의 (결과 뒤 관찰, 원고에 밝힘): GB210은 recall 0.95에 raw의 51 %가 들고 (하루 후보 18,052), 10배 byte에서 recall은 0.01–0.11로 낮다 — 이 배치는 '쉬운' data가 아니다. warm-up이 stream과 같다는 것은 이 어려운 운영점에서도 성립
