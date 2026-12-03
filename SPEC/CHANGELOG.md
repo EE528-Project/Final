@@ -639,3 +639,8 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 
 - `x116.py`는 station별 값을 이름순 (FS01B, FS05B, FS20B, G10B)으로 출력하는데, 결과 파일 머리는 다른 순서로 station을 적었다. A5 리뷰가 이를 FS05B로 읽었고, 확인 없이 원고 (11:55)에 따랐다. curve에서 직접 다시 계산해 확인: G10B 220,728 → 77,389 byte (0.351). 원고 · 결과 파일 주석 고침, `x116.py`는 표 머리에 순서를 적도록 고침 (X120 결과 파일에도 주석 달 예정)
 - 그림: Fig. 3 (OBS station별 recall 0.95 byte), Fig. 4 (저장 기록 조회) 추가 (`host/exp2/fig_iotj.py`, Origin 형식)
+
+## 2026-12-03 14:51 — X120 결과 (AACSE): 종합 불지지 (E2 불지지; E1 · E3 · E4 지지)
+
+- station LA33 · LA34 · LA32 · LT13 (LD35는 fill 0으로 건너뜀), 정답 30 (9 · 11 · 4 · 6). E1 지지 (D2p raw 0.067 % 중앙값), **E2 불지지 (R2w / D2p 2.76; LA32 15.5배, LT13은 page-local이 0.95에 못 닿음)**, E3 지지 (−0.032), E4 지지 (GLs / D2p 0.80)
+- 결과 파일의 station 열은 이름순 (주석 추가). 해석과 새 예측 → ARGUMENT 50, X119b

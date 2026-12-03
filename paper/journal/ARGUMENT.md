@@ -892,3 +892,10 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 3. page-local의 오차는 page 통계에 들어간 event 몫 ρ_E에서만 온다 (명제 P, 정량: 시작 scale 배율 1/(1 − ρ_E))
 4. **예측 X119:** unit별 ρ_E (event page의 중앙값)가 page-local 손실의 순위를 예측한다
 5. **예측 X120:** 다른 지역 해저 지진계에서 ρ_E 작은 지진 → page-local ≈ stream (X116b 재현)
+
+## 50. X120 해석: '지진이면 page-local'이 아니라 'ρ_E가 작으면 page-local' (12/3 15:00, 규칙 5단계; X119b 전에 적음)
+
+- **사실:** 알래스카 해저 지진계에서 page-local은 stream보다 byte가 많이 들었고 (기하평균 2.76배, 한 station은 0.95에 못 닿음), 고정 시작 warm-up은 stream 이하 (0.80배)였다. 정답 지진은 규모 중앙값 3.7–5.5, SNR 중앙값 14–27로 Cascadia (SNR 5 근처의 약한 지진)보다 크다
+- **근본 원인 (명제 P 그대로):** 큰 지진의 coda는 수십 초–수 분으로 41 s page의 편차를 지배한다 → ρ_E 큼 → page-local 시작 scale이 1/(1 − ρ_E)배로 커져 그 page의 사건 threshold가 오른다. 34절의 '지진에서는 page-local로 충분'은 event 종류로 일반화한 것이어서 틀렸다. 조건은 ρ_E다
+- **설계 규칙 (수정):** 시작 선택은 event 종류가 아니라 ρ_E로 한다. ρ_E는 질의 전에 host가 earlier 답이나 예상 규모 · 거리로 가늠할 수 있다. 모를 때는 고정 시작 warm-up (q + L + s 읽기, C1에서 예산에 묶이지 않음)이 안전한 기본값이다 — 명제 C로 S5도 지킨다
+- **새 예측 (X119b, ρ_E 계산 전):** (Q1) X120 station의 ρ_E 중앙값 > Cascadia 8 station (X116b · SM16)의 ρ_E 중앙값. (Q2) X120 안에서 page-local이 가장 많이 잃은 두 station (LA32, LT13)의 ρ_E > 잃지 않은 LA33의 ρ_E

@@ -108,6 +108,9 @@ def report():
     rows = [json.loads(x) for x in OUT.read_text().splitlines()]
     L = losses()
     df = pd.DataFrame(rows)
+    aac = df[df.unit.isin(["LA32", "LA33", "LA34", "LT13"])].drop_duplicates("unit").set_index("unit").rho
+    casc = df[df.unit.isin(["FS09D", "FS13D", "G02D", "G10D", "FS01B", "FS05B", "FS20B", "G10B"])].drop_duplicates("unit").rho
+    df = df[~df.unit.isin(aac.index)]
     df["loss"] = df.unit.map(L)
     df = df.dropna(subset=["loss", "rho"]).drop_duplicates("unit").sort_values("rho").reset_index(drop=True)
     n = len(df)
@@ -129,6 +132,14 @@ def report():
           f"- R1 (Spearman >= 0.5, p <= 0.05): rho = {rs:.3f}, p = {p:.4f} -> **{f(r1)}**",
           f"- R2 (lowest third loss <= 0.03, highest third >= 0.05; {t} units each): {lo:+.3f}, {hi:+.3f} -> **{f(r2)}**",
           f"- **Overall: {f(r1 and r2)}**"]
+    if len(aac) == 4:
+        q1 = float(aac.median()) > float(casc.median())
+        q2 = aac["LA32"] > aac["LA33"] and aac["LT13"] > aac["LA33"]
+        T += ["", "## X119b (fixed after X120, before computing these rho_E)", "",
+              "rho_E: " + ", ".join(f"{u} {v:.4f}" for u, v in aac.items()) + f"; Cascadia median {casc.median():.4f}",
+              f"- Q1 (AACSE median {aac.median():.4f} > Cascadia median {casc.median():.4f}): **{'supported' if q1 else 'not supported'}**",
+              f"- Q2 (LA32 and LT13 > LA33): **{'supported' if q2 else 'not supported'}**",
+              f"- **Overall: {'supported' if (q1 and q2) else 'not supported'}**"]
     txt = "\n".join(T) + "\n"
     (RES / "X119_rho_e.md").write_text(txt)
     print(txt)
@@ -159,4 +170,5 @@ if __name__ == "__main__":
         subprocess.run(me + ["harp"], check=True)
         subprocess.run(me + ["obs", "obs7d"], check=True)
         subprocess.run(me + ["obs", "obs7d_x116b"], check=True)
+        subprocess.run(me + ["obs", "obs_aacse"], check=True)
         report()

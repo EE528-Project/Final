@@ -1237,6 +1237,13 @@
 - **출력:** `results/X119_rho_e.md`
 - **실행 순서:** X120이 끝난 뒤 (worker 2개 한도)
 
+### X119b. 확인 (X120 결과 뒤): 알래스카 station은 ρ_E가 크다 (2026-12-03 15:00, ARGUMENT 50; X120 station의 ρ_E를 계산하기 전에 고정)
+
+- **data:** X120 station 4개 (`host/realdata/obs_aacse`)와 X119의 Cascadia 8 station. ρ_E 정의 · 정답 창은 X119와 같다
+- **예측:** Q1: X120 station ρ_E 중앙값 > Cascadia 8 station ρ_E 중앙값. Q2: ρ_E(LA32) > ρ_E(LA33) 그리고 ρ_E(LT13) > ρ_E(LA33)
+- **종합:** Q1 · Q2 모두 지지이면 'X120의 page-local 손실은 ρ_E로 설명된다' 지지
+- **출력:** `results/X119_rho_e.md`의 X119b 절 (X119 판정과 따로 적음; X120 station은 X119 판정에 넣지 않는다)
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
