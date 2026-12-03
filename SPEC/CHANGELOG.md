@@ -655,3 +655,9 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 
 - 초과 편차 ρ_E: Spearman 0.023 (p 0.93), 3분위 손실 +0.041 / +0.023 → R1 · R2 불지지. X119b Q1 · Q2도 불지지 (AACSE 중앙값 0.212 < Cascadia 0.383)
 - 고래 call은 ρ_E 0.004–0.05인데 손실 최대 0.135, OBS 지진은 ρ_E 0.29–0.61인데 손실 ≤ 0.12 → 손실 크기는 시작 scale 배율만으로 정해지지 않음 (ARGUMENT 52). 같은 unit의 추가 재시험은 하지 않음
+
+## 2026-12-03 15:40 — A7 가상 리뷰 (reject 0.28, major 0.62) 지적 반영 (file과 대조해 확인한 것만)
+
+- E1 · E9: 알래스카 page-local 2.76은 0.95에 닿은 3 station의 기하평균, warm-up 0.80은 LT13 한 station (0.42)에서 옴 → station별로 적음
+- E2 한계 절 '배치 하나' → 둘. E3 OBS 목록 1–413/일, ≤ 3.3 KB/일 (X120). E4 · E6 page-local '쓸 수 있다' · 'Prop. P 지지' 문장을 Cascadia로 한정. E5 증거 표 머리 고침. E7 ρ_E 이야기 (call의 ρ_E가 크다, 알래스카 coda가 ρ_E를 올린다)는 X119c와 모순 → 삭제 · 고침, 소절 제목 고침. E8 '18 unit' 범위 고침. E10 · E11 결론 문장 고침. E12 label 중복 제거. E13 Data Availability에 XO. E14 명제 P '정확히'는 배경 scale 기준임을 명시, baseline 차이 언급
+- E15 (비용 절의 1 kHz 표기)는 확인하지 못해 반영하지 않음
