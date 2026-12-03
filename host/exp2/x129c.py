@@ -5,7 +5,7 @@ held-out operating point (same theta for both starts); stated as such in the res
 
     cd host && python3 -P exp2/x129c.py      # -> results/X129c_aacse2_w1_f3f4.md
 """
-import sys as _s, pathlib as _p, os, json
+import sys as _s, pathlib as _p, os, json, math
 _s.path.insert(0, str(_p.Path(__file__).resolve().parent))
 ROOT = _p.Path(__file__).resolve().parents[2]
 RES = ROOT / "results"
@@ -22,6 +22,8 @@ from x122 import choose  # noqa: E402
 from x127 import match  # noqa: E402
 
 TAG = "X129bw1"
+EPS = float(_s.argv[1]) if len(_s.argv) > 1 else 0.05
+OUTMD = "X129c_aacse2_w1_f3f4.md" if EPS == 0.05 else "X134_obs_eps.md"
 cur = pd.read_csv(RES / f"{TAG}_curves.csv.gz")
 units = sorted(cur.group.unique())
 th = choose(cur, units, "GLs")
@@ -35,6 +37,8 @@ for u in units:
     y = y[:n]
     st, k = th[u]
     fix, kw = G[("GLs", st)]
+    if EPS != 0.05:                                    # X134: smaller residual, L = ceil(Ts/P ln(1/eps))
+        fix = D.lookback(D.d2_running_pagestart, max(1, math.ceil(kw["Ts"] / P * math.log(1 / EPS))))
     ev_of = lambda z, s: np.sort((lambda e: e[e >= A0])(core.events_paged(z, s, k, k, 0, MERGE)))  # noqa: E731
     z, s, _ = D.d2_running(y, **kw); es = ev_of(z, s)
     z, s, _ = fix(y, **kw); ef = ev_of(z, s)
@@ -53,7 +57,7 @@ hs, hf = np.array(hs, float), np.array(hf, float)
 rng = np.random.default_rng(129)
 bs = [(hf[i] - hs[i]).mean() for i in (rng.integers(0, len(hs), len(hs)) for _ in range(2000))]
 lo, hi = np.percentile(bs, [2.5, 97.5])
-L = ["# X129c: X129b W1 F3 bootstrap and F4 event agreement (2026-12-04)", "",
+L = [f"# {'X129c' if EPS == 0.05 else 'X134'}: X129b W1 event agreement, eps = {EPS:g} (2026-12-04)", "",
      "Same held-out theta (GLs structure and k chosen on the other stations, x122.choose) for the streaming trigger (D2p, "
      "whole record) and the fixed-start warm-up (GLs). Pair = event within 1 s; J = pairs / union.", "",
      "| station | theta | events stream / fixed | J | truth | detected stream / fixed |", "|---|---|---|---|---|---|"]
@@ -64,5 +68,5 @@ L += ["", "## Decisions (X129 rule, fixed before download)", "",
       f"hits at 10x): mean {(hf - hs).mean():+.4f}, 95 % CI [{lo:+.4f}, {hi:+.4f}] -> lower bound >= -0.05: "
       f"**{'supported' if lo >= -0.05 else 'not supported'}**"]
 txt = "\n".join(L) + "\n"
-(RES / "X129c_aacse2_w1_f3f4.md").write_text(txt)
+(RES / OUTMD).write_text(txt)
 print(txt)
