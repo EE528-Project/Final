@@ -53,6 +53,8 @@ def select():
 def fetch():
     o = json.loads((D / "order.json").read_text())
     a = datetime.fromisoformat(o["start"])
+    if not (D / "select.json").exists():
+        (D / "select.json").write_text(json.dumps(dict(start=o["start"], days=7, n_m2=o["n_m2"], stations={})))
     import sm16  # noqa: E402  (reader fix; needs select.json -> write a provisional one)
     chosen, total = {}, 0
     for s in o["order"]:
