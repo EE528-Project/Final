@@ -838,3 +838,11 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **SBD node에서의 귀결:** daily list는 하루 몫 (9개)을 그날 가장 강한 transient에 쓴다. 강한 transient의 출처는 지진뿐이 아니다. 목표 재질의 (catalog 사건 도착 시각 ±60 s의 page만 다시 trigger)는 사건 하나에 entry 하나 (8 B)를 쓰므로, recall은 그 창 안의 검출 가능성에만 묶인다. 같은 일을 waveform으로 하면 사건마다 약 18 KB (120 s × 50 Hz × 24 bit)로 SBD 몫 (72 B/일)의 250배다
 - **시작 정책과의 연결:** 목표 질의는 2–4 page의 짧은 질의다. 연속 시작 (stream)은 log 전체를 처음부터 읽어야 한다. page-local은 질의 page만 읽고, 고정 시작 warm-up은 q + L + s page를 읽는다. 둘 다 답이 질의 경계와 무관하다 (명제 C). 명제 P는 지진에서 page-local로 충분하다고 예측한다
 - **예측 (X117):** 목표 재질의 (page-local)의 recall ≥ 0.90. 배치 전에 고정한 daily list (다른 배치 SM16에서 9개/일로 고른 stream trigger)보다 +0.10 이상. page-local과 stream의 차이 ≥ −0.05
+
+## 44. X117 해석: 답의 종류가 시작 정책을 정한다 (12/3 13:35, CLAUDE.md 규칙 5단계; X117b 전에 적음)
+
+- **사실:** SBD 몫 안에서 catalog 목표 재질의는 배치 전 고정 daily list보다 지진을 훨씬 많이 pick한다 (T1b 지지: 사건 가중 0.36 → stream · warm-up 0.93, page-local 0.84). 하루 entry는 1–3개로 몫 안이다. 그러나 page-local은 stream보다 낮았고 (T2 불지지), 고정 시작 warm-up (L*)은 질의된 모든 사건에서 stream과 같은 답을 냈다
+- **근본 원인:** 명제 P를 확인한 모든 실험은 답이 '집합' (byte 예산 안에서 사건 창에 trigger가 하나라도 있는가)이었다. 목표 재질의의 답은 '창 안 첫 trigger'라는 시각 하나 (pick)이다. pick은 사건 앞 잡음 trigger 하나로 틀린다. page-local은 page마다 scale을 한 page의 표본으로 새로 추정하므로, page 사이의 threshold가 stream보다 흔들리고 잡음 trigger의 위치가 달라진다. 집합 recall은 이 흔들림에 둔감하지만 첫 trigger는 민감하다. 같은 이유로 X116b의 집합 recall 차이는 −0.024로 작았다
+- **일반화된 원리:** 시작 정책의 선택은 event의 성질 (ρ_E, 명제 P)뿐 아니라 **답의 종류**에도 달려 있다. 집합 답 (list, 개수, 집합 recall)은 page-local로 충분하다. 위치 답 (창 안 첫 trigger, onset pick)은 stream의 시작 상태가 필요하고, 고정 시작 warm-up이 그것을 질의와 무관하게, 질의 page + L* page만 읽고 되살린다 (명제 A'의 적용 범위를 넓힘)
+- **설계 규칙 수정:** θ의 시작 선택 = page-local (집합 답, 넓은 scan) / 고정 시작 warm-up (pick 답, 사건 중심 짧은 질의 · 사건이 page를 지배하는 call)
+- **새 예측 (X117b, 겹치지 않는 data):** SM16 주 (2014–15 배치, 4 station, X116b와 다른 station · 해)에서 같은 목표 재질의: (U1) 목표 GLs − 목표 D2p ≥ −0.02, (U2) 목표 R2w − 목표 D2p ≤ −0.03 (page-local이 pick에서 잃음), (U3) 목표 GLs recall (사건 가중) ≥ 0.90

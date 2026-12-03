@@ -1186,6 +1186,19 @@
 - **실행 가능 조건:** 질의된 정답 사건 ≥ 15, 그중 ≥ 3인 station ≥ 3. 못 미치면 판정하지 않는다
 - **출력:** `results/X117_targeted_requery.md`
 
+### X117b. 확인 (X117 결과 뒤): pick 답에서 page-local은 잃고 고정 시작 warm-up은 stream과 같다 (2026-12-03 13:35, ARGUMENT 44; 결과 전에 고정)
+
+- **data:** SM16 (2015-01-27 + 7일, G10D · G02D · FS13D · FS09D; X116b와 다른 배치 · station · 해). 목표 재질의 결과는 본 적 없음 (SM16에서 본 것은 집합 지표뿐)
+- **방법:** X117 (2)와 글자 그대로 같다 (Mq는 catalog만으로, 창 tp ± 60 s, 답 = 창 안 첫 trigger, 정답 창 그대로, (구조, k)는 다른 세 station에서 held-out). θ0 daily list는 SM16에서 고른 것이라 in-sample → 보고만
+- **예측:**
+  - U1: 목표 GLs − 목표 D2p (station 평균) ≥ −0.02
+  - U2: 목표 R2w − 목표 D2p (station 평균) ≤ −0.03
+  - U3: 목표 GLs recall (사건 가중) ≥ 0.90
+  - 보고: 사건 가중 값, page-local miss의 종류 (답 없음 / 사건 앞 trigger)
+  - **종합:** U1 · U2 · U3 모두 지지이면 'pick 답은 고정 시작 warm-up, 집합 답은 page-local' 지지
+- **실행 가능 조건:** 질의된 정답 ≥ 15, 그중 ≥ 3인 station ≥ 3
+- **출력:** `results/X117b_targeted_requery.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가

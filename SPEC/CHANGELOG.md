@@ -610,3 +610,9 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - `systemd-run --user --scope -p MemoryMax=20G`로 두 worker 합계를 20 GB로 묶음. x117.py는 검출기마다 중간 배열을 해제 (계산 내용 · 규칙은 그대로)
 - 12:38: 20 GB cgroup 안에서 worker 2개가 OOM (결과 없음). worker 1개로 다시 실행 (같은 한도). 계산 · 규칙 그대로
 - 13:01: worker 1개도 OOM. 측정: GLs (Ts = 8192, L* = 12) 하나가 약 17 GB. 원인: `dets.lookback`이 page별 결과를 view로 모아, 각 view가 (L+1) page 배열 전체를 붙잡음. 고침: 조각을 `.copy()` (값은 bit 단위로 같음; 무작위 입력에서 Ts = 512, 8192 확인). 예전 결과는 영향 없음 (메모리만). worker 2개, 20 GB로 다시 실행
+
+## 2026-12-03 13:21 — X117 결과: 종합 불지지 (T1b 지지, T1a · T2 불지지)
+
+- 실행 가능 (질의 정답 45, station 4). θ0 daily list (SM16에서 9개/일로 고정) recall 평균 0.362, X116b에서 하루 0.4–1.7개
+- T1a 불지지 (목표 R2w 0.688 < 0.90), **T1b 지지 (+0.326)**, T2 불지지 (R2w − D2p −0.267; FS20B 0/3 하나가 크게 끌어내림). 보고: 목표 GLs = D2p = 0.954, 질의 entry 하루 1.2–2.6개, 질의당 읽기 R2w 4 page, GLs 4 + L* page
+- 해석 (결과 뒤, `results/X117_targeted_requery.md` Reading): page-local miss 7건 중 6건은 창 안 첫 trigger가 사건 앞 잡음 (35–48 s 전 4건, 약 4 s 전 2건). page 시작 과도 현상 아님
