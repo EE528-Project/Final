@@ -35,14 +35,17 @@ def obs_bars():
             vals[d] += [100 * a[i] / raw[u] for i, u in enumerate(units)]
         labels += units
     S.setup("paper")
-    fig, ax = S.figure(7.16 if len(labels) > 4 else 3.5, 1.9)
+    fig, ax = S.figure(7.16 if len(labels) > 4 else 3.5, 1.8)
     x = np.arange(len(labels))
     w = 0.27
     fills = [(S.BLACK, ""), (S.CYAN, ""), (S.SAND, "////")]
     for i, d in enumerate(NAMES):
         c, h = fills[i]
-        ax.bar(x + (i - 1) * w, np.nan_to_num(vals[d]), w, color=c if i else "#404040", edgecolor=S.BLACK, lw=0.6,
-               hatch=h, label=NAMES[d])
+        v = np.array(vals[d], float)
+        ax.bar(x + (i - 1) * w, np.where(np.isnan(v), np.nan, v), w, color=c if i else "#404040", edgecolor=S.BLACK,
+               lw=0.6, hatch=h, label=NAMES[d])
+        for j in np.flatnonzero(np.isnan(v)):
+            ax.text(x[j] + (i - 1) * w, 0.003, "n.r.", ha="center", va="bottom", fontsize=6, rotation=90)
     ax.set_yscale("log")
     ax.set_xticks(x, labels, fontsize=7)
     ax.tick_params(axis="x", which="minor", bottom=False, top=False)
