@@ -1289,6 +1289,35 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X128. 재확인 (A8 리뷰 N1): SBD 몫을 다 쓰는 고정 trigger와 비교해도 catalog 조회가 지진을 더 회수하는가 (2026-12-03 22:38, A8 N1 'θ0는 몫의 5–20 %만 쓴다'; 계산 전에 고정)
+
+- **data:** OBS 12 station (X116b, X120, X123), 21일씩, 같은 적재 · filter · 정답 (SNR ≥ 5, 창 [a, b))
+- **공정한 고정 trigger B1 (몫을 다 씀):** streaming D2p, k = 3으로 후보를 만들고 매일 후보 peak |z|가 큰 순으로 9개를 보낸다. 구조 (T_b, T_s)는 같은 배치 다른 station에서 이 목록의 정답 recall 평균이 가장 큰 것 (held-out)
+- **조회:** 하루 최대 9개 (SBD 몫). ComCat M ≥ 1, 거리 안 사건을 규모 큰 순으로 하루 9개까지. 창 = 예상 P ± 60 s를 덮는 page, 답 = 창 안 첫 trigger (GLs, X124의 held-out θ). 정답 창 안이면 회수. 조회하지 않은 정답도 분모에 넣는다
+- **예측:** P1: 정답 가중 recall (12 station 합산) 조회 − B1 ≥ +0.10. P2: 세 배치 각각에서 station 평균 조회 ≥ B1
+- **결정 (결과 전 고정):** 둘 다 지지 → 원고의 θ0 비교를 B1로 바꿔 적는다. P1 불지지 → abstract · 결론에서 '조회가 3배 회수' 문장을 빼고, 몫을 다 쓰는 고정 trigger가 비슷하게 회수한다고 적는다
+- **보고:** 조회 D2p 시작 (streaming), θ0 (기존)
+- **출력:** `results/X128_fair_lookup.md`
+
+### X129. 확인 (A8 리뷰 N3): 네 번째 OBS 배치, 큰 표본 (Blanco X9, 8 station × 42일) (2026-12-03 22:38, A8 N3 '표본 · CI'; data를 받기 전에 고정)
+
+- **배치:** EarthScope X9 (Blanco, 2012-09–2013-10, OBS 54대, 고도 < −100 m). 기존 세 배치와 겹치지 않는다
+- **창:** 2013-03-01부터 21일 (W1), 2013-03-22부터 21일 (W2). 배치 기간 가운데 달 첫날부터, 고정. ref = 150 km 안에 다른 OBS가 가장 많은 OBS. 수직 channel (HHZ > BHZ > EHZ)이 두 창을 다 덮고 각 창 fill ≥ 0.95인 station을 ref에서 가까운 순으로 8개
+- **방법:** X123과 같다 (정답 ComCat M ≥ 1, 230 km, SNR ≥ 5; held-out은 같은 창의 다른 7 station). 창마다 따로 판정하고 합친다
+- **예측 (X123과 같은 F1–F3, 16 unit):** F1: D2p (c) 중앙값 ≤ 1 %. F2: D2p가 recall 0.95에 닿는 모든 unit에서 GLs도 닿고 GLs / D2p (a) 기하평균 ≤ 1.05. F3: (b) GLs − D2p 평균 ≥ −0.02, 정답 사건 단위 bootstrap 95 % CI (2,000회) 하한 ≥ −0.05. 추가 F4: X127 방식 같은 θ event 일치도 합산 ≥ 0.99
+- **가능성:** 창마다 정답 ≥ 15이고 정답 ≥ 3인 station ≥ 4. 아니면 그 창은 판정하지 않음
+- **page-local:** 보고만
+- **출력:** `results/X129_blanco_confirm.md`
+
+### X130. 비교 기준 (A8 리뷰 보완): 원시 기록을 무손실 압축만 해서 보내면 link에 실리는가 (2026-12-03 22:38; 계산 전에 고정)
+
+- **data:** OBS 12 station의 저장 표본 (16 bit, 50 Hz 수직 channel) 21일. 다성분 (수평 2 + 압력) 크기는 station마다 3일만 받아 잰다
+- **압축:** FLAC level 8 (16 bit mono), xz -9 (16 bit little-endian), miniSEED Steim2 (EarthScope가 준 파일 크기). 하루 단위
+- **지표:** 하루 압축 크기 (최소 방법), Iridium SBD 몫 (72 B/day) · dial-up 몫 (4 MB/day) 대비 배수, 하루 중 몫에 실리는 시간
+- **예측:** P1: 수직 channel 하나는 12 station 중 ≥ 8곳에서 dial-up 몫 (4 MB/day) 안에 든다. P2: 4성분 합은 잰 모든 station에서 dial-up 몫을 넘는다. P3: SBD 몫은 모든 station에서 하루 압축 기록의 0.01 % 미만이다
+- **원고에 주는 것 (결과 전 고정):** 결과를 'Does the list fit the link?' 절에 그대로 넣는다. P1 지지 → dial-up OBS에서는 수직 channel 원시 기록을 압축해 보낼 수 있다고 인정하고, 선택이 필요한 경우를 다성분 · SBD · float로 한정해 적는다
+- **출력:** `results/X130_compression.md`
+
 ### X127. 재확인 (A8 리뷰 N2): 같은 θ에서 고정 시작 warm-up의 event가 streaming trigger의 event와 같은가 (2026-12-03 22:04, 가상 리뷰 A8 N2 '"streaming-accurate"를 직접 보여라'; 계산 전에 고정)
 
 - **목적:** 지금까지는 둘을 각자의 최적 θ에서 byte로만 비교했다. 같은 θ (구조, k)에서 event 단위로 같은지 직접 잰다. 하루 단위 재시작 (epoch restart, 매일 0시 page 통계로 새로 시작, warm-up 없음)을 단순 기준으로 같이 잰다
