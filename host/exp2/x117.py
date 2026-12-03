@@ -7,7 +7,9 @@ import sys as _s, pathlib as _p, os
 _s.path.insert(0, str(_p.Path(__file__).resolve().parent))
 ROOT = _p.Path(__file__).resolve().parents[2]
 THETA0 = len(_s.argv) > 1 and _s.argv[1] == "theta0"      # first step: SM16 data, stream D2p, extended k
-os.environ["OBS_DIR"] = str(ROOT / "host" / "realdata" / ("obs7d" if THETA0 else "obs7d_x116b"))
+BMODE = "--b" in _s.argv                                  # X117b: SM16 data, U1-U3
+os.environ["OBS_DIR"] = str(ROOT / "host" / "realdata" / ("obs7d" if (THETA0 or BMODE) else "obs7d_x116b"))
+TAG = "X117b" if BMODE else "X117"
 from multiprocessing import Pool  # noqa: E402
 import gc  # noqa: E402
 
@@ -101,7 +103,7 @@ def main():
     with Pool(2) as pool:            # 2 workers again after the lookback copy fix (13:10)
         res = pool.map(run, [(s, s0, k0) for s in stas], chunksize=1)
     df = pd.DataFrame([r for rs, _, _ in res for r in rs])
-    df.to_csv(RES / "X117_events.csv.gz", index=False)
+    df.to_csv(RES / f"{TAG}_events.csv.gz", index=False)
     perday0 = {s: p for s, (_, p, _) in zip(stas, res)}
     days = df.groupby("sta").days.first()
     ev = df[(df.det == "D2p")].drop_duplicates(["sta", "id"])
@@ -138,7 +140,7 @@ def main():
     t2 = m(T["R2w"] - T["D2p"]) >= -0.05
     f = lambda x: ("supported" if x else "not supported") if feas else "not judged (not feasible)"  # noqa: E731
     L = ["# X117: catalog-targeted re-query vs a pre-deployment daily list at the SBD share (2026-12-03, confirmatory)", "",
-         f"X116b data ({sm16.SEL['start']} + {sm16.SEL['days']} days; " + ", ".join(stas) + "). Query: ComCat M >= Mq within 200 km, "
+         f"{TAG} data ({sm16.SEL['start']} + {sm16.SEL['days']} days; " + ", ".join(stas) + "). Query: ComCat M >= Mq within 200 km, "
          f"window tp +- 60 s, answer = first trigger in the window (one entry). Mq = {mq} (smallest 0.1 step with <= 9 queried "
          "events/day at every station, from the catalog only).", "",
          f"Pre-deployment daily list theta0: stream D2p {s0}, k = {k0}, chosen on SM16 ({rule0}; SM16 mean recall {rec0_sm16:.3f}, "
@@ -159,8 +161,27 @@ def main():
           f"- T2 (targeted R2w - targeted D2p >= -0.05): {m(T['R2w'] - T['D2p']):+.3f} -> **{f(t2)}**",
           f"- report: GLs - D2p {m(T['GLs'] - T['D2p']):+.3f}",
           f"- **Overall: {f(t1a and t1b and t2)}**"]
+    if BMODE:
+        ew = {d: float(qt[(qt.det == d)].merge(pd.DataFrame([(u, *CH[d][i]) for i, u in enumerate(stas)],
+              columns=["sta", "struct", "k"])).hit.mean()) for d in DETS}
+        rr = qt[qt.det == "R2w"].merge(pd.DataFrame([(u, *CH["R2w"][i]) for i, u in enumerate(stas)], columns=["sta", "struct", "k"]))
+        miss = rr[~rr.hit]
+        u1 = m(T["GLs"] - T["D2p"]) >= -0.02
+        u2 = m(T["R2w"] - T["D2p"]) <= -0.03
+        u3 = ew["GLs"] >= 0.90
+        L = L[:L.index("## Decisions (fixed before computing)")]
+        L[0] = "# X117b: pick answers on SM16 OBS data - page-local vs fixed-start warm-up vs stream (2026-12-03, confirmatory)"
+        L += ["theta0 here was chosen on these SM16 stations (in-sample): report only.", "",
+              "Event-weighted recall: " + ", ".join(f"{d} {ew[d]:.3f}" for d in DETS) +
+              f"; page-local misses: {len(miss)} (answered but wrong {int(miss.answered.sum())}, no answer {int((~miss.answered).sum())})", "",
+              "## Decisions (fixed before computing)", "",
+              f"- feasible: queried truth {ntr.sum()}, stations with >= 3: {(ntr >= 3).sum()}",
+              f"- U1 (GLs - D2p >= -0.02): {m(T['GLs'] - T['D2p']):+.3f} -> **{f(u1)}**",
+              f"- U2 (R2w - D2p <= -0.03): {m(T['R2w'] - T['D2p']):+.3f} -> **{f(u2)}**",
+              f"- U3 (GLs event-weighted >= 0.90): {ew['GLs']:.3f} -> **{f(u3)}**",
+              f"- **Overall: {f(u1 and u2 and u3)}**"]
     txt = "\n".join(L) + "\n"
-    (RES / "X117_targeted_requery.md").write_text(txt)
+    (RES / f"{TAG}_targeted_requery.md").write_text(txt)
     print(txt)
 
 
