@@ -1,6 +1,7 @@
-"""Figures for main_iotj.tex (2026-12-03): OBS recall-vs-bytes envelopes (X116b) and catalog lookups (X117, X117b).
+"""Figures for main_iotj.tex (2026-12-03): OBS bytes (X116b, X120), catalog lookups (X117, X117b), right-whale retrieval (X125, X126).
 
-    cd host && python3 -P exp2/fig_iotj.py    # -> paper/journal/figs/fig_obs_curves.pdf, fig_lookups.pdf
+    cd host && python3 -P exp2/fig_iotj.py            # -> paper/journal/figs/fig_obs_bytes.pdf, fig_lookups.pdf, fig_retrieval.pdf
+    cd host && python3 -P exp2/fig_iotj.py retrieval  # only fig_retrieval.pdf
 """
 import sys as _s, pathlib as _p
 _s.path.insert(0, str(_p.Path(__file__).resolve().parent))
@@ -73,6 +74,39 @@ def lookups():
     S.save(fig, FIG / "fig_lookups.pdf")
 
 
+def retrieval():
+    """Right-whale hours confirmed within 24 h at the field 8 kB/h cap (N items per 2-h session), per policy and data set."""
+    import json
+    pols = ["F", "R1", "D", "S0", "S"]
+    names = ["time order\n(current)", "on-board\nrank", "stored,\ntime order", "stored,\nrank", "stored, rank,\nreview"]
+    r5 = pd.DataFrame([json.loads(l) for l in open(RES / "X125_rows.jsonl")])
+    r5 = r5[(r5.Nlab == "N") & r5.pol.isin(pols)]
+    dev = r5[r5.unit == "DCLDE week (dev)"].set_index("pol")
+    con = r5[r5.unit != "DCLDE week (dev)"].groupby("pol")[["conf_det", "detectable"]].sum()
+    r6 = pd.DataFrame([json.loads(l) for l in open(RES / "X126_rows.jsonl")])
+    r6 = r6[(r6.Nlab == "N") & r6.pol.isin(pols)].groupby("pol")[["conf", "detectable"]].sum()
+    sets = [("2009 week, 1 site (development)", [dev.conf_det[p] / dev.detectable[p] for p in pols], (S.BLACK, "")),
+            ("2008-18, 6 sites (confirmation)", [con.conf_det[p] / con.detectable[p] for p in pols], (S.CYAN, "")),
+            ("2019, 5 recorders x 15 days (re-test)", [r6.conf[p] / r6.detectable[p] for p in pols], (S.SAND, "////"))]
+    S.setup("paper")
+    fig, ax = S.figure(3.5, 2.5)
+    x = np.arange(len(pols))
+    w = 0.27
+    for i, (lab, v, (c, h)) in enumerate(sets):
+        ax.bar(x + (i - 1) * w, v, w, color=c if i else "#404040", edgecolor=S.BLACK, lw=0.6, hatch=h, label=lab)
+    ax.set_xticks(x, names, fontsize=6)
+    ax.tick_params(axis="x", which="minor", bottom=False, top=False)
+    ax.set_ylim(0.5, 1.0)
+    ax.set_ylabel("Hours confirmed within 24 h")
+    h, l = ax.get_legend_handles_labels()
+    fig.legend(h, l, loc="outside upper center", ncol=1)     # above the plot: the y range stays 0.5-1.0
+    S.save(fig, FIG / "fig_retrieval.pdf")
+
+
 if __name__ == "__main__":
-    obs_bars()
-    lookups()
+    if len(_s.argv) > 1 and _s.argv[1] == "retrieval":
+        retrieval()
+    else:
+        obs_bars()
+        lookups()
+        retrieval()
