@@ -1289,6 +1289,16 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X127. 재확인 (A8 리뷰 N2): 같은 θ에서 고정 시작 warm-up의 event가 streaming trigger의 event와 같은가 (2026-12-03 22:04, 가상 리뷰 A8 N2 '"streaming-accurate"를 직접 보여라'; 계산 전에 고정)
+
+- **목적:** 지금까지는 둘을 각자의 최적 θ에서 byte로만 비교했다. 같은 θ (구조, k)에서 event 단위로 같은지 직접 잰다. 하루 단위 재시작 (epoch restart, 매일 0시 page 통계로 새로 시작, warm-up 없음)을 단순 기준으로 같이 잰다
+- **data:** OBS 12 station (X116b 4, X120 4, X123 4), 21일씩. X124와 같은 적재 · 16-tap filter
+- **θ:** station마다 X124와 같은 θ (같은 배치 다른 station에서 고른 GLs 구조와 k). 세 방법 (streaming D2p = 기록 전체를 한 번에, 고정 시작 GLs, 하루 재시작)에 같은 (T_b, T_s, k)
+- **지표:** streaming event를 기준으로, 1 s (50 sample) 안에 짝이 있는 event의 비율 (재현율 r, 정밀도 p), 일치도 J = 짝 수 / (합집합 수). 정답 지진 (SNR ≥ 5, X116b · X120 · X123와 같은 정의) 검출률을 방법마다 같은 θ에서. 첫 L* page (warm-up 불가)는 제외
+- **예측:** P1: 고정 시작의 J ≥ 0.99 (전체 합산) 그리고 모든 station에서 J ≥ 0.95. P2: 정답 검출률 차 (고정 시작 − streaming)가 모든 station에서 |차| ≤ 0.02. P3 (보고): 하루 재시작의 J와 정답 검출률 차
+- **판정이 원고에 주는 것 (결과 전 고정):** P1 · P2 지지 → 원고의 'streaming-accurate'를 '같은 θ에서 event의 J, 정답 검출률 차'로 직접 적는다. 불지지 → 그 문구를 원고에서 빼고 byte 비교 (S1)만 남기며, 어긋난 station의 원인 (warm-up 길이, 상태 차의 크기)을 해석한다
+- **출력:** `results/X127_event_agreement.md`
+
 ### X125. 판정 (문제 A): 8 kB/h 상한에서 저장 후보를 순위 · 검토 되먹임으로 고르면 현행 시간 순 전송이 놓친 참고래 시간 presence를 되찾는가 (2026-12-03 19:01, ARGUMENT 58 · 59; 후보 계산 전에 고정)
 
 - **data:** 개발 = DCLDE 2013 NOPP6 CH10 7일 (`host/realdata/narw2013`, 168시간). 확인 = NEFSC 6개 배치 각 1일 (`host/realdata/narw_nefsc`, X67과 같은 파일 · label). 판정은 확인 data만으로 한다. 개발 data는 아래 τ와 N을 정하는 데만 쓰고 결과는 보고만 한다
