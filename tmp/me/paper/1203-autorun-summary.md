@@ -56,6 +56,10 @@
 | 12/3 11:55–13:21 | **X117 (목표 재질의 대 고정 daily list, SBD 몫)** | 종합 불지지: **T1b 지지 (0.36 → 0.93, +0.33)**, page-local pick 0.84 (T1a · T2 불지지). 메모리: `dets.lookback` view 문제 고침 (bit-identical), 20 GB cgroup |
 | 12/3 13:30 | X117b (SM16, 복제) | 종합 불지지: 세 시작이 0.04 안 (44절 원리 철회 → 45절). 재질의 이득은 유지 (0.83–0.87 대 0.34) |
 | 12/3 13:31 | 원고 | 초록 · 기여 · 새 절 'Re-querying within a short-burst-data share' · 증거 표 · 한계 (8쪽) |
+| 12/3 13:41 | 관련 연구 | PRESTO, Capsule, multi-resolution storage, TinyDB, Lance, VoxNet, Baumgartner (PDF 확인) — VoxNet 때문에 '재실행' 자체는 기여 아님 |
+| 12/3 13:49 | A6 리뷰 | reject 0.27 / major 0.60. X117 이득은 기록에서 옴 (write-time log 41/45 확인) → 절 재구성, 단위 통일, novelty 재진술 (ARGUMENT 46) |
+| 12/3 14:21 | X118 (15분 고래 존재, SBD 몫) | 종합 불지지: θs log J −0.02, θw J 0.05 → 질의 때 θ는 필요조건이지 충분조건 아님 (ARGUMENT 48) |
+| 12/3 14:35 | 마무리 | 카톡 초안 `tmp/1203-kakao-ljh.txt`, 메모리 esl-paper-status 갱신. 남은 일은 사용자 결정 (펀치라인 v6, 분량 · Origin 그림, deck, merge)이라 자동화를 일찍 멈춤 |
 
 ## 2. download
 

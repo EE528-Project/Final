@@ -1,11 +1,11 @@
 # Handoff: 자동화 (branch `tmp`)
 
-**마지막 갱신:** 12/3 13:40 KST. **기준: `paper/journal/ARGUMENT.md` 34–45절, 원고 `paper/journal/main_iotj.tex` 8쪽 (A5 반영 + X117 절). 진행 중: 관련 연구 (PRESTO, Capsule, TinyDB, Lance, glider 고래 검출) PDF 조사 subagent → `tmp/me/paper/1203-related-storage-centric.md`. 실험 진행 없음.** 실험 규칙: worker 2개, 메모리 20 GB (`systemd-run --user --scope -p MemoryMax=20G`). A5: reject 0.30 / major 0.57 (`tmp/me/paper/1203-rev-A5-iotj.md`). 자동화 12/2 16:40 – 12/3 22:00. 요약 `tmp/me/paper/1203-autorun-summary.md`.
+**마지막 갱신:** 12/3 14:35 KST (자동화 종료). **기준: `paper/journal/ARGUMENT.md` 34–48절, 원고 `paper/journal/main_iotj.tex` 9쪽. 진행 중인 실험 · 리뷰 없음.** 최근 리뷰 A6 (`tmp/me/paper/1203-rev-A6-iotj.md`): reject 0.27 / major 0.60. 사용자 결정 대기: 펀치라인 v6 (S5 · 시작 정책 중심으로 좁힐지), 분량 확대 · Origin 그림, 12/16 deck, tmp merge (카톡 초안 `tmp/1203-kakao-ljh.txt`). 실험 규칙: worker 2개, 메모리 20 GB (`systemd-run --user --scope -p MemoryMax=20G`). 요약 `tmp/me/paper/1203-autorun-summary.md`.
 
 ## 0. 새 session이 처음 할 일
 
 1. `CLAUDE.md`와 memory를 확인한다 (`MEMORY.md` index는 자동으로 읽힌다; 특히 `esl-paper-status`, `review-after-substantive-change`, `downloads-auto-approved`)
-2. 이 문서 → `tmp/me/paper/1203-autorun-summary.md` (§1 흐름 표) → `paper/journal/ARGUMENT.md` 25, 29.1, 31, 33, 34–45절 순서로 읽는다 (15–18절은 옛 기준)
+2. 이 문서 → `tmp/me/paper/1203-autorun-summary.md` (§1 흐름 표) → `paper/journal/ARGUMENT.md` 25, 29.1, 31, 33, 34–48절 순서로 읽는다 (15–18절은 옛 기준)
 3. 원고는 `paper/journal/main_iotj.tex` (IoT-J 투고 후보, 12/3 초안; main_sensj.tex는 옛 판), 장부는 `paper/journal/supplement.tex`, 규칙 `SPEC/experiments.md` (X87–X102), 변경 기록 `SPEC/CHANGELOG.md`
 4. 진행 중 작업은 §3 맨 아래 표 줄 (X103 clock gating 등). background 작업 notification은 /clear 뒤 사라지므로 결과 파일로 확인한다
 
