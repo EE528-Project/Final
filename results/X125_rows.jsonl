@@ -1,0 +1,126 @@
+{"unit": "DCLDE week (dev)", "Nlab": "N", "N": 24, "pol": "F", "presence": 140, "detectable": 133, "conf_det": 90, "conf_all": 90, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N", "N": 24, "pol": "R1", "presence": 140, "detectable": 133, "conf_det": 131, "conf_all": 131, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N", "N": 24, "pol": "D", "presence": 140, "detectable": 133, "conf_det": 95, "conf_all": 95, "delay_med_h": 22.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N", "N": 24, "pol": "S0", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N", "N": 24, "pol": "S", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N", "N": 24, "pol": "S(Tr=24h)", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "GA2016", "Nlab": "N", "N": 24, "pol": "F", "presence": 3, "detectable": 3, "conf_det": 2, "conf_all": 2, "delay_med_h": 0.5, "cands": 361}
+{"unit": "GA2016", "Nlab": "N", "N": 24, "pol": "R1", "presence": 3, "detectable": 3, "conf_det": 2, "conf_all": 2, "delay_med_h": 0.5, "cands": 361}
+{"unit": "GA2016", "Nlab": "N", "N": 24, "pol": "D", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 3.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "N", "N": 24, "pol": "S0", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "N", "N": 24, "pol": "S", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "N", "N": 24, "pol": "S(Tr=24h)", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "MARI2016", "Nlab": "N", "N": 24, "pol": "F", "presence": 13, "detectable": 11, "conf_det": 8, "conf_all": 8, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N", "N": 24, "pol": "R1", "presence": 13, "detectable": 11, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N", "N": 24, "pol": "D", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 7.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N", "N": 24, "pol": "S0", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N", "N": 24, "pol": "S", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N", "N": 24, "pol": "S(Tr=24h)", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "NC2018", "Nlab": "N", "N": 24, "pol": "F", "presence": 4, "detectable": 4, "conf_det": 3, "conf_all": 3, "delay_med_h": 1.0, "cands": 112}
+{"unit": "NC2018", "Nlab": "N", "N": 24, "pol": "R1", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "N", "N": 24, "pol": "D", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 2.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "N", "N": 24, "pol": "S0", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "N", "N": 24, "pol": "S", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "N", "N": 24, "pol": "S(Tr=24h)", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "SBNMS2008", "Nlab": "N", "N": 24, "pol": "F", "presence": 11, "detectable": 10, "conf_det": 9, "conf_all": 9, "delay_med_h": 1.0, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N", "N": 24, "pol": "R1", "presence": 11, "detectable": 10, "conf_det": 9, "conf_all": 9, "delay_med_h": 0.0, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N", "N": 24, "pol": "D", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 1.0, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N", "N": 24, "pol": "S0", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N", "N": 24, "pol": "S", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N", "N": 24, "pol": "S(Tr=24h)", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "GB2018", "Nlab": "N", "N": 24, "pol": "F", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N", "N": 24, "pol": "R1", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N", "N": 24, "pol": "D", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N", "N": 24, "pol": "S0", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N", "N": 24, "pol": "S", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N", "N": 24, "pol": "S(Tr=24h)", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "NEOFF2014", "Nlab": "N", "N": 24, "pol": "F", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N", "N": 24, "pol": "R1", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N", "N": 24, "pol": "D", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N", "N": 24, "pol": "S0", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N", "N": 24, "pol": "S", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N", "N": 24, "pol": "S(Tr=24h)", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "DCLDE week (dev)", "Nlab": "N/2", "N": 12, "pol": "F", "presence": 140, "detectable": 133, "conf_det": 80, "conf_all": 80, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N/2", "N": 12, "pol": "R1", "presence": 140, "detectable": 133, "conf_det": 127, "conf_all": 127, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N/2", "N": 12, "pol": "D", "presence": 140, "detectable": 133, "conf_det": 82, "conf_all": 82, "delay_med_h": 23.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N/2", "N": 12, "pol": "S0", "presence": 140, "detectable": 133, "conf_det": 121, "conf_all": 121, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N/2", "N": 12, "pol": "S", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "N/2", "N": 12, "pol": "S(Tr=24h)", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "GA2016", "Nlab": "N/2", "N": 12, "pol": "F", "presence": 3, "detectable": 3, "conf_det": 2, "conf_all": 2, "delay_med_h": 0.5, "cands": 361}
+{"unit": "GA2016", "Nlab": "N/2", "N": 12, "pol": "R1", "presence": 3, "detectable": 3, "conf_det": 2, "conf_all": 2, "delay_med_h": 0.5, "cands": 361}
+{"unit": "GA2016", "Nlab": "N/2", "N": 12, "pol": "D", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 7.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "N/2", "N": 12, "pol": "S0", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "N/2", "N": 12, "pol": "S", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "N/2", "N": 12, "pol": "S(Tr=24h)", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "MARI2016", "Nlab": "N/2", "N": 12, "pol": "F", "presence": 13, "detectable": 11, "conf_det": 7, "conf_all": 7, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N/2", "N": 12, "pol": "R1", "presence": 13, "detectable": 11, "conf_det": 9, "conf_all": 9, "delay_med_h": 0.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N/2", "N": 12, "pol": "D", "presence": 13, "detectable": 11, "conf_det": 9, "conf_all": 9, "delay_med_h": 10.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N/2", "N": 12, "pol": "S0", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N/2", "N": 12, "pol": "S", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "N/2", "N": 12, "pol": "S(Tr=24h)", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "NC2018", "Nlab": "N/2", "N": 12, "pol": "F", "presence": 4, "detectable": 4, "conf_det": 3, "conf_all": 3, "delay_med_h": 1.0, "cands": 112}
+{"unit": "NC2018", "Nlab": "N/2", "N": 12, "pol": "R1", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "N/2", "N": 12, "pol": "D", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 4.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "N/2", "N": 12, "pol": "S0", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "N/2", "N": 12, "pol": "S", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "N/2", "N": 12, "pol": "S(Tr=24h)", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "SBNMS2008", "Nlab": "N/2", "N": 12, "pol": "F", "presence": 11, "detectable": 10, "conf_det": 9, "conf_all": 9, "delay_med_h": 1.0, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N/2", "N": 12, "pol": "R1", "presence": 11, "detectable": 10, "conf_det": 8, "conf_all": 8, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N/2", "N": 12, "pol": "D", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 3.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N/2", "N": 12, "pol": "S0", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N/2", "N": 12, "pol": "S", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "N/2", "N": 12, "pol": "S(Tr=24h)", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "GB2018", "Nlab": "N/2", "N": 12, "pol": "F", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N/2", "N": 12, "pol": "R1", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N/2", "N": 12, "pol": "D", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N/2", "N": 12, "pol": "S0", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N/2", "N": 12, "pol": "S", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "N/2", "N": 12, "pol": "S(Tr=24h)", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "NEOFF2014", "Nlab": "N/2", "N": 12, "pol": "F", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N/2", "N": 12, "pol": "R1", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N/2", "N": 12, "pol": "D", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N/2", "N": 12, "pol": "S0", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N/2", "N": 12, "pol": "S", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "N/2", "N": 12, "pol": "S(Tr=24h)", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "DCLDE week (dev)", "Nlab": "2N", "N": 48, "pol": "F", "presence": 140, "detectable": 133, "conf_det": 104, "conf_all": 104, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "2N", "N": 48, "pol": "R1", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "2N", "N": 48, "pol": "D", "presence": 140, "detectable": 133, "conf_det": 112, "conf_all": 112, "delay_med_h": 18.5, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "2N", "N": 48, "pol": "S0", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "2N", "N": 48, "pol": "S", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "DCLDE week (dev)", "Nlab": "2N", "N": 48, "pol": "S(Tr=24h)", "presence": 140, "detectable": 133, "conf_det": 133, "conf_all": 133, "delay_med_h": 1.0, "cands": 7713}
+{"unit": "GA2016", "Nlab": "2N", "N": 48, "pol": "F", "presence": 3, "detectable": 3, "conf_det": 2, "conf_all": 2, "delay_med_h": 0.5, "cands": 361}
+{"unit": "GA2016", "Nlab": "2N", "N": 48, "pol": "R1", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "2N", "N": 48, "pol": "D", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 1.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "2N", "N": 48, "pol": "S0", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "2N", "N": 48, "pol": "S", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "GA2016", "Nlab": "2N", "N": 48, "pol": "S(Tr=24h)", "presence": 3, "detectable": 3, "conf_det": 3, "conf_all": 3, "delay_med_h": 0.0, "cands": 361}
+{"unit": "MARI2016", "Nlab": "2N", "N": 48, "pol": "F", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "2N", "N": 48, "pol": "R1", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "2N", "N": 48, "pol": "D", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "2N", "N": 48, "pol": "S0", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "2N", "N": 48, "pol": "S", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "MARI2016", "Nlab": "2N", "N": 48, "pol": "S(Tr=24h)", "presence": 13, "detectable": 11, "conf_det": 11, "conf_all": 11, "delay_med_h": 1.0, "cands": 326}
+{"unit": "NC2018", "Nlab": "2N", "N": 48, "pol": "F", "presence": 4, "detectable": 4, "conf_det": 3, "conf_all": 3, "delay_med_h": 1.0, "cands": 112}
+{"unit": "NC2018", "Nlab": "2N", "N": 48, "pol": "R1", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "2N", "N": 48, "pol": "D", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 1.0, "cands": 112}
+{"unit": "NC2018", "Nlab": "2N", "N": 48, "pol": "S0", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "2N", "N": 48, "pol": "S", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "NC2018", "Nlab": "2N", "N": 48, "pol": "S(Tr=24h)", "presence": 4, "detectable": 4, "conf_det": 4, "conf_all": 4, "delay_med_h": 0.5, "cands": 112}
+{"unit": "SBNMS2008", "Nlab": "2N", "N": 48, "pol": "F", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "2N", "N": 48, "pol": "R1", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "2N", "N": 48, "pol": "D", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "2N", "N": 48, "pol": "S0", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "2N", "N": 48, "pol": "S", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "SBNMS2008", "Nlab": "2N", "N": 48, "pol": "S(Tr=24h)", "presence": 11, "detectable": 10, "conf_det": 10, "conf_all": 10, "delay_med_h": 0.5, "cands": 109}
+{"unit": "GB2018", "Nlab": "2N", "N": 48, "pol": "F", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "2N", "N": 48, "pol": "R1", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "2N", "N": 48, "pol": "D", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "2N", "N": 48, "pol": "S0", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "2N", "N": 48, "pol": "S", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "GB2018", "Nlab": "2N", "N": 48, "pol": "S(Tr=24h)", "presence": 1, "detectable": 1, "conf_det": 1, "conf_all": 1, "delay_med_h": 1.0, "cands": 60}
+{"unit": "NEOFF2014", "Nlab": "2N", "N": 48, "pol": "F", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "2N", "N": 48, "pol": "R1", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "2N", "N": 48, "pol": "D", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "2N", "N": 48, "pol": "S0", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "2N", "N": 48, "pol": "S", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
+{"unit": "NEOFF2014", "Nlab": "2N", "N": 48, "pol": "S(Tr=24h)", "presence": 5, "detectable": 5, "conf_det": 5, "conf_all": 5, "delay_med_h": 0.0, "cands": 48}
