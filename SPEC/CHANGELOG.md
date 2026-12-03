@@ -616,3 +616,10 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 실행 가능 (질의 정답 45, station 4). θ0 daily list (SM16에서 9개/일로 고정) recall 평균 0.362, X116b에서 하루 0.4–1.7개
 - T1a 불지지 (목표 R2w 0.688 < 0.90), **T1b 지지 (+0.326)**, T2 불지지 (R2w − D2p −0.267; FS20B 0/3 하나가 크게 끌어내림). 보고: 목표 GLs = D2p = 0.954, 질의 entry 하루 1.2–2.6개, 질의당 읽기 R2w 4 page, GLs 4 + L* page
 - 해석 (결과 뒤, `results/X117_targeted_requery.md` Reading): page-local miss 7건 중 6건은 창 안 첫 trigger가 사건 앞 잡음 (35–48 s 전 4건, 약 4 s 전 2건). page 시작 과도 현상 아님
+
+## 2026-12-03 13:30 — X117b 결과 (SM16 data): 종합 불지지 (U1 · U2 · U3 모두 불지지)
+
+- 질의 정답 83 (station 4). station 평균: 목표 R2w 0.865, GLs 0.839, D2p 0.889; 사건 가중 R2w 0.831, GLs 0.855, D2p 0.867
+- U1 불지지 (GLs − D2p −0.050; G02D 5개 중 1개 차이가 −0.20), U2 불지지 (R2w − D2p −0.024 > −0.03), U3 불지지 (GLs 사건 가중 0.855 < 0.90)
+- 보고: θ0 daily list (이 station에서 고른 in-sample) 0.344; page-local miss 14건 모두 '답했지만 사건 앞 trigger'
+- ARGUMENT 44의 원리 ('pick 답이면 warm-up')는 확인되지 않음 → 45절
