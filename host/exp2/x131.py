@@ -16,6 +16,7 @@ from scipy.signal import firwin, decimate
 import core
 import dets as D
 import seis
+import steim_fast; steim_fast.patch()   # vectorized Steim (bit-exact vs mseed._steim, checked 12/4)
 import x26
 from x6 import golden
 from sm13 import S, lstar, MERGE, A0, P
@@ -87,7 +88,7 @@ def unit_rows(cls, unit, y, fs, truth, tol):
             rows.append(dict(cls=cls, unit=unit, Tb=Tb, Ts=Ts, k=k, n_str=len(es), n_fix=len(ef), n_loc=len(el),
                              m_fix=min(match(ef, es, tol), match(es, ef, tol)), m_loc=min(match(el, es, tol), match(es, el, tol)),
                              n_truth=len(tru), d_str=det(es), d_fix=det(ef), d_loc=det(el)))
-    with open(OUT, "a") as fh:
+    with open(RES / f"X131_rows_{cls}.jsonl", "a") as fh:   # one file per class (two workers)
         for r in rows:
             fh.write(json.dumps(r) + "\n")
     print(cls, unit, "truth", len(tru), "J(median over configs)",
@@ -150,9 +151,12 @@ def seismic_class(cls, d, pattern, t0, days, band, reviewed):
             print(cls, sta, "fill", m.mean(), "skipped"); continue
         x = x - np.median(x[m]); x[~m] = 0.0
         truth = seismic_truth(x, fs, ev, t0, la, lo, band)
-        y = filt(to16(x), fs, band)
+        del m
+        x = to16(x)
+        y = filt(x, fs, band)
+        del x                                   # 21 days at 100 Hz: keep only y during the runs (memory)
         unit_rows(cls, sta, y, fs, truth, int(fs))
-        del x, y
+        del y
 
 
 def infra():
@@ -213,7 +217,7 @@ def acoustic():
 
 def report():
     import pandas as pd
-    df = pd.DataFrame([json.loads(l) for l in open(OUT)])
+    df = pd.DataFrame([json.loads(l) for f in sorted(RES.glob("X131_rows_*.jsonl")) for l in open(f)])
     g = df.groupby(["cls", "Tb", "Ts", "k"]).sum(numeric_only=True).reset_index()
     g["J"] = g.m_fix / (g.n_str + g.n_fix - g.m_fix).clip(lower=1)
     g["Jloc"] = g.m_loc / (g.n_str + g.n_loc - g.m_loc).clip(lower=1)

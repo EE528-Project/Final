@@ -49,7 +49,7 @@ def struct():
     (D / "comcat.csv").write_bytes(F.get("https://earthquake.usgs.gov/fdsnws/event/1/query?starttime=2024-08-04&endtime=2024-08-27"
                                          "&latitude=34.1369&longitude=-118.126&maxradiuskm=50&minmagnitude=1.0&format=csv"))
     (D / "stations.txt").write_bytes(F.get("https://service.scedc.caltech.edu/fdsnws/station/1/query?net=CI&sta=MIK,MIKB&cha=HNZ"
-                                           "&level=channel&starttime=2024-08-05&endtime=2024-08-26&format=text"))
+                                           "&level=channel&starttime=2024-08-05T00:00:00&endtime=2024-08-26T00:00:00&format=text"))
     print("struct bytes", tot)
 
 

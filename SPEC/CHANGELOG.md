@@ -701,3 +701,7 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-03 22:00 [P6] A8 가상 리뷰 (reject 0.45 / major 0.47 / minor 0.08) 반영 1차: 기여를 '재귀 trigger 재실행의 시작점' (E1 (a))으로 세움, abstract 250 단어, 최적성 가정 (≥ L warm-up) 명시, 'matched or beat' → '11/12 station 5 % 이내, 1곳 더 적음', 8 kB/h → 후보 예산으로, ranking은 known 명시, 에너지 문장 모순 제거, 숫자 불일치 (7 % → 0.82–1.07, M 5.4, Gorda 4/4), 내부 label (X75, E1) 제거, Spearman r_s
 - 2026-12-03 22:13 [P6] X127 결과: P1 · P2 지지 (J 0.992, 정답 검출 차 0), 하루 재시작 J 0.9998 (stride 하루 고정 시작으로 해석); ARGUMENT 64; 원고 문단 추가
 - 2026-12-03 23:36 [P6] X128 결과: P1 · P2 불지지 (B1 0.697 vs 조회 0.717); 원고에서 '3배' 삭제, X128 문단; ARGUMENT 65
+- 2026-12-04 04:33 [P6] X129 Blanco W1 · W2: 둘 다 가능성 미달 (정답 16 · 8, station마다 1–2개) → 판정 안 함, 보고만 (GLs / D2p 1.001 · 1.001)
+- 2026-12-04 04:33 [P6] X129b (AACSE 새 8 station): W1 종합 지지 (정답 44, F1 0.104 %, F2 GLs / D2p 1.000, F3 +0.000); W2 가능성 미달 (정답 12) → 보고만 (GLs / D2p 0.997). F3 bootstrap · F4 (event 일치도)는 x129 script에 빠져 있어 따로 계산 (X129c)
+- 2026-12-04 04:33 [P6] X132 결과: P1 · P2 지지 (확인 16 unit, 정답 56: B1 0.500, 형식 맞춘 조회 0.929, +0.429). 개발 12 station (보고): 둘 다 0.756 (동률). ARGUMENT 66
+- 2026-12-04 04:33 [P6] X131 공중음파가 4시간 멈춘 원인: Yasur 파일은 첫 record 뒤 header가 little-endian이라 blockette 사슬을 무한히 따라감. `exp2/seis.py` records()가 record마다 byte 순서를 판정하고 (연도 1950–2100), word order 0인 Steim word를 뒤집고, 사슬 길이를 묶도록 고침. 이어진 record 시각 간격 0, 값 범위 정상. vectorized `steim_fast` (400 record × 4 파일 bit 일치) 적용, class별 row 파일로 두 worker 재시작
