@@ -609,3 +609,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 
 - `systemd-run --user --scope -p MemoryMax=20G`로 두 worker 합계를 20 GB로 묶음. x117.py는 검출기마다 중간 배열을 해제 (계산 내용 · 규칙은 그대로)
 - 12:38: 20 GB cgroup 안에서 worker 2개가 OOM (결과 없음). worker 1개로 다시 실행 (같은 한도). 계산 · 규칙 그대로
+- 13:01: worker 1개도 OOM. 측정: GLs (Ts = 8192, L* = 12) 하나가 약 17 GB. 원인: `dets.lookback`이 page별 결과를 view로 모아, 각 view가 (L+1) page 배열 전체를 붙잡음. 고침: 조각을 `.copy()` (값은 bit 단위로 같음; 무작위 입력에서 Ts = 512, 8192 확인). 예전 결과는 영향 없음 (메모리만). worker 2개, 20 GB로 다시 실행

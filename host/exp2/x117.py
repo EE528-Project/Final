@@ -98,7 +98,7 @@ def run(args):
 def main():
     s0, k0, rec0_sm16, rule0, pd0_sm16 = theta0()
     stas = list(sm16.SEL["stations"])
-    with Pool(1) as pool:            # 1 worker: 2 workers exceeded the 20 GB limit (OOM in the cgroup, 12:38)
+    with Pool(2) as pool:            # 2 workers again after the lookback copy fix (13:10)
         res = pool.map(run, [(s, s0, k0) for s in stas], chunksize=1)
     df = pd.DataFrame([r for rs, _, _ in res for r in rs])
     df.to_csv(RES / "X117_events.csv.gz", index=False)

@@ -317,8 +317,8 @@ def lookback(fn, L):
         for a in range(0, n, P):
             lo = max(0, a - L * P)
             z, s, kind = fn(y[lo:a + P], **kw)
-            zs.append(z[a - lo:])
-            ss.append(s[a - lo:])
+            zs.append(z[a - lo:].copy())     # copy: a view would keep the (L+1)-page array alive
+            ss.append(s[a - lo:].copy())
         return np.concatenate(zs), np.concatenate(ss), kind
     return g
 
