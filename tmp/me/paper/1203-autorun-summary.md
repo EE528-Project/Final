@@ -44,10 +44,10 @@
 | 12/3 04:40 | **X113 (배치 전 θ 하나 대 두 사용자)** | Q1 지지 (지진 θ로 고래 recall 0.06 대 0.14), Q2 지지 안 됨 (1.20배); ARGUMENT 38 |
 | 12/3 05:10 | 원고 에너지 숫자 정정 | page당 flash read 9.7–31 µJ 하나로; 1 kHz · 24 kHz scan 비용 재계산 |
 | 12/3 08:40 | par4cg 재실행 (정진님 승인) | 첫 run (밀도 0.60) 13시간 비수렴 → `PLACE_DENSITY` 0.35로, 1시간 13분에 DRC 0 |
-| 12/3 10:00 | **X103 (clock gating)** | G1 · G2 · G4 지지, G3 · G5 지지 안 됨: 78.3 → 66.0 mW (0.84배), page당 9.0–10.4 µJ; clock network +35 %. ARGUMENT 39: 에너지 이득 주장 안 함. X105 보류 |
-| 12/3 10:40 | **A4 가상 리뷰** | reject 40 / major 50 / minor 9 / accept 1. 오류 14건 확인 후 수정 |
-| 12/3 11:30 | **X114 (S2 link 몫)** | P1 지지 (list 0.5–870 KB/일, dial-up 몫 안), P2 판정 불가 (SBD 몫이 k 범위 밖); ARGUMENT 40 |
-| 12/3 10:20* | **X115 (SBD 운영점, k ≤ 30)** | 정보 없음 (held-out이 ILW 하나, 그마저 몫 밖); in-sample recall 0.21–0.33; ARGUMENT 41: SBD node는 2단 필요 |
+| 12/3 09:57 | **X103 (clock gating)** | G1 · G2 · G4 지지, G3 · G5 지지 안 됨: 78.3 → 66.0 mW (0.84배), page당 9.0–10.4 µJ; clock network +35 %. ARGUMENT 39: 에너지 이득 주장 안 함. X105 보류 |
+| 12/3 10:05 | **A4 가상 리뷰** | reject 40 / major 50 / minor 9 / accept 1. 오류 14건 확인 후 수정 |
+| 12/3 10:08 | **X114 (S2 link 몫)** | P1 지지 (list 0.5–870 KB/일, dial-up 몫 안), P2 판정 불가 (SBD 몫이 k 범위 밖); ARGUMENT 40 |
+| 12/3 10:17 | **X115 (SBD 운영점, k ≤ 30)** | 정보 없음 (held-out이 ILW 하나, 그마저 몫 밖); in-sample recall 0.21–0.33; ARGUMENT 41: SBD node는 2단 필요 |
 
 ## 2. download
 

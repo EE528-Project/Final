@@ -1113,7 +1113,7 @@
 - **주의:** 대역이 다른 두 사용자를 고른 것이라 결과는 예상 가능한 쪽이다. 이 실험은 '질의 때 θ가 필요한 상황이 같은 장비에서 실제로 생긴다'를 수치로 보이는 것이고, 같은 event 종류 안에서 θ를 바꾸는 이득 (threshold · 시간 상수)은 따로 다룬다
 - **출력:** `results/X113_cross_theta.md`
 
-### X114. 확인: S2 (link) — C1 data에서 event list가 link 몫에 들어가는가 (2026-12-03 11:10, A4 리뷰 M1 "S2를 한 번도 평가하지 않음"; 계산 전에 고정)
+### X114. 확인: S2 (link) — C1 data에서 event list가 link 몫에 들어가는가 (2026-12-03 10:05, A4 리뷰 M1 "S2를 한 번도 평가하지 않음"; 계산 전에 고정)
 
 - **질문:** S1 운영점 (held-out recall 0.95)과 link 몫 운영점에서 node가 보내는 event list가 C1 link의 20 % 몫 (S2)에 들어가는가, 들어가는 운영점에서 recall은 얼마인가
 - **data (이미 있는 곡선만, 새 검출 없음):** Iliamna 3 station (`results/smoke/SM13c_curves.csv.gz`, 50 Hz), HARP 지진 4 file (`results/X112_eq_curves.csv.gz`, 50 Hz), HARP 고래 6 file (`results/X113_curves.csv.gz`의 `wh|w`, 500 Hz). Ridgecrest (X43)는 곡선 구조가 달라 뺀다. 검출기: stream D2p, page-local R2w, warm-up GLs (Iliamna · HARP 지진; 고래는 D2p만)
@@ -1125,7 +1125,7 @@
 - **해석 한계:** list만 센다 (raw 창은 따로 가져온다는 원고 가정). (b)는 in-sample 상한이다. 하루 질의 1회 가정
 - **출력:** `results/X114_link_share.md`
 
-### X115. 확인 (작음): SBD 몫 운영점 (하루 9개)에서의 정확도와 명제 P — Iliamna (2026-12-03 11:45, X114 P2 판정 불가 · ARGUMENT 40; 계산 전에 고정)
+### X115. 확인 (작음): SBD 몫 운영점 (하루 9개)에서의 정확도와 명제 P — Iliamna (2026-12-03 10:08, X114 P2 판정 불가 · ARGUMENT 40; 계산 전에 고정)
 
 - **질문:** SBD만 있는 node의 서비스 수준 (stream당 하루 후보 ≤ 9)에서 stream trigger는 VT event를 얼마나 잡는가, 그 운영점에서도 page-local · warm-up이 stream과 같은가
 - **data · 흐름:** SM13c 그대로 (Iliamna ILS · ILW · ILNE, 7일, 정답 = station SNR ≥ 5 수동 P pick, 창 [P − 1 s, P + 5 s]). k grid만 넓힌다: 1.0–6.0 (0.25 간격) + 6.5–30 (0.5 간격)
