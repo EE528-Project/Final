@@ -945,3 +945,26 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **진단:** 49절까지의 사슬은 형식 (문제 → SLO → 요구 → 구조 → 예측)을 갖췄으나 출발점 둘이 근거 없이 놓였다. (1) S5는 사용자 요구가 아니라 방법이 필요하게 만드는 요구였다 (X124: 운영점 위반 0.18 %). (2) 사슬 안에 연역이 아닌 경험적 일반화 ('지진이면 page-local', 'ρ_E가 손실 예측')가 섞였다 (X120, X119, X119c 실패). 예측 실패 때 사슬 중간만 고쳤고 출발점을 늦게 의심했다
 - **새 절차:** 요구마다 실재 근거를 붙인다 — (a) 누가 필요로 하나 (문헌 · 운영 사례, 쪽 인용), (b) 어기면 무엇을 잃나 (측정 가능한 결과), (c) 지금 관행과 그 실패. 근거 없는 요구는 '가설'로 표시하고 방법 실험보다 먼저 판정 시험으로 확인한다. 그 뒤에 펀치라인 → 논증 → 예측
 - **1단계:** 현장 관행 조사 (PDF 원문, tmp/me/paper/refs/practice/): telemetry 빈약 해양 · 극지 · 원격 육상 node가 무엇을 보내고, 사용자는 어떤 지연 · 완전성을 요구하며, 어디서 실패하는가
+
+## 57. 현장 근거 (1단계 결과)와 문제 후보 (12/3 16:52; 출처: tmp/me/paper/1203-practice-ocean.md, 1203-practice-land.md; 아래 인용은 PDF 원문 대조함)
+
+**57.1 근거 있는 사용자 요구 (지연 ≤ 1주)**
+- 북대서양 참고래 관리 (Transport Canada, DFO, NOAA, USCG): 실시간 검출 뒤 "within 24 hours" 10 kn 감속을 15일 (TP15581 p5); 정보 주기 "hourly to daily" (Indeck 2025 p2)
+- 해저 지진 관측 사용자 설문 (55명): 몇 초 8.9 %, 수십 초–며칠 21.4 %, 몇 주 이상 괜찮음 69.6 % (Kohler 2020 supplement p7)
+- 화산: 항공 통보 5분 (Ewert 2005), AVO 대응 지연 지역 network 없으면 6일 (Cameron 2018); "the seismologists were eager to see the collected signals" during the deployment (Werner-Allen 2006)
+
+**57.2 지금 관행이 실패한 곳 (수치, 원문 대조)**
+- DMON/LFDCS 참고래 buoy: 하루 단위 miss 12–42 %; "the most common reason (67% of missed detections) was because upcalls occurred after the 8-kilobyte per hour limit was reached" (Baumgartner 2019 p7) — **기록은 됐는데 link 상한 때문에 못 보냄**, 회수 뒤 archive로 확인
+- MERMAID: buffer에 지진 213개, 보낸 것 10개 (Pipatprathanporn 2022); buffer 요청은 가능 "(which we have done with success)" (Simon 2022 p6)
+- 화산 onboard trigger: 전문가 589 event 중 약 1 % (Werner-Allen 2006 p7), 설정은 현장에서 바꾸지 않음; 작은 분출을 보내다 큰 폭발 기록을 잃음 (Lopes Pereira 2014 p2)
+- 위성 음향 장비 onboard 처리: 회수 뒤 처리 clip의 약 40 % (Lesmeister 2026 p5)
+
+**57.3 이미 있는 것과 빈칸**
+- 있음: 저장 data 요청 (GLISN "pulled on-demand to capture events of interest", DART '1시간 고속 data 내려받기' 명령, MERMAID buffer 요청, Wave Glider OBS 하루 1시간 요청 계획), 원격 설정 변경 (MERMAID filter, DART threshold)
+- 빈칸: (i) **무엇을 요청할지 고르는 방법**과 그 성과는 어느 문헌에도 없다. (ii) 저장 raw에 검출을 다시 돌린 사례 없음
+
+**57.4 문제 후보 (근거 표시; 가설은 [H])**
+- **문제 A (근거 강함):** 기록은 node에 있는데 link 상한 아래에서 무엇을 보낼지를 배치 전 고정 검출기가 정해서, 상한이 묶이거나 검출기가 놓치면 사용자는 회수 때까지 모른다 (DMON 67 %, MERMAID 213/10, 화산 1 %). 운영자는 저장 data를 요청할 수 있지만 고를 근거가 없다. → 해법 공간: write-time 색인 (싼 목록) + 배치 뒤 지식 (catalog, 다른 node, 순위)으로 회수를 고름. 우리 증거: X122b (순위 회수, Z5 1.00 대 0.00–0.57), X117 (catalog 조회 38–42/45 대 13)
+- **문제 B [H]:** 회수를 고르려면 node에서 다른 설정으로 다시 검출해야 하는 경우가 있다 (두 번째 사용자, threshold 불일치). 근거 약함 (X117: write-time 낮은 threshold 목록으로 41/45; X118: 두 번째 사용자 실패)
+- **SLO 후보 (문제 A):** 참고래: link 상한 (8 kB/h) 안에서 하루 단위 presence miss ≤ X %, 24시간 안. 지진: dial-up 몫 안에서 보이는 지진 raw의 ≥ 90 %가 1일 안
+- **이 시점의 판단:** 문제 A가 현장 근거 · 사용자 · 측정 가능한 실패를 모두 가진다. 재귀 시작 · S5는 문제 A의 해법 안에서 부차적 (회수 색인을 만드는 검출기의 구현 세부)
