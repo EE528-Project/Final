@@ -1070,3 +1070,9 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **정직하게 적을 것:** X122b seen data G10B에서 S 0.73 < F 0.93; 참고래 검토자 가정 (X125 완벽, X126 CNN); 고정 시작의 정확도 이득은 Alaska 한 station에서 나옴
 
 **63.5 원고 변경 목록:** 제목 · abstract · 서론 (S5 동기 → 저장 기록 활용), System (S5 → 재현성 성질, SLO-W 추가), Related Work (+Lance, CarTel/ICEDB, Europa, RAPID; DMON), 평가 (+Gorda X123, +'What the stored record recovers' 절: X122b · X125 · X126, 그림 1개; 일관성 절에 X124), 한계 · 결론. 그 뒤 가상 리뷰 (새 data 반영이므로 해당)
+
+## 64. X127 결과 (2026-12-03 22:13): 같은 θ에서 고정 시작은 streaming과 event 단위로 같다
+
+- P1 지지: event Jaccard 합산 0.9915, 최저 0.979 (FS01B). P2 지지: 정답 지진 검출 12 station 모두 같음 (90 / 99, 세 방법 동일)
+- 하루 재시작 (자정 page 통계, warm-up 없음)이 더 가깝다 (0.9998). 해석: 하루 재시작은 stride 하루짜리 고정 시작 schedule이다. 질의 독립이지만 짧은 조회는 그날 시작부터 읽어야 한다. 정확도는 C1에서 구속 조건이 아니고, 차이는 읽기에 있다 → A8 E4 (read가 구속인 영역에서 명제 opt의 의미)를 원고에서 정면으로 다루는 근거
+- 원고: 'Event agreement at the same configuration' 문단 추가 (sec:eval:eq)
