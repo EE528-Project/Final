@@ -1213,6 +1213,14 @@
 - **실행 가능 조건:** 존재 period ≥ 2이고 부재 period ≥ 2인 file ≥ 3. 못 미치면 판정하지 않는다
 - **출력:** `results/X118_presence.md`
 
+### X120. 확인: 다른 지역 · 다른 network의 자율 해저 지진계 (AACSE, 알래스카)에서 X116b 재현 (2026-12-03 14:45, major revision 계획 · ARGUMENT 49 전; waveform을 받기 전, 결과 전에 고정)
+
+- **이미 본 것 (공개):** network XO (AACSE 2018–19)의 station 목록 (105개, 수심 100 m 아래 73개)만 봤다. waveform · catalog는 보지 않았다
+- **data 고르는 법 (검출 결과와 catalog 수를 보지 않음):** (1) OBS = XO station 중 elevation < −100 m. (2) 기준점 = 반경 150 km 안 다른 OBS가 가장 많은 OBS의 위치 (동률이면 목록 순서 첫째). (3) 창 = **2018-07-01 00:00 UTC부터 21일** (고르지 않음). (4) 기준점에서 가까운 순서로 그 창 전체에 운영된 연직 성분 (HHZ > BHZ > EHZ 우선) station을 받아, fill ≥ 0.95인 것 4개. reader는 SM16의 고친 reader. (5) ComCat M ≥ 1, station 무게중심 230 km
+- **정답 · 검출기 · 지표 · 예측 E1–E4 · S2 · 실행 가능 조건:** X116b와 글자 그대로 같다 (E1 D2p (c) 중앙값 ≤ 1 %, E2 R2w / D2p ≤ 1.10, E3 (b) R2w − D2p ≥ −0.05, E4 GLs / D2p ≤ 1.05, S2 dial-up 몫). station별 값도 보고
+- **종합:** E1–E4 모두 지지이면 '두 번째 해저 지진계 배치에서 명제 P와 S1 예산 재현' 지지
+- **출력:** `results/X120_aacse_confirm.md`
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
