@@ -29,7 +29,8 @@ from sm13 import grid_sm13, at95, held_out, P, MERGE, A0, R10  # noqa: E402
 from x6 import golden  # noqa: E402
 from x13 import ROOT  # noqa: E402
 
-DD = ROOT / "host" / "realdata" / "obs7d"
+import os  # noqa: E402
+DD = _p.Path(os.environ["OBS_DIR"]) if "OBS_DIR" in os.environ else ROOT / "host" / "realdata" / "obs7d"
 
 
 def _records(path):
