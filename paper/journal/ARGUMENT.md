@@ -875,3 +875,20 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **근본 원인:** 38 · 41절과 같은 원리. 예산 (여기서는 period당 1 bit) 안에서의 답은 검출기의 판별력이 정한다. HARP 청음기에서 고래 D call은 band 안 잡음 (선박, 다른 생물음)과 에너지로 구별되지 않는다 (X113 θw 10× recall 0.14). band를 바꾸는 것은 필요조건 (θs로는 J ≤ 0)이지만, 한 단계 에너지 trigger로는 충분하지 않다
 - **일반화된 원리:** 질의 때 θ의 가치 = (배치 때 θ로는 불가능) × (질의 때 θ의 검출기가 예산 안에서 판별 가능). 둘째 조건은 sensor · 검출기 · 사건의 성질이고, 시작 정책이나 저장 구조로 바꿀 수 없다. 우리 data에서 둘 다 성립한 경우는 dial-up 급 예산의 집합 recall (X113 Q1)뿐이다
 - **논문에 주는 의미:** 'SBD 몫 안에서 두 번째 사용자에게 질의 때 θ가 필요함'은 보이지 못했다고 적는다. 그런 node에는 두 번째 단계 (분류기, station 간 일치)가 필요하고 (41절과 같음), 본 논문의 engine은 그 앞 단계다. 펀치라인의 중심은 S5 (질의와 무관한 답)와 그것을 지키는 시작 정책 · 고정 시작 schedule이고, 재질의의 가치 주장은 dial-up 급 예산과 저장 기록 조회로 한정한다
+
+## 49. 펀치라인 v6: 질의와 무관한 답 (S5)이 중심 (12/3 14:50, 정진님 "major revision을 지금 다 수정하자"; 46 · 48절의 귀결)
+
+**49.1 문제 · 서비스 수준 (25, 29.1, 31절 그대로).** telemetry가 빈약한 지구물리 node (해저 지진계, float, 극지 station)는 원기록을 flash에 두고 몇 달–몇 년 뒤 회수된다. 사용자는 저장된 기록에 trigger 질의를 보내고 event list를 받는다. 서비스 수준: S1 (stream trigger만큼 정확), S2 (link 몫 안), S5 (page의 답이 그 page를 덮는 모든 질의에서 같음 — 여러 node · 여러 시점의 답을 합치고, cache하고, 감사하기 위해).
+
+**49.2 펀치라인 v6.**
+- EN: *When a telemetry-poor node answers trigger queries over its stored record, a recursive trigger's answer for a page depends on where the query starts reading, so answers from different queries, nodes and times cannot be combined or audited. Starting every page from its own statistics makes each page's answer the same in every query at no extra read, and keeps the streaming trigger's accuracy when the queried events do not dominate their page, as for earthquakes on ocean-bottom seismometers; when they do, a warm-up started at a fixed function of the page number keeps the answers query-independent at q + L + s reads and restores the recall, which the warm-up used on continuous data does not.*
+- 한국어: telemetry가 빈약한 node가 저장된 기록에 대한 trigger 질의에 답할 때, 재귀 trigger의 page 답은 질의가 어디서 읽기 시작하느냐에 따라 달라져서 다른 질의 · node · 시점의 답을 합치거나 감사할 수 없다. page마다 그 page 통계로 시작하면 추가 읽기 없이 모든 질의에서 같은 답을 주고, 묻는 event가 page를 지배하지 않으면 (해저 지진계의 지진) stream trigger의 정확도를 지킨다. 지배하면 page 번호의 고정 함수에서 시작하는 warm-up이 q + L + s 읽기로 답을 질의와 무관하게 지키며 recall을 되찾는다. 연속 data에서 쓰는 warm-up은 그러지 못한다
+
+**49.3 v5와의 차이.** v5는 '새 설정으로 다시 돌릴 수 있다'를 앞에 두었다. 46 · 48절에서 그 가치는 저장 기록 조회 (write-time log로도 가능)와 dial-up 급 집합 recall (X113 Q1)로 한정됐다. v6는 재질의를 전제 (동기)로 두고, 기여를 S5와 시작 정책 (명제 P, A', C)으로 둔다. 재실행 자체는 VoxNet이 이미 함
+
+**49.4 논증 (요구 → 구조 → 명제 → 예측).**
+1. S5 + 재귀 trigger → page 답은 page 창과 시작 상태의 함수 → 시작 상태가 유일한 설계 변수 (3.1–3.3)
+2. 시작 상태는 질의 경계와 무관해야 한다 → page 번호만의 함수 (page-local, 고정 시작 warm-up), 연속 warm-up은 탈락 (명제 C, X111)
+3. page-local의 오차는 page 통계에 들어간 event 몫 ρ_E에서만 온다 (명제 P, 정량: 시작 scale 배율 1/(1 − ρ_E))
+4. **예측 X119:** unit별 ρ_E (event page의 중앙값)가 page-local 손실의 순위를 예측한다
+5. **예측 X120:** 다른 지역 해저 지진계에서 ρ_E 작은 지진 → page-local ≈ stream (X116b 재현)

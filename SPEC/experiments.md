@@ -1221,6 +1221,22 @@
 - **종합:** E1–E4 모두 지지이면 '두 번째 해저 지진계 배치에서 명제 P와 S1 예산 재현' 지지
 - **출력:** `results/X120_aacse_confirm.md`
 
+### X119. 확인: event 몫 ρ_E가 page-local 손실을 예측한다 (2026-12-03 14:50, ARGUMENT 49.4 명제 P 정량; ρ_E를 계산하기 전에 고정)
+
+- **이미 본 것 (공개):** 각 unit의 page-local 손실 (아래 출처)은 이미 봤다. ρ_E는 어느 unit에서도 계산한 적 없다. X75의 대리 변수 (label 길이 / page 등) 시험은 불지지였다
+- **unit과 손실 (출처 고정):** 손실 = stream (D2p) − page-local (R2w)의 held-out recall at 10× true-event byte.
+  - HARP 지진 file (X112 정답 ≥ 3인 file; `x112.eq_side()`의 B)
+  - HARP 고래 file (X112b file별 표 `results/X112b_whale_filewise.md`; label ≥ 10인 6개)
+  - 자율 해저 지진계 station (X116b 4개, SM16 4개; 각 결과 md의 (b) 열)
+- **ρ_E:** unit의 검출기 입력 y (각 pipeline 그대로: 지진은 50 Hz [3, 20] Hz, 고래는 500 Hz [20, 100] Hz), page (2048 sample)마다 b = page 평균, ρ_E(page) = Σ_{정답 창 안 sample} |y − b| / Σ_{page} |y − b|. unit 값 = 정답 창이 걸친 page의 ρ_E 중앙값. 정답 창 = 각 실험의 정답 창 그대로 (지진 [tp − 3 s, ts + 10 s], 고래 label 중심 ± 4.096 s)
+- **예측:**
+  - R1: unit ρ_E와 손실의 Spearman 상관 ≥ 0.5, p ≤ 0.05 (unit 전부, 약 18개)
+  - R2: ρ_E가 가장 작은 1/3의 unit은 손실 평균 ≤ 0.03, 가장 큰 1/3은 ≥ 0.05
+  - **종합:** R1 · R2 모두 지지이면 '명제 P의 정량 형태 지지'
+- **실행 가능 조건:** unit ≥ 12
+- **출력:** `results/X119_rho_e.md`
+- **실행 순서:** X120이 끝난 뒤 (worker 2개 한도)
+
 ### X70. 탐색: data 사이에서 page-local 손실 크기를 정하는 변수 (2026-12-01 05시, SM10 · SM11 뒤; 계산 전에 고정; **탐색 (판정 없음)**)
 
 - **질문:** 원리의 사전 예측이 4개 자연 data 중 2개에서 틀렸다. 손실 크기 (page-local − D2p)와 함께 움직이는 변수는 무엇인가
