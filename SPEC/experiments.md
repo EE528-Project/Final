@@ -1289,6 +1289,16 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X146. 확인 (A13 주요 1): C2 조회를 다른 site의 독립 녹음기 6대에서 — schedule vs 연속 warm-up vs checkpoint 격자 (2026-12-04 22:11, 계산 전에 고정)
+
+- **문제 (A13 주요 1):** C2 근거가 AudioMoth 한 site (Powdermill, 녹음 3개, 조회 60)뿐이다. 주 경쟁자는 midnight restart가 아니라 연속 warm-up과 checkpoint다
+- **data:** BirdVox-full-night (Ithaca, 녹음기 6대, 24 kHz, 밤 10 h, flight call 시각 주석). C2 schedule · 연속 warm-up 비교에 쓴 적 없음 (page-local 손실 시험에만 씀)
+- **설정 (X136 · X142와 같게):** 30-min unit, 녹음기마다 주석 call 20개를 무작위 (seed 146) 조회 (call ± 0.1 s 상자 + PAD 0.25 s, q ≤ 32 page), front-end 16-tap FIR 2–10 kHz, D2p Tb = 128, Ts ∈ {512, 2048, 8192}, k ∈ {3.0, 4.5}, ε ∈ {0.05, 0.005}. 기준 = 같은 unit의 streaming run. schedule = 고정 시작 (m = 2, s = L, page j는 c(j)의 page 통계로 시작한 run의 page j 답). 연속 = page s − L에서 시작한 한 run (X142의 `cont`). 1:1 짝 0.1 s, J = 짝 / 합집합
+- **checkpoint 격자 (분석):** 격자 안 설정은 streaming과 같다 (J = 1, 구성상), 읽기 q + 1. 비용은 X143 model (C2 16.4 %)을 그대로 쓴다. 측정하지 않음
+- **예측:** S1 ε 0.005에서 schedule의 J (녹음기마다 모든 조회 · 설정을 모은 값) ≥ 0.99인 녹음기 ≥ 5/6. S2 ε 0.05, k 3에서 연속 warm-up이 겹치는 두 요청 (시작 s와 s + 1)의 공유 page 답이 다른 조회가 있는 녹음기 ≥ 4/6 (schedule은 구성상 0). S3 (관문) schedule 읽기 − 연속 읽기 ≤ s − 1 (모든 조회; 아니면 구현 오류)
+- **원고 (결과 전 고정):** S1 · S2 지지 → C2 절에 '다른 site의 녹음기 6대에서도' 한 문장 (J, D1). S1 불지지 → 실패 녹음기 · 설정 원인 해석, C2 정확도 주장의 범위 한정. S2 불지지 → 연속 warm-up의 일관성 결함을 AudioMoth 한 site의 결과로 한정
+- **출력:** `results/X146_c2_sites.md`, `results/X146_rows.jsonl`
+
 ### X145. 기술 통계 (A12 E3): 원고의 event 일치 J에 unit-cluster bootstrap 95 % 구간 (2026-12-04 22:01, 계산 전에 고정; 처음에 22:40으로 잘못 적어 commit 시각으로 고침)
 
 - **문제 (A12 E3):** J를 주 정확도 지표로 쓰는데 불확실성 표기가 없다. 같은 station의 설정 27개는 독립이 아니다
