@@ -15,3 +15,5 @@ Per configuration (structure x k), units pooled. J = pairs / union against the s
 - infra: P1 (J median >= 0.99) **supported**; P2 (>= 90 % of configs J >= 0.95) **supported**
 - land: P1 (J median >= 0.99) **supported**; P2 (>= 90 % of configs J >= 0.95) **not supported**; P3 (median |detection diff| <= 0.02) **supported**
 - struct: P1 (J median >= 0.99) **supported**; P2 (>= 90 % of configs J >= 0.95) **supported**; P3 (median |detection diff| <= 0.02) **supported**
+
+> Note (2026-12-04): J values above use the min of two one-directional counts. The manuscript reports one-to-one re-scored values (X137: acoustic 0.9834, land 0.9905, struct 0.9925) with intervals in X145_j_ci.md.
