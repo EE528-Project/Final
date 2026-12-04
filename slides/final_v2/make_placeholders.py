@@ -254,7 +254,7 @@ def cover(d):
     textbox(t, 0.51, 3.75, 12.3, 0.6, [spec.SUBTITLE], size=24, align=PP_ALIGN.CENTER)
     assert tw(re.sub(r"\*\*", "", spec.EXPAND), MIN_PT, True) <= 12.2, "acronym line wraps"
     textbox(t, 0.51, 4.4, 12.3, 0.5, [spec.EXPAND], size=MIN_PT, align=PP_ALIGN.CENTER, wrap=False)
-    tag(t, f"S01 · {d['sec']} s")
+    tag(t, f"S01 · {d['who']} (정리: HJJ) · 0:{d['sec']:02d}")
     notes(t, d)
 
 
@@ -273,7 +273,7 @@ def content(d, label):
     if d.get("ev"):
         textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
     foot(sl, d.get("foot", ""))
-    tag(sl, f"{d['id']} · {d['sec']} s")
+    tag(sl, f"{d['id']} · {d['who']} · {d['sec'] // 60}:{d['sec'] % 60:02d}")
     notes(sl, d)
 
 
@@ -313,7 +313,7 @@ def backup(g, bid, q, key, ev, src, loc):
     else:
         dashed(sl, 0.5, 2.05, 12.3, 4.7, "NEW: " + ev)
     foot(sl, "Sources: " + src if len(src) < 70 else "")
-    tag(sl, f"{bid} · {g}")
+    tag(sl, f"{bid} · {spec.BACKUP_OWNER.get(bid, 'HJJ')}")
     sl.notes_slide.notes_text_frame.text = f"{bid} · Numbers from: {src}"
 
 
@@ -321,7 +321,7 @@ def keynum(bid, title, rows):
     sl = new_slide(bid)
     frame(sl, f"Backup {bid[1:]}: {title.split(' (')[0]}", f"Key numbers {title[title.index('('):]}: click a slide number to open it", bid)
     table(sl, 0.5, 1.95, [["What", "Value", "Slide"]] + [[w, v, f"<{PAGE[s]}>"] for w, v, s in rows], [2.6, 8.4, 1.3])
-    tag(sl, f"{bid} · key numbers")
+    tag(sl, f"{bid} · 공동 (정리: HJJ)")
 
 
 def references():
@@ -397,20 +397,44 @@ L = ["# Slide spec: final talk v2, 10 minutes (NQE402-Final style)", "",
      f"**약어 줄:** {spec.EXPAND.replace('**', '')}", "",
      f"**Punchline:** {spec.PUNCHLINE}", "",
      f"**시간:** 본편 {len(main)}장, {tot // 60}분 {tot % 60}초.", "",
-     "| 쪽 | ID | 제목 · 핵심 메시지 | 보여줄 것 | 근거 줄 | 숫자 출처 | 위치 | 시간 |", "|---|---|---|---|---|---|---|---|"]
+     "## 1. 흐름과 담당 (초안, proposal과 같은 방식)", "",
+     "proposal처럼 배경 (LJH) → 시스템과 방법 (HJJ) → HW와 결과 (LJH) 세 구간으로 나눈다. "
+     "담당 표시 (`S05 · HJJ · 0:45`)는 slide 오른쪽 아래에 있고 제출 전에 지운다. "
+     "작업 규칙 (자기 slide만 고친다, pptx는 한 번에 한 사람, 핵심 메시지 `초안` → `합의 (날짜)`)은 "
+     "`slides/proposal/README.md` 2절을 따른다.", "", "```", " S01 Title"]
+for who, name, ids in spec.FLOW:
+    secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)
+    topics = " --> ".join(f"{i} {next(d['topic'] for d in main if d['id'] == i)}" for i in ids)
+    L.append(f" {topics}   {who}  {secs // 60}:{secs % 60:02d}")
+L += [" B0 Backup --> B1 .. B17 --> R References", "```", "",
+      "| 구간 | 담당 | slide | 시간 |", "|---|---|---|---|"]
+for who, name, ids in spec.FLOW:
+    secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)
+    L.append(f"| {name} | {who} | {', '.join(ids)} | {secs // 60}:{secs % 60:02d} |")
+per = {}
+for d in main:
+    if d["id"] != "S01":
+        per[d["who"]] = per.get(d["who"], 0) + d["sec"]
+L += ["", "- 발표자별 합계: " + ", ".join(f"{w} {s // 60}:{s % 60:02d}" for w, s in per.items()) + " (S01 표지 0:20은 공동)",
+      "- 순서 근거: 배경과 요구 조건 (LJH) → 시스템 · 방법 · host 증거 (HJJ) → datapath · board · 결론 (LJH, HW 담당)",
+      "- 메시지 일관성: S02의 펀치라인과 S14의 결론은 같은 문장이다",
+      "- backup 담당: " + ", ".join(f"{b} {w}" for b, w in spec.BACKUP_OWNER.items()) + ", 나머지 HJJ. B0 · Key numbers · R은 공동 (정리: HJJ)",
+      "", "## 2. 본 발표 slide", ""]
+L += [
+     "| 쪽 | ID | 담당 | 제목 · 핵심 메시지 | 보여줄 것 | 근거 줄 | 숫자 출처 | 위치 | 시간 |", "|---|---|---|---|---|---|---|---|---|"]
 for d in main:
     if d.get("kind") == "title":
-        L.append(f"| 1 | S01 | **{' '.join(spec.TITLE)}** | 제목, 부제, 약어 줄, 이름, 날짜 | | | | {d['sec']} s |")
+        L.append(f"| 1 | S01 | 공동 (정리: HJJ) | **{' '.join(spec.TITLE)}** | 제목, 부제, 약어 줄, 이름, 날짜 | | | | {d['sec']} s |")
         continue
     loc = CIRC[d["loc"] - 1] if d.get("loc") else ""
-    L.append(f"| {PAGE[d['id']]} | {d['id']} | **{d['topic']}** · {d['key']} | {d['show']} | {d.get('ev', '')} | "
+    L.append(f"| {PAGE[d['id']]} | {d['id']} | {d['who']} | **{d['topic']}** · {d['key']} | {d['show']} | {d.get('ev', '')} | "
              f"{d.get('src', '')} | {loc} | {d['sec']} s |")
-L += ["", "## Backup", "", "| ID | 묶음 | 제목 (질문) | 한 줄 답 | 근거 | 출처 | 위치 |", "|---|---|---|---|---|---|---|"]
+L += ["", "## 3. Backup", "", "| ID | 담당 | 묶음 | 제목 (질문) | 한 줄 답 | 근거 | 출처 | 위치 |", "|---|---|---|---|---|---|---|---|"]
 for g, bid, q, key, ev, src, loc in spec.BACKUP:
-    L.append(f"| {bid} | {g} | Backup {bid[1:]}: {q} | {key} | {ev} | {src} | {CIRC[loc - 1] if loc else ''} |")
+    L.append(f"| {bid} | {spec.BACKUP_OWNER.get(bid, 'HJJ')} | {g} | Backup {bid[1:]}: {q} | {key} | {ev} | {src} | {CIRC[loc - 1] if loc else ''} |")
 for bid, (title, rows) in spec.KEYNUM.items():
-    L.append(f"| {bid} | Key numbers | {title} | (표: what / value / slide, 쪽 번호 링크) | | | |")
-L += ["", "## Key numbers (각 숫자 → 보여주는 쪽)", ""]
+    L.append(f"| {bid} | 공동 | Key numbers | {title} | (표: what / value / slide, 쪽 번호 링크) | | | |")
+L += ["", "## 4. Key numbers (각 숫자 → 보여주는 쪽)", ""]
 for bid, (title, rows) in spec.KEYNUM.items():
     L += [f"- **{bid} {title}:** " + "; ".join(f"{w} = {v} (<{PAGE[s]}>)" for w, v, s in rows)]
 (HERE / "SLIDES.md").write_text("\n".join(L) + "\n", encoding="utf-8")
