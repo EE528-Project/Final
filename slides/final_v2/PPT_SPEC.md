@@ -107,6 +107,7 @@
 - **전문 용어는 바꾸지 않는다:** flash page, recursive trigger, STA/LTA, warm-up, state slot, datapath, FPGA, bit-exact
 - **발표에서 붙인 이름도 바꾸지 않는다:** Stage 1 (general, on the float), Stage 2 (detail, on shore), fixed start, continuous warm-up, restart at midnight, one answer per page, fewest reads, stitched answer, pressure channel
 - 코드식 이름 (`GLs`, `d2_running`)과 실험 번호 (X149)는 slide에 쓰지 않는다
+- **본문 (key line, 근거 줄, 문장, 표)에는 내부 표기를 쓰지 않는다** (HJJ 12/5): S1 · S2 · R 같은 service level 기호, ①–⑤를 문장 안에서 부르는 것 (목록 머리표로만 쓴다), 'stitched' · 'station-day' · 'host model' · 'read bound'. 쉬운 말로 쓴다 (예: 'answers joined after a lost message', 'days', 'PC model', 'a known read count'). 식의 기호 (q, L, s, ε)는 그 장 footer에서 정의한 뒤에만 쓴다. backup으로 가는 링크 글 ('Backup 8')은 예외다
 - **유효숫자는 2–3자리다.** 숫자 범위는 `6~11`처럼 `~`로 쓴다. 모든 숫자에 단위를 붙인다
 - 첨자 · 기호는 제 모양으로 쓴다 (T_s가 아니라 Tₛ 또는 xelatex 식, ≤, ×, ⌈ ⌉, ε)
 - 식은 한 장에 하나다. 그 장 안 (footer 포함)에서 모든 기호를 정의한다. 유도는 올리지 않는다
