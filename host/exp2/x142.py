@@ -77,7 +77,7 @@ def run():
                             ndiff = sum(a1[jj] != a2[jj] for jj in act)
                             stream = x136.ref_stream(yu, states, K, Ts, s, q)
                             pc, ps = [p for _, p, _ in c1], [p for _, p, _ in stream]
-                            m = len(pairing.pairs(pc, ps, int(0.1 * fs)))
+                            m = int(pairing.pairs(pc, ps, int(0.1 * fs)))
                             row = dict(eps=eps, rec=rec, unit=u, start=s, q=q, Ts=Ts, k=kk, L=L, st=stv,
                                        d1=int(ndiff > 0), n_act=len(act), n_diff=ndiff, n_c=len(pc), n_s=len(ps), m=m,
                                        reads_c=q + L + 1, reads_s=q + (s - x136.cpage(s, L, stv)) + 1)
