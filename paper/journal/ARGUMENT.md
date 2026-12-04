@@ -1180,3 +1180,10 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 ## 81. X146 결과 (2026-12-04 22:24)
 
 - C2 근거가 site 둘 (Powdermill AudioMoth, Ithaca BirdVox 6대)로 넓어짐. 원리 재확인: 연속 warm-up은 정확도는 비슷하거나 약간 높지만 겹치는 요청의 답이 갈림 (상태 오차가 0이 아니면 event 경계가 움직임) — schedule은 s − 1 page 이하의 추가 읽기로 이를 없앤다. ε 0.005는 두 site 모두에서 schedule J ≥ 0.998
+
+## 82. 평가 범위: 해양 domain만 (2026-12-04 22:27, 사용자 결정 '해양만'; 24 · 71절의 범위를 좁힘, 펀치라인 유지)
+
+- **이유 (사용자):** 정의한 문제 (MERMAID 같은 telemetry가 빈약한 해양 지구물리 node) 안에서의 범용성을 주장하므로, 근거도 그 domain 신호여야 한다. MERMAID 연속 buffer는 공개되지 않으므로 OBS · hydrophone 기록이 대리
+- **C1:** OBS 20 station, hydrophone 지진, 해양 고래 call (그대로)
+- **C2 (읽기가 구속):** 육상 새 녹음기 (AudioMoth, BirdVox) 대신 해양 kHz hydrophone (SoundTrap 48 kHz, NOAA SanctSound)로 다시 확인 (X147, 규칙 먼저). FPGA board 측정 (X136)은 data 종류와 무관한 bit-exact · 읽기 하한 증거로 남기되, 정확도 · 일관성 주장은 해양 data로
+- **본문에서 뺄 것:** Kīlauea 육상, 구조 진동, infrasound, 새 call, AudioMoth C2 정확도 → supplement의 'domain 밖 참고'. ε 0.005 규칙의 근거는 해양 (X129b W1, X144 세 창, X147)으로

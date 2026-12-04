@@ -1289,6 +1289,16 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X147. 확인 (ARGUMENT 82, 해양 domain C2): 읽기가 구속인 해양 kHz hydrophone 8대에서 schedule vs 연속 warm-up (2026-12-04 22:28, 계산 전에 고정)
+
+- **문제:** 사용자 결정 (82절)으로 평가 범위를 해양 domain으로 좁혔다. C2 정확도 · 일관성 근거 (X136c · X142 · X146)는 육상 새 녹음기였다. 해양 kHz 녹음기에서 다시 확인한다
+- **data (NOAA SanctSound, SoundTrap, 공개 GCS; 각 deployment의 두 번째 audio 파일, 처음 2 h = 30-min unit 4개; 48 kHz가 아니면 ffmpeg로 48 kHz):** CI01_02 (Channel Islands), MB01_02 (Monterey Bay), GR01_02 (Gray's Reef), FK01_04 (Florida Keys), HI01_02 (Hawaii), OC01_03 (Olympic Coast), SB01_06 · SB01_07 (Stellwagen; X76 파일). 녹음기 8대, site 7개. 이 data로 schedule · 연속 warm-up을 계산한 적 없음
+- **조회 (주석이 없으므로 미리 고정):** 녹음기마다 기준 streaming trigger (Tb 128, Ts 2048, k 4.5, 같은 front-end)가 처음 2 h에 낸 event 중 20개를 무작위 (seed 147 + 녹음기 번호) — 다른 node가 알려 준 event를 묻는 경우. 창 = event ± 0.1 s + PAD 0.25 s, q ≤ 32 page
+- **설정 (X146과 같게):** front-end 16-tap FIR 640–8,000 Hz (X136과 같은 대역), D2p Tb 128, Ts ∈ {512, 2048, 8192}, k ∈ {3.0, 4.5}, ε ∈ {0.05, 0.005}; schedule (m = 2, s = L), 연속 warm-up, streaming 기준; 1:1 짝 0.1 s
+- **예측:** S1 ε 0.005에서 schedule J ≥ 0.99인 녹음기 ≥ 7/8. S2 ε 0.05, k 3에서 연속 warm-up의 겹친 요청 불일치가 있는 녹음기 ≥ 5/8. S3 (관문) schedule 읽기 − 연속 읽기 ≤ s − 1
+- **원고 (결과 전 고정):** C2 절의 정확도 · 일관성 근거를 해양 녹음기로 바꾼다 (board의 bit-exact · 읽기 하한은 그대로, data 종류와 무관). 육상 결과 (AudioMoth J, BirdVox X146)는 supplement의 'domain 밖 참고'. S1 불지지 → 실패 녹음기 원인 해석, 해양 C2 정확도 주장 한정. S2 불지지 → 연속 warm-up 일관성 결함을 육상 결과로만 보고하고 본문에서 주장하지 않음
+- **출력:** `results/X147_c2_ocean.md`, `results/x147/`
+
 ### X146. 확인 (A13 주요 1): C2 조회를 다른 site의 독립 녹음기 6대에서 — schedule vs 연속 warm-up vs checkpoint 격자 (2026-12-04 22:11, 계산 전에 고정)
 
 - **문제 (A13 주요 1):** C2 근거가 AudioMoth 한 site (Powdermill, 녹음 3개, 조회 60)뿐이다. 주 경쟁자는 midnight restart가 아니라 연속 warm-up과 checkpoint다
