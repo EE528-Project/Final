@@ -42,8 +42,11 @@ BUDGET = 74.0                  # daily energy budget (J)
 LINK_BPS, SBD, DIAL = 2400, 72, 4e6
 
 
+EPS = 0.05
+
+
 def lstar(Ts):
-    return math.ceil(Ts / P * math.log(20))
+    return math.ceil(Ts / P * math.log(1.0 / EPS))
 
 
 def stride(L):
@@ -200,11 +203,11 @@ def unit_signal(x, u, fs, h):
 
 # ------------------------------------------------------------------ run
 
-def chunk_of(xi, start, L, st):
+def chunk_of(xi, start, L, st, npg=NPG):
     c = cpage(start, L, st)
     A = max(0, c - st) if st >= 2 else max(0, start - L - 1)
-    ch = np.zeros(NPG * P, np.int64)
-    m = min(NPG * P, len(xi) - A * P)
+    ch = np.zeros(npg * P, np.int64)
+    m = min(npg * P, len(xi) - A * P)
     ch[:m] = xi[A * P:A * P + m]
     return A, ch
 
@@ -252,7 +255,8 @@ def run(port):
             for Ts in TSS:
                 L, st = lstar(Ts), stride(lstar(Ts))
                 states = None
-                f = tau_field(Ts, L, st)
+                board = L <= defs.RM_L_MAX                       # X136c: L above the tau field -> reference only
+                f = tau_field(Ts, L, st) if board else None
                 for l in [l for l in lk if l["unit"] == u]:
                     if (rec, l["box"][0], Ts) in done:
                         continue
@@ -260,22 +264,27 @@ def run(port):
                         states = _stream_states(yu, int(round(math.log2(TB))), int(round(math.log2(Ts))),
                                                 F - defs.PAGE_SAMPLES_LOG2, defs.PAGE_SAMPLES_LOG2)
                     s, q = l["start"], l["q"]
-                    A, ch = chunk_of(xi, s, L, st)
+                    npg = NPG if board else 2 * NPG                  # reference-only rows: a longer chunk (no flash limit)
+                    defs.FLASH_PAGES = npg                           # golden's range check (restored below)
+                    A, ch = chunk_of(xi, s, L, st, npg)
                     sl = s - A
                     need = sl + q + 1
-                    assert need <= NPG and (s + q + 1) * P <= len(xi)
+                    assert need <= npg and (s + q + 1) * P <= len(xi)
                     raw = ch.astype("<i2").tobytes()
-                    for pg in range(need):
+                    for pg in range(need if board else 0):
                         dev.write(pg * defs.PAGE_BYTES, raw[pg * defs.PAGE_BYTES:(pg + 1) * defs.PAGE_BYTES])
                     Wmap = {k: k - (cpage(k + A, L, st) - A) for k in range(sl, sl + q + 1)}
                     for kk in KS:
                         K = golden.k_to_K(kk)
                         res = []
                         for dj in (0, 1):                                    # second request: one page later
-                            r = dev.detect(defs.EXEC_HW_ISP, defs.MODE_RUNNING, K=K, tau=f, start_page=sl + dj, npages=q,
-                                           history=True)
                             ref = ref_lookback(ch, h, K, Ts, Wmap, sl + dj, q)
-                            res.append((sorted(r.events), ref, r.end))
+                            if board:
+                                r = dev.detect(defs.EXEC_HW_ISP, defs.MODE_RUNNING, K=K, tau=f, start_page=sl + dj, npages=q,
+                                               history=True)
+                                res.append((sorted(r.events), ref, r.end))
+                            else:
+                                res.append((ref, ref, dict(t_dev=-1, t_tx=0, drop=0)))
                         (e1, r1, end1), (e2, r2, end2) = res
                         shared = all(sorted((p - P, k) for j, p, k in e1 if j == jj + 1) == sorted((p, k) for j, p, k in e2 if j == jj)
                                      for jj in range(q - 1))
@@ -286,7 +295,7 @@ def run(port):
                         t_unit = u * 30 * 60 * fs + s * P                     # samples since the recording started
                         hh, mm = map(int, RECS[rec].split(":"))
                         since_mid = int((hh * 3600 + mm * 60) * fs) + t_unit
-                        row = dict(rec=rec, unit=u, box=l["box"], k=kk, Ts=Ts, L=L, st=st, start=s, q=q, A=A,
+                        row = dict(rec=rec, unit=u, box=l["box"], k=kk, Ts=Ts, board=int(board), eps=EPS, L=L, st=st, start=s, q=q, A=A,
                                    bitexact=int(e1 == r1), bitexact2=int(e2 == r2), shared=int(shared),
                                    n_board=len(e1), n_stream=len(stream), m_stream=match(pos_b, pos_s, int(0.1 * fs)),
                                    reads=reads, t_dev=end1["t_dev"], t_dev2=end2["t_dev"], drop=end1["drop"],
@@ -299,6 +308,7 @@ def run(port):
                             fh.write(json.dumps(row) + "\n")
                         print(f"{rec} u{u} k={kk} Ts={Ts} s={s} q={q}: exact {row['bitexact']}/{row['bitexact2']} shared {row['shared']} "
                               f"ev {len(e1)}/{len(stream)} reads {reads} t_dev {end1['t_dev']} ({time.time() - t0:.0f} s)", flush=True)
+                    defs.FLASH_PAGES = NPG
     report()
 
 
@@ -407,13 +417,51 @@ def report_b():
     print(txt)
 
 
+def report_c():
+    """X136c decisions (SPEC/experiments.md X136c)."""
+    import pandas as pd
+    df = pd.DataFrame([json.loads(l) for l in open(OUT)])
+    df["boxk"] = df.box.map(str)
+    df = df.drop_duplicates(["rec", "boxk", "Ts", "k"], keep="last")
+    df["lim"] = df.q + df.L + df.st + 1
+    Lr = [f"# X136c: C2 lookups with residual eps = {EPS} ({datetime.now():%Y-%m-%d %H:%M}, registered)", "",
+          "Same lookups as X136/X136b. L = ceil((Ts/P) ln(1/eps)), st = ceil(L/2). Rows with L > 15 (the tau field) are computed "
+          "with the reference model only. J = one-to-one pairs (0.1 s) / union against the fixed-point streaming run.", "",
+          "| k | Ts | L | st | on board | lookups | bit-exact (board rows) | shared agree | events / stream | J one-to-one | median reads | max reads - limit |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    dec = {}
+    for (kk, Ts), g in df.groupby(["k", "Ts"]):
+        J = g.p_stream.sum() / max(1, g.n_board.sum() + g.n_stream.sum() - g.p_stream.sum())
+        dec[(kk, Ts)] = J
+        gb = g[g.board == 1]
+        Lr.append(f"| {kk} | {Ts} | {g.L.iloc[0]} | {g.st.iloc[0]} | {'yes' if len(gb) else 'no'} | {len(g)} | "
+                  f"{(gb.bitexact & gb.bitexact2).sum() if len(gb) else '-'}{'/' + str(len(gb)) if len(gb) else ''} | {g.shared.sum()}/{len(g)} | "
+                  f"{g.n_board.sum()}/{g.n_stream.sum()} | {J:.4f} | {g.reads.median():.0f} | {int((g.reads - g.lim).max())} |")
+    b = df[df.board == 1]
+    q1 = all(v >= 0.99 for (kk, _), v in dec.items() if kk == KS[0])
+    q2 = bool((b.bitexact == 1).all() and (b.bitexact2 == 1).all() and (df.shared == 1).all())
+    q3 = bool((df.reads <= df.lim).all())
+    Lr += ["", "## Decisions (fixed before running)", "",
+           f"- Q1 (one-to-one J >= 0.99 at k = {KS[0]} per Ts): {', '.join(f'k {a} Ts {c}: {v:.4f}' for (a, c), v in dec.items())} -> **{'supported' if q1 else 'not supported'}**",
+           f"- Q2 (board rows bit-exact, shared pages agree): **{'supported' if q2 else 'not supported'}**",
+           f"- Q3 (reads <= q + L + st + 1): **{'supported' if q3 else 'not supported'}**"]
+    txt = "\n".join(Lr) + "\n"
+    (ROOT / "results" / "X136c_c2_eps.md").write_text(txt)
+    print(txt)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--b", action="store_true", help="X136b: rows -> X136b_rows.jsonl, report_b")
+    ap.add_argument("--c", action="store_true", help="X136c: eps 0.005, rows -> X136c_rows.jsonl, report_c")
     a = ap.parse_args()
+    if a.c:
+        EPS = 0.005
+        OUT = ROOT / "results" / "X136c_rows.jsonl"
+        report = report_c
     if a.b:
         OUT = ROOT / "results" / "X136b_rows.jsonl"
         report = report_b
