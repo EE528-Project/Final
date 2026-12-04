@@ -1289,6 +1289,14 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X143. model 분석 (A12 E2): 설정 격자의 page별 checkpoint를 write time에 저장하는 기준선 vs schedule (2026-12-04 17:59, 계산 전에 고정)
+
+- **문제 (A12 E2):** running mean의 상태는 몇 word다. 설정 격자 (Tb 3 × Ts 3)의 상태를 page마다 저장하면 조회는 q + 1 page만 읽고 streaming과 정확히 같다. 비용은 모든 written page에서 격자 전체의 recursion을 계산하는 것
+- **model:** 격자 상태 = Bm (Tb마다 3) + Sd ((Tb, Ts)마다 9) = 12 × 32 bit = 48 B/page (flash의 1.2 %). write-time 계산 에너지의 **하한** = page마다 datapath 한 pass (9.0 µJ, 측정된 page당 최저값; 12 recursion은 이보다 크다). C1: 12,656 page/day (3성분 100 Hz), C2: 1.35 M page/day (32 kHz). schedule 조회: X136b 중앙값 0.35–1.12 mJ. 손익분기 조회 수/day = 하한 / 조회 비용
+- **예측:** K1: C2에서 checkpoint 하한 ≥ 하루 예산 74 J의 10 %. K2: C1에서 ≤ 1 % (C1에서는 checkpoint가 격자 안의 θ에 대해 유효한 대안임을 원고에 쓴다)
+- **원고 (결과 전 고정):** Discussion에 'checkpoint 격자' 문단: C1에서는 격자 안 θ에 대해 더 싸고 정확 (schedule의 값은 격자 밖 θ: 대역 · 검출기 · 시간 상수), C2에서는 write-time 비용이 schedule 조회 N회분. 미발표 sketch 수치 문장은 이것으로 대체
+- **출력:** `results/X143_checkpoint_model.md`
+
 ### X142. 확인 (A11 E1, C2): 연속 warm-up은 겹치는 조회에 다른 답을 주는가, schedule은 그것을 몇 page로 막는가 (2026-12-04 17:16, 계산 전에 고정)
 
 - **문제 (A11 E1):** C2에서 schedule의 비교 대상이 재시작뿐이다. 자연스러운 경쟁자는 조회 시작 L page 앞에서 한 run을 시작하는 연속 warm-up (q + L + 1 읽기, schedule보다 최대 s − 1 적음)이며, 이것은 조회마다 답이 달라질 수 있다
