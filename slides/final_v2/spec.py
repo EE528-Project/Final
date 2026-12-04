@@ -103,7 +103,7 @@ SLIDES = [
                  "After a lost message, the re-asked list differs on 33 of 420 days (20 sea-floor pressure channels)", (2,)),
                 ("⑤", "Midnight restart: same answer, far more reads", "Flash log, Datapath", "open",
                  "Median over 276 lookups: 124 times the pages our method reads (6~11 pages)", (2, 3))],
-         img=("s06_start.png", 0.5, 3.72, 12.3),
+         img=("s06_start.png", 0.5, 3.7, 12.3),
          figure="same page, two overlapping queries that start at different pages: the running average differs, so one "
                 "event is in one answer and not in the other; a third bar, restart at midnight, reads from 00:00",
          ev="7.9 % of days differ; restarting at midnight reads 124× the pages.",
@@ -139,14 +139,14 @@ SLIDES = [
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
     dict(id="S08", who="HJJ", sec=30, topic="Fewest Reads",
          key="A query reads its pages, one warm-up and one start step; none reads fewer.",
-         show="left: the bound as one equation (xelatex image) and its condition (no stored state); "
-              "right: table, state slots m = 1~4 vs reads and LUT / FF",
+         show="left: the bound (xelatex image) and a bar of the three kinds of pages one query reads; "
+              "right: bar chart, pages read vs saved states m (one state re-warms every page; two reach the bound)",
          bound=True,
          side_table=([("m", "Reads", "LUT", "FF"), ("1", "256", "3,708", "3,382"), ("2", "69", "4,447", "3,511"),
                       ("3", "68", "4,876", "3,649")], [0.7, 1.15, 1.35, 1.35]),
-         ev="Each saved state adds 430~740 LUT and about 135 FF (Artix-7, 50 MHz).",
-         foot="Reads at q = 64, L = 3 · LUT / FF: FPGA logic cells",
-         src="paper Prop. opt; results/X85_slots_pareto.md", loc=3),
+         ev="One saved state re-warms every page (256 reads); two reach 69; more add only logic.",
+         foot="q = 64 asked pages, L = 3 · LUT: FPGA logic cells (Artix-7)",
+         src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
     dict(id="S09", who="HJJ", sec=30, topic="③ Datapath on the Read Path",
          key="A datapath beside the flash runs the trigger; firmware sets each start.",
          show="datapath diagram: page buffer -> statistics passes -> filter -> state slots -> events; "

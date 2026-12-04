@@ -40,10 +40,12 @@ def page_row(ax, n, y, h, hi=(), x0=0.0, w=1.0, label=True):
 
 # ------------------------------------------------------------------ S06
 def s06():
-    fig = plt.figure(figsize=(12.3, 2.05), dpi=300)
+    """Intent: the same page 8, asked by two requests that start warming up at different pages, gives different events;
+    restarting at midnight agrees but reads far more. Bars = pages each request reads up to page 8; tick = its start."""
+    fig = plt.figure(figsize=(12.3, 2.45), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(-4.2, 13.8)
-    ax.set_ylim(0, 4.1)
+    ax.set_ylim(0, 4.9)
     ax.axis("off")
     page_row(ax, 12, 0.1, 0.75, hi=(8,))
     ax.text(-0.3, 0.47, "pages", ha="right", va="center", fontsize=PT, color=GREY)
@@ -55,6 +57,11 @@ def s06():
         ax.plot([s, s], [y, y + 0.6], color=c, lw=2.2)
         ax.text(9.15, y + 0.3, res, ha="left", va="center", fontsize=PT, color=RED if "misses" in res else INK,
                 fontweight="bold" if "misses" in res else "normal")
+    # legend: what the marks mean
+    ax.plot([0, 0], [4.2, 4.8], color=NAVY, lw=2.2)
+    ax.text(0.25, 4.5, "where warm-up starts", ha="left", va="center", fontsize=PT, color=INK)
+    ax.add_patch(Rectangle((4.6, 4.32), 1.0, 0.36, facecolor=NAVY, alpha=0.35, lw=0))
+    ax.text(5.8, 4.5, "pages read to answer page 8", ha="left", va="center", fontsize=PT, color=INK)
     fig.savefig(MEDIA / "s06_start.png", dpi=300, transparent=True)
     plt.close(fig)
 
@@ -66,7 +73,7 @@ def s02():
     a = np.array([r["reads"] for r in rows], float)
     b = np.array([r["reads_mid"] for r in rows], float)
     fig = plt.figure(figsize=(6.2, 3.75), dpi=300)
-    ax = fig.add_axes([0.2, 0.17, 0.76, 0.8])
+    ax = fig.add_axes([0.2, 0.27, 0.76, 0.7])
     rng = np.random.default_rng(0)
     for i, (v, c) in enumerate(((a, NAVY), (b, GREY))):
         ax.scatter(i + rng.uniform(-0.18, 0.18, len(v)), v, s=6, color=c, alpha=0.5, lw=0)
@@ -77,6 +84,7 @@ def s02():
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["Fixed start", "Midnight restart"], fontsize=PT)
     ax.set_ylabel("Pages read", fontsize=PT)
+    ax.set_xlabel("dot: one lookup · line: median", fontsize=PT, color=GREY)
     ax.tick_params(axis="y", labelsize=PT, direction="in", which="both", right=True)
     ax.tick_params(axis="x", direction="in", top=True)
     ax.set_xlim(-0.5, 1.75)
@@ -90,28 +98,41 @@ def s02():
 
 # ------------------------------------------------------------------ S07
 def s07():
+    """Intent: two queries that start at different pages both warm page 8 up from page 4, so page 8 gets the same state
+    and the same events. Filled = pages the query asks (events reported); bracket = page 8's warm-up (state only)."""
     L, s = 4, 2
     c = lambda k: s * ((k - L) // s)  # noqa: E731
     fig = plt.figure(figsize=(12.3, 3.75), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(-0.6, 14.4)
-    ax.set_ylim(0, 4.6)
+    ax.set_xlim(0, 12.3)
+    ax.set_ylim(0, 3.75)
     ax.axis("off")
-    page_row(ax, 14, 1.75, 0.8, hi=(8,))
-    ax.text(7.0, 1.2, "For page 8: pages 4~7 only build state, then page 8 reports events", ha="center",
-            va="center", fontsize=PT, color=NAVY, fontweight="bold")
-    for name, (p0, p1), y in (("Query 1", (6, 9), 3.45), ("Query 2", (8, 13), 0.45)):
-        ax.plot([p0, p1 + 0.92], [y, y], color=INK, lw=2.2)
-        for p in (p0, p1 + 0.92):
-            ax.plot([p, p], [y - 0.15, y + 0.15], color=INK, lw=2.2)
-        ax.text(p0 - 0.25, y, name, ha="right", va="center", fontsize=PT, color=INK)
-    ax.add_patch(FancyArrowPatch((8.46, 2.6), (4.46, 2.6), arrowstyle="-|>", mutation_scale=18, color=NAVY, lw=2.2,
-                                 connectionstyle="arc3,rad=0.35"))
-    ax.add_patch(Rectangle((4, 1.75), 4 * 1.0 - 0.08, 0.8, facecolor="none", edgecolor=NAVY, lw=1.2, linestyle=(0, (3, 2))))
-    ax.text(14.3, 4.3, f"warm-up L = {L} pages, start step s = {s}", ha="right", va="center", fontsize=PT, color=INK)
+    x0, w, h = 1.95, 0.6, 0.5
+    X = lambda p: x0 + p * w  # noqa: E731
+    # legend
+    ax.add_patch(Rectangle((0.3, 3.32), 0.5, 0.3, facecolor=LIGHT, edgecolor=NAVY, lw=1.4))
+    ax.text(0.95, 3.47, "asked: reports events", ha="left", va="center", fontsize=PT, color=INK)
+    ax.plot([5.3, 6.1], [3.47, 3.47], color=NAVY, lw=2.4, linestyle=(0, (3, 2)))
+    ax.plot([5.3, 5.3], [3.35, 3.59], color=NAVY, lw=2.4)
+    ax.text(6.25, 3.47, "warm-up of page 8: state only", ha="left", va="center", fontsize=PT, color=INK)
+    for name, ask, y in (("Query 1", (6, 9), 1.95), ("Query 2", (8, 13), 0.45)):
+        ax.text(x0 - 0.2, y + h / 2 + 0.14, name, ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
+        ax.text(x0 - 0.2, y + h / 2 - 0.22, f"asks {ask[0]}~{ask[1]}", ha="right", va="center", fontsize=PT * 0.8,
+                color=GREY)
+        for p in range(14):
+            on = ask[0] <= p <= ask[1]
+            ax.add_patch(Rectangle((X(p), y), w * 0.9, h, facecolor=LIGHT if on else "white",
+                                   edgecolor=NAVY if p == 8 else (NAVY if on else GREY), lw=2.4 if p == 8 else 1.0))
+            ax.text(X(p) + w * 0.45, y + h / 2, str(p), ha="center", va="center", fontsize=PT * 0.75, color=INK)
+        yb = y + h + 0.2
+        ax.plot([X(c(8)), X(8) - 0.05], [yb, yb], color=NAVY, lw=2.4, linestyle=(0, (3, 2)))
+        ax.plot([X(c(8))] * 2, [yb - 0.12, yb + 0.12], color=NAVY, lw=2.4)
+    ax.text(X(14) + 0.1, 1.55, "same start,", ha="left", va="center", fontsize=PT, color=NAVY, fontweight="bold")
+    ax.text(X(14) + 0.1, 1.2, "same events", ha="left", va="center", fontsize=PT, color=NAVY, fontweight="bold")
+    ax.text(X(14) + 0.1, 0.85, "on page 8", ha="left", va="center", fontsize=PT, color=NAVY, fontweight="bold")
     fig.savefig(MEDIA / "s07_schedule.png", dpi=300, transparent=True)
     plt.close(fig)
-    assert c(8) == 4 and c(9) == 4
+    assert c(8) == 4 and c(9) == 4 and c(6) == 2
 
 
 # ------------------------------------------------------------------ xelatex formulas
@@ -264,7 +285,7 @@ def s11():
         rows[(dep, eps)] = (float(med), float(mn))
     assert len(rows) == 8
     fig = plt.figure(figsize=(8.0, 3.75), dpi=300)
-    ax = fig.add_axes([0.17, 0.27, 0.8, 0.69])
+    ax = fig.add_axes([0.17, 0.36, 0.8, 0.6])
     for j, (eps, c, lab, dx) in enumerate((("0.005", NAVY, "ε 0.005", -0.12), ("0.05", GREY, "ε 0.05", 0.12))):
         for i, dep in enumerate(names):
             med, mn = rows[(dep, eps)]
@@ -277,6 +298,7 @@ def s11():
     ax.set_ylim(0.9, 1.003)
     ax.set_yticks([0.90, 0.95, 1.00])
     ax.set_ylabel("Agreement J", fontsize=PT)
+    ax.set_xlabel("dot: median of 27 settings · bar: down to the lowest", fontsize=PT * 0.85, color=GREY)
     ax.tick_params(axis="y", labelsize=PT, direction="in", right=True)
     ax.tick_params(axis="x", direction="in", top=True)
     ax.set_xlim(-0.5, 3.5)
@@ -287,6 +309,32 @@ def s11():
     plt.close(fig)
 
 
+
+# ------------------------------------------------------------------ S08 right (results/X85_slots_pareto.md, q = 64, L = 3)
+def s08_slots():
+    """Intent: one saved state re-warms every page (4x the asked pages); two already reach the bound, more only cost logic."""
+    m = [1, 2, 3, 4]
+    reads = [256, 69, 68, 67]
+    lut = [3708, 4447, 4876, 5515]
+    fig = plt.figure(figsize=(5.9, 3.7), dpi=300)
+    ax = fig.add_axes([0.2, 0.25, 0.77, 0.72])
+    ax.bar(m, reads, width=0.6, color=[GREY, NAVY, GREY, GREY])
+    for x, r, l in zip(m, reads, lut):
+        ax.text(x, r + 6, f"{r}", ha="center", va="bottom", fontsize=PT, color=INK)
+        ax.text(x, 20, f"{l / 1000:.1f}k", ha="center", va="center", fontsize=PT * 0.8, color="white")
+    ax.axhline(64, color=INK, lw=1.2, linestyle=(0, (2, 2)))
+    ax.set_xticks(m)
+    ax.set_ylim(0, 300)
+    ax.set_yticks([0, 64, 200, 300])
+    ax.set_xlabel("Saved states m (bar text: LUT)", fontsize=PT)
+    ax.set_ylabel("Pages read", fontsize=PT)
+    ax.tick_params(labelsize=PT, direction="in", top=False, right=True)
+    for s in ax.spines.values():
+        s.set_linewidth(1.2)
+    fig.savefig(MEDIA / "s08_slots.png", dpi=300, transparent=True)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    s06(); s02(); s07(); s07_eq(); s08(); s19(); s20(); s11()
+    s06(); s02(); s07(); s07_eq(); s08(); s08_slots(); s19(); s20(); s11()
     print(MEDIA)

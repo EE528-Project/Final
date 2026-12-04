@@ -113,6 +113,7 @@
 - **본문 (key line, 근거 줄, 문장, 표)에는 내부 표기를 쓰지 않는다** (HJJ 12/5): S1 · S2 · R 같은 service level 기호, ①–⑤를 문장 안에서 부르는 것 (목록 머리표로만 쓴다), 'stitched' · 'station-day' · 'host model' · 'read bound'. 쉬운 말로 쓴다 (예: 'answers joined after a lost message', 'days', 'PC model', 'a known read count'). 식의 기호 (q, L, s, ε)는 그 장 footer에서 정의한 뒤에만 쓴다. backup으로 가는 링크 글 ('Backup 8')은 예외다
 - **유효숫자는 2–3자리다.** 숫자 범위는 `6~11`처럼 `~`로 쓴다. 모든 숫자에 단위를 붙인다
 - **'fixed start'의 뜻을 오해 없게 쓴다 (HJJ 12/5):** 고정되는 것은 page k의 warm-up 시작 page c(k)이다. c(k)~k−1 page는 상태만 만들고 event를 내지 않으며, 요청한 page부터 그 상태로 event를 낸다. 조회의 시작이나 검출 시작이 고정되는 것이 아니다. 제목 · 단계 글은 'warm up from a fixed page'로 쓰고, 'fixed start'는 그림의 짧은 이름으로만 쓴다
+- **그림마다 의도가 하나 있고, 모든 표시에 label을 단다 (HJJ 12/5):** 그림을 그리기 전에 '이 그림이 보여주는 한 가지'를 한 문장으로 정하고 (생성 함수 docstring의 'Intent:'), 그 문장이 그림 안이나 근거 줄에서 읽히게 한다. graph는 두 축 label과 점 · 선 · 막대가 무엇인지 (예: 'dot: one lookup · line: median') 그림 안에 적는다. 도식은 색 · 채움 · 괄호 · 점선마다 범례를 붙인다 (예: S07 'asked: reports events' / 'warm-up of page 8: state only'). 의도에 없는 장식과 표는 뺀다 (예: S08 slot 표 → 'saved states vs pages read' 막대, S09 위치 안내 대신 hardware 경계 점선)
 - **수식은 LaTeX로만 쓴다 (HJJ 12/5):** 식 (=, ≤ 등으로 기호를 잇는 것: c(k), L, s의 정의, 읽기 bound)은 slide 글자로 치지 않고 xelatex image로 넣는다 (`make_hjj_figs.tex_png`, spec의 `eq=` / 그림). 본문 · 표 · key number에는 식 대신 말로 쓴다 (예: 'at most', 'at least', 'pages asked, one warm-up, one step'). 설정값 표시 (q = 64, L = 3, k = 4)와 기호 하나 (ε, m)는 글자로 써도 된다. 첨자는 제 모양 (Tₛ)
 - 식은 한 장에 하나다. 그 장 안 (footer 포함)에서 모든 기호를 정의한다. 유도는 올리지 않는다
 

@@ -199,35 +199,40 @@ def steps_fig(sl, steps):
 
 
 def bound_fig(sl):
-    """S08 left: the bound (xelatex image) and the pages it counts as a segmented bar."""
-    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.9), Inches(2.25), Inches(5.6))
-    segs = [("s", "start step", 1.6, STORE), ("L", "warm-up", 2.3, STORE), ("q", "pages asked", 3.4, PROC)]
-    x = 0.9
+    """S08 left. Intent: the bound counts three kinds of pages; the bar shows which, in the order they are read."""
+    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.7), Inches(2.2), Inches(5.6))
+    textbox(sl, 0.7, 3.3, 6.0, 0.45, ["Pages one query reads, in order:"], size=MIN_PT)
+    segs = [("s", "start step", 1.15, STORE), ("L", "warm-up", 1.75, STORE), ("q", "asked pages", 3.0, PROC)]
+    x = 0.7
     for sym, name, w, fill in segs:
-        box(sl, x, 3.55, w, 0.6, sym, fill=fill, bold=True)
-        textbox(sl, x, 4.2, w, 0.45, [name], size=MIN_PT, align=PP_ALIGN.CENTER)
+        box(sl, x, 3.85, w, 0.6, sym, fill=fill, bold=True)
+        textbox(sl, x - 0.1, 4.5, w + 0.2, 0.45, [name], size=MIN_PT, align=PP_ALIGN.CENTER)
         x += w
-    textbox(sl, 0.9, 4.95, 7.3, 0.45, ["No other schedule reads fewer, with no stored state."], size=MIN_PT)
+    textbox(sl, 0.7, 5.1, 6.2, 0.45, ["No schedule reads fewer without stored state."], size=MIN_PT)
 
 
 def datapath_fig(sl):
-    """S09 left: flash -> page buffer -> passes 1-2 (statistics) -> pass 3 (filter + recursion) -> saved states -> events;
-    firmware sets each page's start (paper Fig. datapath)."""
-    w, h = 2.35, 0.85
-    xs, y1, y2 = (0.55, 3.2, 5.85), 2.15, 3.5
-    box(sl, xs[0], y1, w, h, "Flash page")
+    """S09 left. Intent: pages go from flash through the datapath without the MCU; firmware only sets each start.
+    Dashed frame = the hardware datapath; arrows carry pages, states and events."""
+    w, h = 2.25, 0.75
+    xs, y1, y2 = (0.45, 3.2, 5.85), 2.6, 3.9
+    rect(sl, 2.95, 2.0, 5.4, 2.85, fill=None, line=NAVY, lw=1.5, dash=True)
+    textbox(sl, 3.05, 2.0, 5.2, 0.45, ["Datapath (hardware)"], size=MIN_PT, color=NAVY, bold=True)
+    box(sl, xs[0], y1, w, h, "Flash")
     box(sl, xs[1], y1, w, h, "Page buffer", fill=PROC)
     box(sl, xs[2], y1, w, h, "Statistics", fill=PROC)
     box(sl, xs[2], y2, w, h, "Filter, recursion", fill=PROC)
-    box(sl, xs[1], y2, w, h, "Saved states (m)", fill=PROC)
+    box(sl, xs[1], y2, w, h, "Saved states", fill=PROC)
     box(sl, xs[0], y2, w, h, "Event list")
-    for a, b in ((0, 1), (1, 2)):
-        arrow_line(sl, xs[a] + w, y1 + h / 2, xs[b], y1 + h / 2)
+    for a_, b_ in ((0, 1), (1, 2)):
+        arrow_line(sl, xs[a_] + w, y1 + h / 2, xs[b_], y1 + h / 2)
     arrow_line(sl, xs[2] + w / 2, y1 + h, xs[2] + w / 2, y2)
-    for a, b in ((2, 1), (1, 0)):
-        arrow_line(sl, xs[a], y2 + h / 2, xs[b] + w, y2 + h / 2)
-    box(sl, xs[1] - 0.35, 4.85, w + 0.7, h, "Firmware sets starts")
-    arrow_line(sl, xs[1] + w / 2, 4.85, xs[1] + w / 2, y2 + h)
+    for a_, b_ in ((2, 1), (1, 0)):
+        arrow_line(sl, xs[a_], y2 + h / 2, xs[b_] + w, y2 + h / 2)
+    textbox(sl, xs[0], y1 - 0.45, w, 0.4, ["pages"], size=MIN_PT, color=GREY, align=PP_ALIGN.CENTER)
+    textbox(sl, xs[0], y2 + h, w, 0.4, ["to the link"], size=MIN_PT, color=GREY, align=PP_ALIGN.CENTER)
+    box(sl, 2.95, 5.15, 5.4, 0.7, "MCU firmware: sets each page's start")
+    arrow_line(sl, xs[1] + w / 2, 5.15, xs[1] + w / 2, y2 + h)
 
 
 def mini_map(sl, x, y, his, grey=False, w=1.55, h=0.6):
@@ -432,10 +437,7 @@ def content(d, label):
     bottom = 5.85 if (d.get("ev") or d.get("eq")) else 6.7
     if d.get("bound"):                            # S08: the bound, what it counts, the slot table
         bound_fig(sl)
-        if d.get("side_table"):
-            rows, colw = d["side_table"]
-            table(sl, 8.55, 2.05, [list(r) for r in rows], colw, rowh=0.34)
-        locator(sl, d["loc"])
+        sl.shapes.add_picture(str(HERE / "media" / "s08_slots.png"), Inches(6.95), Inches(2.0), Inches(5.9))
     elif d.get("datapath"):                       # S09: datapath blocks
         datapath_fig(sl)
         rows, colw = d["side_table"]
