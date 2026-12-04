@@ -25,7 +25,7 @@ for f in (FONT, FONTB):
     font_manager.fontManager.addfont(str(f))
 plt.rcParams["font.family"] = font_manager.FontProperties(fname=str(FONT)).get_name()
 
-W, H = 7.85, 3.85                      # inches = size on the slide (S03 left area)
+W, H = 6.7, 3.6                        # inches = size on the slide (S03 left of the service table)
 PT = 20                                # label size at that size
 SKY, SEA, DEEP, FLOOR = "#F4F6FA", "#DCE6F2", "#C9D7EA", "#E6DCB8"
 NAVY, INK, QUAKE, WHALE, GREY = "#1F3081", "#262626", "#CC6677", "#117733", "#7F7F7F"
@@ -90,12 +90,12 @@ satellite(sx, sy, s=0.75)
 ax.text(sx + 8.5, sy, "Iridium satellite", fontsize=PT, va="center", ha="left", color=INK)
 
 # the float in the middle of the sea; it surfaces to send
-fx, fy = 46, 24
+fx, fy = 40, 24
 float_icon(fx, fy)
 ax.text(fx, fy - 5.6, "MERMAID float", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
 ax.add_patch(FancyArrowPatch((fx + 0.6, fy + 3.4), (sx - 2.0, sy - 3.4), arrowstyle="-|>", mutation_scale=18,
                              color=NAVY, lw=2.2, linestyle=(0, (4, 3)), connectionstyle="arc3,rad=-0.25", zorder=3))
-ax.text(39, 33.5, "event list", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
+ax.text(27, 33.5, "event list", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
 
 # earthquakes: under the sea floor, left
 qx, qy = 14, 3.4
@@ -106,10 +106,10 @@ sound(qx, qy, QUAKE, 25, 80, radii=(6, 10, 14))
 ax.text(qx + 3, qy, "Earthquakes", fontsize=PT, ha="left", va="center", color=QUAKE, fontweight="bold")
 
 # whale calls: right
-wx, wy = 70, 18
-whale(wx, wy, 1.05, "#4A5A6A")
+wx, wy = 76, 18
+whale(wx, wy, 0.95, "#4A5A6A")
 sound(wx - 0.5, wy + 1.0, WHALE, 150, 210)
-ax.text(wx + 10.5, wy - 5.2, "Whale calls", fontsize=PT, ha="center", va="center", color=WHALE, fontweight="bold")
+ax.text(wx + 9.5, wy - 5.2, "Whale calls", fontsize=PT, ha="center", va="center", color=WHALE, fontweight="bold")
 
 out = HERE / "media" / "float_scene.png"
 fig.savefig(out, dpi=300)

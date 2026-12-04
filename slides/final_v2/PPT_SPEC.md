@@ -59,10 +59,12 @@
   - 그림 아래에 작은 회색 출처 줄 (`Image: 저자, license`)을 둔다. 20 pt 규칙의 예외이며 NQE402와 같다
   - 모든 사진은 References에도 넣는다
   - 출처와 license는 `slides/final_v2/media/SOURCES.md`에 적는다. license가 불분명한 사진은 쓰지 않는다
-- **문제 장 (S03)은 응용을 한눈에 보이는 단순한 그림으로 시작한다** (`make_illustration.py` → `media/float_scene.png`)
-  - 아이콘만 쓴다: 바다 속 float (직사각형), 해저 지진 (별 + 파면), 고래 (실루엣 + 소리), 위성 (몸체 + 격자 태양전지판 + 접시 안테나), float → 위성 점선 화살표 'event list'
-  - float 내부 구조 같은 세부는 그리지 않는다
+- **문제 장 (S03)은 응용을 한눈에 보인다:** 왼쪽은 단순한 그림 (`make_illustration.py` → `media/float_scene.png`), 오른쪽은 서비스 표
+  - 그림은 아이콘만 쓴다: 바다 속 float (직사각형), 해저 지진 (별 + 파면), 고래 (실루엣 + 소리), 위성 (몸체 + 격자 태양전지판 + 접시 안테나), float → 위성 점선 화살표 'event list'
   - float가 실제로 듣는 신호만 그린다 (hydrophone, 20 Hz 아래: 지진 P파 · T-phase, 참고래 · 대왕고래 call). 향유고래 click (수 kHz)은 대역 밖이다
+  - 서비스 표 (Item / MERMAID float service): Signals, Users, Service (SLO 요약, 자세히는 S04), In use (지금도 쓰이는가), Data (공개 archive)
+  - 'In use' 숫자는 1차 출처만 쓴다: EarthScope-Oceans OOS2025 초록 (약 100대 투입, 여럿이 6년 넘게 기록), EarthScope FDSN network MH (12/5 조회: float 19대 공개, 종료일 없음, 2025년 1대 추가)
+- **데이터 출처를 밝힌다:** 논문 인용과 별도로, 데이터를 쓴 장의 footer에 `Data: …`를 적고 References에 '데이터 출처' 묶음을 둔다 (MH, FDSN 7D · XO · Z5 · X9 via EarthScope, USGS ComCat)
 
 ## 4. 시스템 부품 번호와 위치 안내
 

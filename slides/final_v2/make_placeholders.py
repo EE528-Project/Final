@@ -289,6 +289,9 @@ def content(d, label):
     bottom = 5.85 if d.get("ev") else 6.7
     if d.get("system"):
         system(sl)
+    elif d.get("picture") and d.get("panel"):     # picture left, small service table right
+        sl.shapes.add_picture(str(HERE / "media" / d["picture"]), Inches(0.4), Inches(2.0), Inches(6.7))
+        table(sl, 7.35, 2.1, [list(r) for r in d["panel"]], [1.35, 4.25], rowh=0.55)
     elif d.get("picture"):                        # our own drawing at slide size (make_illustration.py)
         sl.shapes.add_picture(str(HERE / "media" / d["picture"]), Inches(0.5), Inches(2.05), Inches(7.85))
         dashed(sl, 8.55, 2.05, 4.55, bottom - 2.05, "NEW: " + d["show"])
@@ -361,7 +364,9 @@ def references():
     frame(sl, "References · AI use", "", "R")
     tag(sl, "R · Joint (lead HJJ)")
     dashed(sl, 0.5, 1.6, 12.3, 5.1, "NEW: cited works only (paper bibliography), grouped: problem / method / hardware · "
-                                    "AI use line as in the paper")
+                                    "Data sources: MERMAID network MH (doi:10.7914/SN/MH); ocean-bottom pressure channels, "
+                                    "FDSN 7D (Cascadia Initiative), XO (AACSE), Z5 (Gorda), X9 (Blanco) via EarthScope; "
+                                    "USGS ComCat · Pictures: our drawings · AI use line as in the paper")
 
 
 # ---------------------------------------------------------------- build

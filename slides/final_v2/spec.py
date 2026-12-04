@@ -26,11 +26,20 @@ SLIDES = [
     dict(id="S01", who="Joint (lead HJJ)", kind="title", sec=20),
     dict(id="S03", who="LJH", sec=40, topic="A Float Keeps What It Cannot Send",
          key="A float sent 10 of the 213 earthquakes it recorded; the rest stayed in flash.",
-         show="right: bar 213 recorded vs 10 sent",
+         show="left: application picture; right: service table (signals, users, service level, use, data)",
          picture="float_scene.png",
+         panel=[("Item", "MERMAID float service"),
+                ("Signals", "Earthquakes, whale calls"),
+                ("Users", "Seismologists, biologists"),
+                ("Service", "Recall 0.95, 20 % of link"),
+                ("In use", "About 100 floats since 2018"),
+                ("Data", "Public: FDSN network MH")],
          ev="The satellite link carries a few hundred bytes per surfacing: an event list fits, raw data does not.",
-         foot="MERMAID: float with one hydrophone · SBD: satellite message",
-         src="pipat2022 (paper Intro); paper Table 'Answer sizes'; picture: make_illustration.py"),
+         foot="Sources: Pipatprathanporn 2022 · EarthScope-Oceans 2025",
+         src="pipat2022 (10 of 213); EarthScope-Oceans, OOS2025-378 abstract ('Around 100 MERMAIDS have been deployed "
+             "so far, and many have been operating continuously for over six years'); EarthScope FDSN station service, "
+             "network MH (doi:10.7914/SN/MH): 19 floats archived 12/5, open end times, first 2018-06-26, one added 2025; "
+             "service levels: S04; picture: make_illustration.py"),
     dict(id="S05", who="LJH", sec=40, topic="PACT: The System in Two Stages",
          key="Stage 1 on the float is general; stage 2 on shore does the detail.",
          show="system diagram with numbered parts. Float: (1) hydrophone -> (2) flash log -> (3) read-path datapath, "
@@ -51,10 +60,10 @@ SLIDES = [
          key="Stage 1 targets what a float hears: earthquakes and calls below 20 Hz.",
          show="table: signal / why users want it / test data. Teleseismic P and T-phase (tomography picks); "
               "local earthquakes (catalogs); fin and blue whale calls below 20 Hz (presence). "
-              "Test data: pressure channels of 20 ocean-bottom stations (hydrophone / DPG, 40~125 Hz)",
+              "Test data: pressure channels of 20 ocean-bottom stations (hydrophone / DPG = differential pressure gauge, 40~125 Hz), four deployments (Cascadia 7D, Alaska XO, Gorda Z5, Blanco X9); truth: USGS ComCat. T-phase: earthquake sound in the ocean",
          ev="General = across the float's own signals, not across sensor types.",
-         foot="DPG: pressure gauge · T-phase: quake sound in the ocean",
-         src="ARGUMENT 83; results/X148_pressure.md, X150, X151"),
+         foot="Data: EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat",
+         src="ARGUMENT 83; paper Data Availability; results/X148_pressure.md, X150, X151"),
     dict(id="S15", who="LJH", sec=40, topic="Prior Work",
          key="Floats fix stage 1 before deployment; archives pull raw data instead.",
          show="table by stage: floats (MERMAID) and buoys: stage 1 fixed on board, stage 2 on sent windows; "
