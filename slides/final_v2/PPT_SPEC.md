@@ -114,6 +114,8 @@
 - **유효숫자는 2–3자리다.** 숫자 범위는 `6~11`처럼 `~`로 쓴다. 모든 숫자에 단위를 붙인다
 - **'fixed start'의 뜻을 오해 없게 쓴다 (HJJ 12/5):** 고정되는 것은 page k의 warm-up 시작 page c(k)이다. c(k)~k−1 page는 상태만 만들고 event를 내지 않으며, 요청한 page부터 그 상태로 event를 낸다. 조회의 시작이나 검출 시작이 고정되는 것이 아니다. 제목 · 단계 글은 'warm up from a fixed page'로 쓰고, 'fixed start'는 그림의 짧은 이름으로만 쓴다
 - **그림마다 의도가 하나 있고, 모든 표시에 label을 단다 (HJJ 12/5):** 그림을 그리기 전에 '이 그림이 보여주는 한 가지'를 한 문장으로 정하고 (생성 함수 docstring의 'Intent:'), 그 문장이 그림 안이나 근거 줄에서 읽히게 한다. graph는 두 축 label과 점 · 선 · 막대가 무엇인지 (예: 'dot: one lookup · line: median') 그림 안에 적는다. 도식은 색 · 채움 · 괄호 · 점선마다 범례를 붙인다 (예: S07 'asked: reports events' / 'warm-up of page 8: state only'). 의도에 없는 장식과 표는 뺀다 (예: S08 slot 표 → 'saved states vs pages read' 막대, S09 위치 안내 대신 hardware 경계 점선)
+- **줄바꿈은 의미 단위로 한다 (HJJ 12/5):** 두 줄 이상이 되는 글 (표 칸, 상자, 옆 글, References 항목)은 자동 줄바꿈에 맡기지 않고 spec 글에 `\n`으로 끊을 곳을 정한다 (구 · 절 경계, 예: 'Find 95 % of events,\n20 % of the link', '⑤\nSatellite link'). References는 '저자 · 학회지'와 '제목'을 두 줄로 나누고 긴 제목은 의미 경계에서 한 번 더 끊는다. 한 줄로 끝나야 하는 글 (key line, 근거 줄, footer)은 check_fit이 막는다. deck을 고칠 때마다 전 장을 그려 단어가 잘리거나 넘치는 줄이 없는지 본다
+- **회색 글씨는 일부러 흐리게 할 때만 쓴다 (HJJ 12/5):** 이미 다룬 내용 (S18의 덮인 요구), footer, 쪽 번호, 작업 표시만 회색이다. 새로 보여주는 내용 (그림 label, 축 설명, 출처 이름, page 번호)은 진한 글씨로 쓴다
 - **수식은 LaTeX로만 쓴다 (HJJ 12/5):** 식 (=, ≤ 등으로 기호를 잇는 것: c(k), L, s의 정의, 읽기 bound)은 slide 글자로 치지 않고 xelatex image로 넣는다 (`make_hjj_figs.tex_png`, spec의 `eq=` / 그림). 본문 · 표 · key number에는 식 대신 말로 쓴다 (예: 'at most', 'at least', 'pages asked, one warm-up, one step'). 설정값 표시 (q = 64, L = 3, k = 4)와 기호 하나 (ε, m)는 글자로 써도 된다. 첨자는 제 모양 (Tₛ)
 - 식은 한 장에 하나다. 그 장 안 (footer 포함)에서 모든 기호를 정의한다. 유도는 올리지 않는다
 

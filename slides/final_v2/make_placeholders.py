@@ -43,8 +43,11 @@ CIRC = "①②③④⑤⑥"
 # ---------------------------------------------------------------- text helpers
 def add_runs(par, text, size, color=DARK, bold_all=False):
     """'**x**' = bold run; every run Malgun Gothic (Latin and East Asian)."""
-    for part in re.split(r"(\*\*[^*]+\*\*)", text):
+    for part in re.split(r"(\*\*[^*]+\*\*|\n)", text):
         if not part:
+            continue
+        if part == "\n":                         # line break at a meaning boundary, chosen in spec
+            par.add_line_break()
             continue
         r = par.add_run()
         b = part.startswith("**")
@@ -229,8 +232,8 @@ def datapath_fig(sl):
     arrow_line(sl, xs[2] + w / 2, y1 + h, xs[2] + w / 2, y2)
     for a_, b_ in ((2, 1), (1, 0)):
         arrow_line(sl, xs[a_], y2 + h / 2, xs[b_] + w, y2 + h / 2)
-    textbox(sl, xs[0], y1 - 0.45, w, 0.4, ["pages"], size=MIN_PT, color=GREY, align=PP_ALIGN.CENTER)
-    textbox(sl, xs[0], y2 + h, w, 0.4, ["to the link"], size=MIN_PT, color=GREY, align=PP_ALIGN.CENTER)
+    textbox(sl, xs[0], y1 - 0.45, w, 0.4, ["pages"], size=MIN_PT, color=DARK, align=PP_ALIGN.CENTER)
+    textbox(sl, xs[0], y2 + h, w, 0.4, ["to the link"], size=MIN_PT, color=DARK, align=PP_ALIGN.CENTER)
     box(sl, 2.95, 5.15, 5.4, 0.7, "MCU firmware: sets each page's start")
     arrow_line(sl, xs[1] + w / 2, 5.15, xs[1] + w / 2, y2 + h)
 
@@ -310,7 +313,7 @@ def locator(sl, hi, x=8.55, y=4.3, w=4.55, h=1.55):
     X = lambda v: x + (v - 0.3) * k                 # noqa: E731
     bw, bh, r1, r2 = 2.0 * k, 0.44, y + 0.42, y + 0.98
     rect(sl, X(0.3), y, 7.0 * k, h, line=GREY, lw=1.0)
-    textbox(sl, X(0.3) + 0.02, y - 0.04, 1.6, 0.4, ["float"], size=MIN_PT, color=GREY)
+    textbox(sl, X(0.3) + 0.02, y - 0.04, 1.6, 0.4, ["float"], size=MIN_PT, color=DARK)
     xs = {1: 0.5, 2: 2.75, 3: 5.0, 4: 5.0, 5: 8.25, 6: 10.75}
     for n, v in xs.items():
         on = n == hi
@@ -345,7 +348,7 @@ def system(sl):
         b = rect(sl, x, yy, w, h, fill=PROC if n in (3, 4) else STORE)
         p = b.text_frame.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER
-        add_runs(p, f"{CIRC[n - 1]} {name}", MIN_PT)
+        add_runs(p, f"{CIRC[n - 1]}\n{name}" if len(name) >= 10 else f"{CIRC[n - 1]} {name}", MIN_PT)
     def arrow(x0, y0, x1, y1):
         c = sl.shapes.add_connector(1, Inches(x0), Inches(y0), Inches(x1), Inches(y1))
         c.line.color.rgb, c.line.width = NAVY, Pt(2)
@@ -450,6 +453,10 @@ def content(d, label):
     elif d.get("img") and not d.get("lines"):
         f, x, y, w = d["img"]
         sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
+        if d.get("eq_top"):
+            f, ex, ey, eh, defs = d["eq_top"]
+            sl.shapes.add_picture(str(HERE / "media" / f), Inches(ex), Inches(ey), height=Inches(eh))
+            textbox(sl, 6.3, ey + 0.02, 6.9, 0.8, defs, size=MIN_PT)
         if d.get("below"):
             textbox(sl, 0.6, 5.85, 12.1, 0.45, d["below"], size=MIN_PT, color=NAVY)
         if d.get("side"):
@@ -506,13 +513,15 @@ def backup_index():
     groups = {}
     for g, bid, q, *_ in spec.BACKUP:
         groups.setdefault(g, []).append((bid, q))
-    cols = ((0.5, ["Method", "Evidence", "Cost"]), (6.9, ["Parts"]))
+    cols = ((0.5, ["Method", "Evidence", "Cost"]), (6.9, ["Parts", "Prior work"]))
     for x, gs in cols:
         tb = sl.shapes.add_textbox(Inches(x), Inches(1.95), Inches(6.3), Inches(4.9))
         tf = tb.text_frame
         tf.word_wrap = True
         first = True
         for g in gs:
+            if g not in groups:
+                continue
             p = tf.paragraphs[0] if first else tf.add_paragraph()
             first = False
             add_runs(p, g, MIN_PT, bold_all=True)
@@ -561,9 +570,14 @@ def references():
             first = False
             add_runs(p, head, 13, NAVY, bold_all=True)
             p.space_before = Pt(6)
-            for it in items:
+            for it in items:                  # authors · venue, then the title on its own line
                 q = tf.add_paragraph()
+                mt = re.match(r"(.+?), “(.+?),?” (.+)", it, re.S)
+                if mt:
+                    au, ti, ve = mt.groups()
+                    it = f"{au} · {ve.rstrip('.')}\n{ti}"
                 add_runs(q, it, 11, DARK)
+                q.space_after = Pt(3)
 
 
 # ---------------------------------------------------------------- build

@@ -31,7 +31,7 @@ SLIDES = [
          panel=[("Item", "MERMAID float service"),
                 ("Signals", "Earthquakes, whale calls, etc."),
                 ("Users", "Seismologists, biologists"),
-                ("Service", "Find 95 % of events, 20 % of link"),
+                ("Service", "Find 95 % of events,\n20 % of the link"),
                 ("In use", "About 100 floats since 2018"),
                 ("Data", "Public: FDSN network MH")],
          ev="The satellite link carries a few hundred bytes per surfacing: an event list fits, raw data does not.",
@@ -81,9 +81,11 @@ SLIDES = [
          key="A recursive trigger remembers the past, so where it starts matters.",
          show="real sea-floor pressure record with an M3.1 earthquake; STA/LTA warmed up from 09:00 (one event, the quake) "
               "vs started cold at 180 s (a false event at once). Below: the two prior fixes.",
-         img=("s19_background.png", 0.5, 1.95, 12.3),
+         img=("s19_background.png", 0.5, 3.0, 12.3),
+         eq_top=("s19_eq.png", 0.6, 2.0, 0.85, ["e: filtered-sample energy · a, ℓ: 1 s and 30 s averages",
+                                                 "blue: the previous state, which makes it recursive"]),
          ev="Started cold, the trigger fires before the quake; warmed up, it fires on the quake.",
-         foot="Real record: sea-floor pressure, Gorda, 2014",
+         foot="Real record (Gorda, 2014) · Tₐ, T_ℓ: time constants",
          src="host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed; USGS ComCat nc72172021 (M3.08, 09:03:02 UTC); "
              "figure: make_hjj_figs.py s19 (cold run crosses k at 183.7 s, warm run first at 211.6 s); "
              "Belletti 2015; Nehab 2011"),
@@ -145,7 +147,7 @@ SLIDES = [
          side_table=([("m", "Reads", "LUT", "FF"), ("1", "256", "3,708", "3,382"), ("2", "69", "4,447", "3,511"),
                       ("3", "68", "4,876", "3,649")], [0.7, 1.15, 1.35, 1.35]),
          ev="One saved state re-warms every page (256 reads); two reach 69; more add only logic.",
-         foot="q = 64 asked pages, L = 3 · LUT: FPGA logic cells (Artix-7)",
+         foot="s: gap between start pages (S07) · q = 64, L = 3 · LUT: logic cells",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
     dict(id="S09", who="HJJ", sec=30, topic="③ Datapath on the Read Path",
          key="A datapath beside the flash runs the trigger; firmware sets each start.",
@@ -167,7 +169,8 @@ SLIDES = [
          show="dots: agreement J per deployment (median, whisker to the lowest of 27 settings), ε 0.005 and 0.05; "
               "right: distant earthquakes, same pick and same detection",
          img=("s11_agree.png", 0.4, 2.0, 8.0),
-         side=["Distant quakes", "382 P arrivals:", "same pick 99.8 %", "same detection 99.98 %", "",
+         side=["Blue: ε = 0.005 (adopted)", "Grey: ε = 0.05, shorter warm-up", "",
+               "Distant quakes, 382 P arrivals:", "same pick 99.8 %", "same detection 99.98 %", "",
                "Rule set before the run:", "all four checks met"],
          ev="At ε 0.005, median agreement 0.9992~1.0000 on all four deployments.",
          foot="J: shared events / events of either · ε: allowed state error",
@@ -208,20 +211,20 @@ BACKUP = [
      "recall with and without the record", "results/X132; results/X141_writetime_log.md", None),
     ("Evidence", "B7", "Were the tests chosen after the fact?", "Each rule was committed before its run.",
      "ledger: rule commit time vs result time", "supplement ledger", None),
-    ("Evidence", "B8", "How does each prior scheme compare?", "Each line of work meets some needs; ④ with ⑤ for a recursion is left.",
+    ("Prior work", "B8", "How does each prior scheme compare?", "Each line of work meets some needs; ④ with ⑤ for a recursion is left.",
      "table: pane / overlap-save / PRESTO vs this work", "paper Related Work", None),
-    ("Cost", "B9", "How much energy does a lookup cost?", "(verify) a lookup reads a few pages; reads are a small share.",
+    ("Evidence", "B9", "How much energy does a lookup cost?", "(verify) a lookup reads a few pages; reads are a small share.",
      "energy per lookup vs daily budget", "paper Cost section; results/X150_board_pressure.md", None),
     ("Parts", "B10", "① Hydrophone: what is recorded?", "One hydrophone at about 40 Hz.",
      "sensor, rate, page size", "paper System", 1),
-    ("Evidence", "B19", "What does stage 1 target, and on what data?", "Earthquakes and calls below 20 Hz, on 20 pressure channels.",
+    ("Evidence", "B19", "What does stage 1 target, on what data?", "Earthquakes and calls below 20 Hz, on 20 pressure channels.",
      "table signal / why users want it / test data: teleseismic P and T-phase (tomography picks); local earthquakes "
      "(catalogs); fin and blue whale calls below 20 Hz (presence). Test data: pressure channels of 20 ocean-bottom "
      "stations (hydrophone / DPG, 40~125 Hz), Cascadia 7D, Alaska XO, Gorda Z5, Blanco X9; truth: USGS ComCat",
      "EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat", None),
-    ("Evidence", "B20", "What did we measure, and what did we model?", "Answers and reads are measured; energy and the link are modelled.",
+    ("Evidence", "B20", "What is measured, and what modelled?", "Answers and reads are measured; energy and the link are modelled.",
      "table", "paper Table 'What is measured'", None),
-    ("Evidence", "B21", "How do we differ from prior split recursions?", "Prior splits fix the start per run or carry state; we fix it per page, for every query.",
+    ("Prior work", "B21", "How do we differ from split recursions?", "Prior splits fix the start per run or carry state; we fix it per page, for every query.",
      "table", "paper Related Work; Belletti 2015; Nehab 2011; Li 2005; Koo 2017; Gu 2016", None),
     ("Parts", "B18", "① What else does a float hear?", "Every sound below 20 Hz: quakes, eruptions, whales, ocean noise.",
      "table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); "
@@ -290,7 +293,7 @@ BACKUP_TABLE = {
              ("Datapath energy", "Estimated", "Post-layout chip power (sky130)"),
              ("Link rate and shares", "Modelled", "Field reports (MERMAID, buoys)"),
              ("Accuracy, recall, bytes", "Computed", "PC model on recorded field data")], [4.3, 2.6, 5.4]),
-    "B8": ([("Line of work", "① Re-run", "② Link", "③ Match", "④ R", "⑤ Reads"),
+    "B8": ([("Line of work", "① Re-run", "② Link", "③ Same", "④ One", "⑤ Reads"),
             ("Floats, buoys", "no", "yes", "yes", "–", "–"),
             ("Raw on request", "on shore", "part", "yes", "–", "–"),
             ("Re-run in flash", "yes", "no", "–", "no", "no"),
@@ -302,15 +305,15 @@ BACKUP_TABLE = {
 REFS = [
     [("Problem and field systems", [
         "S. Pipatprathanporn, F. J. Simons, “One year of sound recorded by a MERMAID float in the Pacific,” Geophys. J. Int., 228(1), 2022.",
-        "J. D. Simon, F. J. Simons, J. C. E. Irving, “Recording earthquakes for tomographic imaging of the mantle beneath the South Pacific by autonomous MERMAID floats,” Geophys. J. Int., 228(1), 2022.",
+        "J. D. Simon, F. J. Simons, J. C. E. Irving, “Recording earthquakes for tomographic imaging of the mantle\nbeneath the South Pacific by autonomous MERMAID floats,” Geophys. J. Int., 228(1), 2022.",
         "A. Sukhovich et al., “Seismic monitoring in the oceans by autonomous floats,” Nature Commun., 6, 8027, 2015.",
-        "G. Nolet et al., “Imaging the Galápagos mantle plume with an unconventional application of floating seismometers,” Sci. Rep., 9, 1326, 2019.",
+        "G. Nolet et al., “Imaging the Galápagos mantle plume with an unconventional\napplication of floating seismometers,” Sci. Rep., 9, 1326, 2019.",
         "EarthScope-Oceans, abstract OOS2025-378, One Ocean Science Congress, 2025.",
-        "M. F. Baumgartner et al., “Persistent near real-time passive acoustic monitoring for baleen whales from a moored buoy,” Methods Ecol. Evol., 10(9), 2019.",
+        "M. F. Baumgartner et al., “Persistent near real-time passive acoustic monitoring\nfor baleen whales from a moored buoy,” Methods Ecol. Evol., 10(9), 2019.",
         "G. Werner-Allen et al., “Fidelity and yield in a volcano monitoring sensor network,” USENIX OSDI, 2006."]),
      ("Data", [
         "MERMAID network MH (doi:10.7914/SN/MH), EarthScope Consortium.",
-        "Ocean-bottom pressure channels: FDSN 7D (Cascadia Initiative; Wilcock et al., Oceanography, 2016), XO (AACSE), Z5 (Gorda), X9 (Blanco), via EarthScope FDSN services.",
+        "Ocean-bottom pressure channels, via EarthScope FDSN services:\n7D (Cascadia Initiative; Wilcock et al., Oceanography, 2016),\nXO (AACSE), Z5 (Gorda), X9 (Blanco).",
         "Earthquake catalog: USGS ComCat."])],
     [("Prior work on stored records", [
         "G. Werner-Allen, S. Dawson-Haggerty, M. Welsh, “Lance: Optimizing high-resolution signal collection in wireless sensor networks,” ACM SenSys, 2008.",
@@ -318,8 +321,8 @@ REFS = [
         "G. Koo et al., “Summarizer: Trading communication with computing near storage,” IEEE/ACM MICRO, 2017.",
         "B. Gu et al., “Biscuit: A framework for near-data processing of big data workloads,” ACM/IEEE ISCA, 2016."]),
      ("Split recursions and warm-up", [
-        "F. Belletti, E. Sparks, M. Franklin, A. M. Bayen, “Embarrassingly parallel time series analysis for large scale weak memory systems,” arXiv:1511.06493, 2015.",
+        "F. Belletti, E. Sparks, M. Franklin, A. M. Bayen, “Embarrassingly parallel time series analysis\nfor large scale weak memory systems,” arXiv:1511.06493, 2015.",
         "D. Nehab, A. Maximo, R. S. Lima, H. Hoppe, “GPU-efficient recursive filtering and summed-area tables,” ACM Trans. Graph., 30(6), 2011.",
-        "J. Li et al., “No pane, no gain: Efficient evaluation of sliding-window aggregates over data streams,” SIGMOD Rec., 34(1), 2005."]),
+        "J. Li et al., “No pane, no gain:\nEfficient evaluation of sliding-window aggregates over data streams,” SIGMOD Rec., 34(1), 2005."]),
      ("Pictures", ["All drawings and charts: ours (scripts in slides/final_v2)."])],
 ]
