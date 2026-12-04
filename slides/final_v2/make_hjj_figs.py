@@ -6,7 +6,7 @@ S06  schematic: one page, two overlapping requests that start at different pages
 S02  measured: pages read per lookup, fixed start vs restart at midnight (results/X150_rows.jsonl, all 276 rows)
 S07  schematic: the fixed-start schedule c(k) = s*floor((k-L)/s) with L = 4, s = 2; two queries share each page's start
 S08  the read bound as a xelatex image
-S19  background on real data: STA/LTA on a sea-floor pressure channel, warmed up vs started cold (Gorda GB220, 21 Feb 2014)
+S20  background: the two closest prior fixes (Belletti 2015 warm-up blocks, Nehab 2011 carried state) vs a float's queries\nS19  background on real data: STA/LTA on a sea-floor pressure channel, warmed up vs started cold (Gorda GB220, 21 Feb 2014)
 """
 import json
 import subprocess
@@ -175,6 +175,12 @@ def s19():
         for s in ax.spines.values():
             s.set_linewidth(1.2)
     plt.setp(a1.get_xticklabels(), visible=False)
+    i_f = 18000 + int(np.argmax(cold[18000:] > k))
+    a2.annotate("false event", xy=(ts[i_f], cold[i_f]), xytext=(168, 22), fontsize=PT, color=RED, fontweight="bold",
+                arrowprops=dict(arrowstyle="-|>", color=RED, lw=2, mutation_scale=16))
+    a2.plot([ts[i_f]], [cold[i_f]], "o", ms=9, mfc="none", mec=RED, mew=2)
+    i_q = 16500 + int(np.argmax(warm[16500:] > k))
+    a2.text(ts[i_q] - 1, 32, "quake", fontsize=PT, color=NAVY, fontweight="bold", ha="right", va="center")
     a2.set_yticks([1, 4, 10])
     a2.set_yticklabels(["1", "k = 4", "10"])
     fig.text(0.74, 0.86, "Earthquake, M3.1", fontsize=PT, color=INK, va="center")
@@ -188,6 +194,46 @@ def s19():
           ts[16500 + np.argmax(warm[16500:] > k)])
 
 
+
+# ------------------------------------------------------------------ S20
+def s20():
+    """Background, the two closest prior fixes against a float's queries, one row each, with a plain caption under each row.
+    Units are inches on the slide (12.3 x 3.9)."""
+    fig = plt.figure(figsize=(12.3, 3.9), dpi=300)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 12.3)
+    ax.set_ylim(-0.15, 3.85)
+    ax.axis("off")
+    x0, w, h, n = 3.35, 0.7, 0.4, 12
+    X = lambda p: x0 + p * w  # noqa: E731
+    rows = [("Warm-up blocks", "Belletti 2015", 3.05, "One run, cut into blocks; each warms up on 2 pages before it"),
+            ("Carried state", "Nehab 2011", 1.85, "Exact, but each block waits for the state of the one before"),
+            ("A float's queries", "our setting", 0.38, "Queries start at any page and overlap; blocks don't line up")]
+    for name, ref, y, cap in rows:
+        ax.text(3.15, y + h / 2 + 0.1, name, ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
+        ax.text(3.15, y + h / 2 - 0.25, ref, ha="right", va="center", fontsize=PT * 0.75, color=GREY)
+        shade = name != "A float's queries"
+        for p in range(n):
+            ax.add_patch(Rectangle((X(p), y), w * 0.92, h, facecolor=LIGHT if shade and (p // 4) % 2 else "white",
+                                   edgecolor=GREY, lw=1.0))
+            ax.text(X(p) + w * 0.46, y + h / 2, str(p), ha="center", va="center", fontsize=PT * 0.7, color=GREY)
+        ax.text(x0, y - 0.3, cap, ha="left", va="center", fontsize=PT, color=INK)
+    y = 3.05                                   # warm-up brackets: 2 pages before blocks starting at 4 and 8
+    for b0 in (4, 8):
+        ax.plot([X(b0 - 2), X(b0) - 0.06], [y + h + 0.16] * 2, color=NAVY, lw=2.2, linestyle=(0, (3, 2)))
+        ax.plot([X(b0 - 2)] * 2, [y + h + 0.06, y + h + 0.26], color=NAVY, lw=2.2)
+    y = 1.85                                   # carried state arrows from the last page of a block to the next
+    for b0 in (4, 8):
+        ax.add_patch(FancyArrowPatch((X(b0 - 1) + 0.3, y + h + 0.02), (X(b0) + 0.3, y + h + 0.02), arrowstyle="-|>",
+                                     mutation_scale=14, color=NAVY, lw=2.2, connectionstyle="arc3,rad=-0.8"))
+    y = 0.38                                   # queries: red bars at different pages and heights
+    for (q0, q1), lv in (((5, 6), 0), ((6, 9), 1), ((9, 10), 0), ((2, 3), 1)):
+        yy = y + h + 0.08 + 0.18 * lv
+        ax.plot([X(q0), X(q1) + w * 0.92], [yy, yy], color=RED, lw=2.6, solid_capstyle="butt")
+    fig.savefig(MEDIA / "s20_prior.png", dpi=300, transparent=True)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    s06(); s02(); s07(); s08(); s19()
+    s06(); s02(); s07(); s08(); s19(); s20()
     print(MEDIA)

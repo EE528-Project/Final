@@ -624,11 +624,11 @@ for sh in LAB["S18"].shapes:
         for r in sh.text_frame.paragraphs[0].runs:
             jump(LAB["S18"], r, LAB["B8"])
 
-# S19 footer "Backup 21" -> B21
-for sh in LAB["S19"].shapes:
+# S20 footer "Backup 21" -> B21
+for sh in LAB["S20"].shapes:
     if sh.has_text_frame and "Backup 21" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S19"], r, LAB["B21"])
+            jump(LAB["S20"], r, LAB["B21"])
 
 prs.save(str(OUT))
 subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(HERE), str(OUT)], check=True,

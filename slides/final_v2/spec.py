@@ -77,17 +77,25 @@ SLIDES = [
          ev="A recursive trigger keeps state across pages, and split recursions run on servers.",
          foot="Detail per scheme: Backup 8",
          src="see B8 (matrix with the source of every cell); paper Related Work; PDFs in tmp/me/paper/refs"),
-    dict(id="S19", who="HJJ", sec=35, topic="Background: Where a Trigger Starts",
+    dict(id="S19", who="HJJ", sec=30, topic="Background: Where a Trigger Starts",
          key="A recursive trigger remembers the past, so where it starts matters.",
          show="real sea-floor pressure record with an M3.1 earthquake; STA/LTA warmed up from 09:00 (one event, the quake) "
               "vs started cold at 180 s (a false event at once). Below: the two prior fixes.",
          img=("s19_background.png", 0.5, 1.95, 12.3),
-         below=["Prior fixes: warm up before the start (Belletti 2015) · carry the state over (Nehab 2011)"],
-         ev="Both fixes assume one long run; a float answers many short, overlapping queries.",
-         foot="Sea-floor pressure, Gorda, 21 Feb 2014 · Backup 21",
+         ev="Started cold, the trigger fires before the quake; warmed up, it fires on the quake.",
+         foot="Real record: sea-floor pressure, Gorda, 2014",
          src="host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed; USGS ComCat nc72172021 (M3.08, 09:03:02 UTC); "
              "figure: make_hjj_figs.py s19 (cold run crosses k at 183.7 s, warm run first at 211.6 s); "
              "Belletti 2015; Nehab 2011"),
+    dict(id="S20", who="HJJ", sec=35, topic="Background: Two Prior Fixes",
+         key="Prior fixes split one long run; a float's queries don't line up with it.",
+         show="three rows of numbered pages, each with a caption: warm-up blocks (Belletti 2015), carried state "
+              "(Nehab 2011), a float's short overlapping queries",
+         img=("s20_prior.png", 0.5, 1.95, 12.3),
+         ev="So which page should each query warm up from? That choice is what we fix.",
+         foot="Differences in detail: Backup 21",
+         src="paper Related Work; Belletti 2015 (overlapping blocks with padding); Nehab 2011 (exact carries between blocks); "
+             "figure: make_hjj_figs.py s20 (schematic)"),
     dict(id="S06", who="HJJ", sec=35, topic="Observation: The Start Matters",
          key="Observed: the start changes answers, and restarting costs reads.",
          show="two observation sentences, each with its measurement in small type below",
@@ -101,7 +109,7 @@ SLIDES = [
          ev="7.9 % of days differ; restarting at midnight reads 124× the pages.",
          foot="days: one station, one day",
          src="results/X149_consistency.md (B CW 0.079, 33 of 420); results/X150_board_pressure.md (P5: median over all 276 lookups, 230 on the board + 46 reference-only, = 124; per-deployment median reads 6~11); figure: make_hjj_figs.py"),
-    dict(id="S17", who="HJJ", sec=30, topic="Where Prior Work Stops",
+    dict(id="S17", who="HJJ", sec=25, topic="Where Prior Work Stops",
          key="Fixing each page's start closes both open needs, on the float.",
          show="top: the two open sentences (navy boxes); down arrow; answer box: fix where each page's warm-up starts, "
               "with what it gives for each",
@@ -139,7 +147,7 @@ SLIDES = [
          ev="Each saved state adds 430~740 LUT and about 135 FF (Artix-7, 50 MHz).",
          foot="Reads at q = 64, L = 3 · LUT / FF: FPGA logic cells",
          src="paper Prop. opt; results/X85_slots_pareto.md", loc=3),
-    dict(id="S09", who="HJJ", sec=35, topic="③ Datapath on the Read Path",
+    dict(id="S09", who="HJJ", sec=30, topic="③ Datapath on the Read Path",
          key="A datapath beside the flash runs the trigger; firmware sets each start.",
          show="datapath diagram: page buffer -> statistics passes -> filter -> state slots -> events; "
               "firmware sets the start page of each page",
@@ -231,7 +239,7 @@ BACKUP = [
 # Presenter split (HJJ 12/5): LJH problem, system (two stages, service levels, targets), prior work
 #   -> HJJ where prior work stops (our difference), punchline, design -> LJH evaluation
 FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S15", "S04", "S18"]),
-        ("HJJ", "Background, observation, gap, punchline and design", ["S19", "S06", "S17", "S02", "S07", "S08", "S09"]),
+        ("HJJ", "Background, observation, gap, punchline and design", ["S19", "S20", "S06", "S17", "S02", "S07", "S08", "S09"]),
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
