@@ -18,7 +18,7 @@
 
 - **순서 (HJJ 12/5):**
   - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → 다시 돌리기의 다섯 요구 ①–⑤, 그중 셋이 service level (S04) → 선행연구 2: 다섯 요구에 대한 선행연구 표 (S18)
-  - HJJ: 관찰 (S06 Observation: The Start Matters) → 남은 gap (S17) → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
+  - HJJ: background (S19 Background: Recursive Triggers — 재귀 trigger, warm-up, 상태 넘기기와 관련 선행 방법) → 관찰 (S06 Observation: The Start Matters) → 남은 gap (S17) → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
   - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
 - **선행연구와 차별점 (12/5, 내용은 HJJ가 만들고 LJH가 발표):**
   - S15 Prior Work: Two Stages in the Field — 표 System / Stage 1 on the node / Stage 2 on shore (MERMAID, 고래 buoy, 화산 망). 두 단계 구조가 우리가 고른 것이 아니라 현장의 구조임을 보인다. 끝 문장: Stage 1 설정은 위성으로 바꾸지만 알고리즘은 배치 전에 고정된다
@@ -63,7 +63,7 @@
 - **숫자는 evidence 줄에 둔다.** 주장 문장이 숫자보다 먼저, 더 크게 보여야 한다. 숫자는 굵게 · 색 · 큰 글씨로 강조하지 않는다
 - **footer:** 쪽 번호 오른쪽의 회색 한 줄이다. 그 장에서 처음 나온 약어, 생소한 지표, 출처를 적는다. 두 줄로 넘기지 않는다
 - 회색은 footer, 쪽 번호, 작업용 표시에만 쓴다. 본문 글씨는 한 가지 진한 색 (#262626)이다
-- 작업용 표시 (오른쪽 아래, 제출 전에 지움)는 영어로 쓴다: `S06 · HJJ · 0:45`, 공동은 `Joint (lead HJJ)`
+- 작업용 표시 (오른쪽 아래, 제출 전에 지움)는 영어로 쓴다: `S06 · HJJ · 0:45`, 공동은 `Joint` (lead 표시는 쓰지 않는다)
 - 표의 머리줄은 남색 바탕에 흰 굵은 글씨다. 모든 머리 칸에 이름을 붙인다
 - **사진 · 남의 그림:**
   - 그림 아래에 작은 회색 출처 줄 (`Image: 저자, license`)을 둔다. 20 pt 규칙의 예외이며 NQE402와 같다
@@ -74,6 +74,8 @@
   - float가 실제로 듣는 신호만 그린다 (hydrophone, 20 Hz 아래: 지진 P파 · T-phase, 참고래 · 대왕고래 call). 향유고래 click (수 kHz)은 대역 밖이다
   - 서비스 표 (Item / MERMAID float service): Signals (`Earthquakes, whale calls, etc.`; etc.를 누르면 B18 "What else does a float hear?"로 간다. 자세한 신호 목록은 B18에만 둔다), Users, Service (SLO 요약, 자세히는 S04), In use (지금도 쓰이는가), Data (공개 archive)
   - 'In use' 숫자는 1차 출처만 쓴다: EarthScope-Oceans OOS2025 초록 (약 100대 투입, 여럿이 6년 넘게 기록), EarthScope FDSN network MH (12/5 조회: float 19대 공개, 종료일 없음, 2025년 1대 추가)
+- **References 장:** slide에 인용한 연구만, 묶음별 (Problem and field systems / Data / Prior work on stored records / Split recursions and warm-up / Pictures), 11 pt 두 단. 내용은 `spec.REFS`
+- **모형화 backup (B20):** 무엇을 측정 · 에뮬레이션 · 모형화 · 추정했고 왜 그렇게 했는지 (논문 표 'What is measured')
 - **데이터 출처를 밝힌다:** 논문 인용과 별도로, 데이터를 쓴 장의 footer에 `Data: …`를 적고 References에 '데이터 출처' 묶음을 둔다 (MH, FDSN 7D · XO · Z5 · X9 via EarthScope, USGS ComCat)
 
 ## 4. 시스템 부품 번호와 위치 안내

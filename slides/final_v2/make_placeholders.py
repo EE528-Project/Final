@@ -171,6 +171,65 @@ LIGHT = RGBColor(0xA6, 0xA6, 0xA6)      # covered needs (S18) only
 REF_PT = 14                             # reference lines under need / observation sentences
 
 
+def arrow_line(sl, x0, y0, x1, y1, w=2.0):
+    c = sl.shapes.add_connector(1, Inches(x0), Inches(y0), Inches(x1), Inches(y1))
+    c.line.color.rgb, c.line.width = NAVY, Pt(w)
+    etree.SubElement(c.line._get_or_add_ln(), qn("a:tailEnd")).set("type", "triangle")
+
+
+def box(sl, x, y, w, h, text, fill=STORE, bold=False, size=MIN_PT, color=None):
+    b = rect(sl, x, y, w, h, fill=fill, line=GREY)
+    tf = b.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.06)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    add_runs(p, text, size, color or DARK, bold_all=bold)
+    return b
+
+
+def steps_fig(sl, steps):
+    """S02 left: the answer and what follows from it, three boxes joined by down arrows."""
+    for i, s in enumerate(steps):
+        box(sl, 0.6, 2.15 + i * 1.25, 5.7, 0.85, s, fill=PROC if i == 0 else "white" if False else STORE, bold=(i == 0),
+            color=NAVY if i == 0 else None)
+        if i:
+            arrow_line(sl, 3.45, 2.15 + i * 1.25 - 0.4, 3.45, 2.15 + i * 1.25 - 0.02)
+
+
+def bound_fig(sl):
+    """S08 left: the bound (xelatex image) and the pages it counts as a segmented bar."""
+    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.9), Inches(2.25), Inches(5.6))
+    segs = [("s", "start step", 1.6, STORE), ("L", "warm-up", 2.3, STORE), ("q", "pages asked", 3.4, PROC)]
+    x = 0.9
+    for sym, name, w, fill in segs:
+        box(sl, x, 3.55, w, 0.6, sym, fill=fill, bold=True)
+        textbox(sl, x, 4.2, w, 0.45, [name], size=MIN_PT, align=PP_ALIGN.CENTER)
+        x += w
+    textbox(sl, 0.9, 4.95, 7.3, 0.45, ["No other schedule reads fewer, with no stored state."], size=MIN_PT)
+
+
+def datapath_fig(sl):
+    """S09 left: flash -> page buffer -> passes 1-2 (statistics) -> pass 3 (filter + recursion) -> saved states -> events;
+    firmware sets each page's start (paper Fig. datapath)."""
+    w, h = 2.35, 0.85
+    xs, y1, y2 = (0.55, 3.2, 5.85), 2.15, 3.5
+    box(sl, xs[0], y1, w, h, "Flash page")
+    box(sl, xs[1], y1, w, h, "Page buffer", fill=PROC)
+    box(sl, xs[2], y1, w, h, "Statistics", fill=PROC)
+    box(sl, xs[2], y2, w, h, "Filter, recursion", fill=PROC)
+    box(sl, xs[1], y2, w, h, "Saved states (m)", fill=PROC)
+    box(sl, xs[0], y2, w, h, "Event list")
+    for a, b in ((0, 1), (1, 2)):
+        arrow_line(sl, xs[a] + w, y1 + h / 2, xs[b], y1 + h / 2)
+    arrow_line(sl, xs[2] + w / 2, y1 + h, xs[2] + w / 2, y2)
+    for a, b in ((2, 1), (1, 0)):
+        arrow_line(sl, xs[a], y2 + h / 2, xs[b] + w, y2 + h / 2)
+    box(sl, xs[1] - 0.35, 4.85, w + 0.7, h, "Firmware sets starts")
+    arrow_line(sl, xs[1] + w / 2, 4.85, xs[1] + w / 2, y2 + h)
+
+
 def mini_map(sl, x, y, his, grey=False, w=1.55, h=0.6):
     """Tiny copy of the S05 system figure (no labels): parts `his` filled, to show where a need sits."""
     k = w / 12.45
@@ -371,12 +430,33 @@ def content(d, label):
     sl = new_slide(d["id"])
     frame(sl, d["topic"], d["key"], label)
     bottom = 5.85 if d.get("ev") else 6.7
-    if d.get("system"):
+    if d.get("bound"):                            # S08: the bound, what it counts, the slot table
+        bound_fig(sl)
+        if d.get("side_table"):
+            rows, colw = d["side_table"]
+            table(sl, 8.55, 2.05, [list(r) for r in rows], colw, rowh=0.34)
+        locator(sl, d["loc"])
+    elif d.get("datapath"):                       # S09: datapath blocks
+        datapath_fig(sl)
+        rows, colw = d["side_table"]
+        table(sl, 8.55, 2.05, [list(r) for r in rows], colw, rowh=0.4)
+        locator(sl, d["loc"])
+    elif d.get("steps"):                          # S02: three stacked boxes + measured chart
+        steps_fig(sl, d["steps"])
+        f, x, y, w = d["img"]
+        sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
+    elif d.get("img") and not d.get("lines"):
+        f, x, y, w = d["img"]
+        sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
+    elif d.get("system"):
         system(sl)
     elif d.get("lines"):
         need_lines(sl, d["lines"])
-        if d.get("figure"):                       # illustration under the sentences
-            top = 2.05 + len(d["lines"]) * 0.78 + 0.1
+        if d.get("img"):
+            f, x, y, w = d["img"]
+            sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
+        elif d.get("figure"):                     # illustration under the sentences
+            top = 2.05 + len(d["lines"]) * (0.78 if any(len(r) > 4 and r[4] for r in d['lines']) else 0.72) + 0.1
             dashed(sl, 0.5, top, 12.3, bottom - top, "NEW: " + d["figure"])
     elif d.get("gapflow"):
         gap_flow(sl, d["gapflow"], d["answer"])
@@ -408,7 +488,7 @@ def content(d, label):
 def backup_index():
     sl = new_slide("B0")
     frame(sl, "Backup", "Questions we prepared for", "B0")
-    tag(sl, "B0 · Joint (lead HJJ)")
+    tag(sl, "B0 · Joint")
     k0 = list(spec.KEYNUM)[0]
     textbox(sl, 8.6, 1.33, 4.45, 0.55, [f"{k0}  Key numbers →"], size=22, color=NAVY, bold=True, align=PP_ALIGN.RIGHT,
             name="Keynum link")
@@ -437,7 +517,7 @@ def backup(g, bid, q, key, ev, src, loc):
     frame(sl, f"Backup {bid[1:]}: {q}", key, bid)
     if bid in getattr(spec, "BACKUP_TABLE", {}):
         rows, colw = spec.BACKUP_TABLE[bid]
-        table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62)
+        table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62 if len(rows) <= 6 else 0.42)
     elif loc:
         dashed(sl, 0.5, 2.05, 12.3, 1.8, "NEW: bullets (why this part) — " + ev)
         dashed(sl, 0.5, 4.15, 7.85, 1.7, "NEW: table, alternative / why not")
@@ -453,17 +533,26 @@ def keynum(bid, title, rows):
     sl = new_slide(bid)
     frame(sl, f"Backup {bid[1:]}: {title.split(' (')[0]}", f"Key numbers {title[title.index('('):]}: click a slide number to open it", bid)
     table(sl, 0.5, 1.95, [["What", "Value", "Slide"]] + [[w, v, f"<{PAGE[s]}>"] for w, v, s in rows], [2.6, 8.4, 1.3])
-    tag(sl, f"{bid} · Joint (lead HJJ)")
+    tag(sl, f"{bid} · Joint")
 
 
 def references():
     sl = new_slide("R")
-    frame(sl, "References · AI use", "", "R")
-    tag(sl, "R · Joint (lead HJJ)")
-    dashed(sl, 0.5, 1.6, 12.3, 5.1, "NEW: cited works only (paper bibliography), grouped: problem / method / hardware · "
-                                    "Data sources: MERMAID network MH (doi:10.7914/SN/MH); ocean-bottom pressure channels, "
-                                    "FDSN 7D (Cascadia Initiative), XO (AACSE), Z5 (Gorda), X9 (Blanco) via EarthScope; "
-                                    "USGS ComCat · Pictures: our drawings · AI use line as in the paper")
+    frame(sl, "References", "", "R")
+    tag(sl, "R · Joint")
+    for k, (x, col) in enumerate(((0.45, spec.REFS[0]), (6.75, spec.REFS[1]))):
+        tb = sl.shapes.add_textbox(Inches(x), Inches(1.45), Inches(6.15), Inches(5.3))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        first = True
+        for head, items in col:
+            p = tf.paragraphs[0] if first else tf.add_paragraph()
+            first = False
+            add_runs(p, head, 13, NAVY, bold_all=True)
+            p.space_before = Pt(6)
+            for it in items:
+                q = tf.add_paragraph()
+                add_runs(q, it, 11, DARK)
 
 
 # ---------------------------------------------------------------- build
@@ -566,15 +655,15 @@ for d in main:
     if d["id"] != "S01":
         per[d["who"]] = per.get(d["who"], 0) + d["sec"]
 L += ["", "- 발표자별 합계: " + ", ".join(f"{w} {s // 60}:{s % 60:02d}" for w, s in per.items()) + " (S01 표지 0:20은 Joint)",
-      "- 순서 근거: 선행연구 (S15)가 '기존 방식은 두 요구 조건을 함께 맞추지 못한다'로 끝나고, HJJ가 S02 Our Answer로 펀치라인을 말한다. 평가는 board → streaming과 같은 event → 이어 붙인 답 → 무엇을 얻나 → 결론 순서",
+      "- 순서 근거: 요구 다섯 (S04) → 선행연구가 덮은 것 (S18) → 관찰 (S06) → 남은 gap (S17) → HJJ가 S02 Our Answer로 펀치라인을 말한다. 평가는 board → streaming과 같은 event → 이어 붙인 답 → 무엇을 얻나 → 결론 순서",
       "- 메시지 일관성: S02의 펀치라인과 S14의 결론은 같은 문장이다. ID는 바꾸지 않았으므로 쪽 순서와 ID 순서가 다르다",
-      "- backup 담당 (답하는 사람): HJJ " + ", ".join(b for b, w in spec.BACKUP_OWNER.items() if w == "HJJ") + "; LJH " + ", ".join(b for b, w in spec.BACKUP_OWNER.items() if w == "LJH") + ". B0 · Key numbers · R은 Joint (lead HJJ)",
+      "- backup 담당 (답하는 사람): HJJ " + ", ".join(b for b, w in spec.BACKUP_OWNER.items() if w == "HJJ") + "; LJH " + ", ".join(b for b, w in spec.BACKUP_OWNER.items() if w == "LJH") + ". B0 · Key numbers · R은 Joint",
       "", "## 2. 본 발표 slide", ""]
 L += [
      "| 쪽 | ID | 담당 | 제목 · 핵심 메시지 | 보여줄 것 | 근거 줄 | 숫자 출처 | 위치 | 시간 |", "|---|---|---|---|---|---|---|---|---|"]
 for d in main:
     if d.get("kind") == "title":
-        L.append(f"| 1 | S01 | Joint (lead HJJ) | **{' '.join(spec.TITLE)}** | 제목, 부제, 약어 줄, 이름, 날짜 | | | | {d['sec']} s |")
+        L.append(f"| 1 | S01 | Joint | **{' '.join(spec.TITLE)}** | 제목, 부제, 약어 줄, 이름, 날짜 | | | | {d['sec']} s |")
         continue
     loc = CIRC[d["loc"] - 1] if d.get("loc") else ""
     L.append(f"| {PAGE[d['id']]} | {d['id']} | {d['who']} | **{d['topic']}** · {d['key']} | {d['show']} | {d.get('ev', '')} | "
