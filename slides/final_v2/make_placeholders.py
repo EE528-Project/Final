@@ -212,6 +212,29 @@ def system(sl):
     textbox(sl, 0.4, 5.55, 12.5, 0.4, ["preview; final drawing in Visio style (FIGURE_STYLE.md)"], size=MIN_PT, color=GREY)
 
 
+def media_row(sl, items, x, y, w, h):
+    """Pictures side by side, each with a 20 pt label above and a small credit line under it (credits as in NQE402)."""
+    from PIL import Image
+    n, gap = len(items), 0.3
+    cw = (w - gap * (n - 1)) / n
+    for k, (f, credit, label) in enumerate(items):
+        cx = x + k * (cw + gap)
+        textbox(sl, cx, y, cw, 0.45, [label], size=MIN_PT, bold=True, align=PP_ALIGN.CENTER)
+        im = Image.open(HERE / "media" / f)
+        ar = im.height / im.width
+        pw, ph = cw, cw * ar
+        if ph > h - 0.85:
+            ph = h - 0.85
+            pw = ph / ar
+        sl.shapes.add_picture(str(HERE / "media" / f), Inches(cx + (cw - pw) / 2), Inches(y + 0.5), Inches(pw), Inches(ph))
+        textbox(sl, cx, y + 0.5 + ph + 0.02, cw, 0.3, [credit], size=11, color=GREY, align=PP_ALIGN.CENTER)
+    if n == 2:                                    # the float talks to the satellite when it surfaces
+        c = sl.shapes.add_connector(1, Inches(x + cw - 0.1), Inches(y + 1.0), Inches(x + cw + gap + 0.4), Inches(y + 1.0))
+        c.line.color.rgb, c.line.width = NAVY, Pt(2.5)
+        te = etree.SubElement(c.line._get_or_add_ln(), qn("a:tailEnd"))
+        te.set("type", "triangle")
+
+
 def notes(sl, d):
     t = [f"{d['id']} · {d.get('sec', '-')} s"]
     if d.get("src"):
@@ -266,6 +289,9 @@ def content(d, label):
     bottom = 5.85 if d.get("ev") else 6.7
     if d.get("system"):
         system(sl)
+    elif d.get("media"):
+        media_row(sl, d["media"], 0.5, 2.05, 7.85, bottom - 2.05)
+        dashed(sl, 8.55, 2.05, 4.55, bottom - 2.05, "NEW: " + d["show"])
     elif d.get("loc"):
         dashed(sl, 0.5, 2.05, 7.85, bottom - 2.05, "NEW: " + d["show"])
         dashed(sl, 8.55, 2.05, 4.55, 1.75, "detail of the part (figure or table)")
