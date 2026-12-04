@@ -289,6 +289,9 @@ def content(d, label):
     bottom = 5.85 if d.get("ev") else 6.7
     if d.get("system"):
         system(sl)
+    elif d.get("table"):                          # final table (content fixed): header row navy
+        rows, colw = d["table"]
+        table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62)
     elif d.get("picture") and d.get("panel"):     # picture left, small service table right
         sl.shapes.add_picture(str(HERE / "media" / d["picture"]), Inches(0.4), Inches(2.0), Inches(6.7))
         table(sl, 7.35, 2.1, [list(r) for r in d["panel"]], [1.35, 4.25], rowh=0.55)

@@ -48,6 +48,21 @@ SLIDES = [
          ev="One query: an interval and a trigger setting. One answer: the event list.",
          foot="stage 1: one-channel trigger · stage 2: classify, match floats",
          src="paper Fig. 1 (figs/fig_system.pdf); ARGUMENT 22, 32, 83", system=True),
+    dict(id="S15", who="LJH", sec=35, topic="Prior Work: Two Stages in the Field",
+         key="Deployed systems split the work: detect on the node, decide on shore.",
+         show="table: system / stage 1 on the node / stage 2 on shore",
+         table=([("System", "Stage 1: on the node", "Stage 2: on shore"),
+                 ("MERMAID float", "Detects and screens P waves", "A person checks each record"),
+                 ("Whale buoy", "Detects calls, fixed detector", "An analyst reviews daily"),
+                 ("Volcano network", "Triggers on events", "Fetches windows, analyses")], [2.7, 4.8, 4.8]),
+         ev="Stage 1 settings can be tuned by satellite, but its algorithm is fixed before deployment.",
+         foot="Sukhovich 2015 · Simon 2022 · Baumgartner 2019 · OSDI 2006",
+         src="Sukhovich 2015 p.4 ('Each detected signal is then analysed by a dedicated discrimination algorithm'; "
+             "'we are unable to reprogram at distance the discrimination algorithm ... two-way communication via Iridium "
+             "allows us to manipulate digital filters and adapt acceptance parameters'); Simon 2022 p.14 ('Every single "
+             "MERMAID seismogram discussed here was reviewed by a human'); Baumgartner 2019 p.2 (detections sent every 2 h "
+             "over Iridium, 'reviewed once a day by an analyst'); Werner-Allen 2006 p.4 (Fetch: 'The node reads the "
+             "requested block from flash'). PDFs: tmp/me/paper/refs/deploy, systems"),
     dict(id="S04", who="LJH", sec=35, topic="Service Levels",
          key="Answers must match streaming, fit the link, and repeat in every query.",
          show="table, three rows: S1 accuracy (recall >= 0.95 at <= 1.05x the bytes of the streaming trigger); "
@@ -56,29 +71,30 @@ SLIDES = [
          ev="Energy does not bind: a full-day scan costs at most about 2 % of a 74 J daily budget.",
          foot="R: reproducibility · recall: share of true events found",
          src="paper System and Service Levels; ARGUMENT 25, 31, 84"),
-    dict(id="S16", who="LJH", sec=30, topic="What Stage 1 Targets",
-         key="Stage 1 targets what a float hears: earthquakes and calls below 20 Hz.",
-         show="table: signal / why users want it / test data. Teleseismic P and T-phase (tomography picks); "
-              "local earthquakes (catalogs); fin and blue whale calls below 20 Hz (presence). "
-              "Test data: pressure channels of 20 ocean-bottom stations (hydrophone / DPG = differential pressure gauge, 40~125 Hz), four deployments (Cascadia 7D, Alaska XO, Gorda Z5, Blanco X9); truth: USGS ComCat. T-phase: earthquake sound in the ocean",
-         ev="General = across the float's own signals, not across sensor types.",
-         foot="Data: EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat",
-         src="ARGUMENT 83; paper Data Availability; results/X148_pressure.md, X150, X151"),
-    dict(id="S15", who="LJH", sec=40, topic="Prior Work",
-         key="Floats fix stage 1 before deployment; archives pull raw data instead.",
-         show="table by stage: floats (MERMAID) and buoys: stage 1 fixed on board, stage 2 on sent windows; "
-              "archival networks (PRESTO, Lance): pull raw data; read-path processing (Summarizer, Biscuit): "
-              "stateless per page; partitioned recursion (warm-up, panes): on servers, no page-level answer",
-         ev="None of these re-runs a recursive trigger with new settings over the float's record.",
-         foot="Sukhovich 2015 · Simon 2022 · PRESTO 2006 · Lance 2008",
-         src="paper Related Work (years checked against the bibliography, 12/5)"),
-    dict(id="S17", who="HJJ", sec=40, topic="Where Prior Work Stops",
-         key="Re-running stage 1 needs one answer per page, from the fewest reads.",
-         show="left: what prior work reached (fixed trigger on board; raw pulled from flash; stateless read-path "
-              "filters; recursions split on servers). Right: what is missing for a float and our difference: "
-              "R and the fewest reads together, with a proof, on the read path",
+    dict(id="S18", who="LJH", sec=35, topic="Prior Work on Stored Records",
+         key="Past records are fetched or re-run, but a page's answer can change.",
+         show="table: approach / example / limit on a float",
+         table=([("Approach", "Example", "Limit on a float"),
+                 ("Raw data on request", "MERMAID buffer, Lance", "Each window costs the link"),
+                 ("Re-run over flash", "VoxNet", "Answer depends on the start"),
+                 ("Filter on the read path", "Summarizer, Biscuit", "No state across pages"),
+                 ("Split a recursion", "Warm-up, panes", "On servers; no page answer")], [3.6, 3.7, 5.0]),
          ev="In the works we examined, a page's answer is not required to be the same in every query.",
-         src="paper Related Work; ARGUMENT 84"),
+         foot="Lance 2008 · VoxNet 2008 · Summarizer 2017 · panes 2005",
+         src="Simon 2022 p.6 ('the ability exists to request data from the buffer for up to 1 yr prior'); Lance SenSys 2008; "
+             "VoxNet IPSN 2008 p.4 ('re-analyze recent data'); Summarizer MICRO 2017 (page boundaries need 'a more complex "
+             "Summarizer data management strategy'); Biscuit ISCA 2016; Belletti 2015 (warm-up padding); panes 2005 "
+             "(associative combine); paper Related Work"),
+    dict(id="S17", who="HJJ", sec=40, topic="Where Prior Work Stops",
+         key="We re-run stage 1 over the record: one answer per page, fewest reads.",
+         show="table: already done / we add",
+         table=([("Already done", "We add"),
+                 ("Two stages: node, then shore", "Re-run stage 1 with new settings"),
+                 ("Raw windows within a budget", "Only the event list is sent"),
+                 ("Programs re-run over flash", "One answer per page: fixed start"),
+                 ("Read-path filters, no state", "Fewest reads, proved; on board")], [6.15, 6.15]),
+         ev="Our difference: one answer per page and the read bound together, on the float's read path.",
+         src="paper Related Work ('What we add is how to start a recursive field trigger over pages'); ARGUMENT 84"),
     dict(id="S06", who="HJJ", sec=35, topic="Why the Start Matters",
          key="A recursive trigger's answer depends on where its run starts.",
          show="same page, two queries that start at different pages: the running average differs, so one event appears "
@@ -165,6 +181,11 @@ BACKUP = [
      "energy per lookup vs daily budget", "paper Cost section; results/X150_board_pressure.md", None),
     ("Parts", "B10", "① Hydrophone: what is recorded?", "One hydrophone at about 40 Hz.",
      "sensor, rate, page size", "paper System", 1),
+    ("Evidence", "B19", "What does stage 1 target, and on what data?", "Earthquakes and calls below 20 Hz, on 20 pressure channels.",
+     "table signal / why users want it / test data: teleseismic P and T-phase (tomography picks); local earthquakes "
+     "(catalogs); fin and blue whale calls below 20 Hz (presence). Test data: pressure channels of 20 ocean-bottom "
+     "stations (hydrophone / DPG, 40~125 Hz), Cascadia 7D, Alaska XO, Gorda Z5, Blanco X9; truth: USGS ComCat",
+     "EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat", None),
     ("Parts", "B18", "① What else does a float hear?", "Every sound below 20 Hz: quakes, eruptions, whales, ocean noise.",
      "table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); "
      "T-phases and local earthquakes (catalogs; Pipatprathanporn 2022); volcanic eruptions (Hunga Tonga 2022 recorded "
@@ -185,12 +206,12 @@ BACKUP = [
 
 # Presenter split (HJJ 12/5): LJH problem, system (two stages, service levels, targets), prior work
 #   -> HJJ where prior work stops (our difference), punchline, design -> LJH evaluation
-FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S16", "S15"]),
+FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S15", "S04", "S18"]),
         ("HJJ", "Where prior work stops, punchline and design", ["S17", "S06", "S02", "S07", "S08", "S09"]),
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
-                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH"}
+                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH"}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {

@@ -17,13 +17,16 @@
 ## 1. 구성
 
 - **순서 (HJJ 12/5):**
-  - LJH: 문제 → 시스템 (Stage 1 general on the float, Stage 2 detail on shore) → service levels (S1 정확도, S2 link, R page마다 답 하나) → Stage 1이 겨냥하는 신호 → 선행연구 (단계별로 정리)
+  - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → service levels (S04) → 선행연구 2: 저장 기록을 다시 쓰는 방식 (S18)
   - HJJ: 선행연구가 멈춘 곳과 우리 차별점 → 시작점이 왜 문제인가 → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
   - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
-- **선행연구와 차별점:**
-  - 선행연구 장 (S15)은 같은 두 단계 틀로 정리하고, 끝 문장은 '기존 방식은 새 설정으로 재귀 trigger를 저장 기록 위에서 다시 돌리지 않는다'이다
-  - 차별점 장 (S17)은 '선행연구가 여기까지 했다 / 무엇이 빠졌나 / 우리가 더하는 것' 순서다
+- **선행연구와 차별점 (12/5, 내용은 HJJ가 만들고 LJH가 발표):**
+  - S15 Prior Work: Two Stages in the Field — 표 System / Stage 1 on the node / Stage 2 on shore (MERMAID, 고래 buoy, 화산 망). 두 단계 구조가 우리가 고른 것이 아니라 현장의 구조임을 보인다. 끝 문장: Stage 1 설정은 위성으로 바꾸지만 알고리즘은 배치 전에 고정된다
+  - S18 Prior Work on Stored Records — 표 Approach / Example / Limit on a float (raw 요청, flash 위 재실행, read-path filter, 재귀 분할). 끝 문장: 'In the works we examined, a page's answer is not required to be the same in every query.'
+  - S17 Where Prior Work Stops (HJJ) — 표 Already done / We add. 끝 문장은 'Our difference: …'
+  - 표의 각 칸은 원문에서 확인한 것만 쓴다. 인용과 쪽은 `spec.py`의 `src`에 둔다 (PDF는 `tmp/me/paper/refs/`)
   - slide에 novel, first, unique를 쓰지 않는다. 'In the works we examined …'처럼 확인한 범위를 밝힌다
+  - 대상 신호와 시험 data의 상세 (옛 S16)는 backup B19로 옮겼다. 신호 목록은 S03 표와 B18
 - slide 순서를 바꿔도 ID는 바꾸지 않는다 (proposal README 2절 4). 그래서 쪽 순서와 ID 순서가 다르다 (S15 Prior Work는 새 ID)
 - **목차 slide와 "Thank you" slide는 두지 않는다** (10분판)
 - **펀치라인은 S02 Our Answer와 S14 Conclusion의 key line에 같은 문장으로 둔다**
