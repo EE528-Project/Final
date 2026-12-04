@@ -1289,6 +1289,15 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X145. 기술 통계 (A12 E3): 원고의 event 일치 J에 unit-cluster bootstrap 95 % 구간 (2026-12-04 22:40, 계산 전에 고정)
+
+- **문제 (A12 E3):** J를 주 정확도 지표로 쓰는데 불확실성 표기가 없다. 같은 station의 설정 27개는 독립이 아니다
+- **대상 (원고에 나오는 J, rows 파일이 있는 것):** X131 4 class (land · infra · struct · acoustic, ε 0.05, 1:1; `results/x137/X131_rows_*.jsonl`), X138 acoustic ε 0.005 (`results/x138/`), X144 세 창 × ε 2개 (`results/x144/`), X127 pooled J (`results/x137/X127_rows.jsonl`)
+- **방법:** unit (station · 녹음기)을 복원 추출 (B = 2,000, seed 1). 표본마다 설정별로 unit을 모아 J = m / (n_str + n_fix − m), 그 중앙값 (X127은 pooled J). 95 % percentile 구간. 점추정은 원래 값 (`x137.jtab`과 같은 식)
+- **판정 (미리 적음, 원고 문구용):** C1 원고가 '≥ 0.99' 또는 '0.99 이상'이라 쓴 값의 하한이 0.99 미만이면 본문에 구간을 적고 '구간이 0.99를 포함함'이라 밝힌다. C2 '0.99 미만'(acoustic 0.983)의 상한이 0.99 이상이면 같은 식으로 밝힌다. 판정을 다시 내리지 않는다 (등록 판정은 점추정 기준 그대로)
+- **원고 (결과 전 고정):** Evaluation 정의 문단에 'J가 주 정확도 지표, 구간은 unit-cluster bootstrap' 한 문장; class 문단과 X144 문장의 J 뒤에 [하한, 상한]
+- **출력:** `results/X145_j_ci.md`
+
 ### X144. 확인 (A12 E3, 새 data에서 설계 규칙): ε = 0.005가 규칙을 만든 data와 겹치지 않는 OBS 창에서도 streaming과 같은 event를 내는가 (2026-12-04 18:01, 계산 전에 고정)
 
 - **문제 (A12 E3):** ε = 0.005는 X131 land · X129b W1 · 음향의 실패 뒤 같은 data에서 확인됐다. 겹치지 않는 data에서 확인이 필요하다
