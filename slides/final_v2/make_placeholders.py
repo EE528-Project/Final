@@ -289,6 +289,9 @@ def content(d, label):
     bottom = 5.85 if d.get("ev") else 6.7
     if d.get("system"):
         system(sl)
+    elif d.get("picture"):                        # our own drawing at slide size (make_illustration.py)
+        sl.shapes.add_picture(str(HERE / "media" / d["picture"]), Inches(0.5), Inches(2.05), Inches(7.85))
+        dashed(sl, 8.55, 2.05, 4.55, bottom - 2.05, "NEW: " + d["show"])
     elif d.get("media"):
         media_row(sl, d["media"], 0.5, 2.05, 7.85, bottom - 2.05)
         dashed(sl, 8.55, 2.05, 4.55, bottom - 2.05, "NEW: " + d["show"])

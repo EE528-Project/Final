@@ -59,7 +59,10 @@
   - 그림 아래에 작은 회색 출처 줄 (`Image: 저자, license`)을 둔다. 20 pt 규칙의 예외이며 NQE402와 같다
   - 모든 사진은 References에도 넣는다
   - 출처와 license는 `slides/final_v2/media/SOURCES.md`에 적는다. license가 불분명한 사진은 쓰지 않는다
-- **문제 장 (S03)은 실물부터 보인다:** MERMAID float 그림과 Iridium 위성 사진, 그 사이의 통신 화살표
+- **문제 장 (S03)은 응용을 한눈에 보이는 단순한 그림으로 시작한다** (`make_illustration.py` → `media/float_scene.png`)
+  - 아이콘만 쓴다: 바다 속 float (원 + 안테나), 해저 지진 (별 + 파면), 고래 (실루엣 + 소리), 위성, float → 위성 점선 화살표 'event list'
+  - float 내부 구조 같은 세부는 그리지 않는다
+  - float가 실제로 듣는 신호만 그린다 (hydrophone, 20 Hz 아래: 지진 P파 · T-phase, 참고래 · 대왕고래 call). 향유고래 click (수 kHz)은 대역 밖이다
 
 ## 4. 시스템 부품 번호와 위치 안내
 

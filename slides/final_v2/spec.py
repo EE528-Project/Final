@@ -27,11 +27,10 @@ SLIDES = [
     dict(id="S03", who="LJH", sec=40, topic="A Float Keeps What It Cannot Send",
          key="A float sent 10 of the 213 earthquakes it recorded; the rest stayed in flash.",
          show="right: bar 213 recorded vs 10 sent",
-         media=[("mermaid_diagram.jpg", "Image: Fritsebits, CC BY-SA 4.0", "MERMAID float"),
-                ("iridium_satellite.jpg", "Image: Cliff, CC BY 2.0", "Iridium satellite")],
+         picture="float_scene.png",
          ev="The satellite link carries a few hundred bytes per surfacing: an event list fits, raw data does not.",
          foot="MERMAID: float with one hydrophone · SBD: satellite message",
-         src="pipat2022 (paper Intro); paper Table 'Answer sizes'; media/SOURCES.md"),
+         src="pipat2022 (paper Intro); paper Table 'Answer sizes'; picture: make_illustration.py"),
     dict(id="S05", who="LJH", sec=40, topic="PACT: The System in Two Stages",
          key="Stage 1 on the float is general; stage 2 on shore does the detail.",
          show="system diagram with numbered parts. Float: (1) hydrophone -> (2) flash log -> (3) read-path datapath, "
