@@ -4,7 +4,7 @@
 
 S06  schematic: one page, two overlapping requests that start at different pages, and the midnight restart
 S02  measured: pages read per lookup, fixed start vs restart at midnight (results/X150_rows.jsonl, all 276 rows)
-S07  schematic: the fixed-start schedule c(k) = s*floor((k-L)/s) with L = 4, s = 2; two queries share each page's start
+S07  schematic: the map page k -> start c(k) = s*floor((k-L)/s), L = 4, s = 2; two queries share page 8's start
 S08  the read bound as a xelatex image
 S20  background: the two closest prior fixes (Belletti 2015 warm-up blocks, Nehab 2011 carried state) vs a float's queries\nS11  evaluation: agreement J per deployment at ε 0.005 / 0.05 (results/X151_pressure_j_tele.md)\nS19  background on real data: STA/LTA on a sea-floor pressure channel, warmed up vs started cold (Gorda GB220, 21 Feb 2014)
 """
@@ -98,8 +98,9 @@ def s02():
 
 # ------------------------------------------------------------------ S07
 def s07():
-    """Intent: two queries that start at different pages both warm page 8 up from page 4, so page 8 gets the same state
-    and the same events. Filled = pages the query asks (events reported); bracket = page 8's warm-up (state only)."""
+    """Intent: what is ours is the map from a page to its warm-up start, c(k), fixed by the page alone; two queries that
+    both contain page 8 use the same start (4). Warming up on earlier pages before reporting is prior work (S20), so it
+    is not drawn here. Rows: queries, page k, its start c(k) (pairs share one start: the start step s = 2)."""
     L, s = 4, 2
     c = lambda k: s * ((k - L) // s)  # noqa: E731
     fig = plt.figure(figsize=(12.3, 3.75), dpi=300)
@@ -107,31 +108,29 @@ def s07():
     ax.set_xlim(0, 12.3)
     ax.set_ylim(0, 3.75)
     ax.axis("off")
-    x0, w, h = 1.95, 0.6, 0.5
-    X = lambda p: x0 + p * w  # noqa: E731
-    # legend
-    ax.add_patch(Rectangle((0.3, 3.32), 0.5, 0.3, facecolor=LIGHT, edgecolor=NAVY, lw=1.4))
-    ax.text(0.95, 3.47, "asked: reports events", ha="left", va="center", fontsize=PT, color=INK)
-    ax.plot([5.3, 6.1], [3.47, 3.47], color=NAVY, lw=2.4, linestyle=(0, (3, 2)))
-    ax.plot([5.3, 5.3], [3.35, 3.59], color=NAVY, lw=2.4)
-    ax.text(6.25, 3.47, "warm-up of page 8: state only", ha="left", va="center", fontsize=PT, color=INK)
-    for name, ask, y in (("Query 1", (6, 9), 2.1), ("Query 2", (8, 13), 0.85)):
-        ax.text(x0 - 0.2, y + h / 2 + 0.14, name, ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
-        ax.text(x0 - 0.2, y + h / 2 - 0.22, f"asks {ask[0]}~{ask[1]}", ha="right", va="center", fontsize=PT * 0.8,
-                color=INK)
-        for p in range(14):
-            on = ask[0] <= p <= ask[1]
-            ax.add_patch(Rectangle((X(p), y), w * 0.9, h, facecolor=LIGHT if on else "white",
-                                   edgecolor=NAVY if p == 8 else (NAVY if on else GREY), lw=2.4 if p == 8 else 1.0))
-            ax.text(X(p) + w * 0.45, y + h / 2, str(p), ha="center", va="center", fontsize=PT * 0.75, color=INK)
-        yb = y + h + 0.2
-        ax.plot([X(c(8)), X(8) - 0.05], [yb, yb], color=NAVY, lw=2.4, linestyle=(0, (3, 2)))
-        ax.plot([X(c(8))] * 2, [yb - 0.12, yb + 0.12], color=NAVY, lw=2.4)
-    ax.text(X(0), 0.25, "L = 4 · start step s = 2: warm-ups start on every 2nd page; 8 and 9 both start at 4",
+    x0, w, h = 2.7, 0.85, 0.5
+    X = lambda k: x0 + (k - 4) * w  # noqa: E731
+    ya, yb = 1.75, 0.9
+    ax.text(x0 - 0.2, ya + h / 2, "page k", ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
+    ax.text(x0 - 0.2, yb + h / 2, "starts at c(k)", ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
+    for k in range(4, 14):
+        hi = k == 8
+        ax.add_patch(Rectangle((X(k), ya), w * 0.92, h, facecolor=LIGHT if hi else "white",
+                               edgecolor=NAVY if hi else GREY, lw=2.4 if hi else 1.0))
+        ax.text(X(k) + w * 0.46, ya + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.85, color=INK)
+    for k in range(4, 14, 2):                    # one start per pair of pages: start step s = 2
+        hi = k == 8
+        ax.add_patch(Rectangle((X(k), yb), 2 * w - 0.07, h, facecolor=LIGHT if hi else "white",
+                               edgecolor=NAVY if hi else GREY, lw=2.4 if hi else 1.0))
+        ax.text(X(k) + w - 0.035, yb + h / 2, str(c(k)), ha="center", va="center", fontsize=PT * 0.85, color=INK,
+                fontweight="bold" if hi else "normal")
+    for name, (p0, p1), y in (("Query 1", (6, 9), 3.15), ("Query 2", (8, 13), 2.65)):
+        ax.plot([X(p0), X(p1) + w * 0.92], [y, y], color=INK, lw=2.4)
+        for xx in (X(p0), X(p1) + w * 0.92):
+            ax.plot([xx, xx], [y - 0.12, y + 0.12], color=INK, lw=2.4)
+        ax.text(X(p0) - 0.15, y, f"{name}: pages {p0}~{p1}", ha="right", va="center", fontsize=PT, color=INK)
+    ax.text(x0, 0.35, f"c(k): back L = {L} pages, down to a multiple of s = {s}; page 8 starts at 4 in both queries",
             ha="left", va="center", fontsize=PT * 0.85, color=INK)
-    ax.text(X(14) + 0.1, 1.55, "same start,", ha="left", va="center", fontsize=PT, color=NAVY, fontweight="bold")
-    ax.text(X(14) + 0.1, 1.2, "same events", ha="left", va="center", fontsize=PT, color=NAVY, fontweight="bold")
-    ax.text(X(14) + 0.1, 0.85, "on page 8", ha="left", va="center", fontsize=PT, color=NAVY, fontweight="bold")
     fig.savefig(MEDIA / "s07_schedule.png", dpi=300, transparent=True)
     plt.close(fig)
     assert c(8) == 4 and c(9) == 4 and c(6) == 2

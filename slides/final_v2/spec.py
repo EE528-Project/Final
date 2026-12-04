@@ -132,7 +132,7 @@ SLIDES = [
          ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of restarting at midnight.",
          src="results/X150_board_pressure.md; figure: make_hjj_figs.py (all 276 lookups)"),
     dict(id="S07", who="HJJ", sec=30, topic="Warm Up from a Fixed Page",
-         key="Each page warms up from a fixed earlier page; only asked pages report events.",
+         key="Each page k warms up from a fixed page c(k), the same in every query.",
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
          img=("s07_schedule.png", 0.5, 2.05, 12.3),
