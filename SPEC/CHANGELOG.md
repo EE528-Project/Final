@@ -738,3 +738,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-04 19:29 [P6] A12 E1 (이론 위치): 명제 opt 뒤에 overlap-save (m = L + 1, s = 1에서 schedule = L page overlap의 overlap-save, 연속 warm-up과 같은 q + L + 1)와 저장 상태 방식 (checkpoint 격자, 명제의 class 밖) 관계 명시. Lemma 증명을 supplement로 옮김. 12 page
 - 2026-12-04 20:07 [P6] 공개: 사용자 결정 (Zenodo DOI, snapshot + rule commit hash 목록, 규칙 원문 유지)은 기록하되, 사용자 '지금 미리 하지 말고 나중에' → 원고 Data Availability 문장 원래대로 되돌림. 로컬 package는 tmp/release/ (gitignored)에 남겨 둠
 - 2026-12-04 22:01 [P6] 가독성: Evaluation 안의 중복 'registered' 표시 25개 삭제 (절 첫머리의 규칙 문장으로 대체됨; 시점 · same-data · model 정보가 있는 표시는 유지). 58 → 33. 12 page
+- 2026-12-04 22:04 [P6] X145 (규칙 dfb007b, 기술 통계): station-bootstrap 95 % 구간. ε 0.05에서 0.99 이상이라 쓴 J (X127 0.992 [0.987, 0.996], Kīlauea 0.990 [0.974, 0.998], X144 0.990–0.995)는 모두 구간이 0.99를 포함 (C1 flag) → 본문에 명시. ε 0.005는 모두 하한 ≥ 0.9992. acoustic 0.983 [0.981, 0.985]은 C2 flag 없음. struct는 unit 2개라 표기. 원고: J를 주 정확도 지표로 정의, 구간 삽입. 12 page
