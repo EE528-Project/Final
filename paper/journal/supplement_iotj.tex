@@ -53,4 +53,10 @@ X143 & 46c2d9b, 12-04 17:59 & model (C1, C2) & checkpoint grid costs $\ge10$\,\%
 X144 & 2400f61, 12-04 18:01 & AACSE W2, Blanco W1, W2 (disjoint) & $\varepsilon=0.005$: J median $\ge0.99$, $\ge90$\,\% configs $\ge0.95$ & supported (0.9998 each; min 0.998) & confirms the $\varepsilon$ rule on new data \\
 \bottomrule
 \end{longtable}
+\section*{Proof of the page-local start-scale lemma}
+Notation as in the main text (Lemma 1, Eqs.\ for $\rho_E$ and $s_0$, and the running-mean recursion).
+\noindent\emph{Proof.} 
+$\sum_n d_n=P\,s_B+\sum_{n\in E}(d_n-s_B)=P\,s_B+\rho_E\sum_n d_n$, so $\sum_n d_n=P\,s_B/(1-\rho_E)$, which gives the stated $s_0$. The scale recursion in the running-mean recursion is linear in $s$ with input $|y_n-b_n|$; the difference between the page-local run and a run started at $s_B$ obeys $e_{n}=(1-1/T_s)\,e_{n-1}$, so $e_t=(s_0-s_B)(1-1/T_s)^{t}$ and the threshold at sample $t$ is $k(s_B+e_t)$ up to the input both runs share; the baselines also differ at the start (page mean vs.\ streaming), and this difference decays with $T_b$ in the same way, which the margin above neglects.
+\hfill(end of proof)
+
 \end{document}
