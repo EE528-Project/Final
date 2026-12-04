@@ -2,7 +2,7 @@
 
     python3 slides/final_v2/make_illustration.py   -> media/float_scene.png
 
-Scene (simple icons, not to scale): the application at a glance. A float in the sea hears earthquakes and whale calls
+Scene (simple icons, not to scale): the application at a glance. A float (plain rectangle) in the sea hears earthquakes and whale calls
 and sends an event list to an Iridium satellite. Both sources are ones the float records (hydrophone, below 20 Hz:
 earthquake P waves and T-phases, fin and blue whale calls).
 Colours: muted (FIGURE_STYLE.md), no gradients or shadows; labels Malgun Gothic 20 pt at the size placed on the slide.
@@ -56,9 +56,9 @@ def whale(x, y, s, color):
     ax.add_patch(Circle(P(2.6, 1.6), 0.35 * s, facecolor="white", zorder=5))                            # eye
 
 
-def float_icon(x, y, r=2.0):
-    ax.add_patch(Circle((x, y), r, facecolor="white", edgecolor=NAVY, lw=2.2, zorder=5))
-    ax.plot([x, x], [y + r, y + r + 2.6], color=NAVY, lw=2.4, zorder=5)
+def float_icon(x, y, w=3.6, h=6.0):
+    """The float as a plain upright rectangle."""
+    ax.add_patch(Rectangle((x - w / 2, y - h / 2), w, h, facecolor="white", edgecolor=NAVY, lw=2.2, zorder=5))
 
 
 def sound(x, y, color, t1, t2, radii=(3, 5, 7)):
@@ -77,8 +77,8 @@ ax.text(sx, 40.9, "Iridium satellite", fontsize=PT, va="center", ha="center", co
 # the float in the middle of the sea; it surfaces to send
 fx, fy = 46, 24
 float_icon(fx, fy)
-ax.text(fx, fy - 4.6, "MERMAID float", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
-ax.add_patch(FancyArrowPatch((fx + 0.6, fy + 5.0), (sx - 7.4, sy - 0.4), arrowstyle="-|>", mutation_scale=18,
+ax.text(fx, fy - 5.6, "MERMAID float", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
+ax.add_patch(FancyArrowPatch((fx + 0.6, fy + 3.4), (sx - 7.4, sy - 0.4), arrowstyle="-|>", mutation_scale=18,
                              color=NAVY, lw=2.2, linestyle=(0, (4, 3)), connectionstyle="arc3,rad=-0.25", zorder=3))
 ax.text(40, 43.5, "event list", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
 
