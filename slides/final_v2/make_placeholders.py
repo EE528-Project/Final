@@ -1,161 +1,417 @@
-"""Placeholder deck for the final talk v2 (PPT_SPEC.md): CAMEL template frame, title, key line, dashed figure boxes
-(what goes there + source), owner tag. Content from spec.py; template helpers from slides/final/build_final.py.
+"""Placeholder deck and SLIDES.md for the final talk v2, in the NQE402-Final style (PPT_SPEC.md).
 
-    python3 slides/final_v2/make_placeholders.py      # -> final_v2_placeholders.pptx, .pdf
+    python3 slides/final_v2/make_placeholders.py   -> final_v2_placeholders.pptx, .pdf, SLIDES.md
+
+Each slide: short topic (30 pt bold), navy key line (22 pt bold), the visual area (dashed box saying what will be drawn),
+one evidence line at the bottom, a grey footer beside the page number, the locator (system part highlighted, bottom
+right) where `loc` is set, and a grey tag (ID · seconds). Backups: "Backup N: question?", B0 index, key numbers with
+slide links. Content: spec.py. Template: slides/camel_base_ver2.pptx (cover kept, frame drawn as in NQE402).
 """
+import re
 import subprocess
 import sys
 from pathlib import Path
 
+from lxml import etree
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.dml import MSO_LINE_DASH_STYLE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.oxml.ns import qn
+from pptx.util import Inches, Pt
+
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "final"))
 sys.path.insert(0, str(HERE))
-import build_final as bf  # noqa: E402
-from pptx.dml.color import RGBColor  # noqa: E402
-from pptx.enum.dml import MSO_LINE  # noqa: E402
-from pptx.enum.shapes import MSO_SHAPE  # noqa: E402
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN  # noqa: E402
-from pptx.util import Inches, Pt  # noqa: E402
 import spec  # noqa: E402
+from textfit import width as tw  # noqa: E402
 
+TEMPLATE = HERE.parent / "camel_base_ver2.pptx"
 OUT = HERE / "final_v2_placeholders.pptx"
-LIGHT = RGBColor(0xA0, 0xA0, 0xA0)
+NAVY = RGBColor(0x1F, 0x30, 0x81)
+DARK = RGBColor(0x26, 0x26, 0x26)       # one ink colour
+GREY = RGBColor(0x59, 0x59, 0x59)       # footers, tags, page numbers only
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+STORE = RGBColor(0xEE, 0xEE, 0xEE)      # FIGURE_STYLE: storage = light grey, processing = light blue
+PROC = RGBColor(0xDC, 0xE6, 0xF2)
+DASH = RGBColor(0x8C, 0x96, 0xB4)
+FONT = "맑은 고딕"
+MIN_PT = 20
+CIRC = "①②③④⑤⑥"
 
 
-def dashed(slide, x, y, w, h, lines):
-    sh = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-    sh.fill.background()
-    sh.line.color.rgb = bf.GRAY
-    sh.line.width = Pt(1.25)
-    sh.line.dash_style = MSO_LINE.DASH
-    sh.shadow.inherit = False
-    tf = sh.text_frame
-    tf.word_wrap = True
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    for i, (t, size, bold) in enumerate(lines):
+# ---------------------------------------------------------------- text helpers
+def add_runs(par, text, size, color=DARK, bold_all=False):
+    """'**x**' = bold run; every run Malgun Gothic (Latin and East Asian)."""
+    for part in re.split(r"(\*\*[^*]+\*\*)", text):
+        if not part:
+            continue
+        r = par.add_run()
+        b = part.startswith("**")
+        r.text = part[2:-2] if b else part
+        f = r.font
+        f.size, f.name, f.bold = Pt(size), FONT, bold_all or b
+        f.color.rgb = color
+        rpr = r._r.get_or_add_rPr()
+        for t in ("a:ea", "a:cs"):
+            el = rpr.find(qn(t))
+            if el is None:
+                el = etree.SubElement(rpr, qn(t))
+            el.set("typeface", FONT)
+
+
+def textbox(sl, x, y, w, h, lines, size=20, color=DARK, bold=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP,
+            wrap=True, gap=0, name=None):
+    tb = sl.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    if name:
+        tb.name = name
+    tf = tb.text_frame
+    tf.word_wrap, tf.vertical_anchor = wrap, anchor
+    tf.margin_left = tf.margin_right = Inches(0.05)
+    for i, t in enumerate(lines):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment, p.line_spacing, p.space_after = align, 1.2, Pt(gap)
+        add_runs(p, t, size, color, bold)
+    return tb
+
+
+def rule(sl, x0, y0, x1, y1, w=6):
+    c = sl.shapes.add_connector(1, Inches(x0), Inches(y0), Inches(x1), Inches(y1))
+    c.line.color.rgb, c.line.width = NAVY, Pt(w)
+
+
+def rect(sl, x, y, w, h, fill=None, line=GREY, lw=1.0, dash=False):
+    b = sl.shapes.add_shape(1, Inches(x), Inches(y), Inches(w), Inches(h))
+    if fill is None:
+        b.fill.background()
+    else:
+        b.fill.solid()
+        b.fill.fore_color.rgb = fill
+    b.line.color.rgb, b.line.width = line, Pt(lw)
+    if dash:
+        b.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    b.shadow.inherit = False
+    tf = b.text_frame
+    tf.word_wrap, tf.vertical_anchor = True, MSO_ANCHOR.MIDDLE
+    tf.margin_left = tf.margin_right = Inches(0.1)
+    tf.margin_top = tf.margin_bottom = Inches(0.03)
+    return b
+
+
+def table(sl, x, y, rows, colw, rowh=0.5, size=20):
+    gt = sl.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(sum(colw)), Inches(rowh * len(rows)))
+    t = gt.table
+    for j, cw in enumerate(colw):
+        t.columns[j].width = Inches(cw)
+    for i, r in enumerate(rows):
+        t.rows[i].height = Inches(rowh)
+        for j, v in enumerate(r):
+            c = t.cell(i, j)
+            c.text = ""
+            c.margin_left = c.margin_right = Inches(0.08)
+            c.vertical_anchor = MSO_ANCHOR.MIDDLE
+            p = c.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER if j == len(r) - 1 and colw[j] < 1.6 else PP_ALIGN.LEFT
+            add_runs(p, v, size, WHITE if i == 0 else DARK, bold_all=(i == 0))
+            c.fill.solid()
+            c.fill.fore_color.rgb = NAVY if i == 0 else WHITE
+    return gt
+
+
+# ---------------------------------------------------------------- slide parts
+prs = Presentation(str(TEMPLATE))
+lst = prs.slides._sldIdLst
+for sid in list(lst)[1:]:                       # keep only the cover
+    prs.part.drop_rel(sid.get(qn("r:id")))
+    lst.remove(sid)
+BLANK = prs.slide_layouts[6]
+PAGE = {}
+LAB = {}                                        # label -> slide (for links)
+
+
+def new_slide(label):
+    sl = prs.slides.add_slide(BLANK)
+    for ph in list(sl.placeholders):
+        ph._element.getparent().remove(ph._element)
+    LAB[label] = sl
+    return sl
+
+
+def frame(sl, topic, key, label):
+    textbox(sl, 0.23, 0.08, 12.87, 1.1, [topic], size=30, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    rule(sl, 0.23, 1.25, 13.10, 1.25)
+    rule(sl, 0.20, 6.91, 13.07, 6.91)
+    textbox(sl, 0.13, 6.96, 1.0, 0.45, [f"<{label}>"], size=16, color=GREY, name="Page")
+    if key:
+        assert tw(key, 22, True) <= 12.6, f"{label}: key line wraps ({tw(key, 22, True):.2f} in): {key}"
+        textbox(sl, 0.35, 1.33, 12.7, 0.55, [key], size=22, color=NAVY, bold=True)
+
+
+def foot(sl, text):
+    if text:
+        assert tw(text, MIN_PT) <= 11.9, f"footer too long: {text}"
+        textbox(sl, 1.0, 6.93, 12.25, 0.45, [text], size=MIN_PT, color=GREY, wrap=False)
+
+
+def tag(sl, text):
+    textbox(sl, 9.6, 7.0, 3.6, 0.4, [text], size=12, color=GREY, align=PP_ALIGN.RIGHT,
+            name="Owner tag (delete before submit)")
+
+
+def dashed(sl, x, y, w, h, label):
+    b = rect(sl, x, y, w, h, line=DASH, lw=1.25, dash=True)
+    b.text_frame.margin_left = b.text_frame.margin_right = Inches(0.2)
+    p = b.text_frame.paragraphs[0]
+    p.alignment = PP_ALIGN.LEFT
+    add_runs(p, label, MIN_PT)
+    return b
+
+
+def locator(sl, hi, x=8.55, y=4.35, w=4.55, h=1.5):
+    """Small system map, bottom right: the float (parts 1-4) and the link to shore (5, 6); part `hi` highlighted."""
+    rect(sl, x, y, 3.15, h, line=GREY, lw=1.0)                       # the float
+    textbox(sl, x + 0.05, y + 0.02, 1.4, 0.4, ["float"], size=MIN_PT, color=GREY)
+    bw, bh = 0.62, 0.62
+    pos = {1: (x + 0.12, y + 0.72), 2: (x + 0.88, y + 0.72), 3: (x + 1.64, y + 0.72), 4: (x + 1.64, y + 0.06),
+           5: (x + 2.45, y + 0.72), 6: (x + 3.6, y + 0.72)}
+    for n, (bx, by) in pos.items():
+        on = n == hi
+        fill = PROC if n in (3, 4) or on else STORE
+        b = rect(sl, bx, by, bw, bh, fill=fill, line=NAVY if on else GREY, lw=2.25 if on else 1.0)
+        p = b.text_frame.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER
-        r = p.add_run()
-        r.text = t
-        bf._font(r, size, bold=bold)
-    return sh
+        b.text_frame.margin_left = b.text_frame.margin_right = 0
+        add_runs(p, CIRC[n - 1], MIN_PT, NAVY if on else DARK, bold_all=on)
+    name = dict(spec.PARTS)[hi]
+    textbox(sl, x, y - 0.45, w, 0.4, [f"{CIRC[hi - 1]} {name}"], size=MIN_PT, color=NAVY, bold=True, align=PP_ALIGN.RIGHT)
 
 
-def tag(slide, sid, owner, time):
-    tb = slide.shapes.add_textbox(Inches(9.6), Inches(7.0), Inches(3.5), Inches(0.4))
-    tb.name = "Owner tag (delete before submit)"
-    p = tb.text_frame.paragraphs[0]
-    p.alignment = PP_ALIGN.RIGHT
-    r = p.add_run()
-    r.text = f"{sid} · {owner} · {time}"
-    bf._font(r, 12, color=bf.GRAY)
-
-
-def footnote(slide, text):
-    tb = slide.shapes.add_textbox(Inches(bf.LX), Inches(6.45), Inches(bf.CW), Inches(0.4))
-    r = tb.text_frame.paragraphs[0].add_run()
-    r.text = text
-    bf._font(r, 20, color=bf.GRAY)
-
-
-def title_slide(prs, s):
-    sl = bf.blank(prs)
-    lab = bf.set_text(bf.clone(sl, 0, "TextBox 2"), "EE.50078 Digital SoC · Final Project", size=20)
-    lab.width = Inches(9.0)
-    tf = bf.clone(sl, 0, "Table 3").table.cell(0, 0).text_frame
-    for i, (t, size) in enumerate(((spec.PUNCH[0], 32), (spec.PUNCH[1], 26))):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+def system(sl):
+    """S05 preview: numbered parts, float boundary around 1-4 (final drawing: Visio style)."""
+    y, h, w = 2.75, 0.9, 2.0
+    xs = {1: 0.5, 2: 2.75, 3: 5.0, 5: 8.25, 6: 10.75}
+    rect(sl, 0.3, 2.1, 7.0, 3.0, line=GREY)
+    textbox(sl, 0.4, 2.13, 3.0, 0.45, ["MERMAID float"], size=MIN_PT, color=GREY)
+    for n, name in spec.PARTS:
+        x, yy = (5.0, y + 1.35) if n == 4 else (xs[n], y)
+        b = rect(sl, x, yy, w, h, fill=PROC if n in (3, 4) else STORE)
+        p = b.text_frame.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER
-        r = p.add_run()
-        r.text = t
-        bf._font(r, size, bold=(i == 0), color=bf.WHITE)
-    bf.set_text(bf.clone(sl, 0, "TextBox 4"), "Team 16 · 2026.12.16")
-    who = bf.set_text(bf.clone(sl, 0, "TextBox 6"), "Jeongjin Han, Jeehwan Lee")
-    who.left, who.width = Inches(6.6), Inches(6.5)
-    who.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
-    tag(sl, s["id"], s["owner"], s["time"])
+        add_runs(p, f"{CIRC[n - 1]} {name}", MIN_PT)
+    def arrow(x0, y0, x1, y1):
+        c = sl.shapes.add_connector(1, Inches(x0), Inches(y0), Inches(x1), Inches(y1))
+        c.line.color.rgb, c.line.width = NAVY, Pt(2)
+        te = etree.SubElement(c.line._get_or_add_ln(), qn("a:tailEnd"))
+        te.set("type", "triangle")
+    ym = y + h / 2
+    for x0, x1 in ((2.5, 2.75), (4.75, 5.0), (7.0, 8.25), (10.25, 10.75)):
+        arrow(x0, ym, x1, ym)
+    arrow(6.0, y + 1.35, 6.0, y + h)
+    textbox(sl, 0.4, 5.2, 12.5, 0.45, ["preview; final drawing in Visio style (FIGURE_STYLE.md)"], size=MIN_PT, color=GREY)
 
 
-def outline_slide(prs, s):
-    sl = bf.frame(prs, "Outline")
-    y = 2.0
-    for k, v in spec.PARTS.items():
-        tb = sl.shapes.add_textbox(Inches(1.2), Inches(y), Inches(11.0), Inches(0.7))
-        r = tb.text_frame.paragraphs[0].add_run()
-        r.text = f"{k}.  {v}"
-        bf._font(r, 28, bold=(k == s["part"]), color=(bf.INK if k == s["part"] else LIGHT))
-        y += 1.1
-    tag(sl, s["id"], s["owner"], s["time"])
+def notes(sl, d):
+    t = [f"{d['id']} · {d.get('sec', '-')} s"]
+    if d.get("src"):
+        t.append("Numbers from: " + d["src"])
+    if d.get("show"):
+        t.append("Visual: " + d["show"])
+    sl.notes_slide.notes_text_frame.text = "\n".join(t)
 
 
-def content_slide(prs, s):
-    sl = bf.frame(prs, s["title"], s["key"])
-    top = bf.LAST["ct"] + 0.25
-    bottom = 6.3 if s.get("note") else 6.55
-    figs = s["figs"]
-    n = len(figs)
-    gap = 0.3
-    w = (bf.CW - gap * (n - 1)) / n
-    for i, (what, src) in enumerate(figs):
-        dashed(sl, bf.LX + i * (w + gap), top, w, bottom - top,
-               [("FIGURE", 20, True), (what, 20, False), (f"source: {src}", 20, False)])
-    if s.get("note"):
-        footnote(sl, s["note"])
-    tag(sl, s["id"], s["owner"], s["time"])
+def jump(src, run, dst):
+    rid = src.part.relate_to(dst.part, RT.SLIDE)
+    h = etree.SubElement(run._r.get_or_add_rPr(), qn("a:hlinkClick"))
+    h.set(qn("r:id"), rid)
+    h.set("action", "ppaction://hlinksldjump")
 
 
-def summary_slide(prs, s):
-    sl = bf.frame(prs, "Summary")
-    y = 1.9
-    for k, v in spec.PARTS.items():
-        tb = sl.shapes.add_textbox(Inches(bf.LX + 0.3), Inches(y), Inches(12.0), Inches(0.7))
-        r = tb.text_frame.paragraphs[0].add_run()
-        r.text = f"{k}.  {v}"
-        bf._font(r, 26, bold=True)
-        y += 0.9
-    dashed(sl, bf.LX, y + 0.3, bf.CW, 1.4, [("Punchline (same words as the title slide)", 20, True),
-                                            (f"{spec.PUNCH[0]}: {spec.PUNCH[1].lower()}", 20, False)])
-    tag(sl, s["id"], s["owner"], s["time"])
+# ---------------------------------------------------------------- slides
+def cover(d):
+    t = prs.slides[0]
+    LAB["S01"] = t
+    for sh in t.shapes:
+        if sh.has_table:
+            c = sh.table.cell(0, 0)
+            c.text = ""
+            for i, ln in enumerate(spec.TITLE):
+                p = c.text_frame.paragraphs[0] if i == 0 else c.text_frame.add_paragraph()
+                p.alignment = PP_ALIGN.CENTER
+                add_runs(p, ln, 32, WHITE, True)
+        elif sh.name == "TextBox 2":
+            sh.text_frame.text = ""
+            add_runs(sh.text_frame.paragraphs[0], spec.COURSE, MIN_PT, GREY)
+            sh.width = Inches(9.0)
+        elif sh.name == "TextBox 4":
+            sh.text_frame.text = ""
+            add_runs(sh.text_frame.paragraphs[0], spec.DATE, MIN_PT, GREY)
+            sh.width = Inches(6.0)
+        elif sh.name == "TextBox 6":
+            sh.text_frame.text = ""
+            add_runs(sh.text_frame.paragraphs[0], spec.PRESENTERS, 22, DARK)
+            sh.left, sh.width = Inches(6.6), Inches(6.5)
+            sh.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+    textbox(t, 0.51, 3.75, 12.3, 0.6, [spec.SUBTITLE], size=24, align=PP_ALIGN.CENTER)
+    assert tw(re.sub(r"\*\*", "", spec.EXPAND), MIN_PT, True) <= 12.2, "acronym line wraps"
+    textbox(t, 0.51, 4.4, 12.3, 0.5, [spec.EXPAND], size=MIN_PT, align=PP_ALIGN.CENTER, wrap=False)
+    tag(t, f"S01 · {d['sec']} s")
+    notes(t, d)
 
 
-def backup_list(prs):
-    sl = bf.frame(prs, "Backup")
-    half = (len(spec.BACKUP) + 1) // 2
-    for col, items in enumerate((spec.BACKUP[:half], spec.BACKUP[half:])):
-        y = 1.6
-        for bid, q, _ in items:
-            tb = sl.shapes.add_textbox(Inches(bf.LX + col * 6.45), Inches(y), Inches(6.3), Inches(0.9))
-            tb.text_frame.word_wrap = True
-            r = tb.text_frame.paragraphs[0].add_run()
-            r.text = f"{bid}  {q}"
-            bf._font(r, 20)
-            y += 1.0
-    tag(sl, "B0", "HJJ", "-")
+def content(d, label):
+    sl = new_slide(d["id"])
+    frame(sl, d["topic"], d["key"], label)
+    bottom = 5.85 if d.get("ev") else 6.7
+    if d.get("system"):
+        system(sl)
+    elif d.get("loc"):
+        dashed(sl, 0.5, 2.05, 7.85, bottom - 2.05, "NEW: " + d["show"])
+        dashed(sl, 8.55, 2.05, 4.55, 1.75, "detail of the part (figure or table)")
+        locator(sl, d["loc"])
+    else:
+        dashed(sl, 0.5, 2.05, 12.3, bottom - 2.05, "NEW: " + d["show"])
+    if d.get("ev"):
+        textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
+    foot(sl, d.get("foot", ""))
+    tag(sl, f"{d['id']} · {d['sec']} s")
+    notes(sl, d)
 
 
-def backup_slide(prs, bid, q, src):
-    sl = bf.frame(prs, q, "(one-line answer)")
-    top = bf.LAST["ct"] + 0.25
-    dashed(sl, bf.LX, top, bf.CW, 6.55 - top, [("FIGURE", 20, True), ("evidence for the answer", 20, False),
-                                               (f"source: {src}", 20, False)])
-    tag(sl, bid, "HJJ", "-")
+def backup_index():
+    sl = new_slide("B0")
+    frame(sl, "Backup", "Questions we prepared for", "B0")
+    k0 = list(spec.KEYNUM)[0]
+    textbox(sl, 8.6, 1.33, 4.45, 0.55, [f"{k0}  Key numbers →"], size=22, color=NAVY, bold=True, align=PP_ALIGN.RIGHT,
+            name="Keynum link")
+    groups = {}
+    for g, bid, q, *_ in spec.BACKUP:
+        groups.setdefault(g, []).append((bid, q))
+    cols = ((0.5, ["Method", "Evidence", "Cost"]), (6.9, ["Parts"]))
+    for x, gs in cols:
+        tb = sl.shapes.add_textbox(Inches(x), Inches(1.95), Inches(6.3), Inches(4.9))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        first = True
+        for g in gs:
+            p = tf.paragraphs[0] if first else tf.add_paragraph()
+            first = False
+            add_runs(p, g, MIN_PT, bold_all=True)
+            p.space_before, p.space_after = Pt(8), Pt(2)
+            for bid, q in groups[g]:
+                p = tf.add_paragraph()
+                add_runs(p, f"{bid}  {q}", MIN_PT)
+                p.space_after = Pt(2)
 
 
-def main():
-    prs = bf.new_deck()
-    for s in spec.SLIDES:
-        k = s.get("kind")
-        {"title": title_slide, "outline": outline_slide, "summary": summary_slide}.get(k, content_slide)(prs, s)
-    backup_list(prs)
-    for b in spec.BACKUP:
-        backup_slide(prs, *b)
-    sl = bf.frame(prs, "References")
-    dashed(sl, bf.LX, 1.6, bf.CW, 4.9, [("References", 20, True), ("from the paper's bibliography, cited slides only", 20, False)])
-    prs.save(str(OUT))
-    subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(HERE), str(OUT)],
-                   check=True, capture_output=True)
-    print(OUT, len(prs.slides._sldIdLst), "slides")
+def backup(g, bid, q, key, ev, src, loc):
+    sl = new_slide(bid)
+    frame(sl, f"Backup {bid[1:]}: {q}", key, bid)
+    if loc:
+        dashed(sl, 0.5, 2.05, 12.3, 1.8, "NEW: bullets (why this part) — " + ev)
+        dashed(sl, 0.5, 4.15, 7.85, 1.7, "NEW: table, alternative / why not")
+        locator(sl, loc)
+    else:
+        dashed(sl, 0.5, 2.05, 12.3, 4.7, "NEW: " + ev)
+    foot(sl, "Sources: " + src if len(src) < 70 else "")
+    tag(sl, f"{bid} · {g}")
+    sl.notes_slide.notes_text_frame.text = f"{bid} · Numbers from: {src}"
 
 
-if __name__ == "__main__":
-    main()
+def keynum(bid, title, rows):
+    sl = new_slide(bid)
+    frame(sl, f"Backup {bid[1:]}: {title.split(' (')[0]}", f"Key numbers {title[title.index('('):]}: click a slide number to open it", bid)
+    table(sl, 0.5, 1.95, [["What", "Value", "Slide"]] + [[w, v, f"<{PAGE[s]}>"] for w, v, s in rows], [2.6, 8.4, 1.3])
+    tag(sl, f"{bid} · key numbers")
+
+
+def references():
+    sl = new_slide("R")
+    frame(sl, "References · AI use", "", "R")
+    dashed(sl, 0.5, 1.6, 12.3, 5.1, "NEW: cited works only (paper bibliography), grouped: problem / method / hardware · "
+                                    "AI use line as in the paper")
+
+
+# ---------------------------------------------------------------- build
+n = 0
+for d in spec.SLIDES:
+    n += 1
+    PAGE[d["id"]] = n
+for _, bid, *_ in spec.BACKUP:
+    PAGE[bid] = bid
+for d in spec.SLIDES:
+    if d.get("kind") == "title":
+        cover(d)
+    else:
+        content(d, PAGE[d["id"]])
+backup_index()
+for b in spec.BACKUP:
+    backup(*b)
+for bid, (title, rows) in spec.KEYNUM.items():
+    keynum(bid, title, rows)
+references()
+
+# links: B0 rows -> backups; each backup page number -> B0; B0 "Key numbers" -> first key-number page;
+# key-number tables: "<n>" -> slide n
+sl0 = LAB["B0"]
+for sh in sl0.shapes:
+    if not sh.has_text_frame:
+        continue
+    if sh.name == "Keynum link":
+        for r in sh.text_frame.paragraphs[0].runs:
+            jump(sl0, r, LAB[list(spec.KEYNUM)[0]])
+        continue
+    for p in sh.text_frame.paragraphs:
+        m = re.match(r"(B\d+)\s", p.text)
+        if m and m.group(1) in LAB:
+            for r in p.runs:
+                jump(sl0, r, LAB[m.group(1)])
+for lab, s in LAB.items():
+    if lab.startswith("B") and lab != "B0":
+        for sh in s.shapes:
+            if sh.name == "Page":
+                for r in sh.text_frame.paragraphs[0].runs:
+                    jump(s, r, sl0)
+for bid in spec.KEYNUM:
+    s = LAB[bid]
+    for sh in s.shapes:
+        if sh.has_table:
+            for i in range(1, len(sh.table.rows)):
+                c = sh.table.cell(i, 2)
+                m = re.fullmatch(r"<(\d+)>", c.text.strip())
+                if m:
+                    dst = next(LAB[k] for k, v in PAGE.items() if v == int(m.group(1)))
+                    for r in c.text_frame.paragraphs[0].runs:
+                        jump(s, r, dst)
+
+prs.save(str(OUT))
+subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(HERE), str(OUT)], check=True,
+               capture_output=True, timeout=180)
+
+# ---------------------------------------------------------------- SLIDES.md
+main = [d for d in spec.SLIDES]
+tot = sum(d["sec"] for d in main)
+L = ["# Slide spec: final talk v2, 10 minutes (NQE402-Final style)", "",
+     "`spec.py`에서 생성 (`python3 slides/final_v2/make_placeholders.py`). 규칙: `PPT_SPEC.md`. "
+     "덱: `final_v2_placeholders.pdf`. 모든 핵심 메시지는 합의 전까지 초안이다.", "",
+     f"**표지:** {' '.join(spec.TITLE)} — {spec.SUBTITLE}", "",
+     f"**약어 줄:** {spec.EXPAND.replace('**', '')}", "",
+     f"**Punchline:** {spec.PUNCHLINE}", "",
+     f"**시간:** 본편 {len(main)}장, {tot // 60}분 {tot % 60}초.", "",
+     "| 쪽 | ID | 제목 · 핵심 메시지 | 보여줄 것 | 근거 줄 | 숫자 출처 | 위치 | 시간 |", "|---|---|---|---|---|---|---|---|"]
+for d in main:
+    if d.get("kind") == "title":
+        L.append(f"| 1 | S01 | **{' '.join(spec.TITLE)}** | 제목, 부제, 약어 줄, 이름, 날짜 | | | | {d['sec']} s |")
+        continue
+    loc = CIRC[d["loc"] - 1] if d.get("loc") else ""
+    L.append(f"| {PAGE[d['id']]} | {d['id']} | **{d['topic']}** · {d['key']} | {d['show']} | {d.get('ev', '')} | "
+             f"{d.get('src', '')} | {loc} | {d['sec']} s |")
+L += ["", "## Backup", "", "| ID | 묶음 | 제목 (질문) | 한 줄 답 | 근거 | 출처 | 위치 |", "|---|---|---|---|---|---|---|"]
+for g, bid, q, key, ev, src, loc in spec.BACKUP:
+    L.append(f"| {bid} | {g} | Backup {bid[1:]}: {q} | {key} | {ev} | {src} | {CIRC[loc - 1] if loc else ''} |")
+for bid, (title, rows) in spec.KEYNUM.items():
+    L.append(f"| {bid} | Key numbers | {title} | (표: what / value / slide, 쪽 번호 링크) | | | |")
+L += ["", "## Key numbers (각 숫자 → 보여주는 쪽)", ""]
+for bid, (title, rows) in spec.KEYNUM.items():
+    L += [f"- **{bid} {title}:** " + "; ".join(f"{w} = {v} (<{PAGE[s]}>)" for w, v, s in rows)]
+(HERE / "SLIDES.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+print(OUT, len(prs.slides._sldIdLst), "slides; main", f"{tot // 60}:{tot % 60:02d}")
