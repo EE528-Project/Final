@@ -719,3 +719,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-04 08:58 [P6] X136 규칙에 M6/P6 (위성 link 속도 2.4 kbit/s · 하루 몫 대비 답 byte) 추가, 실행 전 (사용자 질문)
 - 2026-12-04 09:07 [P6] v4 firmware: DETECT tau bits [23:20] = st -> 02-algorithm 3.6.4 (hw_detect_range_stagger) dispatch (I1, defs RM_TAU_ST_LSB, 재생성). board (v4 bitstream SRAM 재적재, firmware UART 적재) E3 284/284 bit-exact 유지. x136.py selftest (streaming 기준 = lookback W=k 45/45, chunk 이동이 c(k) 보존) 통과
 - 2026-12-04 09:12 [P6] X136 첫 실행 중단: k = 4.5에서 box 창 event 0 (streaming도 0–1) → k = 3.0 추가 (규칙 변경 기록), 재실행
+- 2026-12-04 10:05 [P6] X136 결과: P1 · P2 · P3 · P6 지지 (board = 기준 720/720 요청, 공유 page 360/360), P4 (t_dev ±10 %, 최대 182 %) · P5 (파일 단위 재시작 0.73 % < 1 %) 불지지. J 계산이 한 방향 짝이라 1 초과 (k 4.5) 발견 → X137 (모든 J 1:1 재채점) · X136b (board 재실행, t_tx · event 위치) 규칙 고정. pairing.py (greedy = brute-force 최대 300/300)

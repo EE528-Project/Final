@@ -1,0 +1,46 @@
+% supplement_iotj.tex - ledger of the tests cited in main_iotj.tex (A9 E6). Sources: SPEC/experiments.md (rules; commit and
+% time = first commit containing the rule), results/*.md (verdicts, written by the scripts from the fixed criteria).
+\documentclass[journal,onecolumn]{IEEEtran}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\begin{document}
+\title{Supplement: Ledger of Registered Tests (Times in KST, 2026)}
+\maketitle
+
+Every test below had its data, methods, metric and decision rule committed to the project repository before its data
+were downloaded or its results computed; the commit and time are those of the first commit containing the rule.
+Verdicts are printed by the analysis scripts from the fixed criteria. Changes made after a rule was committed are
+listed in the last column. Tests not listed here and cited in the paper are exploratory.
+
+\scriptsize
+\begin{longtable}{@{}p{1.0cm}p{1.9cm}p{3.2cm}p{5.4cm}p{3.0cm}p{1.6cm}@{}}
+\toprule
+Test & Rule (commit, time) & Data & Prediction & Verdict & Note \\
+\midrule
+\endhead
+X116b & 33aed89, 12-03 11:17 & Cascadia OBS, 4 stations, next 21 days (45 eq.) & streaming list $\le1$\,\%; page-local bytes $\le1.10\times$; warm-up $\le1.05\times$ & supported (0.039\,\%, 0.75, 0.999) & \\
+X117 & bd083df, 12-03 11:46 & same & catalog lookups recall $\ge0.90$ & not supported (0.688) & \\
+X118 & 91a5dd6, 12-03 13:50 & HARP, 6 files & query-time whale trigger presence J $\ge0.30$ & not supported (0.046) & \\
+X119 & ba38b05, 12-03 14:33 & 18 call units & $\rho_E$ predicts page-local loss (Spearman $\ge0.5$) & not supported (0.32) & \\
+X119c & 01208de, 12-03 14:56 & same & excess $\rho_E$ predicts loss & not supported (0.02) & re-test \\
+X120 & 59e06ec, 12-03 14:31 & AACSE OBS, 4 stations (30 eq.) & as X116b & page-local not supported (2.76$\times$); warm-up supported (0.80) & \\
+X122b & a2a9eeb, 12-03 15:40 & Gorda OBS (Z5) & ranked raw requests within 1 day $\ge0.90$ & supported (1.00) & \\
+X123 & 1da49e9, 12-03 15:30 & Gorda OBS, 4 stations (24 eq.) & warm-up reaches 0.95 wherever streaming; $\le1.05\times$ & supported (0.999) & \\
+X124 & 9b93379, 12-03 16:00 & lookups, 542 & query dependence changes $\ge1$\,\% of lookups & not supported (0.18\,\%) & \\
+X125 & c7757e6, 12-03 19:02 & NEFSC right whale, 6 days & stored ranking confirms $\ge$ time order, misses $\le0.5\times$ & supported (1.000 vs 0.824) & simulated reviewer \\
+X126 & 3274963, 12-03 19:57 & Cape Cod Bay, 75 recorder-days & as X125 & supported (1.000 vs 0.790) & detector truth \\
+X127 & fa57e66, 12-03 22:05 & 12 OBS stations & same-$\theta$ event J $\ge0.99$ & supported (0.9915) & \\
+X128 & 3f875fc, 12-03 22:38 & 12 OBS stations & lookups $\ge$ full-share fixed trigger $+0.10$ & not supported ($+0.020$) & \\
+X129 & 3f875fc, 12-03 22:38 & Blanco OBS (X9) & as X123 & not feasible (catalog too sparse) & \\
+X129b & 6634624, 12-04 00:37 & AACSE, new stations, 2 windows & as X123; F4 event J $\ge0.99$ & W1 supported (44 eq.); W2 not feasible; F4 not supported (0.989) & \\
+X130 & 3f875fc, 12-03 22:38 & 12 OBS stations & compressed vertical fits dial-up on $\ge8$; 4 comp. never & supported (8/12; 7/7) & \\
+X131 & 16e34b5, 12-03 22:48 & infrasound, structural, acoustic, land & event J median $\ge0.99$; $\ge90$\,\% configs $\ge0.95$ & supported on three classes; land P2 not supported (85\,\%) & \\
+X132 & 9f51c78, 12-04 00:35 & 8 new OBS stations & lookups with the tuned operating point $\ge$ B1 $+0.10$ & supported ($+0.429$); development tie & \\
+X133 & e62234a, 12-04 06:32 & land, X131 and a new window & density predicts misses; $\varepsilon=0.005$ removes them & density not supported ($-0.23$); $\varepsilon$ supported (0.9999) & \\
+X134 & 415b8bb, 12-04 07:44 & X129b W1 & $\varepsilon=0.005$ raises F4 to $\ge0.99$ & supported (0.9995) & same data \\
+X135 & f1b4ed7, 12-04 07:52 & 20 OBS stations & warm-up within 5\,\% at $R^\ast=0.8,0.9$ & supported (20/20, 19/20) & re-analysis \\
+X136 & b8e3a7a, 12-04 & AudioMoth lookups on the board & see Section VI & VERDICT136 & $k=3.0$ added after 4 lookups without events \\
+\bottomrule
+\end{longtable}
+\end{document}

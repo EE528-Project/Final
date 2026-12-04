@@ -24,6 +24,7 @@ from scipy.io import wavfile
 from scipy.signal import firwin
 
 import core  # noqa: E402
+import pairing  # noqa: E402
 import x26  # noqa: E402
 from x13 import ROOT  # noqa: E402
 from isp import defs, golden  # noqa: E402
@@ -136,6 +137,10 @@ def ref_stream(yu, states, K, Ts, start, q):
     finally:
         golden.rm_fields, golden._running_lookback_fast = orig_f, orig_lb
     return sorted(r.events)
+
+
+def pairs1(a, b, tol):
+    return pairing.pairs(a, b, tol)
 
 
 def match(a, b, tol):
@@ -287,7 +292,9 @@ def run(port):
                                    reads=reads, t_dev=end1["t_dev"], t_dev2=end2["t_dev"], drop=end1["drop"],
                                    n_start=sum(1 for k in range(cpage(s, L, st), s + q) if (st == 1 or k % st == 0)),
                                    reads_file=(t_unit // P) + q, reads_mid=(since_mid // P) + q,
-                                   ans_bytes=core.nbytes(pos_b, q * P), fs=fs)
+                                   ans_bytes=core.nbytes(pos_b, q * P), fs=fs,
+                                   t_tx=end1["t_tx"], p_stream=pairs1(pos_b, pos_s, int(0.1 * fs)),
+                                   pos_b=[int(v) for v in pos_b], pos_s=[int(v) for v in pos_s])
                         with open(OUT, "a") as fh:
                             fh.write(json.dumps(row) + "\n")
                         print(f"{rec} u{u} k={kk} Ts={Ts} s={s} q={q}: exact {row['bitexact']}/{row['bitexact2']} shared {row['shared']} "
@@ -354,12 +361,62 @@ def report():
     print(txt)
 
 
+def report_b():
+    """X136b decisions (SPEC/experiments.md X136b, fixed before the rerun)."""
+    import pandas as pd
+    df = pd.DataFrame([json.loads(l) for l in open(OUT)])
+    df["boxk"] = df.box.map(str)
+    df = df.drop_duplicates(["rec", "boxk", "Ts", "k"], keep="last")
+    df["comp"] = df.t_dev - df.t_tx
+    X = np.c_[np.ones(len(df)), df.reads, df.n_start]
+    coef, *_ = np.linalg.lstsq(X, df.comp.astype(float), rcond=None)
+    dev_ = np.abs(df.comp - X @ coef) / df.comp
+    df["lim"] = df.q + df.L + df.st + 1
+    df["R_mid"] = df.reads_mid / df.reads
+    df["R_file"] = df.reads_file / df.reads
+    Lr = [f"# X136b: C2 rerun on the board with transmit time and event positions ({datetime.now():%Y-%m-%d %H:%M}, registered)", "",
+          "Same lookups and settings as X136. J = one-to-one pairs (0.1 s) / union. Compute cycles = t_dev - t_tx (END, I1 6). "
+          "R = restart reads / schedule reads (file unit: from the recording start; midnight: from 00:00, continuous recording assumed).", "",
+          "| k | Ts | L | st | lookups | bit-exact (req 1 / 2) | shared agree | events board / stream | J one-to-one | median reads | median compute cycles | median t_tx share | R midnight min / median | R file median |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    dec = {}
+    for (kk, Ts), g in df.groupby(["k", "Ts"]):
+        J = g.p_stream.sum() / max(1, g.n_board.sum() + g.n_stream.sum() - g.p_stream.sum())
+        dec[(kk, Ts)] = J
+        Lr.append(f"| {kk} | {Ts} | {g.L.iloc[0]} | {g.st.iloc[0]} | {len(g)} | {g.bitexact.sum()}/{g.bitexact2.sum()} | {g.shared.sum()}/{len(g)} | "
+                  f"{g.n_board.sum()}/{g.n_stream.sum()} | {J:.4f} | {g.reads.median():.0f} | {g.comp.median():,.0f} | "
+                  f"{(g.t_tx / g.t_dev).median():.2f} | {g.R_mid.min():,.0f} / {g.R_mid.median():,.0f} | {g.R_file.median():,.0f} |")
+    p1 = bool((df.bitexact == 1).all() and (df.bitexact2 == 1).all())
+    p2 = bool((df.shared == 1).all())
+    p3 = all(v >= 0.99 for (kk, _), v in dec.items() if kk == KS[0])
+    p4 = bool((dev_ <= 0.10).all()) and bool((df.reads <= df.lim).all())
+    p5 = bool((df.R_mid >= 100).all() and df.R_file.median() >= 10)
+    Lr += ["", f"Compute model: {coef[0]:,.0f} + {coef[1]:,.0f} x reads + {coef[2]:,.0f} x start pages cycles; largest relative deviation "
+           f"{100 * dev_.max():.1f} % (median {100 * dev_.median():.1f} %). Per read at 50 MHz: {coef[1] / 50:.0f} us.",
+           f"Energy per lookup (median): schedule {1e3 * df.reads.median() * EPJ[0]:.2f}-{1e3 * df.reads.median() * EPJ[1]:.2f} mJ; midnight restart "
+           f"{df.reads_mid.median() * EPJ[0]:.1f}-{df.reads_mid.median() * EPJ[1]:.1f} J ({100 * df.reads_mid.median() * EPJ[0] / BUDGET:.1f}-"
+           f"{100 * df.reads_mid.median() * EPJ[1] / BUDGET:.1f} % of 74 J); file-unit restart {df.reads_file.median() * EPJ[0]:.2f}-"
+           f"{df.reads_file.median() * EPJ[1]:.2f} J.", "", "## Decisions (fixed before the rerun)", "",
+           f"- P1' (board = reference on every request): **{'supported' if p1 else 'not supported'}**",
+           f"- P2' (shared pages agree): **{'supported' if p2 else 'not supported'}**",
+           f"- P3' (one-to-one J >= 0.99 at k = {KS[0]} per Ts): {', '.join(f'k {a} Ts {b}: {v:.4f}' for (a, b), v in dec.items())} -> **{'supported' if p3 else 'not supported'}**",
+           f"- P4' (compute cycles within 10 % of a + b reads + c start pages on every lookup; reads <= q + L + st + 1): **{'supported' if p4 else 'not supported'}**",
+           f"- P5' (R midnight >= 100 on every lookup; R file median >= 10): min {df.R_mid.min():.0f}, median {df.R_file.median():.0f} -> **{'supported' if p5 else 'not supported'}**"]
+    txt = "\n".join(Lr) + "\n"
+    (ROOT / "results" / "X136b_c2_board.md").write_text(txt)
+    print(txt)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--port")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--b", action="store_true", help="X136b: rows -> X136b_rows.jsonl, report_b")
     a = ap.parse_args()
+    if a.b:
+        OUT = ROOT / "results" / "X136b_rows.jsonl"
+        report = report_b
     if a.selftest:
         selftest()
     elif a.report:
