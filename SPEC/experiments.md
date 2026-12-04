@@ -1289,6 +1289,17 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X151. 확인 (ARGUMENT 85 개선): 압력 channel에서 truth와 무관한 event 일치 J, 그리고 MERMAID 대상 (원거리 지진 P파) 조회 (2026-12-05 00:25, 계산 전에 고정)
+
+- **문제 (85절):** X148은 국지 지진 truth가 압력 channel에서 28개뿐이라 byte-at-recall이 해상도 부족. event 정의도 MERMAID 목적 (원거리 지진 P파)과 달랐다
+- **(a) J (X144와 같은 절차, `x131.unit_rows`):** X148의 20 station 압력 channel 21일 전체. 격자 9 구조 × k {3.0, 4.5, 6.0}, streaming vs 고정 시작 schedule (m = 2, s = L), 1:1 짝 1 s, 설정마다 station을 모은 J; ε 0.005 (판정)와 0.05 (보고). deployment 4개 각각
+  - 예측 A1: ε 0.005에서 deployment마다 J 중앙값 ≥ 0.99 (4/4). A2: ε 0.005에서 J ≥ 0.95인 설정 비율 ≥ 0.90 (4/4)
+- **(b) 원거리 지진 P파:** 같은 압력 data, ComCat M ≥ 5.0, 진앙 거리 30–95° (station마다). P 도달 시각 = iasp91 P 주시 표 (30° 370 s, 40° 460 s, 50° 540 s, 60° 610 s, 70° 675 s, 80° 735 s, 90° 785 s, 95° 805 s; 선형 보간). 창 [P − 20 s, P + 60 s]. front-end 16-tap FIR 1–10 Hz (16 tap이라 저역 차단은 완만). visible = 이 대역 envelope (1-s RMS)가 창 안에서 앞 120 s 중앙값의 3배 이상 (MERMAID 원거리 P는 약하므로 SNR 3)
+  - 지표: visible P마다, (a)의 격자 설정 27개에서 streaming pick (창 안 첫 event)과 고정 시작 pick이 같은 sample인 비율 (streaming pick이 있는 경우 중), 그리고 검출 여부 일치
+  - 예측 B1: ε 0.005에서 pick 일치 비율 ≥ 0.95. B2: 검출 여부 일치 ≥ 0.99. visible P가 10개 미만이면 판정하지 않고 보고만
+- **원고 (결과 전 고정):** A 지지 → 압력 channel의 J를 주 정확도 결과로 (X148 P1 불지지와 해상도 문제를 함께 보고). B 지지 → 'MERMAID 대상 (원거리 P)에서 pick 재현' 문장. 불지지 → 원인 해석, 주장 범위 한정
+- **출력:** `results/X151_pressure_j_tele.md`, `results/x151/`
+
 ### X150. 확인 (ARGUMENT 83, 구현 증거를 MERMAID 신호로): OBS 압력 channel 지진 조회를 FPGA board에서 (2026-12-04 22:56, 계산 전에 고정)
 
 - **문제:** board의 bit-exact · 읽기 상한 · 에너지 근거 (X136 · X136b · X136c)는 육상 새 녹음 data였다. 구현 증거도 정의한 문제의 신호로 다시 잰다
