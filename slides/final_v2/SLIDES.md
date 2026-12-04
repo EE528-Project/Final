@@ -31,7 +31,7 @@
 - 발표자별 합계: LJH 5:25, HJJ 3:30 (S01 표지 0:20은 Joint)
 - 순서 근거: 선행연구 (S15)가 '기존 방식은 두 요구 조건을 함께 맞추지 못한다'로 끝나고, HJJ가 S02 Our Answer로 펀치라인을 말한다. 평가는 board → streaming과 같은 event → 이어 붙인 답 → 무엇을 얻나 → 결론 순서
 - 메시지 일관성: S02의 펀치라인과 S14의 결론은 같은 문장이다. ID는 바꾸지 않았으므로 쪽 순서와 ID 순서가 다르다
-- backup 담당 (답하는 사람): HJJ B1, B2, B3, B12, B13; LJH B4, B5, B6, B7, B8, B9, B10, B11, B14, B15. B0 · Key numbers · R은 Joint (lead HJJ)
+- backup 담당 (답하는 사람): HJJ B1, B2, B3, B12, B13; LJH B4, B5, B6, B7, B8, B9, B10, B11, B14, B15, B18. B0 · Key numbers · R은 Joint (lead HJJ)
 
 ## 2. 본 발표 slide
 
@@ -69,6 +69,7 @@
 | B8 | LJH | Evidence | Backup 8: How does each prior scheme compare? | (answer from Related Work, in detail) | table: pane / overlap-save / PRESTO vs this work | paper Related Work |  |
 | B9 | LJH | Cost | Backup 9: How much energy does a lookup cost? | (verify) a lookup reads a few pages; reads are a small share. | energy per lookup vs daily budget | paper Cost section; results/X150_board_pressure.md |  |
 | B10 | LJH | Parts | Backup 10: ① Hydrophone: what is recorded? | One hydrophone at about 40 Hz. | sensor, rate, page size | paper System | ① |
+| B18 | LJH | Parts | Backup 18: ① What else does a float hear? | Every sound below 20 Hz: quakes, eruptions, whales, ocean noise. | table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); T-phases and local earthquakes (catalogs; Pipatprathanporn 2022); volcanic eruptions (Hunga Tonga 2022 recorded network-wide; EarthScope-Oceans 2025); fin and blue whale calls below 20 Hz (presence); ocean ambient noise and microseisms (Sukhovich 2015, Pipatprathanporn 2022). Out of band: sperm whale clicks (kHz) | Pipat. 2022 · Simon 2022 · Nolet 2019 · ESO 2025 |  |
 | B11 | LJH | Parts | Backup 11: ② Flash log: how are pages laid out? | Fixed-size pages in time order. | page layout | paper System; host/isp/defs.py | ② |
 | B12 | HJJ | Parts | Backup 12: ③ Datapath: what is inside? | Page buffer, statistics, filter and state slots. | block diagram + LUT / FF table | results/X85_slots_pareto.md | ③ |
 | B13 | HJJ | Parts | Backup 13: ④ Firmware: what does it do? | It steps the start pages and reads the events. | firmware loop | paper Implementation | ④ |

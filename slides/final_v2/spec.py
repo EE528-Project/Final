@@ -29,7 +29,7 @@ SLIDES = [
          show="left: application picture; right: service table (signals, users, service level, use, data)",
          picture="float_scene.png",
          panel=[("Item", "MERMAID float service"),
-                ("Signals", "Earthquakes, whale calls"),
+                ("Signals", "Earthquakes, whale calls, etc."),
                 ("Users", "Seismologists, biologists"),
                 ("Service", "Recall 0.95, 20 % of link"),
                 ("In use", "About 100 floats since 2018"),
@@ -165,6 +165,12 @@ BACKUP = [
      "energy per lookup vs daily budget", "paper Cost section; results/X150_board_pressure.md", None),
     ("Parts", "B10", "① Hydrophone: what is recorded?", "One hydrophone at about 40 Hz.",
      "sensor, rate, page size", "paper System", 1),
+    ("Parts", "B18", "① What else does a float hear?", "Every sound below 20 Hz: quakes, eruptions, whales, ocean noise.",
+     "table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); "
+     "T-phases and local earthquakes (catalogs; Pipatprathanporn 2022); volcanic eruptions (Hunga Tonga 2022 recorded "
+     "network-wide; EarthScope-Oceans 2025); fin and blue whale calls below 20 Hz (presence); ocean ambient noise and "
+     "microseisms (Sukhovich 2015, Pipatprathanporn 2022). Out of band: sperm whale clicks (kHz)",
+     "Pipat. 2022 · Simon 2022 · Nolet 2019 · ESO 2025", None),
     ("Parts", "B11", "② Flash log: how are pages laid out?", "Fixed-size pages in time order.",
      "page layout", "paper System; host/isp/defs.py", 2),
     ("Parts", "B12", "③ Datapath: what is inside?", "Page buffer, statistics, filter and state slots.",
@@ -184,7 +190,7 @@ FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S16", "
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
-                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH"}
+                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH"}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {

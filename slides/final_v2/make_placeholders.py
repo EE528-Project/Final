@@ -421,6 +421,15 @@ for bid in spec.KEYNUM:
                     for r in c.text_frame.paragraphs[0].runs:
                         jump(s, r, dst)
 
+# S03 service table: "etc." -> B18 (what else a float hears)
+for sh in LAB["S03"].shapes:
+    if sh.has_table:
+        for row in sh.table.rows:
+            for c in row.cells:
+                if c.text.endswith("etc."):
+                    for r in c.text_frame.paragraphs[0].runs:
+                        jump(LAB["S03"], r, LAB["B18"])
+
 prs.save(str(OUT))
 subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(HERE), str(OUT)], check=True,
                capture_output=True, timeout=180)
