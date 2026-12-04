@@ -16,8 +16,14 @@
 
 ## 1. 구성
 
-- **순서:** 문제 → 요구 조건 → 시스템 → 선행연구 → 우리 답 (S02 Our Answer, 펀치라인과 근거 하나) → 설계 (시작점, 읽기 하한, datapath) → 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
-- NQE402의 '답 먼저'는 설계 구간의 첫 장으로 옮겼다. 선행연구가 '두 요구 조건을 함께 맞추는 방식이 없다'로 끝나고, 바로 다음 장이 우리 답이다
+- **순서 (HJJ 12/5):**
+  - LJH: 문제 → 시스템 (Stage 1 general on the float, Stage 2 detail on shore) → service levels (S1 정확도, S2 link, R page마다 답 하나) → Stage 1이 겨냥하는 신호 → 선행연구 (단계별로 정리)
+  - HJJ: 선행연구가 멈춘 곳과 우리 차별점 → 시작점이 왜 문제인가 → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
+  - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
+- **선행연구와 차별점:**
+  - 선행연구 장 (S15)은 같은 두 단계 틀로 정리하고, 끝 문장은 '기존 방식은 새 설정으로 재귀 trigger를 저장 기록 위에서 다시 돌리지 않는다'이다
+  - 차별점 장 (S17)은 '선행연구가 여기까지 했다 / 무엇이 빠졌나 / 우리가 더하는 것' 순서다
+  - slide에 novel, first, unique를 쓰지 않는다. 'In the works we examined …'처럼 확인한 범위를 밝힌다
 - slide 순서를 바꿔도 ID는 바꾸지 않는다 (proposal README 2절 4). 그래서 쪽 순서와 ID 순서가 다르다 (S15 Prior Work는 새 ID)
 - **목차 slide와 "Thank you" slide는 두지 않는다** (10분판)
 - **펀치라인은 S02 Our Answer와 S14 Conclusion의 key line에 같은 문장으로 둔다**
@@ -80,7 +86,7 @@
 
 - 한 문장은 12단어 안팎이다. 주어와 동사로 시작하고, 능동태로 쓰고, 비유는 쓰지 않는다. 쉬운 낱말을 쓴다 (use, get, show, about, so, but)
 - **전문 용어는 바꾸지 않는다:** flash page, recursive trigger, STA/LTA, warm-up, state slot, datapath, FPGA, bit-exact
-- **발표에서 붙인 이름도 바꾸지 않는다:** fixed start, continuous warm-up, restart at midnight, one answer per page, fewest reads, stitched answer, pressure channel
+- **발표에서 붙인 이름도 바꾸지 않는다:** Stage 1 (general, on the float), Stage 2 (detail, on shore), fixed start, continuous warm-up, restart at midnight, one answer per page, fewest reads, stitched answer, pressure channel
 - 코드식 이름 (`GLs`, `d2_running`)과 실험 번호 (X149)는 slide에 쓰지 않는다
 - **유효숫자는 2–3자리다.** 숫자 범위는 `6~11`처럼 `~`로 쓴다. 모든 숫자에 단위를 붙인다
 - 첨자 · 기호는 제 모양으로 쓴다 (T_s가 아니라 Tₛ 또는 xelatex 식, ≤, ×, ⌈ ⌉, ε)

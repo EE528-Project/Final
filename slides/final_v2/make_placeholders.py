@@ -149,7 +149,7 @@ def frame(sl, topic, key, label):
 
 def foot(sl, text):
     if text:
-        assert tw(text, MIN_PT) <= 11.9, f"footer too long: {text}"
+        assert tw(text, MIN_PT) <= 8.5, f"footer runs into the tag: {text}"
         textbox(sl, 1.0, 6.93, 12.25, 0.45, [text], size=MIN_PT, color=GREY, wrap=False)
 
 
@@ -207,7 +207,9 @@ def system(sl):
     for x0, x1 in ((2.5, 2.75), (4.75, 5.0), (7.0, 8.25), (10.25, 10.75)):
         arrow(x0, ym, x1, ym)
     arrow(6.0, y + 1.35, 6.0, y + h)
-    textbox(sl, 0.4, 5.2, 12.5, 0.45, ["preview; final drawing in Visio style (FIGURE_STYLE.md)"], size=MIN_PT, color=GREY)
+    textbox(sl, 0.3, 5.15, 7.0, 0.45, ["Stage 1: general, on the float"], size=MIN_PT, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
+    textbox(sl, 10.3, 3.75, 2.9, 0.45, ["Stage 2: detail"], size=MIN_PT, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
+    textbox(sl, 0.4, 5.55, 12.5, 0.4, ["preview; final drawing in Visio style (FIGURE_STYLE.md)"], size=MIN_PT, color=GREY)
 
 
 def notes(sl, d):
