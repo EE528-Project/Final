@@ -171,8 +171,25 @@ LIGHT = RGBColor(0xA6, 0xA6, 0xA6)      # covered needs (S18) only
 REF_PT = 14                             # reference lines under need / observation sentences
 
 
+def mini_map(sl, x, y, his, grey=False, w=1.55, h=0.6):
+    """Tiny copy of the S05 system figure (no labels): parts `his` filled, to show where a need sits."""
+    k = w / 12.45
+    X = lambda v: x + (v - 0.3) * k                 # noqa: E731
+    bw, bh = 2.0 * k, 0.17
+    r1, r2 = y + 0.14, y + 0.38
+    on_c = LIGHT if grey else NAVY
+    rect(sl, X(0.3), y, 7.0 * k, h, line=LIGHT if grey else GREY, lw=0.75)
+    for n, v in {1: 0.5, 2: 2.75, 3: 5.0, 4: 5.0, 5: 8.25, 6: 10.75}.items():
+        on = n in his
+        rect(sl, X(v), r2 if n == 4 else r1, bw, bh, fill=on_c if on else STORE, line=on_c if on else (LIGHT if grey else GREY),
+             lw=0.75)
+    for x0, x1 in ((2.5, 2.75), (4.75, 5.0), (7.0, 8.25), (10.25, 10.75)):
+        c = sl.shapes.add_connector(1, Inches(X(x0)), Inches(r1 + bh / 2), Inches(X(x1)), Inches(r1 + bh / 2))
+        c.line.color.rgb, c.line.width = (LIGHT if grey else GREY), Pt(0.75)
+
+
 def need_lines(sl, rows, x=0.55, y=2.05):
-    """Need / observation rows: icon (media/icons, need<n>), short phrase, optional note at the right, optional reference
+    """Need / observation rows: mini system map with the parts where the need sits filled, short phrase, optional note at the right, optional reference
     line in small type below (the small line is an exception to 20 pt, like picture credits; HJJ 12/5).
     style: plain / covered (light grey) / open (navy, bold)."""
     refs = any(len(r) > 4 and r[4] for r in rows)
@@ -182,12 +199,11 @@ def need_lines(sl, rows, x=0.55, y=2.05):
         n, s, note, st = r[:4]
         col = LIGHT if st == "covered" else NAVY if st == "open" else DARK
         yy = y + i * rowh
-        icon = r[5] if len(r) > 5 else ""
+        parts = r[5] if len(r) > 5 else ()
         tx = x
-        if icon:
-            f = HERE / "media" / "icons" / f"{icon}_{'grey' if st == 'covered' else 'navy'}.png"
-            sl.shapes.add_picture(str(f), Inches(x), Inches(yy + 0.02), Inches(0.62), Inches(0.62))
-            tx = x + 0.8
+        if parts:
+            mini_map(sl, x, yy + 0.04, parts, grey=(st == "covered"))
+            tx = x + 1.75
         textbox(sl, tx, yy, (8.9 if notes else 12.2) - (tx - x), 0.45, [f"{n} {s}"], size=MIN_PT, color=col,
                 bold=(st == "open"))
         if note:
