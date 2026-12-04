@@ -1,7 +1,7 @@
 # Final 발표 v2 형식 규칙 (12/16, 10분, 영어) — 2026-12-05
 
 - **형식:** HJJ의 NQE402 기말 발표 (2026-12-04, 10분판)와 같은 형식이다
-- **발표자 나눔은 proposal과 같은 방식이다:** 배경 (LJH) → 시스템과 방법 (HJJ) → HW와 결과 (LJH). 담당 · 시간 표는 `SLIDES.md` 1절, 작업 규칙은 `slides/proposal/README.md` 2절
+- **발표자 나눔 (HJJ 12/5, proposal과 같은 방식):** 문제 정의 · 시스템 정의 · 선행연구 (LJH) → 펀치라인과 설계 (HJJ) → 평가 (LJH). 담당 · 시간 표는 `SLIDES.md` 1절, 작업 규칙은 `slides/proposal/README.md` 2절
 - **slide별 spec은 `SLIDES.md`에 있다.** `spec.py`에서 생성되므로 SLIDES.md를 직접 고치지 않는다
   - 생성: `python3 slides/final_v2/make_placeholders.py` → `final_v2_placeholders.pptx` · `.pdf`, `SLIDES.md`
   - 줄바꿈 점검: `python3 slides/final_v2/check_fit.py`
@@ -16,10 +16,11 @@
 
 ## 1. 구성
 
-- **답 먼저:** 둘째 장 (The Answer First)에 펀치라인과 그 근거 하나를 보인다. 그다음 문제 → 요구 조건 → 시스템 → 방법 → host 증거 → datapath · board → 무엇을 얻나 → 결론 순서다
-- slide 순서를 바꿔도 ID는 바꾸지 않는다 (proposal README 2절 4). 그래서 S11 · S12가 S09 앞에 온다
+- **순서:** 문제 → 요구 조건 → 시스템 → 선행연구 → 우리 답 (S02 Our Answer, 펀치라인과 근거 하나) → 설계 (시작점, 읽기 하한, datapath) → 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
+- NQE402의 '답 먼저'는 설계 구간의 첫 장으로 옮겼다. 선행연구가 '두 요구 조건을 함께 맞추는 방식이 없다'로 끝나고, 바로 다음 장이 우리 답이다
+- slide 순서를 바꿔도 ID는 바꾸지 않는다 (proposal README 2절 4). 그래서 쪽 순서와 ID 순서가 다르다 (S15 Prior Work는 새 ID)
 - **목차 slide와 "Thank you" slide는 두지 않는다** (10분판)
-- **펀치라인은 둘째 장의 key line과 결론 장의 key line에 같은 문장으로 둔다**
+- **펀치라인은 S02 Our Answer와 S14 Conclusion의 key line에 같은 문장으로 둔다**
 - **각 장은 앞 장이 남긴 물음에 답한다.** key line만 이어 읽어도 줄거리가 되어야 한다
 
 ## 2. 표지
@@ -94,6 +95,6 @@
   - footer가 한 줄이고, 처음 나온 약어를 정의하는가
   - 부품 장에 위치 안내가 있는가
 - **deck 전체 점검:**
-  - 펀치라인이 둘째 장과 결론 장에 같은 문장으로 있는가
+  - 펀치라인이 S02와 S14에 같은 문장으로 있는가
   - 링크가 PowerPoint와 PDF에서 모두 맞는 쪽으로 가는가
   - 마지막에 모든 쪽을 그림으로 열어 겹침 · 넘침 · 정렬을 눈으로 확인한다

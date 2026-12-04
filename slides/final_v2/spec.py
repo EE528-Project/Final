@@ -23,14 +23,7 @@ DATE = "Team 16 · 2026.12.16"
 PARTS = [(1, "Hydrophone"), (2, "Flash log"), (3, "Datapath"), (4, "Firmware"), (5, "Satellite link"), (6, "Shore query")]
 
 SLIDES = [
-    dict(id="S01", who="공동", kind="title", sec=20),
-    dict(id="S02", who="LJH", sec=35, topic="The Answer First",
-         key="Fix where each page's warm-up starts: one answer per page, fewest reads.",
-         show="left: three stacked boxes joined by down arrows (a float keeps what it cannot send -> re-running a recursive "
-              "trigger needs a fixed start -> the fixed start reads the fewest pages, and a datapath runs it); "
-              "right: reads per query vs query length, fixed start against restart at midnight",
-         ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of a restart at midnight.",
-         src="results/X150_board_pressure.md"),
+    dict(id="S01", who="Joint (lead HJJ)", kind="title", sec=20),
     dict(id="S03", who="LJH", sec=45, topic="A Float Keeps What It Cannot Send",
          key="A float sent 10 of the 213 earthquakes it recorded; the rest stayed in flash.",
          show="left: MERMAID float photo or outline (hydrophone, flash, antenna); right: bar 213 recorded vs 10 sent",
@@ -44,64 +37,78 @@ SLIDES = [
               "(answers arrive in pieces over surfacings; reads and time are bounded on the float)",
          ev="Pick times feed tomography, so a re-sent page must give the same pick.",
          foot="pick: arrival time of a seismic wave"),
-    dict(id="S05", who="HJJ", sec=45, topic="PACT: The System",
+    dict(id="S05", who="LJH", sec=45, topic="PACT: The System",
          key="The float keeps its record; the shore asks, the float answers with events.",
          show="system diagram with numbered parts: (1) hydrophone -> (2) flash log -> (3) read-path datapath, "
               "(4) firmware steps the start pages -> (5) satellite link -> (6) shore query (stream, interval, trigger settings)",
          ev="One query: an interval and a trigger setting. One answer: the event list.",
          src="paper Fig. 1 (figs/fig_system.pdf)", system=True),
+    dict(id="S15", who="LJH", sec=40, topic="Prior Work",
+         key="Prior schemes give one answer per page or few reads, not both.",
+         show="table: rows = restart at a fixed time, continuous warm-up, page-local start, checkpoint grid, pane / "
+              "overlap-save windows; columns = one answer per page, fewest reads, no stored state; marks with a short reason",
+         ev="Each scheme gives up one of the two requirements.",
+         foot="pane: shared sub-window · overlap-save: block filtering with an overlap",
+         src="paper Related Work; results/X143_checkpoint_model.md; results/X149_consistency.md"),
+    dict(id="S02", who="HJJ", sec=35, topic="Our Answer",
+         key="Fix where each page's warm-up starts: one answer per page, fewest reads.",
+         show="left: three stacked boxes joined by down arrows (a float keeps what it cannot send -> re-running a recursive "
+              "trigger needs a fixed start -> the fixed start reads the fewest pages, and a datapath runs it); "
+              "right: reads per query vs query length, fixed start against restart at midnight",
+         ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of a restart at midnight.",
+         src="results/X150_board_pressure.md"),
     dict(id="S06", who="HJJ", sec=45, topic="Why the Start Matters",
          key="A recursive trigger's answer depends on where its run starts.",
          show="same page, two queries that start at different pages: the running average differs, so one event appears "
               "in one answer and not in the other (illustration)",
          ev="Two overlapping requests can return different events for the same page.",
          foot="STA/LTA: short- over long-term average trigger · recursive: state carries all past samples"),
-    dict(id="S07", who="HJJ", sec=45, topic="Fix the Start",
+    dict(id="S07", who="HJJ", sec=40, topic="Fix the Start",
          key="Each page starts its warm-up at a fixed page, whatever the query.",
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
          ev="c(k) = s·⌊(k−L)/s⌋, L = ⌈(T_s/P)·ln(1/ε)⌉, s = ⌈L/(m−1)⌉",
          foot="k: page · L: warm-up pages · s: start step · m: state slots · ε: allowed state error",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
-    dict(id="S08", who="HJJ", sec=45, topic="Fewest Reads",
+    dict(id="S08", who="HJJ", sec=40, topic="Fewest Reads",
          key="A q-page query reads at most q + L + s pages, and no schedule reads fewer.",
          show="left: the bound as one equation (xelatex image) and its condition (no stored state); "
               "right: table, state slots m = 1~4 vs reads and LUT / FF",
          ev="Each slot adds 430~740 LUT and about 135 FF (Artix-7, 50 MHz).",
          foot="q: pages asked · LUT / FF: FPGA logic and register cells",
          src="paper Prop. opt; results/X85_slots_pareto.md", loc=3),
-    dict(id="S11", who="HJJ", sec=40, topic="Same Events as Streaming",
+    dict(id="S09", who="HJJ", sec=45, topic="③ Datapath on the Read Path",
+         key="A datapath beside the flash runs the schedule; firmware steps the starts.",
+         show="datapath diagram: page buffer -> statistics passes -> filter -> state slots -> events; "
+              "firmware sets the start page of each page",
+         ev="142 µs per page on the board.",
+         src="paper Fig. datapath (figs/fig_datapath.pdf); results/X150_board_pressure.md", loc=3),
+    dict(id="S10", who="LJH", sec=40, topic="Board: Bit for Bit",
+         key="On pressure-channel earthquakes, the board matched the host model bit for bit.",
+         show="left: board photo (Artix-7 + flash); right: table, stations / lookups / requests / bit-exact / reads",
+         ev="460 requests, all bit-exact; median 6~11 pages, within q + L + s.",
+         foot="pressure channel: the ocean-bottom hydrophone, the float's kind of sensor",
+         src="results/X150_board_pressure.md"),
+    dict(id="S11", who="LJH", sec=35, topic="Same Events as Streaming",
          key="On the float's kind of signal, the fixed start finds the streaming events.",
          show="event agreement J per deployment, 20 pressure channels, at ε 0.005 and 0.05",
          ev="(pending X151)",
          foot="J: matched events / events of either trigger",
          src="results/X151_pressure_j_tele.md (pending)"),
-    dict(id="S12", who="HJJ", sec=40, topic="One Answer per Page",
+    dict(id="S12", who="LJH", sec=35, topic="One Answer per Page",
          key="Stitched answers equal one-shot answers only with the fixed start.",
          show="bars: station-days whose stitched list differs, continuous warm-up 7.9 % vs fixed start 0 %; "
               "inset: picks equal the streaming picks 27 of 27",
          ev="Continuous warm-up: 33 of 420 station-days differ. Fixed start: 0 of 420.",
          foot="stitched: pages re-asked after a lost message, joined to the first answer",
          src="results/X149_consistency.md"),
-    dict(id="S09", who="LJH", sec=45, topic="③ Datapath on the Read Path",
-         key="A datapath beside the flash runs the schedule; firmware steps the starts.",
-         show="datapath diagram: page buffer -> statistics passes -> filter -> state slots -> events; "
-              "firmware sets the start page of each page",
-         ev="142 µs per page on the board.",
-         src="paper Fig. datapath (figs/fig_datapath.pdf); results/X150_board_pressure.md", loc=3),
-    dict(id="S10", who="LJH", sec=45, topic="Board: Bit for Bit",
-         key="On pressure-channel earthquakes, the board matched the host model bit for bit.",
-         show="left: board photo (Artix-7 + flash); right: table, stations / lookups / requests / bit-exact / reads",
-         ev="460 requests, all bit-exact; median 6~11 pages, within q + L + s.",
-         foot="pressure channel: the ocean-bottom hydrophone, the float's kind of sensor",
-         src="results/X150_board_pressure.md"),
-    dict(id="S13", who="LJH", sec=35, topic="What It Buys a Float",
+    dict(id="S13", who="LJH", sec=30, topic="What It Buys a Float",
          key="On a float, the read bound buys predictability, not energy.",
          show="three rows: reads are a small share of the energy budget; time per query is known before it runs; "
               "more events come from keeping the record, not from the schedule",
          ev="(verify) reads ≈ 2 % of the daily energy budget",
          src="paper Cost section; results/X141_writetime_log.md (verify)"),
-    dict(id="S14", who="LJH", sec=30, topic="Conclusion",
+    dict(id="S14", who="LJH", sec=25, topic="Conclusion",
          key="Start each page's warm-up at a fixed page: one answer per page, fewest reads.",
          show="chain of four boxes: a float keeps what it cannot send -> fix the start -> fewest reads (proved) -> "
               "bit-exact on the board; open items under it"),
@@ -123,7 +130,7 @@ BACKUP = [
      "recall with and without the record", "results/X132; results/X141_writetime_log.md", None),
     ("Evidence", "B7", "Were the tests chosen after the fact?", "Each rule was committed before its run.",
      "ledger: rule commit time vs result time", "supplement ledger", None),
-    ("Evidence", "B8", "How does this differ from prior work?", "(answer from Related Work)",
+    ("Evidence", "B8", "How does each prior scheme compare?", "(answer from Related Work, in detail)",
      "table: pane / overlap-save / PRESTO vs this work", "paper Related Work", None),
     ("Cost", "B9", "How much energy does a lookup cost?", "(verify) a lookup reads a few pages; reads are a small share.",
      "energy per lookup vs daily budget", "paper Cost section; results/X150_board_pressure.md", None),
@@ -141,12 +148,13 @@ BACKUP = [
      "query fields", "paper Protocol", 6),
 ]
 
-# Presenter split (draft, like the proposal: LJH background -> HJJ problem and method -> LJH hardware and results)
-FLOW = [("LJH", "Background: the answer, the float, two requirements", ["S02", "S03", "S04"]),
-        ("HJJ", "System and method: the system, why the start matters, fix it, fewest reads, host evidence",
-         ["S05", "S06", "S07", "S08", "S11", "S12"]),
-        ("LJH", "Hardware and results: datapath, board, what it buys, conclusion", ["S09", "S10", "S13", "S14"])]
-BACKUP_OWNER = {"B12": "LJH", "B13": "LJH", "B9": "LJH"}   # others HJJ; B0, key numbers, R: shared (kept by HJJ)
+# Presenter split (draft, HJJ 12/5): LJH problem, system, prior work -> HJJ punchline and design -> LJH evaluation
+FLOW = [("LJH", "Problem, system and prior work", ["S03", "S04", "S05", "S15"]),
+        ("HJJ", "Punchline and design", ["S02", "S06", "S07", "S08", "S09"]),
+        ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
+# backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
+BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
+                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH"}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {
