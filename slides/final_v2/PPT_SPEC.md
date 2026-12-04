@@ -18,7 +18,7 @@
 
 - **순서 (HJJ 12/5):**
   - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → 다시 돌리기의 다섯 요구 ①–⑤, 그중 셋이 service level (S04) → 선행연구 2: 다섯 요구에 대한 선행연구 표 (S18)
-  - HJJ: background (S19 Background: Splitting a Recursive Trigger — 우리와 가장 가까운 선행 방법을 그림으로: warm-up 블록 (Belletti 2015), 상태 넘기기 (Nehab 2011), 그리고 float의 짧고 겹치는 조회. S07 schedule 그림과 같은 page 줄 모양을 써서, 뒤에서 어디가 달라졌는지 바로 비교되게 한다) → 관찰 (S06 Observation: The Start Matters) → 남은 gap (S17) → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
+  - HJJ: background (S19 Background: Where a Trigger Starts — 실제 해저 압력 기록 (Gorda, 2014-02-21, M3.1 지진)에서 warm-up한 STA/LTA는 지진 하나만, 180 s에서 바로 시작한 STA/LTA는 시작하자마자 거짓 event를 낸다. 아래 줄에 가장 가까운 선행 해법 두 개 (Belletti 2015 warm-up, Nehab 2011 상태 넘기기). 세부 차이는 B21 표) → 관찰 (S06 Observation: The Start Matters) → 남은 gap (S17) → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
   - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
 - **선행연구와 차별점 (12/5, 내용은 HJJ가 만들고 LJH가 발표):**
   - S15 Prior Work: Two Stages in the Field — 표 System / Stage 1 on the node / Stage 2 on shore (MERMAID, 고래 buoy, 화산 망). 두 단계 구조가 우리가 고른 것이 아니라 현장의 구조임을 보인다. 끝 문장: Stage 1 설정은 위성으로 바꾸지만 알고리즘은 배치 전에 고정된다

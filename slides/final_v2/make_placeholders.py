@@ -448,6 +448,8 @@ def content(d, label):
     elif d.get("img") and not d.get("lines"):
         f, x, y, w = d["img"]
         sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
+        if d.get("below"):
+            textbox(sl, 0.6, 5.85, 12.1, 0.45, d["below"], size=MIN_PT, color=NAVY)
     elif d.get("system"):
         system(sl)
     elif d.get("lines"):
@@ -621,6 +623,12 @@ for sh in LAB["S18"].shapes:
     if sh.has_text_frame and "Backup 8" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
             jump(LAB["S18"], r, LAB["B8"])
+
+# S19 footer "Backup 21" -> B21
+for sh in LAB["S19"].shapes:
+    if sh.has_text_frame and "Backup 21" in sh.text_frame.text and sh.name != "Page":
+        for r in sh.text_frame.paragraphs[0].runs:
+            jump(LAB["S19"], r, LAB["B21"])
 
 prs.save(str(OUT))
 subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(HERE), str(OUT)], check=True,

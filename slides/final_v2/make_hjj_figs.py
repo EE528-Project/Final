@@ -6,7 +6,7 @@ S06  schematic: one page, two overlapping requests that start at different pages
 S02  measured: pages read per lookup, fixed start vs restart at midnight (results/X150_rows.jsonl, all 276 rows)
 S07  schematic: the fixed-start schedule c(k) = s*floor((k-L)/s) with L = 4, s = 2; two queries share each page's start
 S08  the read bound as a xelatex image
-S19  background: warm-up blocks (Belletti 2015), carried state (Nehab 2011), and a float's short overlapping queries
+S19  background on real data: STA/LTA on a sea-floor pressure channel, warmed up vs started cold (Gorda GB220, 21 Feb 2014)
 """
 import json
 import subprocess
@@ -132,44 +132,60 @@ $\text{pages read} \;\le\; q + L + s$
 
 # ------------------------------------------------------------------ S19
 def s19():
-    """Background: the two prior ways to split a recursion (warm-up blocks, carried state) and what a float asks for."""
+    """Background on real data: a sea-floor pressure channel (Gorda GB220, HDH, 21 Feb 2014) with a ComCat M3.1
+    earthquake (09:03:02 UTC, 25 km SW of Scotia). STA/LTA on 3-15 Hz energy, STA 1 s, LTA 30 s (recursive), k = 4.
+    A run warmed up from 09:00 finds the P arrival; a run started cold at 09:03:00 fires a false event at its start."""
+    import sys
+    from datetime import datetime, timezone
+    from scipy.signal import butter, sosfiltfilt
+    sys.path.insert(0, str(ROOT / "host" / "exp2"))
+    import seis
+    t0 = datetime(2014, 2, 21, 9, 0, 0, tzinfo=timezone.utc)
+    x, m = seis.grid([str(ROOT / "host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed")], t0, 300, 100.0)
+    assert m.mean() > 0.99
+    y = sosfiltfilt(butter(4, [3, 15], "bandpass", fs=100, output="sos"), x - x.mean())
+    e = y * y
+
+    def run(i0, init):
+        a = np.full(len(e), np.nan)
+        b = np.full(len(e), np.nan)
+        a[i0] = b[i0] = init
+        for i in range(i0 + 1, len(e)):
+            a[i] = a[i - 1] + (e[i] - a[i - 1]) / 100
+            b[i] = b[i - 1] + (e[i] - b[i - 1]) / 3000
+        return a / b
+    warm, cold = run(0, e[:3000].mean()), run(18000, e[18000])
+    k, ts = 4.0, np.arange(len(e)) / 100
+    sl = (ts >= 165) & (ts <= 240)
     fig = plt.figure(figsize=(12.3, 3.8), dpi=300)
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(-5.6, 19.0)
-    ax.set_ylim(0, 6.7)
-    ax.axis("off")
-    N, h = 12, 0.55
-    rows = [("Warm-up blocks", "Belletti 2015", 4.9), ("Carried state", "Nehab 2011", 2.75), ("A float's queries", "our setting", 0.6)]
-    for name, ref, y in rows:
-        ax.text(-0.4, y + h / 2 + 0.25, name, ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
-        ax.text(-0.4, y + h / 2 - 0.35, ref, ha="right", va="center", fontsize=PT * 0.7, color=GREY)
-    # row 1: blocks of 4 pages, each warmed up on the 2 pages before it (dashed bracket)
-    y = 4.9
-    for k in range(N):
-        blk = k // 4
-        ax.add_patch(Rectangle((k, y), 0.92, h, facecolor=LIGHT if blk % 2 else "white", edgecolor=GREY, lw=1.0))
-    for b0 in (4, 8):
-        ax.plot([b0 - 2, b0 - 0.08], [y + h + 0.3] * 2, color=NAVY, lw=2, linestyle=(0, (3, 2)))
-        ax.plot([b0 - 2, b0 - 2], [y + h + 0.15, y + h + 0.45], color=NAVY, lw=2)
-    ax.text(12.4, y + h / 2, "one long run, cut once", ha="left", va="center", fontsize=PT, color=INK)
-    # row 2: blocks in order, state carried from block to block
-    y = 2.75
-    for k in range(N):
-        ax.add_patch(Rectangle((k, y), 0.92, h, facecolor=LIGHT if (k // 4) % 2 else "white", edgecolor=GREY, lw=1.0))
-    for b0 in (3, 7):
-        ax.add_patch(FancyArrowPatch((b0 + 0.5, y + h + 0.05), (b0 + 1.45, y + h + 0.05), arrowstyle="-|>", mutation_scale=14,
-                                     color=NAVY, lw=2, connectionstyle="arc3,rad=-0.9"))
-    ax.text(12.4, y + h / 2, "exact, in order", ha="left", va="center", fontsize=PT, color=INK)
-    # row 3: many short overlapping queries at any page; where should each start?
-    y = 0.6
-    for k in range(N):
-        ax.add_patch(Rectangle((k, y), 0.92, h, facecolor="white", edgecolor=GREY, lw=1.0))
-    for (q0, q1), yy in (((4, 6), y + h + 0.3), ((5, 9), y + h + 0.75), ((8, 9), y + h + 0.3), ((10, 11), y + h + 0.75)):
-        ax.plot([q0, q1 + 0.92], [yy, yy], color=RED, lw=2.2)
-        ax.text(q0 - 0.15, yy, "?", ha="right", va="center", fontsize=PT, color=RED, fontweight="bold")
-    ax.text(12.4, y + h / 2, "short, overlapping", ha="left", va="center", fontsize=PT, color=INK)
+    a1 = fig.add_axes([0.1, 0.62, 0.62, 0.34])
+    a2 = fig.add_axes([0.1, 0.2, 0.62, 0.38], sharex=a1)
+    a1.plot(ts[sl], y[sl] / np.abs(y[sl]).max(), color=INK, lw=0.6)
+    a1.set_yticks([])
+    a1.set_ylabel("Pressure", fontsize=PT)
+    a2.plot(ts[sl], warm[sl], color=NAVY, lw=1.8)
+    a2.plot(ts[sl], cold[sl], color=RED, lw=1.8, linestyle=(0, (4, 2)))
+    a2.axhline(k, color=GREY, lw=1.2, linestyle=(0, (2, 2)))
+    a2.set_yscale("log")
+    a2.set_ylim(0.3, 60)
+    a2.set_ylabel("STA/LTA", fontsize=PT)
+    a2.set_xlabel("Seconds after 09:00 UTC", fontsize=PT)
+    for ax in (a1, a2):
+        ax.tick_params(labelsize=PT, direction="in", top=True, right=True)
+        for s in ax.spines.values():
+            s.set_linewidth(1.2)
+    plt.setp(a1.get_xticklabels(), visible=False)
+    a2.set_yticks([1, 4, 10])
+    a2.set_yticklabels(["1", "k = 4", "10"])
+    fig.text(0.74, 0.86, "Earthquake, M3.1", fontsize=PT, color=INK, va="center")
+    fig.text(0.74, 0.5, "Warmed up from 09:00:", fontsize=PT, color=NAVY, va="center")
+    fig.text(0.76, 0.41, "one event, the quake", fontsize=PT, color=NAVY, va="center")
+    fig.text(0.74, 0.29, "Started cold at 180 s:", fontsize=PT, color=RED, va="center")
+    fig.text(0.76, 0.2, "a false event at once", fontsize=PT, color=RED, va="center")
     fig.savefig(MEDIA / "s19_background.png", dpi=300, transparent=True)
     plt.close(fig)
+    print("S19 cold first > k at", ts[18000 + np.argmax(cold[18000:] > k)], "warm first > k after 165 s at",
+          ts[16500 + np.argmax(warm[16500:] > k)])
 
 
 if __name__ == "__main__":

@@ -77,16 +77,17 @@ SLIDES = [
          ev="A recursive trigger keeps state across pages, and split recursions run on servers.",
          foot="Detail per scheme: Backup 8",
          src="see B8 (matrix with the source of every cell); paper Related Work; PDFs in tmp/me/paper/refs"),
-    dict(id="S19", who="HJJ", sec=35, topic="Background: Splitting a Recursive Trigger",
-         key="Prior methods split one long run; a float gets many short queries.",
-         show="figure: three rows of pages. Warm-up blocks (Belletti 2015): one run cut into fixed blocks, each warmed up "
-              "on the pages before it. Carried state (Nehab 2011): blocks in order, state passed on. A float's queries: "
-              "short, overlapping, anywhere; where should each start?",
-         img=("s19_background.png", 0.5, 2.0, 12.3),
-         ev="A recursive trigger needs the past; prior methods cut the run once or read it in order.",
-         foot="recursive: each output depends on all earlier samples",
-         src="paper Related Work (partitioned recursions and warm-up); Belletti 2015 (overlapping blocks, padding horizon); "
-             "Nehab 2011 (exact carries across blocks); figure: make_hjj_figs.py s19"),
+    dict(id="S19", who="HJJ", sec=35, topic="Background: Where a Trigger Starts",
+         key="A recursive trigger remembers the past, so where it starts matters.",
+         show="real sea-floor pressure record with an M3.1 earthquake; STA/LTA warmed up from 09:00 (one event, the quake) "
+              "vs started cold at 180 s (a false event at once). Below: the two prior fixes.",
+         img=("s19_background.png", 0.5, 1.95, 12.3),
+         below=["Prior fixes: warm up before the start (Belletti 2015) · carry the state over (Nehab 2011)"],
+         ev="Both fixes assume one long run; a float answers many short, overlapping queries.",
+         foot="Sea-floor pressure, Gorda, 21 Feb 2014 · Backup 21",
+         src="host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed; USGS ComCat nc72172021 (M3.08, 09:03:02 UTC); "
+             "figure: make_hjj_figs.py s19 (cold run crosses k at 183.7 s, warm run first at 211.6 s); "
+             "Belletti 2015; Nehab 2011"),
     dict(id="S06", who="HJJ", sec=35, topic="Observation: The Start Matters",
          key="Observed: the start changes answers, and restarting costs reads.",
          show="two observation sentences, each with its measurement in small type below",
@@ -207,6 +208,8 @@ BACKUP = [
      "EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat", None),
     ("Evidence", "B20", "What did we measure, and what did we model?", "Answers and reads are measured; energy and the link are modelled.",
      "table", "paper Table 'What is measured'", None),
+    ("Evidence", "B21", "How do we differ from prior split recursions?", "Prior splits fix the start per run or carry state; we fix it per page, for every query.",
+     "table", "paper Related Work; Belletti 2015; Nehab 2011; Li 2005; Koo 2017; Gu 2016", None),
     ("Parts", "B18", "① What else does a float hear?", "Every sound below 20 Hz: quakes, eruptions, whales, ocean noise.",
      "table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); "
      "T-phases and local earthquakes (catalogs; Pipatprathanporn 2022); volcanic eruptions (Hunga Tonga 2022 recorded "
@@ -232,7 +235,7 @@ FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S15", "S04", "
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
-                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ"}
+                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ"}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {
@@ -258,6 +261,12 @@ KEYNUM = {
 
 # Backups drawn as a final table instead of a placeholder
 BACKUP_TABLE = {
+    "B21": ([("Method", "Splits", "Each part starts", "Many short queries"),
+             ("Warm-up, Belletti 2015", "Fixed blocks", "Padding before it", "Blocks fixed per run"),
+             ("Carries, Nehab 2011", "GPU blocks", "Block before it", "Needs all earlier"),
+             ("Panes, Li 2005", "Windows", "Partial sums", "Sums, no recursion"),
+             ("In-storage filters", "Pages", "No state kept", "Stateless only"),
+             ("Ours", "Pages", "One fixed page", "Yes, ≤ q + L + s reads")], [3.5, 2.3, 3.0, 3.5]),
     "B20": ([("Quantity", "How", "Why this way"),
              ("Answers, bit-exactness", "Measured", "Artix-7 board vs PC model"),
              ("Pages read per query", "Measured", "Board request log"),
