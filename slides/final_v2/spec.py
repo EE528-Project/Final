@@ -147,7 +147,7 @@ SLIDES = [
          side_table=([("m", "Reads", "LUT", "FF"), ("1", "256", "3,708", "3,382"), ("2", "69", "4,447", "3,511"),
                       ("3", "68", "4,876", "3,649")], [0.7, 1.15, 1.35, 1.35]),
          ev="One saved state re-warms every page (256 reads); two reach 69; more add only logic.",
-         foot="s: gap between start pages (S07) · q = 64, L = 3 · LUT: logic cells",
+         foot="s: gap between start pages · q = 64, L = 3",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
     dict(id="S09", who="HJJ", sec=30, topic="③ Datapath on the Read Path",
          key="A datapath beside the flash runs the trigger; firmware sets each start.",
