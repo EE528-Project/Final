@@ -1289,7 +1289,7 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
-### X145. 기술 통계 (A12 E3): 원고의 event 일치 J에 unit-cluster bootstrap 95 % 구간 (2026-12-04 22:40, 계산 전에 고정)
+### X145. 기술 통계 (A12 E3): 원고의 event 일치 J에 unit-cluster bootstrap 95 % 구간 (2026-12-04 22:01, 계산 전에 고정; 처음에 22:40으로 잘못 적어 commit 시각으로 고침)
 
 - **문제 (A12 E3):** J를 주 정확도 지표로 쓰는데 불확실성 표기가 없다. 같은 station의 설정 27개는 독립이 아니다
 - **대상 (원고에 나오는 J, rows 파일이 있는 것):** X131 4 class (land · infra · struct · acoustic, ε 0.05, 1:1; `results/x137/X131_rows_*.jsonl`), X138 acoustic ε 0.005 (`results/x138/`), X144 세 창 × ε 2개 (`results/x144/`), X127 pooled J (`results/x137/X127_rows.jsonl`)
