@@ -1289,6 +1289,15 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X148. 확인 (ARGUMENT 83, MERMAID 신호): 주 OBS 시험을 같은 20 station의 압력 channel (hydrophone · DPG)로 (2026-12-04 22:31, 계산 전에 고정)
+
+- **문제 (사용자 83절):** PACT의 문제는 MERMAID float (hydrophone 하나, 약 40 Hz)에서 나왔다. 주 증거 (X135: 20 station 수직 지진계)는 MERMAID가 재는 신호가 아니다
+- **data:** X135와 같은 deployment · station · 21일 창 · ComCat 목록 (X116b 7D 4, X120 XO 4, X123 Z5 4, X129b W1 XO 8). channel만 압력으로: station마다 HDH (hydrophone)가 있으면 HDH, 없으면 BDH (differential pressure gauge). FDSN station 목록으로 미리 확인: 20 station 모두 있음 (7D: FS01B · G10B BDH 50 Hz, FS05B BDH 40 Hz, FS20B HDH 125 Hz; XO · Z5: HDH 100–125 Hz, WS74만 BDH 40 Hz)
+- **처리 (X135와 같게, sm16):** 50 Hz로 resample (40 Hz channel은 올림; 3–20 Hz 대역은 둘 다 안), 같은 front-end · truth 정의 (3–20 Hz envelope, SNR ≥ 5, P − 3 s … S + 10 s; envelope는 압력 신호에서 계산하므로 visible 집합은 수직 성분과 다를 수 있다), 같은 held-out 선택 (`x135.held`, recall 0.95), 같은 검출기 (D2p streaming, GLs 고정 시작 L*, R2w page-local)
+- **예측 (X135와 같은 기준):** P1 GLs / D2p byte 비가 5 % 안인 station ≥ 90 % (유한값 station 중; 더 낮은 쪽은 맞는 것으로 셈, X135와 같음). P2 D2p가 recall 0.95에 닿는 station마다 GLs도 닿음
+- **원고 (결과 전 고정):** 지지 → 주 결과를 압력 channel로 바꾸고 (초록 · 서론 · Evaluation), 수직 지진계 결과는 '같은 지진의 대리 sensor'로 supplement. 불지지 → 실패 station 원인 해석 (압력 신호의 잡음 · 대역), 주장을 압력 신호에서 확인된 범위로 한정
+- **출력:** `results/X148_pressure.md`, `results/x148/`; data `host/realdata/obsP_*` (크기 기록)
+
 ### X147. [철회, 계산 안 함 — 12/4 사용자: 문제는 MERMAID float 조건에서 나왔으므로 kHz 녹음기는 그 문제 밖] 확인 (ARGUMENT 82, 해양 domain C2): 읽기가 구속인 해양 kHz hydrophone 8대에서 schedule vs 연속 warm-up (2026-12-04 22:28, 계산 전에 고정)
 
 - **문제:** 사용자 결정 (82절)으로 평가 범위를 해양 domain으로 좁혔다. C2 정확도 · 일관성 근거 (X136c · X142 · X146)는 육상 새 녹음기였다. 해양 kHz 녹음기에서 다시 확인한다

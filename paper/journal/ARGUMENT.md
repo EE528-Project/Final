@@ -1192,4 +1192,4 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 
 - 82절의 '해양 kHz C2' (X147)는 철회. MERMAID는 hydrophone 약 40 Hz만 잰다 → kHz 녹음기 (C2)는 문제 밖
 - 1단 범용 = MERMAID가 재는 신호들 안의 범용 (지진 도달 (P · T-phase), 대역 안 고래 call, 다른 해역 · 잡음 조건), sensor 종류 사이의 범용이 아님
-- 결정 대기: 범위 확정 (사용자 질문 중)
+- **결정 (2026-12-04 22:30, 사용자 'MERMAID 신호만'):** 주 증거 = MERMAID 대역의 hydrophone · 압력 신호. OBS 주 시험을 압력 channel (BDH)로 다시 (규칙 먼저), hydrophone 지진, 대역 안 고래 call. C2 · 육상 · 구조 · infrasound · 새는 supplement로. 읽기 하한은 명제 + board 측정 (data 종류 무관)으로 남김. OBS 수직 지진계 결과도 본문 주 증거에서 내림 (BDH 결과로 대체)
