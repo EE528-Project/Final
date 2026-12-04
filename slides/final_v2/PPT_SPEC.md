@@ -28,6 +28,7 @@
   - S18 What Prior Work Covers — 같은 문장 다섯 개를 다시 보이고, 각 문장 아래에 관련 연구를 작은 글씨 (14 pt) 한 줄로 나열하며, 선행연구가 덮은 문장 (①–③)은 연한 회색으로 바꾸고 오른쪽에 덮은 연구를 적는다. 남은 문장 (④, ⑤)은 남색 굵게 둔다. footer의 'Backup 8'을 누르면 표로 간다
   - S06 Observation: The Start Matters (HJJ) — 우리 측정으로 본 현상 두 문장 (→ ④ 겹치는 요청이 같은 page에 다른 event를 돌려줌, → ⑤ 자정 재시작은 맞지만 읽기가 훨씬 많음), 각 문장 아래 작은 글씨로 측정 조건과 숫자, 그 아래 그림
   - S17 Where Prior Work Stops (HJJ) — 남은 두 문장을 상자로 두고, 화살표 아래에 우리 답 (시작점 고정)과 각 문장을 어떻게 닫는지 (④ 설계로, ⑤ 증명으로, float 위 datapath)를 적는다. 재귀 분할과 warm-up은 이미 있다고 근거 줄에서 밝힌다
+  - **요구 · 관찰은 짧은 구 + 작은 그림이다** (HJJ 12/5, 간결하게): 완전한 문장 대신 'Re-run with new settings', 'Fit the link', 'Same events as streaming', 'One answer per page', 'Fewest reads'. 각 구 왼쪽에 직관적인 아이콘 (`make_icons.py` → `media/icons/need<n>_navy|grey.png`)을 둔다. 같은 요구는 S04 · S18 · S06 · S17에서 같은 구 · 같은 아이콘으로 부른다. key line만 완전한 문장이다
   - 연한 회색 (#A6A6A6)은 S18의 '덮인 요구'에만 쓴다
   - 문장 아래 참고문헌 · 측정 줄 (14 pt)은 그림 출처 줄과 함께 20 pt 규칙의 예외다 (HJJ 12/5)
   - 표의 각 칸은 원문에서 확인한 것만 쓴다. 인용과 쪽은 `spec.py`의 `src`에 둔다 (PDF는 `tmp/me/paper/refs/`)

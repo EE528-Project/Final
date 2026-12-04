@@ -171,22 +171,30 @@ LIGHT = RGBColor(0xA6, 0xA6, 0xA6)      # covered needs (S18) only
 REF_PT = 14                             # reference lines under need / observation sentences
 
 
-def need_lines(sl, rows, x=0.6, y=2.05):
-    """Numbered sentences, one per line, optional note at the right and optional reference line in small type below
-    (the small line is the one exception to 20 pt besides picture credits, HJJ 12/5).
+def need_lines(sl, rows, x=0.55, y=2.05):
+    """Need / observation rows: icon (media/icons, need<n>), short phrase, optional note at the right, optional reference
+    line in small type below (the small line is an exception to 20 pt, like picture credits; HJJ 12/5).
     style: plain / covered (light grey) / open (navy, bold)."""
     refs = any(len(r) > 4 and r[4] for r in rows)
-    rowh = 0.75 if refs else 0.62
+    rowh = 0.78 if refs else 0.72
+    notes = any(r[2] for r in rows)
     for i, r in enumerate(rows):
         n, s, note, st = r[:4]
         col = LIGHT if st == "covered" else NAVY if st == "open" else DARK
         yy = y + i * rowh
-        notes = any(rr[2] for rr in rows)
-        textbox(sl, x, yy, 8.9 if notes else 12.2, 0.45, [f"{n} {s}"], size=MIN_PT, color=col, bold=(st == "open"))
+        icon = r[5] if len(r) > 5 else ""
+        tx = x
+        if icon:
+            f = HERE / "media" / "icons" / f"{icon}_{'grey' if st == 'covered' else 'navy'}.png"
+            sl.shapes.add_picture(str(f), Inches(x), Inches(yy + 0.02), Inches(0.62), Inches(0.62))
+            tx = x + 0.8
+        textbox(sl, tx, yy, (8.9 if notes else 12.2) - (tx - x), 0.45, [f"{n} {s}"], size=MIN_PT, color=col,
+                bold=(st == "open"))
         if note:
             textbox(sl, x + 9.0, yy, 3.3, 0.45, [note], size=MIN_PT, color=col, bold=(st == "open"))
         if len(r) > 4 and r[4]:
-            textbox(sl, x + 0.45, yy + 0.38, 11.9, 0.32, [r[4]], size=REF_PT, color=LIGHT if st == "covered" else DARK)
+            textbox(sl, tx + 0.4, yy + 0.38, 12.3 - (tx - x) - 0.4, 0.32, [r[4]], size=REF_PT,
+                    color=LIGHT if st == "covered" else DARK)
 
 
 def gap_flow(sl, gaps, answer):
@@ -352,7 +360,7 @@ def content(d, label):
     elif d.get("lines"):
         need_lines(sl, d["lines"])
         if d.get("figure"):                       # illustration under the sentences
-            top = 2.05 + len(d["lines"]) * 0.75 + 0.1
+            top = 2.05 + len(d["lines"]) * 0.78 + 0.1
             dashed(sl, 0.5, top, 12.3, bottom - top, "NEW: " + d["figure"])
     elif d.get("gapflow"):
         gap_flow(sl, d["gapflow"], d["answer"])
