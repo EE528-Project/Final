@@ -36,6 +36,7 @@ GROUPS = [
         ("RM_TAU_L_LSB",       12,         "dec", "RUNNING: lookback L in tau field bits [15:12] (02-algorithm 3.6.1, v3)"),
         ("RM_L_MAX",           15,         "dec", "RUNNING: largest lookback L (pages)"),
         ("RM_SLOTS",           3,          "dec", "RUNNING: state slots for the staggered lookback (02-algorithm 3.6.2, v3)"),
+        ("RM_TAU_ST_LSB",      20,         "dec", "RUNNING: programmable stagger st in tau field bits [23:20] (02-algorithm 3.6.4, v4; 0, 1 = off; needs the history flag)"),
         ("RM_TAU_REV",         0x10000,    "hex", "RUNNING: tau field bit16 = backward-pass start (02-algorithm 3.6.3, v3; L = 0)"),
         ("EVENT_BYTES",        8,          "dec", "event record (pos u32, peak i32)"),
         ("FILTER_DELAY",       15,         "dec", "pulse start -> filter peak (NTAPS - 1)"),
@@ -176,7 +177,7 @@ assert ACCEL_RM_KEEP < (1 << ACCEL_RM_SB_LSB) and RM_TAU_L_LSB >= RM_TAU_SS_LSB 
 assert ACCEL_RM_LOAD_LSB >= ACCEL_RM_SS_LSB + 4 and ACCEL_RM_OUT_LSB == ACCEL_RM_LOAD_LSB + 2 and RM_SLOTS <= 4  # noqa: F821
 assert ACCEL_RM_MULTI == 1 << (ACCEL_RM_OUT_LSB + 2) and ACCEL_RM_REV == ACCEL_RM_MULTI << 1                 # noqa: F821
 assert RM_TAU_SA_LSB + 4 == RM_TAU_SS_LSB and ACCEL_RM_SA_LSB == (ACCEL_RM_REV.bit_length())   # noqa: F821
-assert RM_TAU_REV == 1 << (RM_TAU_L_LSB + 4)                                                                 # noqa: F821
+assert RM_TAU_REV == 1 << (RM_TAU_L_LSB + 4) and RM_TAU_ST_LSB > RM_TAU_REV.bit_length()                                                                 # noqa: F821
 
 ROOT = Path(__file__).resolve().parents[2]
 RTL_DIR = ROOT / "hw/EPIC_RV_FPGA/EPIC_RV_FPGA.srcs/sources_1/imports/src"

@@ -183,7 +183,18 @@ static int run_hw(uint32_t start, uint32_t npages, int mode, uint16_t K, int32_t
                   int hist, uint32_t *nev, uint32_t *drop)
 {
     uint32_t j, total = 0;
+    const uint32_t st = ((uint32_t)tau >> ISP_RM_TAU_ST_LSB) & ISP_RM_SHIFT_MAX;   /* 3.6.4 stagger (v4, I1 3) */
+    tau &= ~(int32_t)(ISP_RM_SHIFT_MAX << ISP_RM_TAU_ST_LSB);
     hw_begin(&hw, mode, K, tau);
+    if (mode == ISP_MODE_RUNNING && hist && st >= 2u) {
+        uint32_t dsum = 0;                                  /* 02-algorithm 3.6.4: one run from c(start) */
+        emit_total = 0;
+        if (hw_detect_range_stagger(start, npages, &hw, st, &dsum, emit_page))
+            return -1;
+        *nev = emit_total;
+        *drop = dsum;
+        return 0;
+    }
     if (mode == ISP_MODE_RUNNING && hist && npages > 1 && (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0 &&
         (((uint32_t)tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) < ISP_RM_SLOTS) {
         uint32_t dsum = 0;                                  /* v3 staggered lookback (3.6.2): one run, q + L reads;
@@ -255,7 +266,12 @@ static void cmd_detect(const uint8_t *p, uint16_t len)
              mode != ISP_MODE_ROBUST && mode != ISP_MODE_RUNNING) ||   /* ROBUST: V9 (02-alg 3.5) */
             (mode == ISP_MODE_RUNNING && (ex != ISP_EXEC_HW_ISP ||      /* v3 RUNNING (3.6): HW only */
                                           (tau & ~(ISP_RM_SHIFT_MAX | (ISP_RM_SHIFT_MAX << ISP_RM_TAU_SA_LSB) | (ISP_RM_SHIFT_MAX << ISP_RM_TAU_SS_LSB) |
-                                                   (ISP_RM_L_MAX << ISP_RM_TAU_L_LSB) | ISP_RM_TAU_REV)) != 0 ||
+                                                   (ISP_RM_L_MAX << ISP_RM_TAU_L_LSB) | ISP_RM_TAU_REV |
+                                                   (ISP_RM_SHIFT_MAX << ISP_RM_TAU_ST_LSB))) != 0 ||
+                                          (((tau >> ISP_RM_TAU_ST_LSB) & ISP_RM_SHIFT_MAX) >= 2 &&   /* 3.6.4: hist, rev = 0, 1 <= L <= (m-1) st */
+                                           (!hist || (tau & ISP_RM_TAU_REV) || ((tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) == 0 ||
+                                            ((tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) >
+                                            (ISP_RM_SLOTS - 1) * ((tau >> ISP_RM_TAU_ST_LSB) & ISP_RM_SHIFT_MAX))) ||
                                           ((tau & ISP_RM_TAU_REV) &&                  /* 3.6.3: L = 0 only */
                                            ((tau >> ISP_RM_TAU_L_LSB) & ISP_RM_L_MAX) != 0))) ||
             (mode != ISP_MODE_FIXED && K < 1) ||

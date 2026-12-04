@@ -26,6 +26,7 @@
 `define ISP_RM_TAU_L_LSB             12  // RUNNING: lookback L in tau field bits [15:12] (02-algorithm 3.6.1, v3)
 `define ISP_RM_L_MAX                 15  // RUNNING: largest lookback L (pages)
 `define ISP_RM_SLOTS                 3  // RUNNING: state slots for the staggered lookback (02-algorithm 3.6.2, v3)
+`define ISP_RM_TAU_ST_LSB            20  // RUNNING: programmable stagger st in tau field bits [23:20] (02-algorithm 3.6.4, v4; 0, 1 = off; needs the history flag)
 `define ISP_RM_TAU_REV               32'h00010000  // RUNNING: tau field bit16 = backward-pass start (02-algorithm 3.6.3, v3; L = 0)
 `define ISP_EVENT_BYTES              8  // event record (pos u32, peak i32)
 `define ISP_FILTER_DELAY             15  // pulse start -> filter peak (NTAPS - 1)
