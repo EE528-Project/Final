@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 from matplotlib.patches import Arc, Circle, FancyArrowPatch, PathPatch, Polygon, Rectangle  # noqa: E402
 from matplotlib.path import Path as MPath  # noqa: E402
+from matplotlib.transforms import Affine2D  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 FONT = Path.home() / "Workspace_ubuntu" / "malgun.ttf"
@@ -66,21 +67,35 @@ def sound(x, y, color, t1, t2, radii=(3, 5, 7)):
         ax.add_patch(Arc((x, y), 2 * r, 2 * r, theta1=t1, theta2=t2, color=color, lw=2.2, zorder=3))
 
 
-# satellite
-sx, sy = 82, 45.0
-ax.add_patch(Rectangle((sx - 1.3, sy - 1.1), 2.6, 2.2, facecolor="#BFBFBF", edgecolor=INK, lw=1, zorder=4))
-for d in (-1, 1):
-    ax.add_patch(Rectangle((sx + d * 1.3 + (0 if d > 0 else -5.5), sy - 0.8), 5.5, 1.6, facecolor="#9FB3CF",
-                           edgecolor=INK, lw=1, zorder=4))
-ax.text(sx, 40.9, "Iridium satellite", fontsize=PT, va="center", ha="center", color=INK)
+# satellite icon: body, two gridded solar panels on struts, a dish facing down to the float; tilted
+sx, sy = 60, 43.6
+
+
+def satellite(x, y, s=1.0, tilt=-25):
+    tr = Affine2D().scale(s).rotate_deg(tilt).translate(x, y) + ax.transData
+    kw = dict(transform=tr, zorder=4)
+    for d in (-1, 1):                                             # struts and panels
+        ax.plot([d * 1.4, d * 2.2], [0, 0], color=INK, lw=1.6, **kw)
+        x0 = 2.2 if d > 0 else -8.2
+        ax.add_patch(Rectangle((x0, -1.3), 6.0, 2.6, facecolor="#5B7DB1", edgecolor=INK, lw=1.2, **kw))
+        for k in (1, 2, 3):                                       # panel cells
+            ax.plot([x0 + 1.5 * k, x0 + 1.5 * k], [-1.3, 1.3], color="white", lw=0.9, **kw)
+        ax.plot([x0, x0 + 6.0], [0, 0], color="white", lw=0.9, **kw)
+    ax.add_patch(Rectangle((-1.4, -1.6), 2.8, 3.2, facecolor="#D9D9D9", edgecolor=INK, lw=1.2, **kw))   # body
+    ax.plot([0, 0], [-1.6, -2.6], color=INK, lw=1.6, **kw)                                             # dish mast
+    ax.add_patch(Arc((0, -3.3), 3.0, 1.6, theta1=0, theta2=180, color=INK, lw=2.0, **kw))             # dish
+
+
+satellite(sx, sy, s=0.75)
+ax.text(sx + 8.5, sy, "Iridium satellite", fontsize=PT, va="center", ha="left", color=INK)
 
 # the float in the middle of the sea; it surfaces to send
 fx, fy = 46, 24
 float_icon(fx, fy)
 ax.text(fx, fy - 5.6, "MERMAID float", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
-ax.add_patch(FancyArrowPatch((fx + 0.6, fy + 3.4), (sx - 7.4, sy - 0.4), arrowstyle="-|>", mutation_scale=18,
+ax.add_patch(FancyArrowPatch((fx + 0.6, fy + 3.4), (sx - 2.0, sy - 3.4), arrowstyle="-|>", mutation_scale=18,
                              color=NAVY, lw=2.2, linestyle=(0, (4, 3)), connectionstyle="arc3,rad=-0.25", zorder=3))
-ax.text(40, 43.5, "event list", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
+ax.text(39, 33.5, "event list", fontsize=PT, ha="center", va="center", color=NAVY, fontweight="bold")
 
 # earthquakes: under the sea floor, left
 qx, qy = 14, 3.4

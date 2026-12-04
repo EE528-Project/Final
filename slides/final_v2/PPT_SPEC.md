@@ -60,7 +60,7 @@
   - 모든 사진은 References에도 넣는다
   - 출처와 license는 `slides/final_v2/media/SOURCES.md`에 적는다. license가 불분명한 사진은 쓰지 않는다
 - **문제 장 (S03)은 응용을 한눈에 보이는 단순한 그림으로 시작한다** (`make_illustration.py` → `media/float_scene.png`)
-  - 아이콘만 쓴다: 바다 속 float (직사각형), 해저 지진 (별 + 파면), 고래 (실루엣 + 소리), 위성, float → 위성 점선 화살표 'event list'
+  - 아이콘만 쓴다: 바다 속 float (직사각형), 해저 지진 (별 + 파면), 고래 (실루엣 + 소리), 위성 (몸체 + 격자 태양전지판 + 접시 안테나), float → 위성 점선 화살표 'event list'
   - float 내부 구조 같은 세부는 그리지 않는다
   - float가 실제로 듣는 신호만 그린다 (hydrophone, 20 Hz 아래: 지진 P파 · T-phase, 참고래 · 대왕고래 call). 향유고래 click (수 kHz)은 대역 밖이다
 
