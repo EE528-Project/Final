@@ -167,21 +167,33 @@ def dashed(sl, x, y, w, h, label):
     return b
 
 
-def locator(sl, hi, x=8.55, y=4.35, w=4.55, h=1.5):
-    """Small system map, bottom right: the float (parts 1-4) and the link to shore (5, 6); part `hi` highlighted."""
-    rect(sl, x, y, 3.15, h, line=GREY, lw=1.0)                       # the float
-    textbox(sl, x + 0.05, y + 0.02, 1.4, 0.4, ["float"], size=MIN_PT, color=GREY)
-    bw, bh = 0.62, 0.62
-    pos = {1: (x + 0.12, y + 0.72), 2: (x + 0.88, y + 0.72), 3: (x + 1.64, y + 0.72), 4: (x + 1.64, y + 0.06),
-           5: (x + 2.45, y + 0.72), 6: (x + 3.6, y + 0.72)}
-    for n, (bx, by) in pos.items():
+def locator(sl, hi, x=8.55, y=4.3, w=4.55, h=1.55):
+    """Small system map, bottom right: the same layout as the S05 system figure, scaled (float box with 1-3 in a row
+    and 4 under 3; 5 and 6 outside to the right, joined by arrows); part `hi` highlighted."""
+    k = w / 12.45                                   # S05 spans x = 0.3 .. 12.75 in
+    X = lambda v: x + (v - 0.3) * k                 # noqa: E731
+    bw, bh, r1, r2 = 2.0 * k, 0.44, y + 0.42, y + 0.98
+    rect(sl, X(0.3), y, 7.0 * k, h, line=GREY, lw=1.0)
+    textbox(sl, X(0.3) + 0.02, y - 0.04, 1.6, 0.4, ["float"], size=MIN_PT, color=GREY)
+    xs = {1: 0.5, 2: 2.75, 3: 5.0, 4: 5.0, 5: 8.25, 6: 10.75}
+    for n, v in xs.items():
         on = n == hi
-        fill = PROC if n in (3, 4) or on else STORE
-        b = rect(sl, bx, by, bw, bh, fill=fill, line=NAVY if on else GREY, lw=2.25 if on else 1.0)
-        p = b.text_frame.paragraphs[0]
+        b = rect(sl, X(v), r2 if n == 4 else r1, bw, bh, fill=PROC if n in (3, 4) else STORE,
+                 line=NAVY if on else GREY, lw=2.25 if on else 1.0)
+        tf = b.text_frame
+        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        p = tf.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER
-        b.text_frame.margin_left = b.text_frame.margin_right = 0
         add_runs(p, CIRC[n - 1], MIN_PT, NAVY if on else DARK, bold_all=on)
+    def arrow(x0, y0, x1, y1):
+        c = sl.shapes.add_connector(1, Inches(x0), Inches(y0), Inches(x1), Inches(y1))
+        c.line.color.rgb, c.line.width = NAVY, Pt(1.25)
+        te = etree.SubElement(c.line._get_or_add_ln(), qn("a:tailEnd"))
+        te.set("type", "triangle"); te.set("w", "sm"); te.set("len", "sm")
+    ym = r1 + bh / 2
+    for x0, x1 in ((2.5, 2.75), (4.75, 5.0), (7.0, 8.25), (10.25, 10.75)):
+        arrow(X(x0), ym, X(x1), ym)
+    arrow(X(6.0), r2, X(6.0), r1 + bh)
     name = dict(spec.PARTS)[hi]
     textbox(sl, x, y - 0.45, w, 0.4, [f"{CIRC[hi - 1]} {name}"], size=MIN_PT, color=NAVY, bold=True, align=PP_ALIGN.RIGHT)
 

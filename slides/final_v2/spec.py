@@ -63,38 +63,46 @@ SLIDES = [
              "MERMAID seismogram discussed here was reviewed by a human'); Baumgartner 2019 p.2 (detections sent every 2 h "
              "over Iridium, 'reviewed once a day by an analyst'); Werner-Allen 2006 p.4 (Fetch: 'The node reads the "
              "requested block from flash'). PDFs: tmp/me/paper/refs/deploy, systems"),
-    dict(id="S04", who="LJH", sec=35, topic="Service Levels",
-         key="Answers must match streaming, fit the link, and repeat in every query.",
-         show="table, three rows: S1 accuracy (recall >= 0.95 at <= 1.05x the bytes of the streaming trigger); "
-              "S2 link (the answer fits 20 % of the daily link budget, within the user's deadline); "
-              "R one answer per page (stitched answers and re-sent picks must agree). Right: why each one matters on a float",
+    dict(id="S04", who="LJH", sec=35, topic="Five Needs of a Re-run",
+         key="Re-running stage 1 must meet five needs; three are service levels.",
+         show="table: no. / need / bar",
+         table=([("No.", "Need", "Bar"),
+                 ("①", "Re-run with new settings", "Over the record kept in flash"),
+                 ("②", "Fit the link", "S2: 20 % of the daily link"),
+                 ("③", "Match streaming", "S1: recall 0.95 at ≤ 1.05× bytes"),
+                 ("④", "One answer per page", "R: the same in every query"),
+                 ("⑤", "Fewest reads", "Cost known before it runs")], [0.9, 4.4, 7.0]),
          ev="Energy does not bind: a full-day scan costs at most about 2 % of a 74 J daily budget.",
          foot="R: reproducibility · recall: share of true events found",
-         src="paper System and Service Levels; ARGUMENT 25, 31, 84"),
-    dict(id="S18", who="LJH", sec=35, topic="Prior Work on Stored Records",
-         key="Past records are fetched or re-run, but a page's answer can change.",
-         show="table: approach / example / limit on a float",
-         table=([("Approach", "Example", "Limit on a float"),
-                 ("Raw data on request", "MERMAID buffer, Lance", "Each window costs the link"),
-                 ("Re-run over flash", "VoxNet", "Answer depends on the start"),
-                 ("Filter on the read path", "Summarizer, Biscuit", "No state across pages"),
-                 ("Split a recursion", "Warm-up, panes", "On servers; no page answer")], [3.6, 3.7, 5.0]),
-         ev="In the works we examined, a page's answer is not required to be the same in every query.",
-         foot="Lance 2008 · VoxNet 2008 · Summarizer 2017 · panes 2005",
-         src="Simon 2022 p.6 ('the ability exists to request data from the buffer for up to 1 yr prior'); Lance SenSys 2008; "
-             "VoxNet IPSN 2008 p.4 ('re-analyze recent data'); Summarizer MICRO 2017 (page boundaries need 'a more complex "
-             "Summarizer data management strategy'); Biscuit ISCA 2016; Belletti 2015 (warm-up padding); panes 2005 "
-             "(associative combine); paper Related Work"),
+         src="paper System and Service Levels (S1, S2, R; energy 2 % of 74 J); ARGUMENT 25, 31, 84; Prop. opt (reads)"),
+    dict(id="S18", who="LJH", sec=35, topic="Prior Work Against the Five Needs",
+         key="Each line of work meets some needs; ④ with ⑤ for a recursion is left.",
+         show="matrix: line of work x needs 1-5 (yes / part / no / - = not addressed)",
+         table=([("Line of work", "① Re-run", "② Link", "③ Match", "④ R", "⑤ Reads"),
+                 ("Floats, buoys", "no", "yes", "yes", "–", "–"),
+                 ("Raw on request", "on shore", "part", "yes", "–", "–"),
+                 ("Re-run in flash", "yes", "no", "–", "no", "no"),
+                 ("Read-path filters", "yes", "yes", "no", "yes", "yes"),
+                 ("Split recursions", "–", "–", "yes", "part", "no")], [3.3, 1.8, 1.8, 1.8, 1.8, 1.8]),
+         ev="Read-path filters keep ④ and ⑤ only without state; split recursions run on servers.",
+         foot="Lance 2008 · VoxNet 2008 · Summarizer 2017 · Belletti 2015",
+         src="Floats/buoys: trigger fixed before deployment, settings for future data (Sukhovich 2015 p.4; Simon 2022 p.6). "
+             "Raw on request: MERMAID buffer (Simon 2022 p.6), Lance 2008 pulls raw by value per cost (about 11 % of the data) "
+             "-> link 'part'. Re-run in flash: VoxNet 2008 p.4 runs a new program over stored audio; answer not bounded to a "
+             "link share, start dependence not addressed (paper Related Work). Read-path filters: Summarizer 2017, Biscuit 2016, "
+             "stateless or per-request state; page boundaries need 'a more complex ... strategy' -> no recursion. Split "
+             "recursions: Nehab 2011 (exact carries), Belletti 2015 (overlapping blocks, padding horizon), panes 2005 "
+             "(associative combine) -> R 'part' (fixed blocks give it but it is not a stated requirement), no read bound "
+             "for a query, servers"),
     dict(id="S17", who="HJJ", sec=40, topic="Where Prior Work Stops",
-         key="We re-run stage 1 over the record: one answer per page, fewest reads.",
-         show="table: already done / we add",
-         table=([("Already done", "We add"),
-                 ("Two stages: node, then shore", "Re-run stage 1 with new settings"),
-                 ("Raw windows within a budget", "Only the event list is sent"),
-                 ("Programs re-run over flash", "One answer per page: fixed start"),
-                 ("Read-path filters, no state", "Fewest reads, proved; on board")], [6.15, 6.15]),
-         ev="Our difference: one answer per page and the read bound together, on the float's read path.",
-         src="paper Related Work ('What we add is how to start a recursive field trigger over pages'); ARGUMENT 84"),
+         key="The gap is ④ with ⑤ for a recursive trigger, on the float.",
+         show="table: gap / why prior work misses it / our answer",
+         table=([("Gap", "Why it is open", "Our answer"),
+                 ("④ One answer per page", "The start changes it", "Fix each page's start"),
+                 ("⑤ Fewest reads", "No bound for a query", "q + L + s, proved least"),
+                 ("On the float", "Splits run on servers", "Datapath on the read path")], [3.8, 4.0, 4.5]),
+         ev="Next: why the start matters, and the answer that closes both gaps.",
+         src="paper Related Work ('What we add is how to start a recursive field trigger over pages'); Prop. opt; ARGUMENT 84"),
     dict(id="S06", who="HJJ", sec=35, topic="Why the Start Matters",
          key="A recursive trigger's answer depends on where its run starts.",
          show="same page, two queries that start at different pages: the running average differs, so one event appears "

@@ -17,13 +17,14 @@
 ## 1. 구성
 
 - **순서 (HJJ 12/5):**
-  - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → service levels (S04) → 선행연구 2: 저장 기록을 다시 쓰는 방식 (S18)
+  - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → 다시 돌리기의 다섯 요구 ①–⑤, 그중 셋이 service level (S04) → 선행연구 2: 다섯 요구에 대한 선행연구 표 (S18)
   - HJJ: 선행연구가 멈춘 곳과 우리 차별점 → 시작점이 왜 문제인가 → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
   - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
 - **선행연구와 차별점 (12/5, 내용은 HJJ가 만들고 LJH가 발표):**
   - S15 Prior Work: Two Stages in the Field — 표 System / Stage 1 on the node / Stage 2 on shore (MERMAID, 고래 buoy, 화산 망). 두 단계 구조가 우리가 고른 것이 아니라 현장의 구조임을 보인다. 끝 문장: Stage 1 설정은 위성으로 바꾸지만 알고리즘은 배치 전에 고정된다
-  - S18 Prior Work on Stored Records — 표 Approach / Example / Limit on a float (raw 요청, flash 위 재실행, read-path filter, 재귀 분할). 끝 문장: 'In the works we examined, a page's answer is not required to be the same in every query.'
-  - S17 Where Prior Work Stops (HJJ) — 표 Already done / We add. 끝 문장은 'Our difference: …'
+  - S04 Five Needs of a Re-run — 문제 목록: ① 새 설정으로 다시 돌리기, ② link에 맞기 (S2), ③ streaming과 같은 event (S1), ④ page마다 답 하나 (R), ⑤ 가장 적은 읽기. 이후 장은 이 번호로 부른다
+  - S18 Prior Work Against the Five Needs — 표 Line of work × ①–⑤ (yes / part / no / – = 다루지 않음). 각 칸의 근거는 `src`에 있다. 끝 문장: 상태 없는 read-path filter만 ④ · ⑤를 갖고, 재귀 분할은 server에서 돈다
+  - S17 Where Prior Work Stops (HJJ) — 표 Gap / Why it is open / Our answer. 남은 gap (재귀 trigger의 ④와 ⑤, float 위에서)을 펀치라인 (시작점 고정)과 잇는다. 재귀 분할 · warm-up은 이미 있다 (Nehab 2011, Belletti 2015, panes 2005)고 밝히고, 우리가 더하는 것은 query마다 page의 시작점을 고정하는 schedule과 그 읽기 하한이다
   - 표의 각 칸은 원문에서 확인한 것만 쓴다. 인용과 쪽은 `spec.py`의 `src`에 둔다 (PDF는 `tmp/me/paper/refs/`)
   - slide에 novel, first, unique를 쓰지 않는다. 'In the works we examined …'처럼 확인한 범위를 밝힌다
   - 대상 신호와 시험 data의 상세 (옛 S16)는 backup B19로 옮겼다. 신호 목록은 S03 표와 B18
