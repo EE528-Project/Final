@@ -27,7 +27,15 @@ def dep(tag):
     from x122 import choose
     cur = pd.read_csv(RES / "x148" / f"{tag}_curves.csv.gz")
     units = sorted(cur.group.unique())
-    th = choose(cur, units, "GLs")
+    from x122 import choose_all
+    th = {}
+    for u in units:                    # x122.choose's held-out rule, unit by unit; fallback when no other unit has truth
+        o = cur[(cur.group != u) & (cur.n_truth > 0)]
+        if len(o):
+            th[u] = choose_all(cur[cur.group != u], "GLs")
+        else:
+            oth = pd.concat([pd.read_csv(RES / "x148" / f"{t}_curves.csv.gz") for t in DEPS if t != tag])
+            th[u] = choose_all(oth, "GLs")
     G = {(d, D.sname(d, kw)): (fn, kw) for d, fn, kw in grid_sm13()}
     rng = np.random.default_rng(149)
     OUTD.mkdir(exist_ok=True)
@@ -90,6 +98,8 @@ def dep(tag):
 
 def run():
     for tag in DEPS:
+        if (OUTD / f"{tag}.jsonl").exists() and tag == "X116b":
+            continue
         subprocess.run([_s.executable, "-P", __file__, "dep", tag], check=True)
 
 
