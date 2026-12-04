@@ -1,0 +1,88 @@
+# LJH script spec (지환님 구간)
+
+지환님 대본은 지환님 말투로 자유롭게 쓰시되, 아래 **꼭 들어갈 내용 (Must)** 과 **넘김 문장 (Handoff)** 만 지켜 주세요. 나머지 표현, 순서, 예시는 자유입니다. 숫자는 slide에 있는 것만 씁니다 (`README.md` 공통 규칙).
+
+구간: S01 표지 (0:20) → S03 → S05 → S15 → S04 → S18 (2:55) → [정진 S19 ~ S09, 4:05] → S10 → S11 → S12 → S13 → S14 (2:20)
+
+---
+
+## S01 · Title [0:20]
+
+- **Must:** 제목 'PACT: One Answer per Page, from the Fewest Flash Reads', 팀과 두 발표자
+- **Must (PACT 약자, 각 글자의 뜻을 한 구씩):**
+  - **P**age-aligned starts: each page warms up from a page fixed by its number
+  - **A**nswers repeat: the same page gives the same events in every query
+  - **C**ertified fewest reads: we prove how few flash pages a query must read
+  - **T**riggers in hardware: a datapath beside the flash runs the trigger
+- 자유: 인사, 어떤 순서로 말할지 한 줄
+
+## S03 · A Float Keeps What It Cannot Send [0:40]
+
+- **Must:** float이 기록한 지진 213개 중 10개만 보냈고 나머지는 flash에 남았다 (key line)
+- **Must:** 위성 link는 떠오를 때마다 수백 byte만 보낸다 → event 목록은 들어가고 원자료는 안 들어간다
+- **Must:** service 목표 두 개: 'find 95 % of events' and '20 % of the link'
+- **Must:** 실제로 쓰이는 서비스라는 것: about 100 floats since 2018, 공개 data (FDSN network MH)
+- 자유: 그림 설명 (지진과 고래 소리를 듣고 위성으로 event 목록을 보냄), 'etc.' 신호는 B18에 있다는 말
+
+## S05 · PACT: The System in Two Stages [0:40]
+
+- **Must:** stage 1은 float 위의 범용 trigger, stage 2는 육상에서 세부 분석 (분류, float 간 짝 맞추기)
+- **Must:** 부품 번호 ①~⑥을 한 번 짚는다. 이후 장 오른쪽 아래 작은 그림이 이 번호를 쓴다
+- **Must:** 'One query: an interval and a trigger setting. One answer: the event list.'
+- 자유: 각 부품 설명의 깊이
+
+## S15 · Prior Work: Two Stages in the Field [0:30]
+
+- **Must:** 현장 시스템 (MERMAID, 고래 buoy, 화산 network)도 node에서 검출하고 육상에서 판단한다
+- **Must:** stage 1의 설정은 위성으로 바꿀 수 있지만 알고리즘은 배치 전에 고정된다 (Sukhovich 2015)
+- 자유: 표의 어느 칸을 짚을지
+
+## S04 · What a Re-run Must Do [0:30]
+
+- **Must:** 다시 돌리기 (re-run)가 해야 할 다섯 가지를 번호로: ① 새 설정으로 다시 돌리기 ② link에 맞추기 ③ streaming과 같은 event ④ page마다 답 하나 ⑤ 가장 적은 읽기
+- **Must:** 에너지는 제약이 아니다: 하루 전체를 훑어도 하루 예산 74 J의 약 2 % 이하
+- 자유: 'Where:' 부품 이름을 다 읽을지 (작은 그림으로 충분하면 생략 가능)
+
+## S18 · What Prior Work Covers [0:35]
+
+- **Must:** ①~③은 선행연구가 덮는다 (각 줄 아래 작은 글씨의 연구 이름 정도만)
+- **Must:** ④ page마다 답 하나, ⑤ 가장 적은 읽기는 남아 있다. 재귀 trigger는 page를 넘어 상태를 가지고, 나눠 돌리는 재귀는 서버에서 돈다
+- **Handoff (끝 문장, 그대로):** "So two needs are still open. Jeongjin will show why, starting from how a recursive trigger works."
+
+## S10 · Board: Bit for Bit [0:35]
+
+- **Must:** 정진의 끝 문장 "Jeehwan will now show what it gives on real data."를 받아 시작
+- **Must:** 해저 압력 data에서 board 요청 460개가 모두 PC model과 bit-exact; 읽은 page는 중앙값 6~11, S08의 bound 안
+- **Must (T 회수):** 'T, triggers in hardware'가 실제 board에서 같은 답을 낸다는 것
+- 자유: board 사진 설명
+
+## S11 · Same Events as Streaming [0:30]
+
+- **Must:** ε 0.005 (채택)에서 일치도 J 중앙값 0.9992~1.0000, 네 배치 모두
+- **Must:** 원거리 지진 P파 382개: 같은 sample pick 99.8 %
+- **Must:** 판정 규칙을 실행 전에 정했고 네 가지 모두 충족
+- **Must:** 그래프 읽는 법 한 마디: 점은 27개 설정의 중앙값, 막대는 가장 낮은 값까지; 파랑 ε 0.005, 회색 ε 0.05
+
+## S12 · One Answer per Page [0:30]
+
+- **Must (A 회수):** 'A, answers repeat': 잃은 message 뒤 다시 물어 합친 목록이 request의 시작부터 warm-up하면 420일 중 33일 다르고, 고정 시작은 0일
+- 자유: 왜 이것이 float에서 중요한지 (접촉이 끊기고 다시 묻는 일이 잦음)
+
+## S13 · What It Buys a Float [0:25]
+
+- **Must:** float에서 읽기 수를 미리 아는 것은 에너지보다 예측 가능성을 산다 (key line)
+- **Must:** 조회마다 읽기 수가 실행 전에 정해진다 (S08의 bound)
+
+## S14 · Conclusion [0:20]
+
+- **Must:** 펀치라인 그대로: "Start each page's warm-up at a fixed page: one answer per page, from the fewest reads."
+- **Must:** PACT 네 글자를 한 번 더 (P · A · C · T가 각각 S07, S12, S08, S09~S10에서 보였다는 정도)
+- 자유: 남은 일 한 줄, 감사 인사
+
+---
+
+## 피할 말
+
+- 'first', 'novel', 'new here'
+- 내부 표기: S1 / S2 / R, 실험 번호 (X150 등), 'stitched', 'station-day', 'host model', 'read bound'
+- 'fixed start'를 '조회 시작이 고정된다'로 설명하는 것 (`README.md` 참고)
