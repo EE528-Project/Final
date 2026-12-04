@@ -1289,6 +1289,15 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X150. 확인 (ARGUMENT 83, 구현 증거를 MERMAID 신호로): OBS 압력 channel 지진 조회를 FPGA board에서 (2026-12-04 22:56, 계산 전에 고정)
+
+- **문제:** board의 bit-exact · 읽기 상한 · 에너지 근거 (X136 · X136b · X136c)는 육상 새 녹음 data였다. 구현 증거도 정의한 문제의 신호로 다시 잰다
+- **data · 조회:** X148과 같은 20 station 압력 channel (50 Hz, sm16 load). 조회 = station마다 visible 지진 (SNR ≥ 5) 창 [P − 3 s, S + 10 s]의 page들, 무작위 5개 (seed 150 + station 순번; 5개 미만이면 전부). 하루 unit (00:00 시작)
+- **설정 (X136c와 같게, 대역만 sm16):** front-end 16-tap FIR 3–20 Hz, RUNNING (D2p) Tb 128, Ts ∈ {512, 2048, 8192}, k ∈ {3.0, 4.5}, ε ∈ {0.05, 0.005}, m = 2 stagger (s = L). L이 board 범위 (15)를 넘으면 기준 model만. 조회마다 host가 64 page를 flash emulator에 쓰고 겹치는 두 요청 (시작 s, s + 1)
+- **예측:** P1 board 답 = 기준 model (모든 board 요청, bit 단위). P2 겹치는 두 요청의 공유 page 답 같음 (모든 조회). P3 읽기 ≤ q + L + s (모든 조회). P4 ε 0.005에서 streaming과 1:1 J (deployment마다 모은 값) ≥ 0.99 (4/4). P5 자정 재시작의 읽기 / schedule 읽기 중앙값 ≥ 10
+- **원고 (결과 전 고정):** 지지 → board 절을 이 data로 바꾸고, 새 녹음 board 결과 (X136 계열)는 supplement. 불지지 → 실패 항목 원인 (구현이면 고치고 다시, 정확도면 범위 한정)
+- **출력:** `results/X150_board_pressure.md`, `results/X150_rows.jsonl`
+
 ### X149. 확인 (ARGUMENT 84, MERMAID에서 일관성의 결과): pick 시각 재현과 조각난 답 합치기, 압력 channel (2026-12-04 22:45, 계산 전에 고정)
 
 - **논증 (84절):** MERMAID에서 일관성 R은 빈도가 아니라 정합성 조건이다. (i) 산출물은 도달 시각 (tomography)이므로 같은 지진을 다시 물으면 같은 pick이 나와야 한다. (ii) 답은 여러 접촉의 SBD message로 나뉘어 오고 잃은 message는 그 page만 다시 묻는다 (원고 Protocol). page 답이 요청에 따라 다르면 조각을 합친 목록이 한 번에 받은 목록과 다르다
