@@ -34,7 +34,7 @@ NPG = defs.FLASH_PAGES
 D = ROOT / "host" / "realdata" / "x131_acoustic" / "x"
 OUT = ROOT / "results" / "X136_rows.jsonl"
 RECS = {"Recording_1": "05:32", "Recording_2": "05:32", "Recording_4": "06:19"}   # README start times (EDT)
-TB, TSS, KK = 128, (512, 2048, 8192), 4.5
+TB, TSS, KS = 128, (512, 2048, 8192), (3.0, 4.5)
 NBOX, SEED, PAD, QMAX = 20, 136, 0.25, 32
 EPJ = (9.7e-6, 31e-6)          # flash read energy per 4 KiB page (J), cost section
 BUDGET = 74.0                  # daily energy budget (J)
@@ -211,7 +211,7 @@ def selftest():
     x, boxes, fs = recording(rec)
     h = x26.q15(firwin(16, [640.0, 8000.0], pass_zero=False, fs=fs), safe=True)
     xi, yu = unit_signal(x, 0, fs, h)
-    K = golden.k_to_K(KK)
+    K = golden.k_to_K(KS[1])
     for Ts in TSS:
         st_ = _stream_states(yu, int(round(math.log2(TB))), int(round(math.log2(Ts))), F - defs.PAGE_SAMPLES_LOG2, defs.PAGE_SAMPLES_LOG2)
         ok = 0
@@ -236,7 +236,6 @@ def run(port):
     done = set()
     if OUT.exists():
         done = {(r["rec"], r["box"][0], r["Ts"]) for r in map(json.loads, open(OUT))}
-    K = golden.k_to_K(KK)
     t0 = time.time()
     for rec in RECS:
         x, boxes, fs = recording(rec)
@@ -264,33 +263,35 @@ def run(port):
                     for pg in range(need):
                         dev.write(pg * defs.PAGE_BYTES, raw[pg * defs.PAGE_BYTES:(pg + 1) * defs.PAGE_BYTES])
                     Wmap = {k: k - (cpage(k + A, L, st) - A) for k in range(sl, sl + q + 1)}
-                    res = []
-                    for dj in (0, 1):                                    # second request: one page later
-                        r = dev.detect(defs.EXEC_HW_ISP, defs.MODE_RUNNING, K=K, tau=f, start_page=sl + dj, npages=q,
-                                       history=True)
-                        ref = ref_lookback(ch, h, K, Ts, Wmap, sl + dj, q)
-                        res.append((sorted(r.events), ref, r.end))
-                    (e1, r1, end1), (e2, r2, end2) = res
-                    shared = all(sorted((p - P, k) for j, p, k in e1 if j == jj + 1) == sorted((p, k) for j, p, k in e2 if j == jj)
-                                 for jj in range(q - 1))
-                    stream = ref_stream(yu, states, K, Ts, s, q)
-                    pos_b = [p for _, p, _ in e1]
-                    pos_s = [p for _, p, _ in stream]
-                    reads = q + (s - cpage(s, L, st)) + (1 if cpage(s, L, st) > 0 else 0)
-                    t_unit = u * 30 * 60 * fs + s * P                     # samples since the recording started
-                    hh, mm = map(int, RECS[rec].split(":"))
-                    since_mid = int((hh * 3600 + mm * 60) * fs) + t_unit
-                    row = dict(rec=rec, unit=u, box=l["box"], Ts=Ts, L=L, st=st, start=s, q=q, A=A,
-                               bitexact=int(e1 == r1), bitexact2=int(e2 == r2), shared=int(shared),
-                               n_board=len(e1), n_stream=len(stream), m_stream=match(pos_b, pos_s, int(0.1 * fs)),
-                               reads=reads, t_dev=end1["t_dev"], t_dev2=end2["t_dev"], drop=end1["drop"],
-                               n_start=sum(1 for k in range(cpage(s, L, st), s + q) if (st == 1 or k % st == 0)),
-                               reads_file=(t_unit // P) + q, reads_mid=(since_mid // P) + q,
-                               ans_bytes=core.nbytes(pos_b, q * P), fs=fs)
-                    with open(OUT, "a") as fh:
-                        fh.write(json.dumps(row) + "\n")
-                    print(f"{rec} u{u} Ts={Ts} s={s} q={q}: exact {row['bitexact']}/{row['bitexact2']} shared {row['shared']} "
-                          f"ev {len(e1)}/{len(stream)} reads {reads} t_dev {end1['t_dev']} ({time.time() - t0:.0f} s)", flush=True)
+                    for kk in KS:
+                        K = golden.k_to_K(kk)
+                        res = []
+                        for dj in (0, 1):                                    # second request: one page later
+                            r = dev.detect(defs.EXEC_HW_ISP, defs.MODE_RUNNING, K=K, tau=f, start_page=sl + dj, npages=q,
+                                           history=True)
+                            ref = ref_lookback(ch, h, K, Ts, Wmap, sl + dj, q)
+                            res.append((sorted(r.events), ref, r.end))
+                        (e1, r1, end1), (e2, r2, end2) = res
+                        shared = all(sorted((p - P, k) for j, p, k in e1 if j == jj + 1) == sorted((p, k) for j, p, k in e2 if j == jj)
+                                     for jj in range(q - 1))
+                        stream = ref_stream(yu, states, K, Ts, s, q)
+                        pos_b = [p for _, p, _ in e1]
+                        pos_s = [p for _, p, _ in stream]
+                        reads = q + (s - cpage(s, L, st)) + (1 if cpage(s, L, st) > 0 else 0)
+                        t_unit = u * 30 * 60 * fs + s * P                     # samples since the recording started
+                        hh, mm = map(int, RECS[rec].split(":"))
+                        since_mid = int((hh * 3600 + mm * 60) * fs) + t_unit
+                        row = dict(rec=rec, unit=u, box=l["box"], k=kk, Ts=Ts, L=L, st=st, start=s, q=q, A=A,
+                                   bitexact=int(e1 == r1), bitexact2=int(e2 == r2), shared=int(shared),
+                                   n_board=len(e1), n_stream=len(stream), m_stream=match(pos_b, pos_s, int(0.1 * fs)),
+                                   reads=reads, t_dev=end1["t_dev"], t_dev2=end2["t_dev"], drop=end1["drop"],
+                                   n_start=sum(1 for k in range(cpage(s, L, st), s + q) if (st == 1 or k % st == 0)),
+                                   reads_file=(t_unit // P) + q, reads_mid=(since_mid // P) + q,
+                                   ans_bytes=core.nbytes(pos_b, q * P), fs=fs)
+                        with open(OUT, "a") as fh:
+                            fh.write(json.dumps(row) + "\n")
+                        print(f"{rec} u{u} k={kk} Ts={Ts} s={s} q={q}: exact {row['bitexact']}/{row['bitexact2']} shared {row['shared']} "
+                              f"ev {len(e1)}/{len(stream)} reads {reads} t_dev {end1['t_dev']} ({time.time() - t0:.0f} s)", flush=True)
     report()
 
 
@@ -298,7 +299,7 @@ def report():
     import pandas as pd
     df = pd.DataFrame([json.loads(l) for l in open(OUT)])
     df["boxk"] = df.box.map(str)
-    df = df.drop_duplicates(["rec", "boxk", "Ts"], keep="last")
+    df = df.drop_duplicates(["rec", "boxk", "Ts", "k"], keep="last")
     # P4 t_dev model (fixed with the rule): t_dev = a + b * reads + c * (start pages) + d * events, least squares
     X = np.c_[np.ones(len(df)), df.reads, df.n_start, df.n_board]
     coef, *_ = np.linalg.lstsq(X, df.t_dev.astype(float), rcond=None)
@@ -312,23 +313,23 @@ def report():
     Lr = ["# X136: read-bound reference deployment C2 on the FPGA (AudioMoth lookups, programmable stagger) "
           f"({datetime.now():%Y-%m-%d %H:%M}, registered)", "",
           "Arty A7-100T, v4 bitstream (SRAM), flash emulator; firmware dispatch of 02-algorithm 3.6.4 (tau bits [23:20] = st). "
-          f"Powdermill AudioMoth (44.1 kHz files), {df.groupby(['rec', 'boxk']).ngroups} analyst-box lookups, Tb = {TB}, k = {KK}, "
+          f"Powdermill AudioMoth (44.1 kHz files), {df.groupby(['rec', 'boxk']).ngroups} analyst-box lookups, Tb = {TB}, k = {KS}, "
           "m = 3 slots. Reference: fixed-point model with page warm-up W(k) = k - c(k); streaming: one fixed-point run over the "
           "30-min unit. Energy: flash 9.7-31 uJ per page, budget 74 J/day; link 2.4 kbit/s, SBD 72 B/day, dial-up 4 MB/day.", "",
-          "| Ts | L | st | lookups | bit-exact (req 1 / req 2) | shared pages agree | board / stream events | J vs streaming | "
+          "| k | Ts | L | st | lookups | bit-exact (req 1 / req 2) | shared pages agree | board / stream events | J vs streaming | "
           "reads max - (q+L+st+1) | median reads | median t_dev (cycles) | sched. energy median (uJ, 31 uJ/page) | "
-          "file-restart median (% budget, 9.7 uJ) | midnight median (% budget, 9.7 uJ) |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "file-restart median (% budget, 9.7 uJ) | midnight median (% budget, 9.7 uJ) |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     dec = {}
-    for Ts, g in df.groupby("Ts"):
+    for (kk, Ts), g in df.groupby(["k", "Ts"]):
         J = g.m_stream.sum() / max(1, g.n_board.sum() + g.n_stream.sum() - g.m_stream.sum())
-        dec[Ts] = J
-        Lr.append(f"| {Ts} | {g.L.iloc[0]} | {g.st.iloc[0]} | {len(g)} | {g.bitexact.sum()}/{g.bitexact2.sum()} | {g.shared.sum()}/{len(g)} | "
+        dec[(kk, Ts)] = J
+        Lr.append(f"| {kk} | {Ts} | {g.L.iloc[0]} | {g.st.iloc[0]} | {len(g)} | {g.bitexact.sum()}/{g.bitexact2.sum()} | {g.shared.sum()}/{len(g)} | "
                   f"{g.n_board.sum()}/{g.n_stream.sum()} | {J:.4f} | {int((g.reads - g.lim).max())} | {g.reads.median():.0f} | "
                   f"{g.t_dev.median():,.0f} | {1e6 * g.e_sched_hi.median():.0f} | {100 * g.e_file_lo.median() / BUDGET:.2f} | "
                   f"{100 * g.e_mid_lo.median() / BUDGET:.1f} |")
     p1 = bool((df.bitexact == 1).all() and (df.bitexact2 == 1).all())
     p2 = bool((df.shared == 1).all())
-    p3 = all(v >= 0.99 for v in dec.values())
+    p3 = all(v >= 0.99 for (kk, _), v in dec.items() if kk == KS[0])
     p4a = bool((df.reads <= df.lim).all())
     p4b = bool((dev_ <= 0.10).all())
     p5 = bool(df.e_sched_hi.median() <= 1e-4 * BUDGET and df.e_file_lo.median() >= 0.01 * BUDGET)
@@ -343,7 +344,7 @@ def report():
            "## Decisions (fixed before running)", "",
            f"- P1 (board = reference on every request): **{'supported' if p1 else 'not supported'}**",
            f"- P2 (shared pages of the two requests agree): **{'supported' if p2 else 'not supported'}**",
-           f"- P3 (J vs streaming >= 0.99 per Ts): {', '.join(f'{k}: {v:.4f}' for k, v in dec.items())} -> **{'supported' if p3 else 'not supported'}**",
+           f"- P3 (J vs streaming >= 0.99 per Ts): {', '.join(f'k {k[0]} Ts {k[1]}: {v:.4f}' for k, v in dec.items())} (judged on k = {KS[0]}) -> **{'supported' if p3 else 'not supported'}**",
            f"- P4 (reads <= q + L + st (+1 history) on every lookup; t_dev within 10 % of the linear model): reads "
            f"{'yes' if p4a else 'no'}, t_dev {'yes' if p4b else 'no'} -> **{'supported' if p4a and p4b else 'not supported'}**",
            f"- P5 (median energy: schedule <= 0.01 % of 74 J at 31 uJ; file-unit restart >= 1 % at 9.7 uJ): **{'supported' if p5 else 'not supported'}**",

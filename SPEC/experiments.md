@@ -1300,6 +1300,7 @@
 - **예측:** P1: M1 100 %. P2: M2 100 %. P3: T_s마다 M3 합산 J ≥ 0.99. P4: 읽기 ≤ q + L + st (모든 조회), t_dev가 page당 cycle의 선형 model ± 10 % 안. P5: 조회 에너지 중앙값이 schedule ≤ 74 J의 0.01 %, 파일 단위 재시작 ≥ 1 %
 - **원고 (결과 전 고정):** 모두 지지 → System에 C2 추가, 평가에 'Read-bound node on the FPGA' 절 (board 측정), Discussion 계산 문단을 이 측정으로 바꿈. 불지지 → 근본 원인 해석 · 원리 일반화 · 개선 뒤 새 예측으로 재확인 (CLAUDE.md)
 - **출력:** `results/X136_c2_board.md`
+- **변경 (2026-12-04 09:12, 첫 실행 4 조회 뒤, 정직 기록):** k = 4.5에서 첫 4 조회 (Recording 1)는 board · 기준 · streaming 모두 event 0 (streaming 기준으로 box 창의 |y| 최대가 threshold ≈ 5.6 × 평균 편차 아래) → P1–P3이 공허해진다. X131 grid의 최저 k = 3.0을 추가하고 P3은 k = 3.0에서 판정한다 (k = 4.5 행도 표에 남김). P1 · P2는 두 k 모두, P4–P6은 k와 무관. 이 4 행은 버리고 처음부터 다시 실행한다
 - **추가 2 (2026-12-04 09:07, 실행 전):** P4의 선형 model = 최소제곱 t_dev = a + b·읽기 + c·시작 page 수 + d·event 수 (모든 조회 한 번에 맞춤), 모든 조회가 ±10 % 안이면 지지. P5의 에너지 범위는 보수적으로 판정: schedule은 31 µJ/page, 재시작 방식은 9.7 µJ/page. 읽기 상한에는 history 1회를 더한다 (q + L + st + 1 미만이면 ≤ q + L + st + history)
 - **추가 (2026-12-04 08:58, 실행 전, 사용자 '위성 수준으로 대역폭을 맞추어야 하지 않나?'):** M6 link 몫 = 조회 답 byte (목록 8 B/event + event마다 raw 창 128 sample × 2 B, `core.nbytes` 정의) / 위성 link. 속도 2.4 kbit/s (Iridium circuit급)에서 전송 시간, 하루 몫 SBD 72 B · dial-up 4 MB 대비 비율. board UART (115200)는 시험 장비 통로이며 모델링한 link가 아니다 (답 · 읽기 · cycle은 UART 속도와 무관). P6 (예측): 조회 답 중앙값이 dial-up 하루 몫의 1 % 이하이고 2.4 kbit/s에서 60 s 이하; 같은 조회를 raw로 보내면 (q page × 4 KiB) dial-up 몫의 1 % 초과 또는 60 s 초과
 

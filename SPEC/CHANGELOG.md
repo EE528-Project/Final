@@ -718,3 +718,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-04 08:56 [P6] 사실 정정: Powdermill WAV는 녹음 32 kHz, 배포 파일은 44.1 kHz (77 파일 모두). X131은 파일 rate (44.1 kHz)로 계산해 결과는 그대로; 원고 · 기록의 '32 kHz' 표현을 고침
 - 2026-12-04 08:58 [P6] X136 규칙에 M6/P6 (위성 link 속도 2.4 kbit/s · 하루 몫 대비 답 byte) 추가, 실행 전 (사용자 질문)
 - 2026-12-04 09:07 [P6] v4 firmware: DETECT tau bits [23:20] = st -> 02-algorithm 3.6.4 (hw_detect_range_stagger) dispatch (I1, defs RM_TAU_ST_LSB, 재생성). board (v4 bitstream SRAM 재적재, firmware UART 적재) E3 284/284 bit-exact 유지. x136.py selftest (streaming 기준 = lookback W=k 45/45, chunk 이동이 c(k) 보존) 통과
+- 2026-12-04 09:12 [P6] X136 첫 실행 중단: k = 4.5에서 box 창 event 0 (streaming도 0–1) → k = 3.0 추가 (규칙 변경 기록), 재실행
