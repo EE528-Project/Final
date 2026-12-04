@@ -1289,6 +1289,17 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X149. 확인 (ARGUMENT 84, MERMAID에서 일관성의 결과): pick 시각 재현과 조각난 답 합치기, 압력 channel (2026-12-04 22:45, 계산 전에 고정)
+
+- **논증 (84절):** MERMAID에서 일관성 R은 빈도가 아니라 정합성 조건이다. (i) 산출물은 도달 시각 (tomography)이므로 같은 지진을 다시 물으면 같은 pick이 나와야 한다. (ii) 답은 여러 접촉의 SBD message로 나뉘어 오고 잃은 message는 그 page만 다시 묻는다 (원고 Protocol). page 답이 요청에 따라 다르면 조각을 합친 목록이 한 번에 받은 목록과 다르다
+- **data · θ:** X148과 같은 20 station 압력 channel, X148 curves에서 `x122.choose`로 정한 station별 θ (GLs, X127과 같은 방식). 검출기 float host model (`dets`), X127과 같은 사건화 (`core.events_paged`, MERGE, A0)
+- **방식:** streaming (전체 한 run), 고정 시작 GLs (L*, ε 0.05, 전체 run = 어떤 질의의 답과 같음, R), 연속 warm-up CW (요청 시작 page의 L* page 앞에서 page 통계로 시작한 한 run)
+- **A (pick 시각):** visible 지진 (SNR ≥ 5) 창 [P − 3 s, S + 10 s]마다 pick = 창 안의 첫 event. 겹치는 두 요청: 창 시작 page s와 s − 1. 지표: A1 GLs pick = streaming pick (같은 sample)인 지진 비율 (둘 다 pick이 있는 지진 중); A2 CW의 두 요청 pick이 다른 지진 비율과 |Δt| (ms); A3 GLs의 두 요청 pick이 다른 비율 (관문, 구성상 0)
+- **B (조각 합치기):** station · 날마다 하루 질의 (q = 그날 page). 잃은 message의 첫 page r를 무작위 (seed 149, 하루 page 중 균등) 하나. 합친 목록 = 한 번 받은 목록의 page < r 부분 + page r부터 다시 물은 답. CW의 다시 묻기는 r − L*에서 warm-up 시작. 지표: 합친 목록 ≠ 한 번 받은 목록인 station-day 비율, 다른 event 수
+- **예측 (논증에서):** A1 ≥ 0.95. A2 ≤ 0.02 (강한 도달은 L* 뒤 상태 오차 ε로는 거의 안 움직임 — 목록 조회 0.18 %와 같은 방향). B1 CW 합친 목록이 다른 station-day ≥ 5 % (조밀한 하루 목록에서는 자르는 점 뒤 L* page 안에 threshold 근처 event가 흔함). B2 GLs 0 % (관문). A3 0 (관문)
+- **원고 (결과 전 고정):** 지지 → '일관성 = 조각 합치기와 재현의 조건' 문단과 숫자 (Evaluation 일관성 절을 Ridgecrest에서 이것으로 교체). B1 불지지 → 합치기 결함은 드물다고 쓰고 일관성의 값을 재현 · 감사로 한정. A1 불지지 → 원인 해석 (L* 잔차와 pick 위치)
+- **출력:** `results/X149_consistency.md`, `results/x149/`
+
 ### X148. 확인 (ARGUMENT 83, MERMAID 신호): 주 OBS 시험을 같은 20 station의 압력 channel (hydrophone · DPG)로 (2026-12-04 22:31, 계산 전에 고정)
 
 - **문제 (사용자 83절):** PACT의 문제는 MERMAID float (hydrophone 하나, 약 40 Hz)에서 나왔다. 주 증거 (X135: 20 station 수직 지진계)는 MERMAID가 재는 신호가 아니다
