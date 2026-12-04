@@ -167,6 +167,44 @@ def dashed(sl, x, y, w, h, label):
     return b
 
 
+LIGHT = RGBColor(0xA6, 0xA6, 0xA6)      # covered needs (S18) only
+
+
+def need_lines(sl, rows, x=0.6, y=2.1, rowh=0.62):
+    """Numbered need sentences, one per line, with a note at the right. style: plain / covered (light grey) / open (navy, bold)."""
+    for i, (n, s, r, st) in enumerate(rows):
+        col = LIGHT if st == "covered" else NAVY if st == "open" else DARK
+        textbox(sl, x, y + i * rowh, 8.0, rowh, [f"{n} {s}"], size=MIN_PT, color=col, bold=(st == "open"))
+        if r:
+            textbox(sl, x + 8.1, y + i * rowh, 4.0, rowh, [r], size=MIN_PT, color=col, bold=(st == "open"))
+
+
+def gap_flow(sl, gaps, answer):
+    """S17: the open needs (navy boxes, stacked) -> down arrow -> the answer box (first line bold) with what it gives."""
+    for i, (n, s) in enumerate(gaps):
+        b = rect(sl, 0.9, 2.05 + i * 0.66, 11.6, 0.56, fill=PROC, line=NAVY, lw=1.5)
+        tf = b.text_frame
+        tf.margin_left = Inches(0.25)
+        tf.paragraphs[0].alignment = PP_ALIGN.LEFT
+        add_runs(tf.paragraphs[0], f"{n} {s}", MIN_PT, NAVY, bold_all=True)
+    c = sl.shapes.add_connector(1, Inches(6.7), Inches(3.4), Inches(6.7), Inches(3.8))
+    c.line.color.rgb, c.line.width = NAVY, Pt(2.5)
+    etree.SubElement(c.line._get_or_add_ln(), qn("a:tailEnd")).set("type", "triangle")
+    b = rect(sl, 0.9, 3.85, 11.6, 2.0, line=NAVY, lw=2.0)
+    tf = b.text_frame
+    tf.word_wrap = True
+    tf.margin_left = Inches(0.25)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.LEFT
+    add_runs(p, answer[0], 22, NAVY, bold_all=True)
+    for a in answer[1:]:
+        q = tf.add_paragraph()
+        q.alignment = PP_ALIGN.LEFT
+        q.space_before = Pt(4)
+        add_runs(q, a, MIN_PT, DARK)
+
+
 def locator(sl, hi, x=8.55, y=4.3, w=4.55, h=1.55):
     """Small system map, bottom right: the same layout as the S05 system figure, scaled (float box with 1-3 in a row
     and 4 under 3; 5 and 6 outside to the right, joined by arrows); part `hi` highlighted."""
@@ -301,6 +339,10 @@ def content(d, label):
     bottom = 5.85 if d.get("ev") else 6.7
     if d.get("system"):
         system(sl)
+    elif d.get("lines"):
+        need_lines(sl, d["lines"])
+    elif d.get("gapflow"):
+        gap_flow(sl, d["gapflow"], d["answer"])
     elif d.get("table"):                          # final table (content fixed): header row navy
         rows, colw = d["table"]
         table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62)
@@ -356,7 +398,10 @@ def backup_index():
 def backup(g, bid, q, key, ev, src, loc):
     sl = new_slide(bid)
     frame(sl, f"Backup {bid[1:]}: {q}", key, bid)
-    if loc:
+    if bid in getattr(spec, "BACKUP_TABLE", {}):
+        rows, colw = spec.BACKUP_TABLE[bid]
+        table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62)
+    elif loc:
         dashed(sl, 0.5, 2.05, 12.3, 1.8, "NEW: bullets (why this part) — " + ev)
         dashed(sl, 0.5, 4.15, 7.85, 1.7, "NEW: table, alternative / why not")
         locator(sl, loc)
@@ -444,6 +489,12 @@ for sh in LAB["S03"].shapes:
                 if c.text.endswith("etc."):
                     for r in c.text_frame.paragraphs[0].runs:
                         jump(LAB["S03"], r, LAB["B18"])
+
+# S18 footer "Backup 8" -> B8
+for sh in LAB["S18"].shapes:
+    if sh.has_text_frame and "Backup 8" in sh.text_frame.text and sh.name != "Page":
+        for r in sh.text_frame.paragraphs[0].runs:
+            jump(LAB["S18"], r, LAB["B8"])
 
 prs.save(str(OUT))
 subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(HERE), str(OUT)], check=True,
