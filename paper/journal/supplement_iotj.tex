@@ -40,7 +40,11 @@ X132 & 9f51c78, 12-04 00:35 & 8 new OBS stations & lookups with the tuned operat
 X133 & e62234a, 12-04 06:32 & land, X131 and a new window & density predicts misses; $\varepsilon=0.005$ removes them & density not supported ($-0.23$); $\varepsilon$ supported (0.9999) & \\
 X134 & 415b8bb, 12-04 07:44 & X129b W1 & $\varepsilon=0.005$ raises F4 to $\ge0.99$ & supported (0.9995) & same data \\
 X135 & f1b4ed7, 12-04 07:52 & 20 OBS stations & warm-up within 5\,\% at $R^\ast=0.8,0.9$ & supported (20/20, 19/20) & re-analysis \\
-X136 & b8e3a7a, 12-04 & AudioMoth lookups on the board & see Section VI & VERDICT136 & $k=3.0$ added after 4 lookups without events \\
+X136 & b8e3a7a, 12-04 08:57 & AudioMoth lookups on the board & bit-exact; $J\ge0.99$; reads $\le q+L+s+1$; energy, link & P1--P3, P6 supported; P4 (device time incl.\ UART), P5 (files $\le3$\,h) not & $k=3.0$ added after 4 lookups without events; J one-directional, re-scored in X136b \\
+X136b & fc32932, 12-04 10:05 & same, rerun & compute cycles linear; one-to-one $J\ge0.99$; $R$ ratios & bit-exact, $R$ supported; one-to-one J 0.977--0.991 and cycle model (12.4\,\%) not & \\
+X136c & 6c01341, 12-04 10:59 & same lookups & $\varepsilon=0.005$ gives one-to-one $J\ge0.99$ & supported (0.998--1.000; bit-exact 240/240) & L 22 on the model only \\
+X137 & fc32932, 12-04 10:04 & all earlier J & one-to-one re-scoring changes no verdict & seismic drops $\le0.003$ supported; acoustic X131 P1 flipped (0.992 $\to$ 0.983) & \\
+X138 & c6fbeea, 12-04 13:08 & X131 acoustic & $\varepsilon=0.005$ restores one-to-one $J\ge0.99$ & supported (0.9995) & same data \\
 \bottomrule
 \end{longtable}
 \end{document}
