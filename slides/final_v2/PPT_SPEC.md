@@ -18,15 +18,18 @@
 
 - **순서 (HJJ 12/5):**
   - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → 다시 돌리기의 다섯 요구 ①–⑤, 그중 셋이 service level (S04) → 선행연구 2: 다섯 요구에 대한 선행연구 표 (S18)
-  - HJJ: 선행연구가 멈춘 곳과 우리 차별점 → 시작점이 왜 문제인가 → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
+  - HJJ: 관찰 (S06 Observation: The Start Matters) → 남은 gap (S17) → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
   - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
 - **선행연구와 차별점 (12/5, 내용은 HJJ가 만들고 LJH가 발표):**
   - S15 Prior Work: Two Stages in the Field — 표 System / Stage 1 on the node / Stage 2 on shore (MERMAID, 고래 buoy, 화산 망). 두 단계 구조가 우리가 고른 것이 아니라 현장의 구조임을 보인다. 끝 문장: Stage 1 설정은 위성으로 바꾸지만 알고리즘은 배치 전에 고정된다
   - **본편은 표가 아니라 문장으로 보인다** (표는 한 번에 정보가 많고 축약되어 거부감을 줄 수 있다, HJJ 12/5). 표는 backup B8에 둔다
   - S04 What a Re-run Must Do — 시스템에서 생기는 요구를 문장 다섯 개로 나열한다: ① 새 설정으로 다시 돌리기, ② link에 맞는 것만 보내기 (S2), ③ streaming과 같은 event (S1), ④ page마다 같은 답 (R), ⑤ 가장 적은 읽기. 이후 장은 이 번호로 부른다
-  - S18 What Prior Work Covers — 같은 문장 다섯 개를 다시 보이고, 선행연구가 덮은 문장 (①–③)은 연한 회색으로 바꾸고 오른쪽에 덮은 연구를 적는다. 남은 문장 (④, ⑤)은 남색 굵게 둔다. footer의 'Backup 8'을 누르면 표로 간다
+  - **흐름: 문제 (요구 ①–⑤) → 선행연구가 덮은 것 → 관찰 → 덮이지 않은 gap → 펀치라인**
+  - S18 What Prior Work Covers — 같은 문장 다섯 개를 다시 보이고, 각 문장 아래에 관련 연구를 작은 글씨 (14 pt) 한 줄로 나열하며, 선행연구가 덮은 문장 (①–③)은 연한 회색으로 바꾸고 오른쪽에 덮은 연구를 적는다. 남은 문장 (④, ⑤)은 남색 굵게 둔다. footer의 'Backup 8'을 누르면 표로 간다
+  - S06 Observation: The Start Matters (HJJ) — 우리 측정으로 본 현상 두 문장 (→ ④ 겹치는 요청이 같은 page에 다른 event를 돌려줌, → ⑤ 자정 재시작은 맞지만 읽기가 훨씬 많음), 각 문장 아래 작은 글씨로 측정 조건과 숫자, 그 아래 그림
   - S17 Where Prior Work Stops (HJJ) — 남은 두 문장을 상자로 두고, 화살표 아래에 우리 답 (시작점 고정)과 각 문장을 어떻게 닫는지 (④ 설계로, ⑤ 증명으로, float 위 datapath)를 적는다. 재귀 분할과 warm-up은 이미 있다고 근거 줄에서 밝힌다
   - 연한 회색 (#A6A6A6)은 S18의 '덮인 요구'에만 쓴다
+  - 문장 아래 참고문헌 · 측정 줄 (14 pt)은 그림 출처 줄과 함께 20 pt 규칙의 예외다 (HJJ 12/5)
   - 표의 각 칸은 원문에서 확인한 것만 쓴다. 인용과 쪽은 `spec.py`의 `src`에 둔다 (PDF는 `tmp/me/paper/refs/`)
   - slide에 novel, first, unique를 쓰지 않는다. 'In the works we examined …'처럼 확인한 범위를 밝힌다
   - 대상 신호와 시험 data의 상세 (옛 S16)는 backup B19로 옮겼다. 신호 목록은 S03 표와 B18

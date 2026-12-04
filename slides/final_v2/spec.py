@@ -72,14 +72,32 @@ SLIDES = [
          src="paper System and Service Levels (S1, S2, R; energy 2 % of 74 J); ARGUMENT 25, 31, 84; Prop. opt (reads)"),
     dict(id="S18", who="LJH", sec=35, topic="What Prior Work Covers",
          key="Prior work covers ① to ③; ④ and ⑤ stay open for a recursive trigger.",
-         show="the same five sentences; covered ones turn grey with the work that covers them; open ones stay navy",
-         lines=[("①", "Re-run stage 1 with new settings over the record.", "Re-runs: VoxNet 2008", "covered"), ("②", "Send only what fits the link.", "Event lists; Lance 2008", "covered"), ("③", "Find the same events as the streaming trigger.", "Warm-up: Belletti 2015", "covered"), ("④", "Give each page the same answer in every query.", "Open: stateless only", "open"), ("⑤", "Read the fewest pages a query needs.", "Open: no bound", "open")],
+         show="the same five sentences, each with its prior work in small type below; covered ones grey, open ones navy",
+         lines=[("①", "Re-run stage 1 with new settings over the record.", "", "covered",
+                 "VoxNet 2008: runs a new program over audio kept in flash · MERMAID: raw from a 1-year buffer on request (Simon 2022)"),
+                ("②", "Send only what fits the link.", "", "covered",
+                 "Floats send event lists (Sukhovich 2015) · Lance 2008: raw by value per cost · whale buoys: 8 kB per hour (Baumgartner 2019)"),
+                ("③", "Find the same events as the streaming trigger.", "", "covered",
+                 "Recursions split with warm-up: Belletti 2015 · exact carries: Nehab 2011 · shared windows: panes 2005"),
+                ("④", "Give each page the same answer in every query.", "open", "open",
+                 "Read-path filters keep it only without state: Summarizer 2017, Biscuit 2016"),
+                ("⑤", "Read the fewest pages a query needs.", "open", "open",
+                 "No read bound for a recursive query in the works we examined")],
          ev="Read-path filters give ④ only without state; split recursions run on servers.",
          foot="Detail per scheme: Backup 8",
-         src="see B8 (matrix with the source of every cell): VoxNet 2008 p.4 re-runs a new program over stored audio; "
-             "floats send event lists (Sukhovich 2015), Lance 2008 pulls raw by value within a budget; Belletti 2015 "
-             "overlapping blocks with a padding horizon, Nehab 2011 exact carries; Summarizer 2017 stateless, page "
-             "boundaries need 'a more complex ... strategy'; no read bound for a query in the works we examined"),
+         src="see B8 (matrix with the source of every cell); paper Related Work; PDFs in tmp/me/paper/refs"),
+    dict(id="S06", who="HJJ", sec=35, topic="Observation: The Start Matters",
+         key="Observed: the start changes answers, and restarting costs reads.",
+         show="two observation sentences, each with its measurement in small type below",
+         lines=[("→ ④", "Overlapping requests return different events for the same page.", "", "open",
+                 "Continuous warm-up: stitched lists differ on 33 of 420 station-days, 20 ocean-bottom pressure channels"),
+                ("→ ⑤", "A restart at midnight agrees, but reads far more pages.", "", "open",
+                 "Median over 460 board requests: 124 times the pages of a fixed start (6~11 pages)")],
+         figure="same page, two overlapping queries that start at different pages: the running average differs, so one "
+                "event is in one answer and not in the other; a third bar, restart at midnight, reads from 00:00",
+         ev="7.9 % of station-days differ; a restart at midnight reads 124× the pages.",
+         foot="STA/LTA: short- over long-term average trigger",
+         src="results/X149_consistency.md (B CW 0.079, 33 of 420); results/X150_board_pressure.md (P5 median 124; 6~11 pages)"),
     dict(id="S17", who="HJJ", sec=40, topic="Where Prior Work Stops",
          key="Fixing each page's start closes both open needs, on the float.",
          show="top: the two open sentences (navy boxes); down arrow; answer box: fix where each page's warm-up starts, "
@@ -91,12 +109,6 @@ SLIDES = [
                  "On the float: a datapath on the read path runs it"],
          ev="Splitting a recursion is known; fixing the start per page, for every query, is our difference.",
          src="paper Related Work ('What we add is how to start a recursive field trigger over pages'); Prop. opt; ARGUMENT 84"),
-    dict(id="S06", who="HJJ", sec=35, topic="Why the Start Matters",
-         key="A recursive trigger's answer depends on where its run starts.",
-         show="same page, two queries that start at different pages: the running average differs, so one event appears "
-              "in one answer and not in the other (illustration)",
-         ev="Two overlapping requests can return different events for the same page.",
-         foot="STA/LTA: short- over long-term average trigger"),
     dict(id="S02", who="HJJ", sec=30, topic="Our Answer",
          key="Fix where each page's warm-up starts: one answer per page, fewest reads.",
          show="left: three stacked boxes joined by down arrows (fix each page's start -> one answer per page in every query "
@@ -203,7 +215,7 @@ BACKUP = [
 # Presenter split (HJJ 12/5): LJH problem, system (two stages, service levels, targets), prior work
 #   -> HJJ where prior work stops (our difference), punchline, design -> LJH evaluation
 FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S15", "S04", "S18"]),
-        ("HJJ", "Where prior work stops, punchline and design", ["S17", "S06", "S02", "S07", "S08", "S09"]),
+        ("HJJ", "Observation, gap, punchline and design", ["S06", "S17", "S02", "S07", "S08", "S09"]),
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",

@@ -168,15 +168,25 @@ def dashed(sl, x, y, w, h, label):
 
 
 LIGHT = RGBColor(0xA6, 0xA6, 0xA6)      # covered needs (S18) only
+REF_PT = 14                             # reference lines under need / observation sentences
 
 
-def need_lines(sl, rows, x=0.6, y=2.1, rowh=0.62):
-    """Numbered need sentences, one per line, with a note at the right. style: plain / covered (light grey) / open (navy, bold)."""
-    for i, (n, s, r, st) in enumerate(rows):
+def need_lines(sl, rows, x=0.6, y=2.05):
+    """Numbered sentences, one per line, optional note at the right and optional reference line in small type below
+    (the small line is the one exception to 20 pt besides picture credits, HJJ 12/5).
+    style: plain / covered (light grey) / open (navy, bold)."""
+    refs = any(len(r) > 4 and r[4] for r in rows)
+    rowh = 0.75 if refs else 0.62
+    for i, r in enumerate(rows):
+        n, s, note, st = r[:4]
         col = LIGHT if st == "covered" else NAVY if st == "open" else DARK
-        textbox(sl, x, y + i * rowh, 8.0, rowh, [f"{n} {s}"], size=MIN_PT, color=col, bold=(st == "open"))
-        if r:
-            textbox(sl, x + 8.1, y + i * rowh, 4.0, rowh, [r], size=MIN_PT, color=col, bold=(st == "open"))
+        yy = y + i * rowh
+        notes = any(rr[2] for rr in rows)
+        textbox(sl, x, yy, 8.9 if notes else 12.2, 0.45, [f"{n} {s}"], size=MIN_PT, color=col, bold=(st == "open"))
+        if note:
+            textbox(sl, x + 9.0, yy, 3.3, 0.45, [note], size=MIN_PT, color=col, bold=(st == "open"))
+        if len(r) > 4 and r[4]:
+            textbox(sl, x + 0.45, yy + 0.38, 11.9, 0.32, [r[4]], size=REF_PT, color=LIGHT if st == "covered" else DARK)
 
 
 def gap_flow(sl, gaps, answer):
@@ -341,6 +351,9 @@ def content(d, label):
         system(sl)
     elif d.get("lines"):
         need_lines(sl, d["lines"])
+        if d.get("figure"):                       # illustration under the sentences
+            top = 2.05 + len(d["lines"]) * 0.75 + 0.1
+            dashed(sl, 0.5, top, 12.3, bottom - top, "NEW: " + d["figure"])
     elif d.get("gapflow"):
         gap_flow(sl, d["gapflow"], d["answer"])
     elif d.get("table"):                          # final table (content fixed): header row navy
