@@ -1289,7 +1289,7 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
-### X147. 확인 (ARGUMENT 82, 해양 domain C2): 읽기가 구속인 해양 kHz hydrophone 8대에서 schedule vs 연속 warm-up (2026-12-04 22:28, 계산 전에 고정)
+### X147. [철회, 계산 안 함 — 12/4 사용자: 문제는 MERMAID float 조건에서 나왔으므로 kHz 녹음기는 그 문제 밖] 확인 (ARGUMENT 82, 해양 domain C2): 읽기가 구속인 해양 kHz hydrophone 8대에서 schedule vs 연속 warm-up (2026-12-04 22:28, 계산 전에 고정)
 
 - **문제:** 사용자 결정 (82절)으로 평가 범위를 해양 domain으로 좁혔다. C2 정확도 · 일관성 근거 (X136c · X142 · X146)는 육상 새 녹음기였다. 해양 kHz 녹음기에서 다시 확인한다
 - **data (NOAA SanctSound, SoundTrap, 공개 GCS; 각 deployment의 두 번째 audio 파일, 처음 2 h = 30-min unit 4개; 48 kHz가 아니면 ffmpeg로 48 kHz):** CI01_02 (Channel Islands), MB01_02 (Monterey Bay), GR01_02 (Gray's Reef), FK01_04 (Florida Keys), HI01_02 (Hawaii), OC01_03 (Olympic Coast), SB01_06 · SB01_07 (Stellwagen; X76 파일). 녹음기 8대, site 7개. 이 data로 schedule · 연속 warm-up을 계산한 적 없음

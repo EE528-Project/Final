@@ -1187,3 +1187,9 @@ R1 질의 때 설정. R2 같은 page는 어떤 질의에서도 같은 답. R3 �
 - **C1:** OBS 20 station, hydrophone 지진, 해양 고래 call (그대로)
 - **C2 (읽기가 구속):** 육상 새 녹음기 (AudioMoth, BirdVox) 대신 해양 kHz hydrophone (SoundTrap 48 kHz, NOAA SanctSound)로 다시 확인 (X147, 규칙 먼저). FPGA board 측정 (X136)은 data 종류와 무관한 bit-exact · 읽기 하한 증거로 남기되, 정확도 · 일관성 주장은 해양 data로
 - **본문에서 뺄 것:** Kīlauea 육상, 구조 진동, infrasound, 새 call, AudioMoth C2 정확도 → supplement의 'domain 밖 참고'. ε 0.005 규칙의 근거는 해양 (X129b W1, X144 세 창, X147)으로
+
+## 83. 문제 정의로 돌아감: MERMAID float 조건 (2026-12-04 22:29, 사용자 '그 신호가 MERMAID float에서 측정되는 게 아닌데 왜 PACT에서 고려되어야 하나')
+
+- 82절의 '해양 kHz C2' (X147)는 철회. MERMAID는 hydrophone 약 40 Hz만 잰다 → kHz 녹음기 (C2)는 문제 밖
+- 1단 범용 = MERMAID가 재는 신호들 안의 범용 (지진 도달 (P · T-phase), 대역 안 고래 call, 다른 해역 · 잡음 조건), sensor 종류 사이의 범용이 아님
+- 결정 대기: 범위 확정 (사용자 질문 중)
