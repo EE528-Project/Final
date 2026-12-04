@@ -6,7 +6,7 @@ S06  schematic: one page, two overlapping requests that start at different pages
 S02  measured: pages read per lookup, fixed start vs restart at midnight (results/X150_rows.jsonl, all 276 rows)
 S07  schematic: the fixed-start schedule c(k) = s*floor((k-L)/s) with L = 4, s = 2; two queries share each page's start
 S08  the read bound as a xelatex image
-S20  background: the two closest prior fixes (Belletti 2015 warm-up blocks, Nehab 2011 carried state) vs a float's queries\nS19  background on real data: STA/LTA on a sea-floor pressure channel, warmed up vs started cold (Gorda GB220, 21 Feb 2014)
+S20  background: the two closest prior fixes (Belletti 2015 warm-up blocks, Nehab 2011 carried state) vs a float's queries\nS11  evaluation: agreement J per deployment at ε 0.005 / 0.05 (results/X151_pressure_j_tele.md)\nS19  background on real data: STA/LTA on a sea-floor pressure channel, warmed up vs started cold (Gorda GB220, 21 Feb 2014)
 """
 import json
 import subprocess
@@ -98,8 +98,8 @@ def s07():
     ax.set_ylim(0, 4.6)
     ax.axis("off")
     page_row(ax, 14, 1.75, 0.8, hi=(8,))
-    ax.text(9.6, 1.2, "Page 8 starts its warm-up at page 4 in both queries", ha="center", va="center",
-            fontsize=PT, color=NAVY, fontweight="bold")
+    ax.text(7.0, 1.2, "For page 8: pages 4~7 only build state, then page 8 reports events", ha="center",
+            va="center", fontsize=PT, color=NAVY, fontweight="bold")
     for name, (p0, p1), y in (("Query 1", (6, 9), 3.45), ("Query 2", (8, 13), 0.45)):
         ax.plot([p0, p1 + 0.92], [y, y], color=INK, lw=2.2)
         for p in (p0, p1 + 0.92):
@@ -112,6 +112,24 @@ def s07():
     fig.savefig(MEDIA / "s07_schedule.png", dpi=300, transparent=True)
     plt.close(fig)
     assert c(8) == 4 and c(9) == 4
+
+
+# ------------------------------------------------------------------ xelatex formulas
+def tex_png(name, body, pt=24):
+    """Formula as an image (deck rule: every formula is typeset with xelatex, never typed as slide text)."""
+    tex = (r"\documentclass[border=2pt]{standalone}\usepackage{amsmath}\begin{document}"
+           + rf"\fontsize{{{pt}}}{{{int(pt * 1.2)}}}\selectfont " + body + r"\end{document}")
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, "b.tex").write_text(tex)
+        subprocess.run(["xelatex", "-interaction=batchmode", "b.tex"], cwd=d, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["pdftocairo", "-png", "-r", "600", "-transp", "-singlefile", "b.pdf", str(MEDIA / name)],
+                       cwd=d, check=True)
+
+
+def s07_eq():
+    tex_png("s07_eq", r"$c(k)=s\left\lfloor\dfrac{k-L}{s}\right\rfloor,\qquad "
+                      r"L=\left\lceil\dfrac{T_s}{P}\,\ln\dfrac{1}{\varepsilon}\right\rceil,\qquad "
+                      r"s=\left\lceil\dfrac{L}{m-1}\right\rceil$", pt=22)
 
 
 # ------------------------------------------------------------------ S08 (xelatex)
@@ -234,6 +252,41 @@ def s20():
     plt.close(fig)
 
 
+
+# ------------------------------------------------------------------ S11 (evaluation, numbers from results/X151_pressure_j_tele.md)
+def s11():
+    """Event agreement J (median, whisker to min over 27 settings) per deployment, eps 0.005 and 0.05; 20 pressure channels."""
+    import re
+    txt = (ROOT / "results" / "X151_pressure_j_tele.md").read_text()
+    names = {"X116b": "Cascadia\n2013", "X120": "Alaska\nJul 2018", "X123": "Gorda\n2014", "X129bw1": "Alaska\nAug 2018"}
+    rows = {}
+    for dep, eps, med, mn in re.findall(r"^\| (\w+) \| (0\.0+5) \| 27 \| ([0-9.]+) \| ([0-9.]+) \|", txt, re.M):
+        rows[(dep, eps)] = (float(med), float(mn))
+    assert len(rows) == 8
+    fig = plt.figure(figsize=(8.0, 3.75), dpi=300)
+    ax = fig.add_axes([0.17, 0.27, 0.8, 0.69])
+    for j, (eps, c, lab, dx) in enumerate((("0.005", NAVY, "ε 0.005", -0.12), ("0.05", GREY, "ε 0.05", 0.12))):
+        for i, dep in enumerate(names):
+            med, mn = rows[(dep, eps)]
+            ax.plot([i + dx] * 2, [mn, med], color=c, lw=2)
+            ax.plot(i + dx, med, "o", color=c, ms=10, label=lab if i == 0 else None)
+            ax.plot(i + dx, mn, "_", color=c, ms=14, mew=2)
+    ax.axhline(0.99, color=GREY, lw=1, linestyle=(0, (2, 2)))
+    ax.set_xticks(range(4))
+    ax.set_xticklabels(list(names.values()), fontsize=PT)
+    ax.set_ylim(0.9, 1.003)
+    ax.set_yticks([0.90, 0.95, 1.00])
+    ax.set_ylabel("Agreement J", fontsize=PT)
+    ax.tick_params(axis="y", labelsize=PT, direction="in", right=True)
+    ax.tick_params(axis="x", direction="in", top=True)
+    ax.set_xlim(-0.5, 3.5)
+    ax.legend(fontsize=PT, loc="lower left", frameon=False, ncol=2)
+    for s in ax.spines.values():
+        s.set_linewidth(1.2)
+    fig.savefig(MEDIA / "s11_agree.png", dpi=300, transparent=True)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    s06(); s02(); s07(); s08(); s19(); s20()
+    s06(); s02(); s07(); s07_eq(); s08(); s19(); s20(); s11()
     print(MEDIA)

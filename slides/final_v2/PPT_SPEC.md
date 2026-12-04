@@ -18,7 +18,7 @@
 
 - **순서 (HJJ 12/5):**
   - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → 다시 돌리기의 다섯 요구 ①–⑤, 그중 셋이 service level (S04) → 선행연구 2: 다섯 요구에 대한 선행연구 표 (S18)
-  - HJJ: background 두 장. S19 Where a Trigger Starts (실제 해저 압력 기록, Gorda 2014-02-21 M3.1: warm-up한 STA/LTA는 지진만, 180 s에서 바로 시작하면 지진 전에 거짓 event, 그림에 'false event'와 'quake' 표시) → S20 Two Prior Fixes (page 줄 세 개와 줄마다 한 문장 설명: Belletti 2015 warm-up 블록, Nehab 2011 상태 넘기기, float의 짧고 겹치는 조회. S07 schedule 그림과 같은 모양이라 어디가 달라지는지 비교된다. 세부 차이는 B21) → 관찰 (S06 Observation: The Start Matters) → 남은 gap (S17) → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (시작점 고정, 읽기 하한, datapath)
+  - HJJ: background 두 장. S19 Where a Trigger Starts (실제 해저 압력 기록, Gorda 2014-02-21 M3.1: warm-up한 STA/LTA는 지진만, 180 s에서 바로 시작하면 지진 전에 거짓 event, 그림에 'false event'와 'quake' 표시) → S20 Two Prior Fixes (page 줄 세 개와 줄마다 한 문장 설명: Belletti 2015 warm-up 블록, Nehab 2011 상태 넘기기, float의 짧고 겹치는 조회. S07 schedule 그림과 같은 모양이라 어디가 달라지는지 비교된다. 세부 차이는 B21) → 관찰 (S06 Observation: The Start Matters) → 남은 gap (S17) → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (S07 Warm Up from a Fixed Page, 읽기 하한, datapath)
   - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
 - **선행연구와 차별점 (12/5, 내용은 HJJ가 만들고 LJH가 발표):**
   - S15 Prior Work: Two Stages in the Field — 표 System / Stage 1 on the node / Stage 2 on shore (MERMAID, 고래 buoy, 화산 망). 두 단계 구조가 우리가 고른 것이 아니라 현장의 구조임을 보인다. 끝 문장: Stage 1 설정은 위성으로 바꾸지만 알고리즘은 배치 전에 고정된다
@@ -112,7 +112,8 @@
 - 코드식 이름 (`GLs`, `d2_running`)과 실험 번호 (X149)는 slide에 쓰지 않는다
 - **본문 (key line, 근거 줄, 문장, 표)에는 내부 표기를 쓰지 않는다** (HJJ 12/5): S1 · S2 · R 같은 service level 기호, ①–⑤를 문장 안에서 부르는 것 (목록 머리표로만 쓴다), 'stitched' · 'station-day' · 'host model' · 'read bound'. 쉬운 말로 쓴다 (예: 'answers joined after a lost message', 'days', 'PC model', 'a known read count'). 식의 기호 (q, L, s, ε)는 그 장 footer에서 정의한 뒤에만 쓴다. backup으로 가는 링크 글 ('Backup 8')은 예외다
 - **유효숫자는 2–3자리다.** 숫자 범위는 `6~11`처럼 `~`로 쓴다. 모든 숫자에 단위를 붙인다
-- 첨자 · 기호는 제 모양으로 쓴다 (T_s가 아니라 Tₛ 또는 xelatex 식, ≤, ×, ⌈ ⌉, ε)
+- **'fixed start'의 뜻을 오해 없게 쓴다 (HJJ 12/5):** 고정되는 것은 page k의 warm-up 시작 page c(k)이다. c(k)~k−1 page는 상태만 만들고 event를 내지 않으며, 요청한 page부터 그 상태로 event를 낸다. 조회의 시작이나 검출 시작이 고정되는 것이 아니다. 제목 · 단계 글은 'warm up from a fixed page'로 쓰고, 'fixed start'는 그림의 짧은 이름으로만 쓴다
+- **수식은 LaTeX로만 쓴다 (HJJ 12/5):** 식 (=, ≤ 등으로 기호를 잇는 것: c(k), L, s의 정의, 읽기 bound)은 slide 글자로 치지 않고 xelatex image로 넣는다 (`make_hjj_figs.tex_png`, spec의 `eq=` / 그림). 본문 · 표 · key number에는 식 대신 말로 쓴다 (예: 'at most', 'at least', 'pages asked, one warm-up, one step'). 설정값 표시 (q = 64, L = 3, k = 4)와 기호 하나 (ε, m)는 글자로 써도 된다. 첨자는 제 모양 (Tₛ)
 - 식은 한 장에 하나다. 그 장 안 (footer 포함)에서 모든 기호를 정의한다. 유도는 올리지 않는다
 
 ## 7. 숫자와 검사

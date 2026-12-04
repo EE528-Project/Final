@@ -429,7 +429,7 @@ def cover(d):
 def content(d, label):
     sl = new_slide(d["id"])
     frame(sl, d["topic"], d["key"], label)
-    bottom = 5.85 if d.get("ev") else 6.7
+    bottom = 5.85 if (d.get("ev") or d.get("eq")) else 6.7
     if d.get("bound"):                            # S08: the bound, what it counts, the slot table
         bound_fig(sl)
         if d.get("side_table"):
@@ -450,6 +450,8 @@ def content(d, label):
         sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
         if d.get("below"):
             textbox(sl, 0.6, 5.85, 12.1, 0.45, d["below"], size=MIN_PT, color=NAVY)
+        if d.get("side"):
+            textbox(sl, 8.7, 2.2, 4.3, 3.5, d["side"], size=MIN_PT)
     elif d.get("system"):
         system(sl)
     elif d.get("lines"):
@@ -482,6 +484,11 @@ def content(d, label):
         dashed(sl, 0.5, 2.05, 12.3, bottom - 2.05, "NEW: " + d["show"])
     if d.get("ev"):
         textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
+    if d.get("eq"):                               # formula as a xelatex image, its symbols defined in a line below
+        f, hgt, defs = d["eq"]
+        pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(5.74), height=Inches(hgt))
+        pic.left = int((prs.slide_width - pic.width) / 2)
+        textbox(sl, 0.35, 6.42, 12.7, 0.45, [defs], size=MIN_PT, align=PP_ALIGN.CENTER)
     foot(sl, d.get("foot", ""))
     tag(sl, f"{d['id']} · {d['who']} · {d['sec'] // 60}:{d['sec'] % 60:02d}")
     notes(sl, d)
