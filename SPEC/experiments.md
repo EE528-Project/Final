@@ -1289,6 +1289,16 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X152. 확인 (A15 지적 2, R의 사용자 결과): 조각 합친 목록으로 만든 network coincidence catalog가 바뀌는가, 압력 channel (2026-12-05, 계산 전에 고정)
+
+- **논증:** R의 값은 page 답 하나가 아니라 그것을 합친 사용자 산출물에서 드러나야 한다. 육상(shore)의 2단계는 여러 node의 목록을 coincidence로 묶어 catalog를 만든다 (원고 Detectability 문단, S05 stage 2). 잃은 message 뒤 다시 물어 합친 목록이 station마다 다르면, 그 차이가 여러 station에 걸친 coincidence trigger를 만들거나 지울 수 있다
+- **data · θ:** X149와 같음 (20 station 압력 channel, 4 배치, station별 θ = X149의 held-out 선택, 사건화 X127 방식). 자르는 page r도 X149와 같은 code 경로와 seed 149 (station · 날 순서 동일) → X149 B의 n_diff를 재현해야 함 (관문 G1: station-day별 n_diff가 X149와 모두 같음)
+- **산출물:** 배치 · 날마다 coincidence catalog = 그 배치 station들의 event 시작 시각을 합쳐, 길이 W = 20 s 창 안에 서로 다른 station M = 3개 이상 → trigger 하나 (시작 시각 순으로 훑고, trigger 뒤 W 동안 새 trigger 없음). 목록 셋: one (하루 한 번 질의), CW 합침 (r부터 L* 앞에서 warm-up), GLs 합침 (고정 시작)
+- **지표:** P1 CW 합친 catalog ≠ one catalog (trigger 시각을 1 s 안에서 1:1 짝지어 남는 것이 있음)인 배치-날 비율 (분모 = 4 배치 × 날 수). P2 GLs 합친 catalog ≠ one인 배치-날 수 (관문, 구성상 0). P3 catalog에서 검출 여부가 바뀐 visible 지진 수 (지진의 [a, b] 창 중 어느 station 창이든 trigger가 있으면 검출). 보조 (판정 없음): M = 2
+- **예측:** P1 ≥ 5 % (station-day 7.9 %, 배치당 4–8 station이면 하루에 한 station 이상 다를 확률이 28–48 %; 다른 event의 일부는 threshold 근처 후보가 몰리는 시각에 있어 다른 station과 겹침). P2 = 0. P3 ≤ 1 (지진 pick은 X149 A에서 움직이지 않음)
+- **원고 (결과 전 고정):** P1 지지 → 일관성 절과 토의에 'catalog가 바뀐 배치-날 비율'을 R의 사용자 결과로 한 문장, 기여 1에 추가. P1 불지지 → R을 '조각 합치기와 감사의 성질'로 낮추고 (리뷰 지적 2의 대안), 'catalog 수준에서는 드물었다'를 같은 절에 보고. 어느 경우든 MERMAID 연속 기록 미공개 (FDSN MH는 trigger 창만)를 한계에 기록
+- **출력:** `results/X152_catalog.md`, `results/x152/`
+
 ### X151. 확인 (ARGUMENT 85 개선): 압력 channel에서 truth와 무관한 event 일치 J, 그리고 MERMAID 대상 (원거리 지진 P파) 조회 (2026-12-05 00:25, 계산 전에 고정)
 
 - **문제 (85절):** X148은 국지 지진 truth가 압력 channel에서 28개뿐이라 byte-at-recall이 해상도 부족. event 정의도 MERMAID 목적 (원거리 지진 P파)과 달랐다
