@@ -6,7 +6,7 @@ S06  schematic: one page, two overlapping requests that start at different pages
 S02  measured: pages read per lookup, fixed start vs restart at midnight (results/X150_rows.jsonl, all 276 rows)
 S07  schematic: the map page k -> start c(k) = s*floor((k-L)/s), L = 4, s = 2; two queries share page 8's start
 S08  the read bound as a xelatex image
-S20  background: the two closest prior fixes (Belletti 2015 warm-up blocks, Nehab 2011 carried state) vs a float's queries\nS11  evaluation: agreement J per deployment at ε 0.005 / 0.05 (results/X151_pressure_j_tele.md)\nS19  background on real data: STA/LTA on a sea-floor pressure channel, warmed up vs started cold (Gorda GB220, 21 Feb 2014)
+S20  background: the two closest prior fixes (Belletti 2015 warm-up blocks, Nehab 2011 carried state) vs a float's queries\nS11  evaluation: agreement J per deployment at ε 0.005 / 0.05 (results/X151_pressure_j_tele.md)\nS21  hardware: which run each state slot holds, page by page (L = 4, s = 2, m = 3), load vs keep\nS19  background on real data: STA/LTA on a sea-floor pressure channel, warmed up vs started cold (Gorda GB220, 21 Feb 2014)
 """
 import json
 import subprocess
@@ -359,6 +359,43 @@ def s08_slots():
     plt.close(fig)
 
 
+def s21_slots():
+    """Intent: in hardware each run keeps its own state slot across pages (keep bit); firmware loads a slot only when a
+    run starts, and the slot is free again before it is reused. Same example as S07: L = 4, s = 2, m = 3; pages 8-24
+    (away from the record's first page)."""
+    L, s, m, p0, p1 = 4, 2, 3, 8, 24
+    fig = plt.figure(figsize=(7.8, 3.7), dpi=300)
+    ax = fig.add_axes([0.13, 0.25, 0.85, 0.5])
+    for c in range(0, p1, s):
+        last = c + L + s - 1
+        if last < p0:
+            continue
+        y = m - 1 - (c // s) % m
+        a, b = max(c, p0), min(c + L, p1)
+        if b > a:
+            ax.add_patch(Rectangle((a, y + 0.18), b - a, 0.64, facecolor=LIGHT, edgecolor=INK, lw=1.0, clip_on=True))
+        a, b = max(c + L, p0), min(last + 1, p1)
+        if b > a:
+            ax.add_patch(Rectangle((a, y + 0.18), b - a, 0.64, facecolor=NAVY, edgecolor=INK, lw=1.0, clip_on=True))
+        if p0 <= c < p1:
+            ax.plot(c, y + 0.82, marker="v", color=RED, ms=11, zorder=5)
+    ax.set_xlim(p0, p1); ax.set_ylim(0, m)
+    ax.set_yticks([m - 0.5 - i for i in range(m)]); ax.set_yticklabels([f"{i}" for i in range(m)], fontsize=PT)
+    ax.set_xticks(range(p0, p1 + 1, 2)); ax.tick_params(labelsize=PT, direction="in", top=True, right=True)
+    ax.set_xlabel("Page  (L = 4, s = 2, m = 3, as on S07)", fontsize=PT); ax.set_ylabel("State slot", fontsize=PT)
+    for sp in ax.spines.values():
+        sp.set_linewidth(1.2)
+    y1, y2 = 0.985, 0.88
+    fig.text(0.13, y1, "\u25bc", color=RED, fontsize=PT, va="top")
+    fig.text(0.17, y1, "firmware loads a start state; otherwise the slot keeps it", color=INK, fontsize=PT * 0.85, va="top")
+    fig.text(0.13, y2, "\u25a0", color=LIGHT, fontsize=PT, va="top")
+    fig.text(0.17, y2, "warming up", color=INK, fontsize=PT * 0.85, va="top")
+    fig.text(0.45, y2, "\u25a0", color=NAVY, fontsize=PT, va="top")
+    fig.text(0.49, y2, "answering its pages", color=INK, fontsize=PT * 0.85, va="top")
+    fig.savefig(MEDIA / "s21_slots.png", dpi=300, transparent=True)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    s06(); s02(); s07(); s07_eq(); s19_eq(); s08(); s08_slots(); s19(); s20(); s11()
+    s06(); s02(); s07(); s07_eq(); s19_eq(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
     print(MEDIA)

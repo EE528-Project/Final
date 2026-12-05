@@ -111,23 +111,12 @@ SLIDES = [
          ev="7.9 % of days differ; restarting at midnight reads 124× the pages.",
          foot="days: one station, one day",
          src="results/X149_consistency.md (B CW 0.079, 33 of 420); results/X150_board_pressure.md (P5: median over all 276 lookups, 230 on the board + 46 reference-only, = 124; per-deployment median reads 6~11); figure: make_hjj_figs.py"),
-    dict(id="S17", who="HJJ", sec=25, topic="Where Prior Work Stops",
-         key="Fixing each page's start closes both open needs, on the float.",
-         show="top: the two open sentences (navy boxes); down arrow; answer box: fix where each page's warm-up starts, "
-              "with what it gives for each",
-         gapflow=[("④", "One answer per page"), ("⑤", "Fewest reads")],
-         answer=["Fix where each page's warm-up starts",
-                 "One answer per page: by design",
-                 "Fewest reads: by proof",
-                 "On the float: a datapath on the read path"],
-         ev="Splitting a recursion is known; a fixed warm-up start per page, for every query, is ours.",
-         src="paper Related Work ('What we add is how to start a recursive field trigger over pages'); Prop. opt; ARGUMENT 84"),
     dict(id="S02", who="HJJ", sec=30, topic="Our Answer",
          key="Fix where each page's warm-up starts: one answer per page, fewest reads.",
          show="left: three stacked boxes joined by down arrows (fix each page's start -> one answer per page in every query "
               "-> the fewest reads, proved, and a datapath runs it); "
               "right: reads per query vs query length, fixed start against restart at midnight",
-         steps=["Warm up each page from a fixed page", "One answer per page, in every query", "Fewest reads, proved; a datapath runs it"],
+         steps=["Warm up each page from a fixed page", "④ One answer per page, in every query", "⑤ Fewest reads, proved, run in hardware"],
          img=("s02_reads.png", 6.75, 2.05, 6.2),
          ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of restarting at midnight.",
          src="results/X150_board_pressure.md; figure: make_hjj_figs.py (all 276 lookups)"),
@@ -158,6 +147,19 @@ SLIDES = [
          ev="142 µs per page read on the board, page open and firmware included.",
          foot="m: saved trigger states, one per start in use",
          src="paper Fig. datapath and caption; paper Section board test (median 142 us per page read incl. emulated page open and firmware; = median (t_dev - t_tx)/reads over 230 board rows of results/X150_rows.jsonl / 50 MHz); X85", loc=3),
+    dict(id="S21", who="HJJ", sec=25, topic="③ Datapath: Slots Keep the Runs",
+         key="Each slot keeps one run across pages; firmware loads it only when a run starts.",
+         show="left: state slot vs page (L 4, s 2, m 3): warming up, answering, load marks; right: implementation table",
+         img=("s21_slots.png", 0.3, 2.0, 7.6),
+         side_table=([("Item", "Value"), ("LUT / FF, Artix-7", "5,528 / 3,832"), ("Extra slot", "+430~740 LUT"),
+                      ("Cycles per page", "6,506 (3 slots)"), ("No warm-up", "6,079"),
+                      ("Bit-exact runs", "284 of 284"), ("sky130 area", "1.58 mm²")], [2.6, 2.2]),
+         ev="Three slots add 7 % cycles per page; a slot per warm-up page (L + 1) would make it 2~4× larger.",
+         foot="slot of run c: (c / s) mod m · keep bit: the slot holds its state",
+         src="paper Implementation (5,528 LUT, 3,832 FF at 50 MHz; 284 of 284 runs; 6,506 vs 6,079 cycles per page, "
+             "L = 2 on three slots; sky130 1.58 mm2 at 50 MHz) and Design (430~740 LUT per slot; m = L + 1 about two to "
+             "four times larger); results/X85_slots_pareto.md; Prop. query-shape proof (slot (c/s) mod m); "
+             "figure: make_hjj_figs.py s21_slots"),
     dict(id="S10", who="LJH", sec=35, topic="Board: Bit for Bit",
          key="On sea-floor pressure data, the board matched the PC model bit for bit.",
          show="left: board photo (Artix-7 + flash); right: table, stations / lookups / requests / bit-exact / reads",
@@ -184,10 +186,10 @@ SLIDES = [
          foot="joined: pages re-asked after a loss, added to the first answer",
          src="results/X149_consistency.md"),
     dict(id="S13", who="LJH", sec=25, topic="What It Buys a Float",
-         key="On a float, a known read count buys predictability, not energy.",
-         show="three rows: reads are a small share of the energy budget; time per query is known before it runs; "
-              "more events come from keeping the record, not from the schedule",
-         ev="Reads per query are known before it runs, from the bound on S08.",
+         key="Reads are known before each query; a full-day scan costs at most 2 % of energy.",
+         show="three rows: reads known before a query runs (the bound, S08); a full-day scan at most about 2 % of the "
+              "74 J daily budget; no query state on the float, a lost message is re-asked by page (S12)",
+         ev="A lookup reads a median 6~11 pages; even a full-day scan uses at most about 2 % of a 74 J day.",
          src="paper Cost section; paper Prop. opt"),
     dict(id="S14", who="LJH", sec=20, topic="Conclusion",
          key="Start each page's warm-up at a fixed page: one answer per page, fewest reads.",
@@ -247,7 +249,7 @@ BACKUP = [
 # Presenter split (HJJ 12/5): LJH problem, system (two stages, service levels, targets), prior work
 #   -> HJJ where prior work stops (our difference), punchline, design -> LJH evaluation
 FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S15", "S04", "S18"]),
-        ("HJJ", "Background, observation, gap, punchline and design", ["S19", "S20", "S06", "S17", "S02", "S07", "S08", "S09"]),
+        ("HJJ", "Background, observation, gap, punchline and design", ["S19", "S20", "S06", "S02", "S07", "S08", "S09", "S21"]),
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
@@ -286,7 +288,7 @@ BACKUP_TABLE = {
     "B20": ([("Quantity", "How", "Why this way"),
              ("Answers, bit-exactness", "Measured", "Artix-7 board vs PC model"),
              ("Pages read per query", "Measured", "Board request log"),
-             ("Compute, 154 µs per read", "Measured", "Board cycle counters"),
+             ("Device time, 142 µs per read", "Measured", "Board cycle counters"),
              ("Flash page open, 50 µs", "Emulated", "No flash chip on the board"),
              ("Flash read energy", "Modelled", "Datasheet and measured values"),
              ("Firmware energy", "Measured × model", "Board cycles × MCU power"),

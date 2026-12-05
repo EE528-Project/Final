@@ -26,17 +26,12 @@
 > On 20 sea-floor pressure channels, after a lost message the re-asked list differed on **33 of 420 days**, 7.9 percent.
 > The safe alternative, restarting at midnight, gives one answer, but reads a median **124 times** the pages.
 
-## S17 · Where Prior Work Stops [0:25 · ~60]
-
-> So two needs are still open: **one answer per page**, and the **fewest reads**.
-> Our step is to fix where each page's warm-up starts, for every query.
-> One answer per page then follows by design, the fewest reads by proof, and on the float a datapath runs it on the read path.
-
 ## S02 · Our Answer [0:30 · ~70]
 
-> That is our answer, **PACT**: warm up each page from a fixed page. Then every query gives one answer per page, from the fewest reads.
+> So two needs are still open, **④ one answer per page** and **⑤ the fewest reads**. Our answer, **PACT**, closes both: warm up each page from a fixed page.
+> Then every query gives one answer per page by design, from the fewest reads by proof, and hardware runs it.
 > `→ chart` On the board all 460 requests were bit-exact, and a lookup read a median of **8 pages**, against **1,417** for a midnight restart.
-> The next three slides are **P**, **C** and **T**: the page-aligned start, the proof, and the hardware.
+> The next slides are **P**, **C** and **T**: the page-aligned start, the proof, and the hardware.
 
 ## S07 · Warm Up from a Fixed Page [0:30 · ~70]
 
@@ -55,6 +50,11 @@
 > **T, triggers in hardware.** `→ dashed box` Pages go from flash through a datapath beside it: page buffer, statistics, the recursion and the saved states, without passing through the processor.
 > `→ firmware box` Firmware only sets each page's start.
 > On the Artix-7 board at 50 megahertz this took **142 microseconds** per page read, page open and firmware included.
+
+## S21 · ③ Datapath: Slots Keep the Runs [0:25 · ~60]
+
+> Inside, each run keeps its own **state slot** across pages. `→ red marks` Firmware loads a slot only when a run starts; otherwise the keep bit holds the state.
+> A slot is free again just as the next run needs it, so **three slots** serve every start: 7 % more cycles per page, where one slot per warm-up page would make the datapath two to four times larger.
 > **Jeehwan will now show what it gives on real data.**
 
 ---

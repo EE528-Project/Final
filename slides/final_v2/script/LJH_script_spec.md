@@ -2,7 +2,7 @@
 
 지환님 대본은 지환님 말투로 자유롭게 쓰시되, 아래 **꼭 들어갈 내용 (Must)** 과 **넘김 문장 (Handoff)** 만 지켜 주세요. 나머지 표현, 순서, 예시는 자유입니다. 숫자는 slide에 있는 것만 씁니다 (`README.md` 공통 규칙).
 
-구간: S01 표지 (0:20) → S03 → S05 → S15 → S04 → S18 (2:55) → [정진 S19 ~ S09, 4:05] → S10 → S11 → S12 → S13 → S14 (2:20)
+구간: S01 표지 (0:20) → S03 → S05 → S15 → S04 → S18 (2:55) → [정진 S19 ~ S21, 4:05] → S10 → S11 → S12 → S13 → S14 (2:20)
 
 ---
 
@@ -70,13 +70,15 @@
 
 ## S13 · What It Buys a Float [0:25]
 
-- **Must:** float에서 읽기 수를 미리 아는 것은 에너지보다 예측 가능성을 산다 (key line)
-- **Must:** 조회마다 읽기 수가 실행 전에 정해진다 (S08의 bound)
+- **Must:** 조회마다 읽을 page 수가 실행 전에 정해진다 (S08의 bound; 조회 하나는 중앙값 6~11 page) (key line)
+- **Must:** 하루 전체를 훑어도 하루 에너지 74 J의 약 2 % 이하: 작은 예산 안에서 읽기와 시간이 미리 정해진다
+- **Must:** float에 query 상태가 남지 않는다: 잃은 message는 그 page만 다시 묻는다 (S12)
+- 피할 말: 'not energy'처럼 부정형으로 끝내지 않는다 (긍정형: 예산 안에서 미리 정해진 읽기)
 
 ## S14 · Conclusion [0:20]
 
 - **Must:** 펀치라인 그대로: "Start each page's warm-up at a fixed page: one answer per page, from the fewest reads."
-- **Must:** PACT 네 글자를 한 번 더 (P · A · C · T가 각각 S07, S12, S08, S09~S10에서 보였다는 정도)
+- **Must:** PACT 네 글자를 한 번 더 (P · A · C · T가 각각 S07, S12, S08, S09 · S21 · S10에서 보였다는 정도)
 - 자유: 남은 일 한 줄, 감사 인사
 
 ---

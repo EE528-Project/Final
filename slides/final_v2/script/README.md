@@ -1,6 +1,6 @@
 # Final talk script (12/16, 10 min, English)
 
-- `HJJ_script.md`: 정진 구간 전체 대본 (S19 → S20 → S06 → S17 → S02 → S07 → S08 → S09, 4:05)
+- `HJJ_script.md`: 정진 구간 전체 대본 (S19 → S20 → S06 → S02 → S07 → S08 → S09 → S21, 4:05)
 - `LJH_script_spec.md`: 지환님 구간 대본 spec (S01, S03 → S05 → S15 → S04 → S18, S10 → S14, 5:15 + 표지 0:20). 꼭 들어갈 내용과 넘김 문장만 정하고, 나머지 말은 자유
 - slide 내용과 숫자의 기준은 `../spec.py`와 `../SLIDES.md`, 형식 규칙은 `../PPT_SPEC.md`
 
@@ -20,4 +20,4 @@
 | P | Page-aligned starts | 각 page의 warm-up이 page 번호로 정해진 page에서 시작한다 | S07 |
 | A | Answers repeat | 같은 page는 어느 조회에서든 같은 event를 낸다 | S12 |
 | C | Certified fewest reads | 조회 하나가 읽는 page 수의 하한을 증명했다 | S08 |
-| T | Triggers in hardware | trigger를 flash 옆 datapath가 돌린다 | S09, S10 |
+| T | Triggers in hardware | trigger를 flash 옆 datapath가 돌린다 | S09, S21, S10 |

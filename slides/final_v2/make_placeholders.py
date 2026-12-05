@@ -461,6 +461,9 @@ def content(d, label):
             textbox(sl, 0.6, 5.85, 12.1, 0.45, d["below"], size=MIN_PT, color=NAVY)
         if d.get("side"):
             textbox(sl, 8.7, 2.2, 4.3, 3.5, d["side"], size=MIN_PT)
+        if d.get("side_table"):                   # S21: implementation numbers beside the figure
+            rows, colw = d["side_table"]
+            table(sl, 8.1, 2.05, [list(r) for r in rows], colw, rowh=0.45)
     elif d.get("system"):
         system(sl)
     elif d.get("lines"):
@@ -686,7 +689,7 @@ for d in main:
     if d["id"] != "S01":
         per[d["who"]] = per.get(d["who"], 0) + d["sec"]
 L += ["", "- 발표자별 합계: " + ", ".join(f"{w} {s // 60}:{s % 60:02d}" for w, s in per.items()) + " (S01 표지 0:20은 Joint)",
-      "- 순서 근거: 요구 다섯 (S04) → 선행연구가 덮은 것 (S18) → 관찰 (S06) → 남은 gap (S17) → HJJ가 S02 Our Answer로 펀치라인을 말한다. 평가는 board → streaming과 같은 event → 이어 붙인 답 → 무엇을 얻나 → 결론 순서",
+      "- 순서 근거: 요구 다섯 (S04) → 선행연구가 덮은 것 (S18) → 관찰 (S06) → HJJ가 S02 Our Answer로 남은 두 요구 (④ ⑤)를 닫는 펀치라인을 말한다 (12/5: S17은 S02에 합침). 설계는 S07 (P) → S08 (C) → S09 · S21 (T, datapath와 slot 동작). 평가는 board → streaming과 같은 event → 이어 붙인 답 → 무엇을 얻나 → 결론 순서",
       "- 메시지 일관성: S02의 펀치라인과 S14의 결론은 같은 문장이다. ID는 바꾸지 않았으므로 쪽 순서와 ID 순서가 다르다",
       "- backup 담당 (답하는 사람): HJJ " + ", ".join(b for b, w in spec.BACKUP_OWNER.items() if w == "HJJ") + "; LJH " + ", ".join(b for b, w in spec.BACKUP_OWNER.items() if w == "LJH") + ". B0 · Key numbers · R은 Joint",
       "", "## 2. 본 발표 slide", ""]

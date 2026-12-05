@@ -18,7 +18,7 @@
 
 - **순서 (HJJ 12/5):**
   - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → 다시 돌리기의 다섯 요구 ①–⑤, 그중 셋이 service level (S04) → 선행연구 2: 다섯 요구에 대한 선행연구 표 (S18)
-  - HJJ: background 두 장. S19 Where a Trigger Starts (실제 해저 압력 기록, Gorda 2014-02-21 M3.1: warm-up한 STA/LTA는 지진만, 180 s에서 바로 시작하면 지진 전에 거짓 event, 그림에 'false event'와 'quake' 표시) → S20 Two Prior Fixes (page 줄 세 개와 줄마다 한 문장 설명: Belletti 2015 warm-up 블록, Nehab 2011 상태 넘기기, float의 짧고 겹치는 조회. S07 schedule 그림과 같은 모양이라 어디가 달라지는지 비교된다. 세부 차이는 B21) → 관찰 (S06 Observation: The Start Matters) → 남은 gap (S17) → 우리 답 (S02 Our Answer, 펀치라인) → 설계 (S07 Warm Up from a Fixed Page, 읽기 하한, datapath)
+  - HJJ: background 두 장. S19 Where a Trigger Starts (실제 해저 압력 기록, Gorda 2014-02-21 M3.1: warm-up한 STA/LTA는 지진만, 180 s에서 바로 시작하면 지진 전에 거짓 event, 그림에 'false event'와 'quake' 표시) → S20 Two Prior Fixes (page 줄 세 개와 줄마다 한 문장 설명: Belletti 2015 warm-up 블록, Nehab 2011 상태 넘기기, float의 짧고 겹치는 조회. S07 schedule 그림과 같은 모양이라 어디가 달라지는지 비교된다. 세부 차이는 B21) → 관찰 (S06 Observation: The Start Matters) → 우리 답 (S02 Our Answer, 남은 두 요구 ④ ⑤를 닫는 펀치라인) → 설계 (S07 Warm Up from a Fixed Page, 읽기 하한, datapath S09, slot 동작 S21)
   - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
 - **선행연구와 차별점 (12/5, 내용은 HJJ가 만들고 LJH가 발표):**
   - S15 Prior Work: Two Stages in the Field — 표 System / Stage 1 on the node / Stage 2 on shore (MERMAID, 고래 buoy, 화산 망). 두 단계 구조가 우리가 고른 것이 아니라 현장의 구조임을 보인다. 끝 문장: Stage 1 설정은 위성으로 바꾸지만 알고리즘은 배치 전에 고정된다
@@ -27,7 +27,10 @@
   - **흐름: 문제 (요구 ①–⑤) → 선행연구가 덮은 것 → 관찰 → 덮이지 않은 gap → 펀치라인**
   - S18 What Prior Work Covers — 같은 문장 다섯 개를 다시 보이고, 각 문장 아래에 관련 연구를 작은 글씨 (14 pt) 한 줄로 나열하며, 선행연구가 덮은 문장 (①–③)은 연한 회색으로 바꾸고 오른쪽에 덮은 연구를 적는다. 남은 문장 (④, ⑤)은 남색 굵게 둔다. footer의 'Backup 8'을 누르면 표로 간다
   - S06 Observation: The Start Matters (HJJ) — 우리 측정으로 본 현상 두 문장 (→ ④ 겹치는 요청이 같은 page에 다른 event를 돌려줌, → ⑤ 자정 재시작은 맞지만 읽기가 훨씬 많음), 각 문장 아래 작은 글씨로 측정 조건과 숫자, 그 아래 그림
-  - S17 Where Prior Work Stops (HJJ) — 남은 두 문장을 상자로 두고, 화살표 아래에 우리 답 (시작점 고정)과 각 문장을 어떻게 닫는지 (④ 설계로, ⑤ 증명으로, float 위 datapath)를 적는다. 재귀 분할과 warm-up은 이미 있다고 근거 줄에서 밝힌다
+  - (12/5) S17 Where Prior Work Stops는 S02와 메시지가 겹쳐 S02에 합쳤다: S02 세 상자 중 둘째 · 셋째에 ④ · ⑤ 번호를 붙여 남은 두 요구를 닫는다는 것을 보인다
+  - (12/5) S21 ③ Datapath: Slots Keep the Runs (HJJ, 0:25) — SoC 과목 발표라 HW 비중을 올린다. 왼쪽: state slot × page 그림 (S07과 같은 L 4, s 2, m 3; 빨간 표시 = firmware가 시작 상태를 load, 그 밖에는 keep bit가 유지; 연한색 warm-up, 진한색 답). 오른쪽 표: LUT / FF, slot 하나당 LUT, page당 cycle (3 slot 6,506 vs warm-up 없음 6,079), bit-exact 284/284, sky130 면적. 근거 줄: 3 slot은 cycle 7 % 증가, slot을 warm-up page마다 두면 (L + 1) 2~4배
+  - (12/5) S13 제목 줄을 긍정형으로: 'Reads are known before each query; a full-day scan costs at most 2 % of energy.' (이전: 'buys predictability, not energy')
+  - (12/5) 페이지당 시간은 142 µs로 통일 (B20의 154 µs 정정; 정의 = (t_dev − t_tx) / reads의 중앙값, board 230행)
   - **요구 · 관찰은 짧은 구 + 작은 시스템 지도다** (HJJ 12/5): 완전한 문장 대신 'Re-run with new settings', 'Fit the link', 'Same events as streaming', 'One answer per page', 'Fewest reads'. 각 구 왼쪽에 S05 시스템 그림을 작게 줄인 지도를 두고, 그 요구가 속한 부품을 채운다 (① 새 설정 → ② Flash log · ⑥ Shore query, ② link → ⑤, ③ streaming과 같은 event → ③ Datapath, ④ page마다 답 하나 → ②, ⑤ 가장 적은 읽기 → ② · ③). S04에서는 구 아래 작은 글씨로 'Where: …' 부품 이름을 적는다. 같은 요구는 S04 · S18 · S06에서 같은 구 · 같은 지도로 부른다. key line만 완전한 문장이다
   - 연한 회색 (#A6A6A6)은 S18의 '덮인 요구'에만 쓴다
   - 문장 아래 참고문헌 · 측정 줄 (14 pt)은 그림 출처 줄과 함께 20 pt 규칙의 예외다 (HJJ 12/5)
