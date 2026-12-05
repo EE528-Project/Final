@@ -308,6 +308,15 @@ def s11():
     for dep, eps, med, mn in re.findall(r"^\| (\w+) \| (0\.0+5) \| 27 \| ([0-9.]+) \| ([0-9.]+) \|", txt, re.M):
         rows[(dep, eps)] = (float(med), float(mn))
     assert len(rows) == 8
+    import sys, pandas as pd                    # moored hydrophones, eps 0.005: X153 window + three X154 blocks (84 days)
+    sys.path.insert(0, str(ROOT / "host" / "exp2"))
+    import x137
+    nrs = {}
+    for st in ("NRS02", "NRS04"):
+        fs = [ROOT / "results" / "x153" / f"X131_rows_{st}_e0.005.jsonl"] + \
+             [ROOT / "results" / "x154" / f"X131_rows_{st}b{i}_e0.005.jsonl" for i in (1, 2, 3)]
+        g = pd.concat([x137.jtab(f)[1] for f in fs])
+        nrs[st] = (float(g.J.median()), float(g.J.min()))
     fig = plt.figure(figsize=(8.0, 3.75), dpi=300)
     ax = fig.add_axes([0.17, 0.36, 0.8, 0.6])
     for j, (eps, c, lab, dx) in enumerate((("0.005", NAVY, "ε 0.005", -0.12), ("0.05", GREY, "ε 0.05", 0.12))):
@@ -316,17 +325,26 @@ def s11():
             ax.plot([i + dx] * 2, [mn, med], color=c, lw=2)
             ax.plot(i + dx, med, "o", color=c, ms=10)
             ax.plot(i + dx, mn, "_", color=c, ms=14, mew=2)
+    for i, st in enumerate(nrs):
+        med, mn = nrs[st]
+        x = 4.3 + i
+        ax.plot([x - 0.12] * 2, [mn, med], color=NAVY, lw=2)
+        ax.plot(x - 0.12, med, "o", color=NAVY, ms=10)
+        ax.plot(x - 0.12, mn, "_", color=NAVY, ms=14, mew=2)
+    ax.axvline(3.65, color=GREY, lw=1)
+    ax.text(1.1, 0.94, "sea-floor pressure", ha="center", va="center", fontsize=PT * 0.85, color=INK)
+    ax.text(4.8, 0.94, "moored\nhydrophone\n84 days", ha="center", va="center", fontsize=PT * 0.85, color=INK)
     ax.axhline(0.99, color=GREY, lw=1, linestyle=(0, (2, 2)))
-    ax.set_xticks(range(4))
-    ax.set_xticklabels(list(names.values()), fontsize=PT)
+    ax.set_xticks([0, 1, 2, 3, 4.3, 5.3])
+    ax.set_xticklabels(list(names.values()) + ["NRS02", "NRS04"], fontsize=PT)
     ax.set_ylim(0.9, 1.003)
     ax.set_yticks([0.90, 0.95, 1.00])
     ax.set_ylabel("Agreement J", fontsize=PT)
-    ax.set_xlabel("dot: median of 27 settings · bar: down to the lowest", fontsize=PT * 0.85, color=INK)
+    ax.set_xlabel("dot: median over settings · bar: down to the lowest", fontsize=PT * 0.85, color=INK)
     ax.tick_params(axis="y", labelsize=PT, direction="in", right=True)
     ax.tick_params(axis="x", direction="in", top=True)
-    ax.set_xlim(-0.5, 3.5)
-    ax.text(-0.45, 0.9905, "0.99", ha="left", va="bottom", fontsize=PT * 0.8, color=INK)
+    ax.set_xlim(-0.5, 5.8)
+    ax.text(5.75, 0.9885, "0.99", ha="right", va="top", fontsize=PT * 0.8, color=INK)
     for s in ax.spines.values():
         s.set_linewidth(1.2)
     fig.savefig(MEDIA / "s11_agree.png", dpi=300, transparent=True)

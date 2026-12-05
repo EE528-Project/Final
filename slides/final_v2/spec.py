@@ -167,16 +167,17 @@ SLIDES = [
          foot="PC model: the same trigger in software, bit for bit",
          src="results/X150_board_pressure.md"),
     dict(id="S11", who="LJH", sec=30, topic="Same Events as Streaming",
-         key="On sea-floor pressure, the fixed start finds the streaming events.",
-         show="dots: agreement J per deployment (median, whisker to the lowest of 27 settings), ε 0.005 and 0.05; "
-              "right: distant earthquakes, same pick and same detection",
+         key="On pressure sensors and hydrophones, the fixed start finds the streaming events.",
+         show="dots: agreement J per deployment (median, whisker to the lowest setting), ε 0.005 and 0.05; "
+              "moored hydrophones NRS02 / NRS04 over 84 days at ε 0.005; right: distant earthquakes, same pick",
          img=("s11_agree.png", 0.4, 2.0, 8.0),
          side=["Blue: ε = 0.005 (adopted)", "Grey: ε = 0.05, shorter warm-up", "",
-               "Distant quakes, 382 P arrivals:", "same pick 99.8 %", "same detection 99.98 %", "",
-               "Rule set before the run:", "all four checks met"],
-         ev="At ε 0.005, median agreement 0.9992~1.0000 on all four deployments.",
+               "Distant quakes, same pick:", "sea floor 99.8 % (382 P)", "hydrophone 100 % (62 P)", "",
+               "Rules set before each run:", "every judged check met"],
+         ev="At ε 0.005, median agreement 0.9992~1.0000 on all four deployments and both hydrophones.",
          foot="J: shared events / events of either · ε: allowed state error",
          src="results/X151_pressure_j_tele.md (A1, A2, B1, B2 supported; 20 channels = 4+4+4+8; P: M >= 5, 30~95 deg); "
+             "results/X153_nrs.md + results/X154_nrs_long.md (NRS02/NRS04, 4 x 21 days, 1,498 of 1,498 picks same); "
              "figure: make_hjj_figs.py s11"),
     dict(id="S12", who="LJH", sec=30, topic="One Answer per Page",
          key="Answers joined after a lost message match only with the fixed start.",
@@ -273,7 +274,7 @@ KEYNUM = {
         ("Time", "142 µs per page read, all included", "S09"),
         ("Consistency", "stitched lists differ: 7.9 % vs 0 %", "S12"),
         ("Picks", "27 of 27 equal streaming", "S12"),
-        ("Agreement", "median J 0.9992~1.0000 at ε 0.005; picks 99.8 % same", "S11"),
+        ("Agreement", "median J 0.9992~1.0000 at ε 0.005; 2,687 of 2,689 picks same", "S11"),
     ]),
 }
 
