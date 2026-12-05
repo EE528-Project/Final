@@ -2,6 +2,7 @@
 
     cd host && python3 -P exp2/fig_iotj.py            # -> paper/journal/figs/fig_obs_bytes.pdf, fig_lookups.pdf, fig_retrieval.pdf
     cd host && python3 -P exp2/fig_iotj.py retrieval  # only fig_retrieval.pdf
+    cd host && python3 -P exp2/fig_iotj.py summary    # only fig_summary.pdf (Fig. 1)
 """
 import sys as _s, pathlib as _p
 _s.path.insert(0, str(_p.Path(__file__).resolve().parent))
@@ -103,10 +104,96 @@ def retrieval():
     S.save(fig, FIG / "fig_retrieval.pdf")
 
 
+
+
+def _jtable(md, eps="0.005"):
+    """(name, J median, J min) rows of a results table '| dep | eps | configs | J median | J min | ...' or '| site | eps | ...'."""
+    out = []
+    for l in open(RES / md):
+        c = [x.strip() for x in l.strip().strip("|").split("|")]
+        if len(c) >= 5 and c[1] == eps:
+            out.append((c[0], float(c[3]), float(c[4])))
+    return out
+
+
+def summary():
+    """Intent: the fixed start is the start whose answers do not depend on the query (a), at the reads of a continuous
+    warm-up and two orders of magnitude below a midnight restart (b), with the streaming trigger's events on the float's
+    kind of sensor (c). Sources: X149 (33 of 420 station-days), X152 (8 of 84 deployment-days), X150 rows (reads),
+    X151 and X153 tables (J, eps 0.005)."""
+    import json
+    S.setup("paper")
+    fig, ax = S.figure(7.16, 1.85, 1, 3, gridspec_kw=dict(width_ratios=[1.05, 0.8, 1.35]))
+    # (a) answers that change after a lost message
+    a = ax[0]
+    x = np.arange(2); w = 0.36
+    cw = [100 * 33 / 420, 100 * 8 / 84]            # X149_consistency.md, X152_catalog.md
+    fs = [0.0, 0.0]
+    a.bar(x - w / 2, cw, w, color=S.ROSE, edgecolor=S.BLACK, lw=0.6, label="continuous warm-up")
+    a.bar(x + w / 2, [0.12, 0.12], w, color=S.BLACK, edgecolor=S.BLACK, lw=0.6, label="fixed start")
+    for i in range(2):
+        a.text(x[i] - w / 2, cw[i] + 0.3, f"{cw[i]:.1f}", ha="center", va="bottom", fontsize=7)
+        a.text(x[i] + w / 2, 0.45, "0", ha="center", va="bottom", fontsize=7)
+    a.set_xticks(x, ["lists\n(420 station-days)", "3-station catalogs\n(84 days)"], fontsize=7)
+    a.tick_params(axis="x", which="minor", bottom=False, top=False)
+    a.set_ylim(0, 14.5)
+    a.set_ylabel("Re-queried answers that\ndiffer after a lost message (%)")
+    a.legend(loc="upper left", fontsize=6.5)
+    a.text(0.97, 0.97, "(a)", transform=a.transAxes, ha="right", va="top")
+    # (b) reads per lookup
+    b = ax[1]
+    r = [json.loads(l) for l in open(RES / "X150_rows.jsonl")]
+    sched = np.median([x["reads"] for x in r])
+    cwr = np.median([x["q"] + x["L"] + 1 for x in r])
+    mid = np.median([x["reads_mid"] for x in r])
+    vals = [cwr, sched, mid]
+    cols = [S.ROSE, S.BLACK, S.CYAN]
+    names = ["continuous\nwarm-up", "fixed\nstart", "midnight\nrestart"]
+    xb = np.arange(3)
+    b.bar(xb, vals, 0.55, color=cols, edgecolor=S.BLACK, lw=0.6)
+    for i, v in enumerate(vals):
+        b.text(xb[i], v * 1.25, f"{v:,.0f}" if v >= 10 else f"{v:g}", ha="center", va="bottom", fontsize=7)
+    b.set_yscale("log"); b.set_ylim(1, 2e4)
+    b.set_xticks(xb, names, fontsize=6.5)
+    b.tick_params(axis="x", which="minor", bottom=False, top=False)
+    b.set_ylabel("Pages read per lookup\n(median, 23 lookups $\\times$ 12)")
+    b.text(0.03, 0.97, "(b)", transform=b.transAxes, ha="left", va="top")
+    # (c) event agreement with the streaming trigger
+    c = ax[2]
+    names = {"X116b": "Cascadia", "X120": "Alaska\nJuly", "X123": "Gorda", "X129bw1": "Alaska\nAug.", "NRS02": "NRS02", "NRS04": "NRS04"}
+    rows = _jtable("X151_pressure_j_tele.md") + _jtable("X153_nrs.md")
+    xc = np.arange(len(rows))
+    med = np.array([m for _, m, _ in rows]); lo = np.array([m for _, _, m in rows])
+    col = [S.BLACK if n.startswith("X") else S.INDIGO for n, _, _ in rows]
+    for i in range(len(rows)):
+        c.plot([xc[i], xc[i]], [lo[i], med[i]], color=col[i], lw=1.0)
+        c.plot(xc[i], med[i], marker="s" if col[i] == S.BLACK else "o", color=col[i], ms=4)
+    c.axhline(0.99, color=S.MID, ls="--", lw=0.8)
+    c.text(-0.45, 0.9904, "registered threshold", ha="left", va="bottom", fontsize=6.5, color=S.DARK)
+    c.set_ylim(0.988, 1.0045)
+    c.set_xlim(-0.6, len(rows) - 0.4)
+    c.set_yticks([0.990, 0.995, 1.000]); c.set_yticklabels(["0.990", "0.995", "1.000"])
+    c.set_xticks(xc, [names[n] for n, _, _ in rows], fontsize=6.5)
+    c.tick_params(axis="x", which="minor", bottom=False, top=False)
+    c.set_ylabel("Event agreement $J$\nwith streaming")
+    npr = sum(1 for n, _, _ in rows if n.startswith("X"))
+    c.text((npr - 1) / 2, 1.0026, "ocean-bottom pressure", ha="center", va="center", fontsize=6.5, color=S.BLACK)
+    c.text(npr + (len(rows) - npr - 1) / 2, 1.0026, "moored\nwater column", ha="center", va="center", fontsize=6.5, color=S.INDIGO)
+    c.axvline(npr - 0.5, color=S.LIGHT, lw=0.6)
+    c.text(0.03, 0.22, "mark: median of 27 configurations\nline: down to the lowest", transform=c.transAxes,
+           ha="left", va="bottom", fontsize=6.5)
+    c.text(0.97, 0.03, "(c)", transform=c.transAxes, ha="right", va="bottom")
+    S.save(fig, FIG / "fig_summary.pdf")
+
+
 if __name__ == "__main__":
-    if len(_s.argv) > 1 and _s.argv[1] == "retrieval":
+    arg = _s.argv[1] if len(_s.argv) > 1 else ""
+    if arg == "retrieval":
         retrieval()
+    elif arg == "summary":
+        summary()
     else:
         obs_bars()
         lookups()
         retrieval()
+        summary()

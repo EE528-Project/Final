@@ -21,12 +21,12 @@
 
 \begin{document}
 
-\title{Streaming-Accurate Re-Runs of Recursive Triggers over the Flash Log of Telemetry-Poor Geophysical Nodes}
+\title{One Answer per Page from the Fewest Flash Reads: Re-Running Recursive Triggers on Telemetry-Poor Geophysical Nodes}
 
 \author{Jeongjin Han and David Jeehwan Lee%
 \thanks{The authors are with the School of Electrical Engineering, KAIST, Daejeon, Republic of Korea.}}
 
-\markboth{}{Han and Lee: Streaming-Accurate Re-Runs of Recursive Triggers}
+\markboth{}{Han and Lee: One Answer per Page from the Fewest Flash Reads}
 
 \maketitle
 
@@ -42,6 +42,12 @@ Internet of Things, remote sensing nodes, ocean-bottom observation, event detect
 % ---------------------------------------------------------------------------------------------------------- 1
 \section{Introduction}
 \label{sec:intro}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_summary.pdf}
+\caption{What the fixed start buys. (a) After a lost message, answers re-queried with a continuous warm-up (started before each request) differ from the one-query answers; with the fixed start they never do (pressure channels of 20 ocean-bottom stations). (b) The fixed start gives one answer per page at the reads of a continuous warm-up; a restart at midnight, the simplest other fixed start, reads two orders of magnitude more (the lookups of Section~\ref{sec:eval:board}; continuous and midnight counts computed for the same lookups). (c) Its events match the streaming trigger's on the float's kind of sensor ($\varepsilon=0.005$; dashed line: threshold registered before the data).}
+\label{fig:summary}
+\end{figure*}
 % sources: ARGUMENT 29, 29.1, 34.4; tmp/me/paper/1202-telemetry-poor-evidence.md (quotes checked in the PDFs)
 Many geophysical IoT nodes observe where no network reaches. A MERMAID float drifts at 1,500\,m with a hydrophone, keeps a year of continuous 40\,Hz data in flash, and sends over Iridium only the 240\,s windows its on-board trigger selects; when floats were recovered, 213 earthquakes were found in their buffers and ``only 10 of those had already been transmitted''~\cite{pipat2022}. A DART II tsunameter stores 15\,s pressure samples and sends 15-minute averages over a 600-baud acoustic modem, and is recovered after years~\cite{meinig2005}. Polar seismic stations send state of health over Iridium and are visited once a year~\cite{passcal}. Battery-powered autonomous hydrophones on the sea floor record T-phases of submarine earthquakes and whale calls on the same sensor and are analysed for both, but only after recovery, so ``opportunities are missed for observing seafloor eruptions or whale migration as they occur''~\cite{matsumoto2006}.
 
@@ -49,7 +55,7 @@ These systems share a structure: the full record stays on the node, the link car
 
 We let the node re-run the field's triggers over its own archive. A user (for example a seismologist) sends a query: a stream, a time interval and a trigger configuration $\theta$ (filter, detector, time constants, threshold, start policy). The node scans the flash pages and returns the event list, a few bytes per event, and sends stored candidates or raw windows in the order the link share allows. The detectors are the ones in field use, recursive normalizers and recursive STA/LTA~\cite{trnkoczy,volcano}, whose state depends on all earlier samples. Since $\theta$ is chosen at query time, the state for $\theta$ cannot be stored at write time; a $\theta$-independent sketch of each page can be stored, but it fixes at write time which statistics exist and costs energy on every written page. Otherwise a page's answer must be computed from pages the query reads, and where the recursion starts then decides both its accuracy and whether two queries that cover the same page agree. Re-running detectors over stored data is not new~\cite{voxnet}, and neither is choosing which stored data a constrained link delivers~\cite{lance,cartel}; how to start a recursive field trigger over pages, and what the stored record recovers under the caps of ocean nodes, are what we address. For IoT systems this is an edge-query problem: the node is an intermittently connected edge store, and the service it gives is bounded by what its local computation reads and what its link carries.
 
-Two service levels follow from the deployment (Section~\ref{sec:system}): the re-run answer should be as accurate as the streaming trigger with the same $\theta$ (S1), and what is sent should fit the link share within the user's deadline (S2). Reads and energy are not binding at the sample rates of these nodes (Section~\ref{sec:eval:cost}); what binds is the link, which is intermittent and loses messages. Over such a link an answer must be recoverable and checkable without state on the node, which requires each page's answer to be independent of the query (R), and the question becomes how few reads R costs. This is a systems study: we formalize the read bound of query-independent recomputation and check it in a closed loop, from tests registered before their data on field records to a board implementation whose answers the shore host reproduces bit for bit. We show that the start of each page's recursion is the design variable and that the right start depends on the queried events:
+Two service levels follow from the deployment (Section~\ref{sec:system}): the re-run answer should be as accurate as the streaming trigger with the same $\theta$ (S1), and what is sent should fit the link share within the user's deadline (S2). Reads and energy are not binding at the sample rates of these nodes (Section~\ref{sec:eval:cost}); what binds is the link, which is intermittent and loses messages. Over such a link an answer must be recoverable and checkable without state on the node, which requires each page's answer to be independent of the query (R), and the question becomes how few reads R costs. This is a systems study: we formalize the read bound of query-independent recomputation and check it in a closed loop, from tests registered before their data on field records to a board implementation whose answers the shore host reproduces bit for bit. We show that the start of each page's recursion is the design variable: fixed by the page number, it gives answers that do not depend on the query, at the reads of a continuous warm-up and with the streaming trigger's events (Fig.~\ref{fig:summary}). The contributions:
 \begin{itemize}
 \item \emph{Query-independent answers make recovery stateless and re-analysis checkable, and a warm-up started at a fixed function of the page number gives them with the fewest reads} (Propositions~\ref{prop:c}, \ref{prop:opt}). Because each answer is a function of the page and $\theta$ alone, the node keeps no query state between contacts, a lost message is recovered by re-querying its pages, and the host can recompute and audit any entry. With $m$ state slots the schedule reads $q+L+\lceil L/(m-1)\rceil$ pages for a $q$-page query, and no scheme that recomputes from the raw record with at least $L$ warm-up pages for every page and $m$ runs alive, and gives every page the same answer in every query, reads fewer; a restart at each midnight, the simplest fixed start, read a median 124 times more on board lookups. The warm-up seismologists use on continuous data, started before the request, changes answers with the query plan: after a lost message, lists stitched from re-queries of the pressure channels of 20 ocean-bottom stations differed on 33 of 420 station-days (7.9\,\%), and on none with the fixed start, and three-station coincidence catalogs built from them on 8 of 84 deployment-days, all in the one deployment whose catalog was dense with noise triggers. A single catalog lookup rarely differed (0.18\,\%): R matters where answers are split, combined or checked, not for one pick.
 \item \emph{The fixed-start warm-up keeps the streaming trigger's accuracy} (Proposition~\ref{prop:a}). With $L\ge (T_s/P)\ln(1/\varepsilon)$ pages its bytes at recall 0.95 were within 5\,\% of the streaming trigger's on the vertical seismometers of 19 of 20 ocean-bottom stations in three experiments and lower on the twentieth; on their pressure channels the same byte test was not supported (9 of 11 judgeable stations, with one to ten visible earthquakes each, median two). With $\varepsilon=0.005$, adopted on one ocean-bottom sample and confirmed on three windows not used to choose it, its events matched the streaming trigger's with median one-to-one agreement 0.9998 on vertical channels of three windows not used to choose it and 0.9992--1.0000 on the pressure channels of four deployment windows (0.9998 on two moored open-ocean water-column hydrophones), where, over 382 visible distant-earthquake P arrivals and 27 configurations, it picked 1,189 of the 1,191 arrival-configuration pairs the streaming trigger picked, all at the same sample (Section~\ref{sec:eval:eq}).
@@ -278,12 +284,6 @@ Ranked raw windows, Gorda (4 OBS) & within a day $\ge0.90$ (median) & supported 
 \subsection{Earthquakes: three ocean-bottom experiments}
 \label{sec:eval:eq}
 % smoke/SM16_obs_eq.md, X116_obs_confirm.md, X116b_obs_confirm.md
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/fig_obs_bytes.pdf}
-\caption{Ocean-bottom seismometers: bytes sent at held-out recall 0.95, as a percentage of the raw record, per station and start (structure chosen on the other stations of the same deployment). Left four: off Cascadia, three weeks, 45 weak earthquakes. Right four: off Alaska, three weeks, 30 larger earthquakes; n.r., recall 0.95 not reached. Both registered.}
-\label{fig:obs}
-\end{figure*}
 \begin{table}[t]
 \caption{Ocean-Bottom Stations: Visible Earthquakes and Byte Ratios at Held-Out Recall 0.95}
 \label{tab:obs}
@@ -355,12 +355,6 @@ At the S1 operating point (held-out recall 0.95) the vertical channels of the Ca
 
 \subsection{Looking up the stored record within a short-burst-data share}
 \label{sec:eval:requery}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figs/fig_lookups.pdf}
-\caption{Share of visible ocean-bottom earthquakes picked within a short-burst-data share: the daily list of a trigger fixed before deployment, catalog lookups with each start, and a low-threshold log kept at write time (registered set only; computed afterwards).}
-\label{fig:lookups}
-\end{figure}
 % X117_targeted_requery.md, X117b_targeted_requery.md (registered replication), X117_theta0_sm16_curves.csv.gz; 1203-rev-A6 (write-time log, exploratory)
 A short-burst-data node can send about nine 8-byte entries a day, and its trigger, fixed before deployment, spends them on the day's strongest transients. Land networks catalog offshore earthquakes within hours, so the user can instead ask for one pick per cataloged earthquake: an interval query over the four pages around the predicted P arrival ($\pm60$\,s), answered by the first trigger there (a raw window would cost some 170 times the daily share). On the four Cascadia stations (registered; queries were all ComCat earthquakes of $M\ge1$ within 200\,km, the trigger chosen on the other stations), the fixed trigger $\theta_0$, tuned on the smoke-test stations to nine candidates a day, listed 13 of 45 visible earthquakes; the lookups picked 42 with the streaming or fixed start and 38 page-local, at 1.2--2.6 entries a day (station means: +0.33 over $\theta_0$; page-local 0.69, Table~\ref{tab:tests}). Given the whole share (its nine largest-peak candidates a day, 12 stations), $\theta_0$ found 0.70 and the lookups 0.72: lookups won on the noisy Gorda stations and lost where earthquakes are the day's strongest transients. On eight new, noisier Alaska stations, with an operating point chosen on the other stations of the window, lookups picked 0.93 against 0.50 for the full-share trigger, which failed on stations with hundreds of candidates a day; but a low-threshold log kept at write time (configured before deployment on the twelve earlier stations, median 47 entries or 0.4\,KB a day, stored and looked up like the record) picked the same 0.93, and on Cascadia 41 of 45 (exploratory). For visible earthquakes the stored record, not the late configuration, carries the gain, and the start policy was a second-order choice; a second user's tests are in the supplement.
 
