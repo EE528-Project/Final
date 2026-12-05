@@ -120,7 +120,7 @@ def summary():
     """Intent: the fixed start is the start whose answers do not depend on the query (a), at the reads of a continuous
     warm-up and two orders of magnitude below a midnight restart (b), with the streaming trigger's events on the float's
     kind of sensor (c). Sources: X149 (33 of 420 station-days), X152 (8 of 84 deployment-days), X150 rows (reads),
-    X151 and X153 tables (J, eps 0.005)."""
+    X151 table and X153 + X154 rows pooled per site (J, eps 0.005, 84 days)."""
     import json
     S.setup("paper")
     fig, ax = S.figure(7.16, 1.85, 1, 3, gridspec_kw=dict(width_ratios=[1.05, 0.8, 1.35]))
@@ -161,7 +161,12 @@ def summary():
     # (c) event agreement with the streaming trigger
     c = ax[2]
     names = {"X116b": "Cascadia", "X120": "Alaska\nJuly", "X123": "Gorda", "X129bw1": "Alaska\nAug.", "NRS02": "NRS02", "NRS04": "NRS04"}
-    rows = _jtable("X151_pressure_j_tele.md") + _jtable("X153_nrs.md")
+    rows = _jtable("X151_pressure_j_tele.md")
+    import pandas as pd, x137                       # moored hydrophones: X153 window + three X154 blocks, 84 days
+    for st in ("NRS02", "NRS04"):
+        fs = [RES / "x153" / f"X131_rows_{st}_e0.005.jsonl"] + [RES / "x154" / f"X131_rows_{st}b{i}_e0.005.jsonl" for i in (1, 2, 3)]
+        g = pd.concat([x137.jtab(f)[1] for f in fs])
+        rows.append((st, float(g.J.median()), float(g.J.min())))
     xc = np.arange(len(rows))
     med = np.array([m for _, m, _ in rows]); lo = np.array([m for _, _, m in rows])
     col = [S.BLACK if n.startswith("X") else S.INDIGO for n, _, _ in rows]
@@ -180,7 +185,7 @@ def summary():
     c.text((npr - 1) / 2, 1.0026, "ocean-bottom pressure", ha="center", va="center", fontsize=6.5, color=S.BLACK)
     c.text(npr + (len(rows) - npr - 1) / 2, 1.0026, "moored\nwater column", ha="center", va="center", fontsize=6.5, color=S.INDIGO)
     c.axvline(npr - 0.5, color=S.LIGHT, lw=0.6)
-    c.text(0.03, 0.22, "mark: median of 27 configurations\nline: down to the lowest", transform=c.transAxes,
+    c.text(0.03, 0.22, "mark: median over configurations\nline: down to the lowest", transform=c.transAxes,
            ha="left", va="bottom", fontsize=6.5)
     c.text(0.97, 0.03, "(c)", transform=c.transAxes, ha="right", va="bottom")
     S.save(fig, FIG / "fig_summary.pdf")
