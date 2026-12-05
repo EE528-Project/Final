@@ -1289,6 +1289,16 @@
 - **결정 (결과 전 고정):** P1 지지 → S5 중심 (v6)을 유지하고 X124를 S5의 운영 근거로 넣는다. P1 불지지 → S5를 중심 주장에서 내린다: 원고를 '고정 시작 warm-up이 세 OBS 배치에서 stream만큼 정확한 안전한 기본값이고, page-local은 신뢰할 수 없으며, 복제 run의 읽기 하한을 schedule이 닿는다'는 짧은 논문으로 줄이고 S5는 보장 (부수 성질)으로만 적는다
 - **출력:** `results/X124_s5_pain.md`
 
+### X153. 확인 (A15 지적 1, float와 같은 종류의 센서): 대양 물속 계류 hydrophone (NOAA NRS)에서 event 일치 J와 원거리 P 조회 (2026-12-05, 자료 받기 전에 고정)
+
+- **논증:** 정확도 주장 ('고정 시작 warm-up은 streaming trigger와 같은 event')은 지금 해저 압력 channel에만 근거한다. MERMAID는 대양 물속 (1,500 m)에 떠 있는 hydrophone이다. float 자체 연속 기록은 공개되지 않았으므로 (FDSN MH는 trigger 창뿐, P0023 buffer 공개처 없음), 같은 종류의 센서 (대양 물속 hydrophone, 연속)에서 같은 주장을 확인한다. 계류이므로 float의 표류 · 깊이 변화 · 흐름 잡음은 시험하지 않는다 (원고에 '계류'로 명시)
+- **site 선택 (자료 보기 전, 파일 목록만으로):** NOAA Ocean Noise Reference Station 12곳 중 수심 2 km 이상 대양에서 hydrophone이 바닥에서 1 km 이상 떠 있는 site 전부 → NRS02 (50.20 N, 145.10 W, 수심 4,223 m, hydrophone 475 m)와 NRS04 (22.33 N, 157.67 W, 4,790 m, 900 m). 각 site의 목록상 첫 deployment
+- **창 (파일 목록만으로):** 첫 파일 30일 뒤 0시 UTC부터 21일 (NRS02 2019-08-12 – 09-02, NRS04 2017-08-13 – 09-03; 파일 시작 간격 최대 4.003 h, 각 127 파일 ≈ 11 GB)
+- **처리:** FLAC 5 kHz → resample_poly 1/100 → 50 Hz (OBS 처리와 같은 FS; MERMAID는 40 Hz), 파일 시작 시각 (파일 이름) 기준으로 시간 격자에 놓고 빈 곳은 mask. 이후 X151과 같은 code: (a) X131 격자 27 설정, streaming vs 고정 시작 schedule (m = 2, s = L), 1:1 1 s, ε 0.005와 0.05; (b) ComCat M ≥ 5.0, 30–95°, iasp91 P, 1–10 Hz, SNR ≥ 3 visible
+- **예측 · 판정 (ε = 0.005):** A1 site마다 J 중앙값 ≥ 0.99; A2 site마다 J ≥ 0.95인 설정 비율 ≥ 0.90; B1 같은 sample pick ≥ 0.95 (streaming pick이 있는 도달 × 설정 중); B2 검출 일치 ≥ 0.99 (전체 조회); B3 (새, A15 지적) streaming 또는 고정 시작이 검출한 도달 × 설정 중 둘 다 검출한 비율 ≥ 0.95. 관문: 창 sample의 mask 비율 ≤ 10 % (site마다), B는 두 site 합쳐 visible P ≥ 20일 때만 판정 (아니면 판정 불가로 보고). 보조 (판정 없음): streaming 검출률
+- **원고 (결과 전 고정):** A1 · A2 지지 → Evaluation 지진 절에 'Water-column hydrophones' 문단 (계류, 두 site, 숫자), 기여 2와 초록에 한 구; B 지지 → 같은 문단에 P 결과. 불지지 → 같은 문단에 그대로 보고하고 한계에 추가 (원인 해석은 ARGUMENT에). 어느 경우든 한계 문장 ('float 자체 연속 기록은 시험하지 못함')은 유지. 12/6 동결까지 끝나지 않으면 원고에 넣지 않는다
+- **출력:** `results/X153_nrs.md`, `results/x153/`, 자료 `host/realdata/nrs02/`, `host/realdata/nrs04/` (내려받은 FLAC은 지우고 50 Hz npy만 보관)
+
 ### X152. 확인 (A15 지적 2, R의 사용자 결과): 조각 합친 목록으로 만든 network coincidence catalog가 바뀌는가, 압력 channel (2026-12-05, 계산 전에 고정)
 
 - **논증:** R의 값은 page 답 하나가 아니라 그것을 합친 사용자 산출물에서 드러나야 한다. 육상(shore)의 2단계는 여러 node의 목록을 coincidence로 묶어 catalog를 만든다 (원고 Detectability 문단, S05 stage 2). 잃은 message 뒤 다시 물어 합친 목록이 station마다 다르면, 그 차이가 여러 station에 걸친 coincidence trigger를 만들거나 지울 수 있다
