@@ -1,61 +1,160 @@
-# HJJ script (S19 → S09, 4:05)
+# HJJ script (S19 → S21, 4:05)
 
-장마다 [시간 · 대략 단어 수]. 굵은 글씨는 강조해서 말할 곳, `→`는 그림에서 가리킬 곳이다.
+장마다 다음을 적었다:
+- [시간 · 대략 단어 수]
+- **화면 단서**: 말하기 전에 볼 화면 글자 (암기의 출발점)
+- 대본: 굵은 글씨는 강조해서 말할 곳, `→`는 그림에서 가리킬 곳이다
+- **다리**: 마지막 문장이 다음 장의 첫 문장을 부른다. 마지막 문장만 기억하면 다음 장이 따라온다
+
+12/6 고친 원칙:
+- 문장을 짧게 끊고, 한 문장에 한 생각만 둔다
+- 발음이 어려운 단어 (statistics, multiple, re-warms, certified 단독 등)를 쉬운 말로 바꿨다
+- 숫자는 화면에 보이는 값만 읽고, 읽는 법을 영어로 적었다
+- 원어민식 연결어 ("Here's", "So", "But", "That's")를 넣었다
 
 ---
 
-## S19 · Background: Where a Trigger Starts [0:30 · ~70]
+## 한눈에: 장마다 한 단어 고리
 
-> **Thank you, Jeehwan.** Before our design, one piece of background.
-> A float runs a **recursive** trigger. In this formula the new averages *a* and *ℓ* are built from the previous ones, the blue terms, so the trigger carries its past.
-> This is a real sea-floor pressure record with a magnitude 3.1 earthquake. `→ blue line` Warmed up from nine o'clock, it fires once, on the quake. `→ red circle` Started cold at 180 seconds, it fires a **false event** before the quake.
-> So where it starts matters.
+```
+ S19 remembers -> S20 two fixes -> S06 we tested -> S02 PACT -> S07 P -> S08 C -> S09 T -> S21 slots -> Jeehwan
+     (기억)         (두 해법)        (시험)            (답)        (시작)   (최소)   (회로)   (slot)
+```
 
-## S20 · Background: Two Prior Fixes [0:35 · ~80]
+| 장 | 첫 문장 (화면 key 줄과 같은 생각) | 마지막 문장 = 다리 |
+|---|---|---|
+| S19 | A float runs a recursive trigger. | So **where it starts** matters. |
+| S20 | People have fixed this before, in two ways. | So **which page** should each query warm up from? |
+| S06 | We tested what happens if each request picks its own start. | ... a hundred and twenty-four times **more pages**. |
+| S02 | So two needs are still open. | Next: **P, C, and T**. |
+| S07 | **P**: page-aligned starts. | ... the slowest time constant and the allowed error. |
+| S08 | **C**: certified fewest reads. | More states just add **logic**. |
+| S09 | **T**: triggers in hardware. | ... including page open and firmware. |
+| S21 | Each run keeps its own **slot**. | Now **Jeehwan** will show you the results. |
 
-> Splitting such a recursion is known.
-> `→ first row` Belletti cuts one long run into blocks, and each block first **warms up** on the pages before it, the dashed bracket.
-> `→ second row` Nehab instead **hands the state** at the end of one block to the next, the arrow. That is exact, but it needs the earlier blocks.
-> Both assume one long run, cut once. `→ red lines` A float gets many short queries that start anywhere and overlap.
-> So which page should each query warm up from?
+---
 
-## S06 · Observation: The Start Matters [0:35 · ~80]
+## S19 · Background: Where a Trigger Starts [0:30 · ~65]
 
-> We measured what happens when that choice is left to each request.
-> `→ request rows` Two requests ask for the same page 8 but start warming up at different pages, and request B misses an event that A finds.
-> On 20 sea-floor pressure channels, after a lost message the re-asked list differed on **33 of 420 days**, 7.9 percent.
-> The safe alternative, restarting at midnight, gives one answer, but reads a median **124 times** the pages.
+**화면 단서:** key "A recursive trigger remembers the past, so where it starts matters." · 위 식의 파란 항 · 아래 파란 선 / 빨간 원
+
+> **Thanks, Jeehwan.** First, some quick background.
+> A float runs a **recursive** trigger. Look at the formula. Each new average is built from the old one, the blue part. So the trigger **remembers the past**.
+> `→ blue line` Here's a real pressure record with a small earthquake, magnitude three. Warmed up from nine a.m., it fires once, right on the quake.
+> `→ red circle` Started cold, it fires **too early**, on nothing.
+> So **where it starts** matters.
+
+## S20 · Background: Two Prior Fixes [0:35 · ~75]
+
+**화면 단서:** key "Prior fixes split one long run; a float's queries don't line up with it." · 세 줄 (점선 괄호, 화살표, 빨간 짧은 막대)
+
+> People have fixed this before, in **two ways**.
+> `→ first row` Belletti cuts one long run into blocks. Each block **warms up** on the pages before it. That's the dashed bracket.
+> `→ second row` Nehab **passes the state** from one block to the next. That's the arrow. It's exact, but it needs every block before it.
+> Both assume **one long run, cut once**.
+> `→ red bars` But a float gets **short queries**. They start anywhere, and they overlap.
+> So **which page** should each query warm up from?
+
+## S06 · Observation: The Start Matters [0:35 · ~75]
+
+**화면 단서:** key "Observed: the start changes answers, and restarting costs reads." · ④ 줄, ⑤ 줄 · ev "7.9 % … 124×"
+
+> We tested what happens if each request **picks its own start**.
+> `→ two request bars` Two requests ask for page eight. They start warming up at different pages. So request B **misses an event** that A finds.
+> On twenty pressure channels, we cut each day after a lost message, asked again, and joined the lists. They differed on **thirty-three days out of four hundred twenty**. That's about eight percent.
+> `→ midnight bar` Restarting at midnight fixes that. But it reads **a hundred and twenty-four times** more pages.
 
 ## S02 · Our Answer [0:30 · ~70]
 
-> So two needs are still open, **④ one answer per page** and **⑤ the fewest reads**. Our answer, **PACT**, closes both: warm up each page from a fixed page.
-> Then every query gives one answer per page by design, from the fewest reads by proof, and hardware runs it.
-> `→ chart` On the board all 460 requests were bit-exact, and a lookup read a median of **8 pages**, against **1,417** for a midnight restart.
-> The next slides are **P**, **C** and **T**: the page-aligned start, the proof, and the hardware.
+**화면 단서:** key "Fix where each page's warm-up starts: one answer per page, fewest reads." · 왼쪽 세 칸 (위 → 아래) · 오른쪽 그래프
+
+> So two needs are still open: **four**, one answer per page, and **five**, the fewest reads.
+> Our answer is **PACT**: warm up each page from a **fixed page**.
+> `→ left boxes, top to bottom` Then every query gets one answer per page, from the fewest reads. We prove it, and hardware runs it.
+> `→ chart` On the board, all **four hundred sixty** requests matched, bit for bit, reading **six to eleven** pages each.
+> Next: **P, C, and T**.
 
 ## S07 · Warm Up from a Fixed Page [0:30 · ~70]
 
-> **P, page-aligned starts.** Page *k* always warms up from page *c(k)*: go back *L* pages, then down to a multiple of the start step *s*.
-> `→ bottom row` Here *L* is 4 and *s* is 2, so pages 8 and 9 both start at page 4.
-> `→ query bars` Query 1 asks pages 6 to 9, query 2 asks 8 to 13. Both compute page 8 from page 4, so page 8 gets **the same events**.
-> *L* comes from the slowest time constant and the allowed error *ε*.
+**화면 단서:** key "Each page k warms up from a fixed page c(k), the same in every query." · 아래 page 줄 · query 막대 두 개
 
-## S08 · Fewest Reads [0:30 · ~70]
+> **P: page-aligned starts.** Each page *k* warms up from a fixed page, *c of k*: go back *L* pages, then round down to a step of *s*.
+> `→ bottom row` *L* is four and *s* is two, so pages eight and nine **both start at page four**.
+> `→ query bars` Query one asks for six to nine, query two for eight to thirteen. Both start page eight at page four, so it gets **the same events**.
+> *L* comes from the slowest time constant and the allowed error.
 
-> **C, certified fewest reads.** `→ bar` A query reads its *q* pages, one warm-up of *L* pages, and at most one start step *s*. We prove that no schedule without stored state reads fewer.
-> The start step depends on the number of saved states *m*. `→ chart` With one saved state every page re-warms: **256 reads** for 64 pages. Two already reach **69**; more states only add logic.
+## S08 · Fewest Reads [0:30 · ~65]
 
-## S09 · ③ Datapath on the Read Path [0:30 · ~70]
+**화면 단서:** key "A query reads its pages, one warm-up and one start step; none reads fewer." · 왼쪽 막대 (세 색) · 오른쪽 막대 그래프 (m = 1, 2, 3)
 
-> **T, triggers in hardware.** `→ dashed box` Pages go from flash through a datapath beside it: page buffer, statistics, the recursion and the saved states, without passing through the processor.
-> `→ firmware box` Firmware only sets each page's start.
-> On the Artix-7 board at 50 megahertz this took **142 microseconds** per page read, page open and firmware included.
+> **C: certified fewest reads.**
+> `→ bar` A query reads three things: its own *q* pages, one warm-up of *L* pages, and at most one step, *s*. We prove that nothing reads fewer **without stored state**.
+> The step depends on *m*, the number of saved states.
+> `→ chart` With one state, every page warms up again: **two hundred fifty-six** reads for sixty-four pages. With two, **sixty-nine**. More states just add **logic**.
 
-## S21 · ③ Datapath: Slots Keep the Runs [0:25 · ~60]
+## S09 · ③ Datapath on the Read Path [0:30 · ~65]
 
-> Inside, each run keeps its own **state slot** across pages. `→ red marks` Firmware loads a slot only when a run starts; otherwise the keep bit holds the state.
-> A slot is free again just as the next run needs it, so **three slots** serve every start: 7 % more cycles per page, where one slot per warm-up page would make the datapath two to four times larger.
-> **Jeehwan will now show what it gives on real data.**
+**화면 단서:** key "A datapath beside the flash runs the trigger; firmware sets each start." · 점선 상자 · firmware 상자 · 오른쪽 표 (142 µs)
+
+> **T: triggers in hardware.**
+> `→ dashed box` Pages go from flash **straight into a datapath** next to it: the page buffer, the averages, the filter, and the saved states. They skip the processor.
+> `→ firmware box` Firmware only sets where each page **starts**.
+> `→ table` On the Artix-7 board, at fifty megahertz, one page read took **a hundred forty-two microseconds**, including page open and firmware.
+
+## S21 · ③ Datapath: Slots Keep the Runs [0:25 · ~65]
+
+**화면 단서:** key "Each slot keeps one run across pages; firmware loads it only when a run starts." · 빨간 ▼ 표시 · 오른쪽 표
+
+> Each run keeps its own **slot**.
+> `→ red marks` Firmware loads a slot **only when a run starts**. Otherwise, the keep bit holds it.
+> A slot frees up just in time for the next run, so **three slots** are enough.
+> `→ table` That's **seven percent** more cycles per page. One slot per warm-up page would be **two to four times** bigger.
+> Now **Jeehwan** will show you the results.
+
+---
+
+## 발음 메모
+
+**숫자 읽는 법 (화면 값 그대로)**
+
+| 화면 | 읽기 |
+|---|---|
+| M3.1 | magnitude three (소수점은 말하지 않아도 됨) |
+| 33 of 420 | thirty-three days out of four hundred twenty |
+| 7.9 % | about eight percent |
+| 124× | a hundred and twenty-four times |
+| 460 | four hundred sixty |
+| 6~11 | six to eleven |
+| 256 / 69 | two hundred fifty-six / sixty-nine |
+| 50 MHz | fifty megahertz |
+| 142 µs | a hundred forty-two microseconds |
+| 7 % | seven percent |
+| 2~4× | two to four times |
+
+**강세 (대문자 부분을 세게)**
+- re-**CUR**-sive
+- **DAY**-ta-path
+- **MEG**-a-hertz
+- **MY**-cro-sec-onds
+- **EP**-si-lon
+- **AR**-tix
+- **FIRM**-ware
+- Bel-**LET**-ti
+
+**이름이 걸리면**
+- "Nehab"이 입에 안 붙으면 "**The second fix** passes the state…"로 말해도 된다. 화면 캡션에 이름이 있다
+
+**바꾼 단어 (전 → 후)**
+
+| 전 | 후 | 이유 |
+|---|---|---|
+| statistics | the averages | 자음이 몰려 발음이 어렵다 |
+| a multiple of the start step | round down to a step of s | multiple은 발음과 뜻 전달이 어렵다 |
+| re-warms | warms up again | re-warms는 낯선 말이다 |
+| hands the state | passes the state | — |
+| carries its past | remembers the past | 화면 key 줄과 같은 말로 맞췄다 |
+| a false event | fires too early, on nothing | false event는 그림 없이 알아듣기 어렵다 |
+| a median of 8 pages, against 1,417 | six to eleven pages each | 화면 ev 문장 (6~11)과 맞췄다. 124배는 S06에서 이미 말한다 |
 
 ---
 
