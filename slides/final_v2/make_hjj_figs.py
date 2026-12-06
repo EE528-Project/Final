@@ -129,8 +129,9 @@ def s07():
         for xx in (X(p0), X(p1) + w * 0.92):
             ax.plot([xx, xx], [y - 0.12, y + 0.12], color=INK, lw=2.4)
         ax.text(X(p0) - 0.15, y, f"{name}: pages {p0}~{p1}", ha="right", va="center", fontsize=PT, color=INK)
-    ax.text(x0, 0.35, f"c(k): back L = {L} pages, then down to a step of s = {s}; page 8 starts at 4 in both queries",
-            ha="left", va="center", fontsize=PT * 0.85, color=INK)
+    ax.text(6.15, 0.35, f"c(k): back L = {L} pages, then down to a start (one every s = {s} pages), "
+                        f"so each page warms up {L}~{L + s - 1} pages",
+            ha="center", va="center", fontsize=PT * 0.85, color=INK)
     fig.savefig(MEDIA / "s07_schedule.png", dpi=300, transparent=True)
     plt.close(fig)
     assert c(8) == 4 and c(9) == 4 and c(6) == 2
@@ -203,13 +204,19 @@ def s19_eq():
                       r"\qquad \text{event if } \frac{a_n}{\ell_n}>k$", pt=22)
 
 
-def s19_defs():
-    """S19 symbol definitions, typeset so that l (ell) and the subscripts never fall back to another font."""
-    tex_png("s19_defs", r"\color[HTML]{262626}\setlength{\fboxsep}{1.5pt}\begin{tabular}{@{}l@{}}"
-                        r"$e$: filtered-sample energy\\"
-                        r"$a$, $\ell$: averages over $T_a$ = 1 s, $T_\ell$ = 30 s\\"
-                        r"\colorbox[HTML]{FFD966}{highlighted}: the previous state (recursive)"
-                        r"\end{tabular}", pt=20)
+def s19_top():
+    """S19 top row, one image: the recursion (left) and, beside it, three lines worded as the script says them.
+    Typeset so that l (ell) and the subscripts never fall back to another font."""
+    hl = r"\colorbox[HTML]{FFD966}"
+    tex_png("s19_top", r"\color[HTML]{262626}\setlength{\fboxsep}{1.5pt}\begin{tabular}{@{}l@{\hspace{0.9cm}}l@{}}"
+                       r"$\begin{aligned}a_n&=" + hl + r"{$a_{n-1}$}+\tfrac{1}{T_a}\bigl(e_n-" + hl + r"{$a_{n-1}$}\bigr)\\"
+                       r"\ell_n&=" + hl + r"{$\ell_{n-1}$}+\tfrac{1}{T_\ell}\bigl(e_n-" + hl + r"{$\ell_{n-1}$}\bigr)"
+                       r"\end{aligned}$"
+                       r"&\begin{tabular}{@{}l@{}}"
+                       r"$a$, $\ell$: short and long averages of energy $e$ ($T_a$ = 1 s, $T_\ell$ = 30 s)\\"
+                       r"event when $a$ is over $k$ times $\ell$\\"
+                       + hl + r"{highlighted}: the previous state, so it remembers the past"
+                       r"\end{tabular}\end{tabular}", pt=20)
 
 
 def b23_defs():
@@ -477,5 +484,5 @@ def s21_slots():
 
 
 if __name__ == "__main__":
-    s06(); s02(); s07(); s07_why(); s07_eq(); s19_eq(); s19_defs(); b23_defs(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
+    s06(); s02(); s07(); s07_why(); s07_eq(); s19_eq(); s19_top(); b23_defs(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
     print(MEDIA)

@@ -460,9 +460,17 @@ def content(d, label):
         f, x, y, w = d["img"]
         sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
         if d.get("eq_top"):
-            f, ex, ey, eh, defs = d["eq_top"]
-            sl.shapes.add_picture(str(HERE / "media" / f), Inches(ex), Inches(ey), height=Inches(eh))
-            if isinstance(defs, str):             # definitions typeset as an image (symbols such as ell)
+            if d["eq_top"][1] == "center":       # one typeset row (formula + its words), natural size, centred
+                f, _, ey = d["eq_top"]
+                pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(ey), height=Inches(nat_h(f)))
+                pic.left = int((prs.slide_width - pic.width) / 2)
+                defs = None
+            else:
+                f, ex, ey, eh, defs = d["eq_top"]
+                sl.shapes.add_picture(str(HERE / "media" / f), Inches(ex), Inches(ey), height=Inches(eh))
+            if defs is None:
+                pass
+            elif isinstance(defs, str):             # definitions typeset as an image (symbols such as ell)
                 sl.shapes.add_picture(str(HERE / "media" / defs), Inches(6.3), Inches(ey - 0.05), height=Inches(nat_h(defs)))
             else:
                 textbox(sl, 6.3, ey + 0.02, 6.9, 0.8, defs, size=MIN_PT)

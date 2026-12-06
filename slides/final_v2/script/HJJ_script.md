@@ -22,7 +22,7 @@
 ## 한눈에: 장마다 읽는 순서
 
 ```
- S19  key -> formula (yellow) -> right labels (warmed up / started cold) -> key again
+ S19  key -> three lines right of the formula -> right labels (warmed up / started cold) -> key again
  S20  key -> row 1 Warm-up blocks -> row 2 Carried state -> row 3 A float's queries -> bottom question
  S06  page 8 -> Request A -> Request B -> line 4 (33 of 420) -> line 5 + top bar (midnight, 124x)
  S02  box 1 -> box 2 -> box 3 -> chart (8 vs 1417)
@@ -34,15 +34,16 @@
 
 ---
 
-## S19 · Background: Where a Trigger Starts [0:25]
+## S19 · Background: Where a Trigger Starts [0:30]
 
-**읽는 순서:** ① key 줄 → ② 왼쪽 위 식의 노란 칸 → ③ 그래프 오른쪽 두 줄 (파랑, 빨강) → ④ key 줄 끝
+**읽는 순서:** ① key 줄 → ② 식 오른쪽의 세 줄 (위 → 아래, 화면 그대로 읽는다) → ③ 그래프 오른쪽 두 줄 (파랑, 빨강) → ④ key 줄 끝
 
-> **Thanks, Jeehwan.** First, some background.
-> ① **A recursive trigger remembers the past.**
-> ② `→ formula` Each new average comes from **the previous state**, the **highlighted** part.
-> ③ `→ right labels` Here's a real pressure record with an **earthquake**. **Warmed up from nine o'clock**, it finds **one event, the quake**. **Started cold at 180 seconds**, it finds **a false event first**.
+> **Thanks, Jeehwan.** ① **A recursive trigger remembers the past.**
+> ② `→ three lines` **A and ell** are **short and long averages of energy**. An **event** is **when a is over k times ell**. The **highlighted** part is **the previous state, so it remembers the past**.
+> ③ `→ right labels` On a real **earthquake**: **warmed up from nine o'clock**, **one event, the quake**. **Started cold at 180 seconds**, **a false event first**.
 > ④ So **where it starts matters**.
+
+- ②의 세 문장은 식 오른쪽 세 줄과 같은 말이다 (12/6 화면을 대본에 맞춤). 식 자체는 읽지 않는다
 
 ## S20 · Background: Two Prior Fixes [0:25]
 
@@ -67,7 +68,7 @@
 > ④ `→ line 4` **After a lost message**, the re-asked list **differs on thirty-three of four hundred twenty days**.
 > ⑤ `→ line 5, top bar` A **midnight restart** gives the **same answer**, but reads **far more**: **a hundred and twenty-four times** the pages.
 
-## S02 · Our Answer [0:25]
+## S02 · Our Answer [0:20]
 
 **읽는 순서:** ① 첫째 상자 → ② 둘째 상자 → ③ 셋째 상자 → ④ 오른쪽 그래프의 두 숫자
 
@@ -89,6 +90,7 @@
 
 - c(k)를 만드는 규칙 줄 ("back L = 4 pages, then down to a step of s = 2")과 query 범위는 화면에 두고 말하지 않는다
 - 식 (L, s를 정하는 법)은 화면에서 뺐다 (12/6). 물으면 footer의 Backup 23으로 간다
+- s = 2는 '시작점을 2 page마다 하나 둔다'는 뜻이다. 그래서 page마다 warm-up이 L ~ L + s − 1 = 4~5 page다 (page 8은 4, page 9는 5). 화면 규칙 줄에 있다
 - ②의 '같은 시작점'은 c(k)가 k만으로 정해지기 때문이다 (Prop. 2). s는 같은 시작점과 상관없고, 동시에 살아 있는 run (= saved state) 수를 m 이하로 줄이려고 있다
 
 ## S08 · Fewest Reads [0:25]
@@ -125,7 +127,7 @@
 
 | 장 | 연결어 |
 |---|---|
-| S19 | "First, some background." · "Each new average comes from…" · "Here's a real…" · "So…" |
+| S19 | (화면 세 줄을 그대로) · "On a real earthquake:" · "So…" |
 | S20 | "…into blocks, in two ways." · "But…are these red lines" |
 | S06 | "We observed two things." · "Look at…" · "starts early / starts later" · "but reads…" |
 | S02 | "So here's…" · "Then you get…" · "And the…" · "Next:" |
@@ -139,7 +141,7 @@
 ## 시간이 밀릴 때 (실전용)
 
 시각은 모두 **발표 시작 (표지)부터** 잰다. 지환님 앞 구간은 2:05에 끝난다.
-- S06이 끝났을 때 계획은 **3:25**다. **3:35를 넘었으면** S02는 ①②③만 말하고 "Next: P, C, and T"로 넘긴다
+- S06이 끝났을 때 계획은 **3:30**이다. **3:40을 넘었으면** S02는 ①②③만 말하고 "Next: P, C, and T"로 넘긴다
 - S09가 끝났을 때 계획은 **5:05**다. **5:15를 넘었으면** S21은 ①과 ④만 말한다
 - 정진 구간이 끝나는 목표는 **5:25**다 (앞 구간 2:05 + 정진 3:20)
 

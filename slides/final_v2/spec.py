@@ -62,12 +62,12 @@ SLIDES = [
          ev="A recursive trigger keeps state across pages, and split recursions run on servers.",
          foot="Detail per scheme: Backup 8",
          src="see B8 (matrix with the source of every cell); paper Related Work; PDFs in tmp/me/paper/refs"),
-    dict(id="S19", who="HJJ", sec=25, topic="Background: Where a Trigger Starts",
+    dict(id="S19", who="HJJ", sec=30, topic="Background: Where a Trigger Starts",
          key="A recursive trigger remembers the past, so where it starts matters.",
          show="real sea-floor pressure record with an M3.1 earthquake; STA/LTA warmed up from 09:00 (one event, the quake) "
               "vs started cold at 180 s (a false event at once). Below: the two prior fixes.",
          img=("s19_background.png", 0.5, 3.0, 12.3),
-         eq_top=("s19_eq.png", 0.6, 2.0, 0.85, "s19_defs.png"),
+         eq_top=("s19_top.png", "center", 1.92),
          ev="Started cold, the trigger fires before the quake; warmed up, it fires on the quake.",
          foot="Real record (Gorda, 2014)",
          src="host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed; USGS ComCat nc72172021 (M3.08, 09:03:02 UTC); "
@@ -95,7 +95,7 @@ SLIDES = [
          ev="7.9 % of days differ; restarting at midnight reads 124× the pages.",
          foot="days: one station, one day",
          src="results/X149_consistency.md (B CW 0.079, 33 of 420); results/X150_board_pressure.md (P5: median over all 276 lookups, 230 on the board + 46 reference-only, = 124; per-deployment median reads 6~11); figure: make_hjj_figs.py"),
-    dict(id="S02", who="HJJ", sec=25, topic="Our Answer",
+    dict(id="S02", who="HJJ", sec=20, topic="Our Answer",
          key="Fix where each page's warm-up starts: one answer per page, fewest reads.",
          show="left: three stacked boxes joined by down arrows (fix each page's start -> one answer per page in every query "
               "-> the fewest reads, proved, and a datapath runs it); "
