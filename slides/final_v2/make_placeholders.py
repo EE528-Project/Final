@@ -223,7 +223,7 @@ def datapath_fig(sl):
     textbox(sl, 3.05, 2.0, 5.2, 0.45, ["Datapath (hardware)"], size=MIN_PT, color=NAVY, bold=True)
     box(sl, xs[0], y1, w, h, "Flash")
     box(sl, xs[1], y1, w, h, "Page buffer", fill=PROC)
-    box(sl, xs[2], y1, w, h, "Statistics", fill=PROC)
+    box(sl, xs[2], y1, w, h, "Averages", fill=PROC)
     box(sl, xs[2], y2, w, h, "Filter, recursion", fill=PROC)
     box(sl, xs[1], y2, w, h, "Saved states", fill=PROC)
     box(sl, xs[0], y2, w, h, "Event list")

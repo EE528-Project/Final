@@ -129,7 +129,7 @@ def s07():
         for xx in (X(p0), X(p1) + w * 0.92):
             ax.plot([xx, xx], [y - 0.12, y + 0.12], color=INK, lw=2.4)
         ax.text(X(p0) - 0.15, y, f"{name}: pages {p0}~{p1}", ha="right", va="center", fontsize=PT, color=INK)
-    ax.text(x0, 0.35, f"c(k): back L = {L} pages, down to a multiple of s = {s}; page 8 starts at 4 in both queries",
+    ax.text(x0, 0.35, f"c(k): back L = {L} pages, then down to a step of s = {s}; page 8 starts at 4 in both queries",
             ha="left", va="center", fontsize=PT * 0.85, color=INK)
     fig.savefig(MEDIA / "s07_schedule.png", dpi=300, transparent=True)
     plt.close(fig)
