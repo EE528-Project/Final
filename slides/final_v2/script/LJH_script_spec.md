@@ -13,6 +13,8 @@
 
 ---
 
+
+- **12/6 추가:** 모든 본편 장의 오른쪽 아래에 다음 장을 알려 주는 회색 'Next: …'가 있다 (넘기는 말을 외우지 않아도 된다). 담당 표시 (S03 · LJH · 0:30)는 오른쪽 위 구석으로 옮겼다
 ## S01 · Title [0:15]
 
 - **Must:** 제목 'PACT: One Answer per Page, from the Fewest Flash Reads', 팀과 두 발표자

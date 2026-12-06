@@ -163,8 +163,43 @@ def foot(sl, text):
 
 
 def tag(sl, text):
-    textbox(sl, 9.6, 7.0, 3.6, 0.4, [text], size=12, color=GREY, align=PP_ALIGN.RIGHT,
+    textbox(sl, 9.6, 0.0, 3.6, 0.3, [text], size=12, color=GREY, align=PP_ALIGN.RIGHT,
             name="Owner tag (delete before submit)")
+
+
+def next_cue(sl, sid):
+    """Bottom right: what comes next, so the speaker sees the bridge without memorising it."""
+    nx = getattr(spec, "NEXT", {}).get(sid)
+    if nx:
+        s = f"Next: {nx} →"
+        assert tw(s, 16) <= 3.4, f"{sid}: next cue too long ({tw(s, 16):.2f} in): {s}"
+        textbox(sl, 9.65, 6.98, 3.5, 0.4, [s], size=16, color=GREY, align=PP_ALIGN.RIGHT, name="Next cue")
+
+
+def centre_content(sl, n0, n1, has_ev):
+    """One layout rule for every slide: the content block (shapes n0..n1) sits in the middle of the band between the
+    key line and the takeaway line, so no slide is crowded at the top and empty at the bottom."""
+    shapes = list(sl.shapes)[n0:n1]
+    if not shapes:
+        return
+
+    def seen(s):                                  # visible extent: a picture without its transparent margins
+        if s.shape_type == 13:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(s.image.blob))
+            if im.mode == "RGBA":
+                bb = im.getchannel("A").getbbox()
+                if bb:
+                    return s.top + s.height * bb[1] // im.height, s.top + s.height * bb[3] // im.height
+        return s.top, s.top + s.height
+    ext = [seen(s) for s in shapes]
+    top, bot = min(a for a, _ in ext), max(b for _, b in ext)
+    lo, hi = Inches(1.98), Inches(6.3 if has_ev else 6.8)   # the takeaway line's text sits at about 6.4-6.8
+    off = int((lo + hi) / 2 - (top + bot) / 2)
+    off = max(off, int(lo - top)) if bot - top <= hi - lo else int(lo - top)
+    for s in shapes:
+        s.top = s.top + off
 
 
 def dashed(sl, x, y, w, h, label):
@@ -443,6 +478,7 @@ def cover(d):
 def content(d, label):
     sl = new_slide(d["id"])
     frame(sl, d["topic"], d["key"], label)
+    n0 = len(sl.shapes)
     bottom = 5.85 if (d.get("ev") or d.get("eq") or d.get("why")) else 6.7
     if d.get("bound"):                            # S08: the bound, what it counts, the slot table
         bound_fig(sl)
@@ -511,11 +547,13 @@ def content(d, label):
         locator(sl, d["loc"])
     else:
         dashed(sl, 0.5, 2.05, 12.3, bottom - 2.05, "NEW: " + d["show"])
-    if d.get("ev"):
-        textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
     if d.get("why"):                              # S07: why each part of the rule is there, drawn (formulas in a backup)
         f, x, y, w = d["why"]
         sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
+    centre_content(sl, n0, len(sl.shapes), bool(d.get("ev") or d.get("eq")))
+    next_cue(sl, d["id"])
+    if d.get("ev"):
+        textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
     if d.get("eq"):                               # formula as a xelatex image, its symbols defined in a line below
         f, hgt, defs = d["eq"]
         pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(5.74), height=Inches(hgt))

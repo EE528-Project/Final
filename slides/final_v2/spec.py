@@ -108,8 +108,8 @@ SLIDES = [
          key="Each page k warms up from a fixed page c(k), the same in every query.",
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
-         img=("s07_schedule.png", 0.5, 1.9, 12.3),
-         why=("s07_why.png", 0.5, 5.17, 12.3),
+         img=("s07_schedule.png", 0.5, 1.95, 12.3),
+         why=("s07_why.png", 0.5, 5.1, 12.3),
          foot="k: page · L: warm-up pages · s: start step · Formulas: Backup 23",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
     dict(id="S08", who="HJJ", sec=25, topic="Fewest Reads",
@@ -246,6 +246,12 @@ FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S18"]),
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
                 "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH", "B23": "HJJ"}
+# transition cue, bottom right of each main slide: what the next slide is, in the words the speaker uses to bridge
+NEXT = {"S03": "the two-stage system", "S05": "what a re-run must do", "S04": "prior work",
+        "S18": "Jeongjin · background", "S19": "two prior fixes", "S20": "what we observed",
+        "S06": "our answer", "S02": "P, C and T", "S07": "C · fewest reads", "S08": "T · hardware",
+        "S09": "state slots", "S21": "Jeehwan · the board", "S10": "same as streaming",
+        "S11": "one answer per page", "S12": "what it buys", "S13": "conclusion"}
 BACKUP_EQ = {"B23": ("s07_eq.png", 0.66, "b23_defs.png")}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide

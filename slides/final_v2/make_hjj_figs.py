@@ -103,10 +103,10 @@ def s07():
     is not drawn here. Rows: queries, page k, its start c(k) (pairs share one start: the start step s = 2)."""
     L, s = 4, 2
     c = lambda k: s * ((k - L) // s)  # noqa: E731
-    fig = plt.figure(figsize=(12.3, 3.35), dpi=300)
+    fig = plt.figure(figsize=(12.3, 3.1), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 12.3)
-    ax.set_ylim(0.1, 3.45)
+    ax.set_ylim(0.12, 3.22)
     ax.axis("off")
     x0, w, h = 2.7, 0.85, 0.5
     X = lambda k: x0 + (k - 4) * w  # noqa: E731
@@ -124,7 +124,7 @@ def s07():
                                edgecolor=NAVY if hi else GREY, lw=2.4 if hi else 1.0))
         ax.text(X(k) + w - 0.035, yb + h / 2, str(c(k)), ha="center", va="center", fontsize=PT * 0.85, color=INK,
                 fontweight="bold" if hi else "normal")
-    for name, (p0, p1), y in (("Query 1", (6, 9), 3.15), ("Query 2", (8, 13), 2.65)):
+    for name, (p0, p1), y in (("Query 1", (6, 9), 3.0), ("Query 2", (8, 13), 2.55)):
         ax.plot([X(p0), X(p1) + w * 0.92], [y, y], color=INK, lw=2.4)
         for xx in (X(p0), X(p1) + w * 0.92):
             ax.plot([xx, xx], [y - 0.12, y + 0.12], color=INK, lw=2.4)
@@ -143,10 +143,10 @@ def s07_why():
     L + 1 runs would be alive at once (one state slot each); sharing a start per s pages leaves ceil((L+s)/s) <= m runs
     (Prop. 2). Same L = 4, s = 2, m = 3 as the figure above; schematic."""
     L = 4
-    fig = plt.figure(figsize=(12.3, 1.75), dpi=300)
+    fig = plt.figure(figsize=(12.3, 1.6), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 12.3)
-    ax.set_ylim(0, 1.75)
+    ax.set_ylim(0.1, 1.7)
     ax.axis("off")
     # left: error fading over the warm-up
     ax.text(0.3, 1.55, "Why back L pages?", fontsize=PT, color=INK, fontweight="bold", va="center")

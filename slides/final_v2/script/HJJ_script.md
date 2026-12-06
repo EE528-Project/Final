@@ -10,6 +10,8 @@
   2. **연결어** (굵지 않은 짧은 말: "Here's", "Then", "So", "But", "Look at")
 - 화면 글자도 대본에 맞췄다 (12/6): S07 "multiple" → "then down to a step", S09 "Statistics" → "Averages", S08 아래 문장 "re-warms" → "warms up every page again"
 
+- **넘기는 말은 화면 오른쪽 아래 'Next: …'에 있다** (12/6). 장 끝에서 그 회색 글씨를 보고 다음 장으로 넘어가는 말을 한다 (예: S02 'Next: P, C and T', S21 'Next: Jeehwan · the board')
+
 **연습 방법**
 1. 슬라이드만 띄우고 ①②③ 순서로 손가락으로 짚는다
 2. 짚은 곳의 굵은 단어를 읽고 연결어를 붙인다
