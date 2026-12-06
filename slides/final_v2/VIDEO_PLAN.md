@@ -22,9 +22,24 @@
 
 ## 2. 촬영 순서
 
-1. **bitstream program:** Vivado Hardware Manager에서 JTAG로 program한다 (SRAM만). **설정 FLASH에는 쓰지 않는다**
+1. **bitstream program:** Vivado Hardware Manager에서 JTAG로 program한다 (SRAM만). **설정 FLASH에는 쓰지 않는다**. 12/6 현재 board에는 bitstream과 firmware가 올라가 있어 (ping 응답) 1–2를 건너뛰어도 된다. 전원을 껐다 켜면 다시 한다
 2. **firmware 적재:** `python fw/tools/load_hex.py --port <port> fw/isp_fw/build/isp_fw.hex --run` (`hw/README.md` 절차)
-3. **demo lookup 실행:** X150과 같은 방법으로 lookup 하나를 보내고, 결과를 큰 글씨로 출력하는 짧은 host script를 쓴다 (`host/exp2/demo_video.py`, 아직 없음). 출력은 다음 순서다: 요청 (station, 시각, page 범위, θ) → board의 event 목록, 읽은 page, 장치 시간 → PC model의 event 목록 → "bit-exact: YES"
+3. **demo lookup 실행:** `cd host && python3 -P exp2/demo_video.py /dev/ttyUSB1` (12/6 작성, board에서 확인). X150과 같은 방법으로 lookup 하나 (Gorda 2014, GB220, M3.4)를 보내고, 겹치는 두 요청의 답을 PC model과 비교해 큰 글씨로 출력한다. 줄마다 1.2초 쉬어 영상이 따라갈 수 있다. 12/6 board 실행 결과:
+
+   ```
+   Record : sea-floor pressure, station GB220 (Gorda, 2014-02-10)
+   Quake  : M3.4, P wave at 19:10:11 UTC
+   Lookup : pages 1684-1685 (2 pages), running-mean trigger, k = 4.5
+   Start  : each page warms up from a fixed page (L = 6, s = 3)
+   Laptop -> board : request A
+   Board  -> laptop: 9 events, board time 1.4 ms
+   Laptop -> board : request B (starts one page later)
+   Board  -> laptop: 13 events, board time 1.6 ms
+   PC model        : 9 events (A), 13 events (B)
+   Pages read (A)  : 10  (query 2 + warm-up 7 + 1)
+   BIT-EXACT vs PC model ........ YES
+   SAME ANSWER on shared pages .. YES
+   ```
 4. **녹화 두 개를 동시에 한다:**
    - 화면 녹화 (OBS Studio 등)
    - 휴대폰으로 board 촬영 (LED, 케이블이 보이게)
@@ -52,7 +67,7 @@
 
 | 날짜 | 할 일 |
 |---|---|
-| 12/8까지 | demo script 작성, fake device로 출력 확인 |
+| 12/6 (완료) | demo script 작성, board에서 실행 확인 (bit-exact YES) |
 | 12/10까지 | board에서 촬영 |
 | 12/11까지 | 편집, S10에 넣기, 정지 장면 3장 |
 | 12/12–15 | 영상 전환을 포함한 전체 연습 (7:30 목표) |
