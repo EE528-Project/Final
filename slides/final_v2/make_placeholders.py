@@ -437,7 +437,7 @@ def cover(d):
 def content(d, label):
     sl = new_slide(d["id"])
     frame(sl, d["topic"], d["key"], label)
-    bottom = 5.85 if (d.get("ev") or d.get("eq")) else 6.7
+    bottom = 5.85 if (d.get("ev") or d.get("eq") or d.get("why")) else 6.7
     if d.get("bound"):                            # S08: the bound, what it counts, the slot table
         bound_fig(sl)
         sl.shapes.add_picture(str(HERE / "media" / "s08_slots.png"), Inches(6.95), Inches(2.0), Inches(5.9))
@@ -496,6 +496,8 @@ def content(d, label):
         dashed(sl, 0.5, 2.05, 12.3, bottom - 2.05, "NEW: " + d["show"])
     if d.get("ev"):
         textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
+    if d.get("why"):                              # S07: why each part of the rule is there, in words (formulas in a backup)
+        textbox(sl, 0.9, 5.8, 11.5, 0.85, d["why"], size=MIN_PT)
     if d.get("eq"):                               # formula as a xelatex image, its symbols defined in a line below
         f, hgt, defs = d["eq"]
         pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(5.74), height=Inches(hgt))
@@ -538,7 +540,13 @@ def backup_index():
 def backup(g, bid, q, key, ev, src, loc):
     sl = new_slide(bid)
     frame(sl, f"Backup {bid[1:]}: {q}", key, bid)
-    if bid in getattr(spec, "BACKUP_TABLE", {}):
+    if bid in getattr(spec, "BACKUP_EQ", {}):
+        f, hgt, defs = spec.BACKUP_EQ[bid]
+        pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(2.2), height=Inches(hgt))
+        pic.left = int((prs.slide_width - pic.width) / 2)
+        textbox(sl, 0.35, 3.0, 12.7, 0.45, [defs], size=MIN_PT, align=PP_ALIGN.CENTER)
+        dashed(sl, 0.5, 3.75, 12.3, 3.0, "NEW: " + ev)
+    elif bid in getattr(spec, "BACKUP_TABLE", {}):
         rows, colw = spec.BACKUP_TABLE[bid]
         table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62 if len(rows) <= 6 else 0.42)
     elif loc:

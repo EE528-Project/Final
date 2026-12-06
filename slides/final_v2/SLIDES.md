@@ -31,7 +31,7 @@
 - 발표자별 합계: LJH 3:55, HJJ 3:20 (S01 표지 0:20은 Joint)
 - 순서 근거: 요구 다섯 (S04) → 선행연구가 덮은 것 (S18) → 관찰 (S06) → HJJ가 S02 Our Answer로 남은 두 요구 (④ ⑤)를 닫는 펀치라인을 말한다 (12/5: S17은 S02에 합침). 설계는 S07 (P) → S08 (C) → S09 · S21 (T, datapath와 slot 동작). 평가는 board → streaming과 같은 event → 이어 붙인 답 → 무엇을 얻나 → 결론 순서
 - 메시지 일관성: S02의 펀치라인과 S14의 결론은 같은 문장이다. ID는 바꾸지 않았으므로 쪽 순서와 ID 순서가 다르다
-- backup 담당 (답하는 사람): HJJ B1, B2, B3, B12, B13, B20, B21; LJH B4, B5, B6, B7, B8, B9, B10, B11, B14, B15, B18, B19, B22. B0 · Key numbers · R은 Joint
+- backup 담당 (답하는 사람): HJJ B1, B2, B3, B12, B13, B20, B21, B23; LJH B4, B5, B6, B7, B8, B9, B10, B11, B14, B15, B18, B19, B22. B0 · Key numbers · R은 Joint
 
 ## 2. 본 발표 slide
 
@@ -72,6 +72,7 @@
 | B10 | LJH | Parts | Backup 10: ① Hydrophone: what is recorded? | One hydrophone at about 40 Hz. | sensor, rate, page size | paper System | ① |
 | B19 | LJH | Evidence | Backup 19: What does stage 1 target, on what data? | Earthquakes and calls below 20 Hz, on 20 pressure channels. | table signal / why users want it / test data: teleseismic P and T-phase (tomography picks); local earthquakes (catalogs); fin and blue whale calls below 20 Hz (presence). Test data: pressure channels of 20 ocean-bottom stations (hydrophone / DPG, 40~125 Hz), Cascadia 7D, Alaska XO, Gorda Z5, Blanco X9; truth: USGS ComCat | EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat |  |
 | B20 | HJJ | Evidence | Backup 20: What is measured, and what modelled? | Answers and reads are measured; energy and the link are modelled. | table | paper Table 'What is measured' |  |
+| B23 | HJJ | Method | Backup 23: Where do L and s come from? | L: pages for a cold start to fade below ε; s: the step m saved states allow. | formulas for c(k), L and s; L = 22 pages at the default ε = 0.005 and the slowest time constant | paper Prop. 1 (warm-up), Prop. 2 (schedule) |  |
 | B22 | LJH | Prior work | Backup 22: Do deployed systems already work in two stages? | Yes: they detect on the node and decide on shore. | MERMAID float: detects and screens P waves; a person checks each record · whale buoy: fixed detector; an analyst reviews daily · volcano network: triggers, then fetches windows | Sukhovich 2015 p.4; Simon 2022 p.14; Baumgartner 2019 p.2; Werner-Allen 2006 p.4 (was main slide S15 until 12/6) |  |
 | B21 | HJJ | Prior work | Backup 21: How do we differ from split recursions? | Prior splits fix the start per run or carry state; we fix it per page, for every query. | table | paper Related Work; Belletti 2015; Nehab 2011; Li 2005; Koo 2017; Gu 2016 |  |
 | B18 | LJH | Parts | Backup 18: ① What else does a float hear? | Every sound below 20 Hz: quakes, eruptions, whales, ocean noise. | table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); T-phases and local earthquakes (catalogs; Pipatprathanporn 2022); volcanic eruptions (Hunga Tonga 2022 recorded network-wide; EarthScope-Oceans 2025); fin and blue whale calls below 20 Hz (presence); ocean ambient noise and microseisms (Sukhovich 2015, Pipatprathanporn 2022). Out of band: sperm whale clicks (kHz) | Pipat. 2022 · Simon 2022 · Nolet 2019 · ESO 2025 |  |

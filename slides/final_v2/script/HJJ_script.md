@@ -26,7 +26,7 @@
  S20  key -> row 1 Warm-up blocks -> row 2 Carried state -> row 3 A float's queries -> bottom question
  S06  page 8 -> Request A -> Request B -> line 4 (33 of 420) -> line 5 + top bar (midnight, 124x)
  S02  box 1 -> box 2 -> box 3 -> chart (8 vs 1417)
- S07  key -> bottom row (c(k)) -> two query bars -> "in both queries"
+ S07  key -> bottom row (c(k)) -> page 8 in both queries -> two "Why" lines
  S08  formula -> bar (s, L, q) -> sentence under it -> chart (256, 69)
  S09  key -> arrows (flash ... event list) -> firmware box -> table (142 us)
  S21  chart rows -> legend (light, dark, red marks) -> bottom sentence (7 %) -> handoff
@@ -80,12 +80,14 @@
 
 ## S07 · Warm Up from a Fixed Page [0:25]
 
-**읽는 순서:** ① key 줄 → ② 아래 "starts at c(k)" 줄과 그 밑 작은 글씨 → ③ 위 두 query 막대 → ④ "in both queries"
+**읽는 순서:** ① key 줄 → ② 아래 "starts at c(k)" 줄과 그 밑 작은 글씨 → ③ 가운데 page 8 (두 query 막대 모두 지나감) → ④ 맨 아래 "Why" 두 줄
 
 > ① **P: page-aligned starts.** **Each page k warms up from a fixed page, c of k.**
 > ② `→ bottom row` Go **back L, four pages**, **then down to a step of s, two**.
-> ③ `→ two query bars` **Query one** asks for **pages six to nine**. **Query two**, **eight to thirteen**.
-> ④ `→ page 8` **In both queries**, **page eight starts at four**. So it gets **the same** events.
+> ③ `→ page 8` **In both queries**, **page eight starts at four**. So it gets **the same** events.
+> ④ `→ Why lines` **Why back L pages?** **A cold start fades within L pages**, the false event we saw. **Why a step of s?** **Starts sit on a fixed grid, so every query finds the same start.**
+
+- 식 (L, s를 정하는 법)은 화면에서 뺐다 (12/6). 물으면 footer의 Backup 23으로 간다
 
 ## S08 · Fewest Reads [0:25]
 
@@ -125,7 +127,7 @@
 | S20 | "…into blocks, in two ways." · "But…are these red lines" |
 | S06 | "We observed two things." · "Look at…" · "starts early / starts later" · "but reads…" |
 | S02 | "So here's…" · "Then you get…" · "And the…" · "Next:" |
-| S07 | "Go back…, then down to…" · "In both queries…" · "So it gets…" |
+| S07 | "Go back…, then down to…" · "In both queries…" · "So it gets…" · "…, the false event we saw." |
 | S08 | "…are at most…" · "That's the…" · "We prove it." · "With one…, with two…" |
 | S09 | "go from…into…, then…" · "Out comes…" · "only…" |
 | S21 | "Each row is…" · "Light is…, dark is…" · "At the red marks…" · "will now show it…" |
@@ -174,7 +176,7 @@
 | S19 식의 글자 (a, ℓ, T), M3.1 | 화면 그대로 |
 | S06 아래 문장의 7.9 % | 화면 그대로 |
 | S02 아래 문장 (460, 6~11, 1/124) | 지환님 S10 |
-| S07 식 (L, s를 정하는 법) | B4 (ε) |
+| S07 query 범위 (6~9, 8~13) | 화면 그대로 |
 | S08 m = 3, 4 막대, LUT 숫자 | 화면 그대로 |
 | S09 표의 50 MHz, Artix-7 | 화면 그대로 |
 | S21 표 숫자, 2~4× | 화면 그대로 |
@@ -185,6 +187,7 @@
 
 - "Why not start each page from itself?" → B1
 - "Why not a longer continuous warm-up?" → B2
+- "Where do L and s come from?" → B23 (S07 footer)
 - "How is ε chosen?" → B4
 - "How do you differ from prior split recursions?" → B21 (S20 footer 링크)
 - "What did you measure and what did you model?" → B20

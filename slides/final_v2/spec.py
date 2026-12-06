@@ -110,8 +110,9 @@ SLIDES = [
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
          img=("s07_schedule.png", 0.5, 2.05, 12.3),
-         eq=("s07_eq.png", 0.66, "Tₛ: slowest time constant · P: samples per page · ε: allowed state error"),
-         foot="k: page · L: warm-up pages · s: start step · m: saved states",
+         why=["**Why back L pages?**  A cold start fades within L pages (the false event on S19).",
+              "**Why a step of s?**  Starts sit on a fixed grid, so every query finds the same start."],
+         foot="k: page · L: warm-up pages · s: start step · Formulas: Backup 23",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
     dict(id="S08", who="HJJ", sec=25, topic="Fewest Reads",
          key="A query reads its pages, one warm-up and one start step; none reads fewer.",
@@ -213,6 +214,8 @@ BACKUP = [
      "EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat", None),
     ("Evidence", "B20", "What is measured, and what modelled?", "Answers and reads are measured; energy and the link are modelled.",
      "table", "paper Table 'What is measured'", None),
+    ("Method", "B23", "Where do L and s come from?", "L: pages for a cold start to fade below ε; s: the step m saved states allow.",
+     "formulas for c(k), L and s; L = 22 pages at the default ε = 0.005 and the slowest time constant", "paper Prop. 1 (warm-up), Prop. 2 (schedule)", None),
     ("Prior work", "B22", "Do deployed systems already work in two stages?", "Yes: they detect on the node and decide on shore.",
      "MERMAID float: detects and screens P waves; a person checks each record · whale buoy: fixed detector; an analyst "
      "reviews daily · volcano network: triggers, then fetches windows", "Sukhovich 2015 p.4; Simon 2022 p.14; "
@@ -244,7 +247,8 @@ FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S18"]),
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
-                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH"}
+                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH", "B23": "HJJ"}
+BACKUP_EQ = {"B23": ("s07_eq.png", 0.66, "k: page · Tₛ: slowest time constant · P: samples per page · ε: allowed state error · m: saved states")}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {
