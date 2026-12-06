@@ -2,11 +2,18 @@
 
 지환님 대본은 지환님 말투로 자유롭게 쓰시되, 아래 **꼭 들어갈 내용 (Must)** 과 **넘김 문장 (Handoff)** 만 지켜 주세요. 나머지 표현, 순서, 예시는 자유입니다. 숫자는 slide에 있는 것만 씁니다 (`README.md` 공통 규칙).
 
-구간: S01 표지 (0:20) → S03 → S05 → S15 → S04 → S18 (2:55) → [정진 S19 ~ S21, 4:05] → S10 → S11 → S12 → S13 → S14 (2:20)
+구간: S01 표지 (0:15) → S03 → S05 → S04 → S18 (2:05까지) → [정진 S19 ~ S21, 3:20, 5:25까지] → S10 (영상) → S11 → S12 → S13 → S14 (2:05, **7:30에 끝**)
+
+**12/6 변경 (발표 공지: 팀당 8분, 8분을 넘긴 내용은 평가하지 않음, `../NOTICE_1216.md`):**
+- 본편 9:40 → 7:30 (30초는 영상 전환 · 말 끊김 여유)
+- S15 (Prior Work: Two Stages in the Field)는 backup **B22**로 옮겼다. 질문이 오면 B22로 간다
+- 장마다 시간을 줄였다. 아래 [시간]이 새 값이다
+- S10에서 FPGA 동작 영상 20초를 튼다 (공지가 권장). 촬영 계획은 `../VIDEO_PLAN.md`
+- **안전장치:** S13이 시작될 때 (계획 6:55) 7:15를 넘었으면 S13은 key 한 줄만 말하고 S14로 간다. S14 (결론)는 반드시 8:00 전에 끝낸다
 
 ---
 
-## S01 · Title [0:20]
+## S01 · Title [0:15]
 
 - **Must:** 제목 'PACT: One Answer per Page, from the Fewest Flash Reads', 팀과 두 발표자
 - **Must (PACT 약자, 각 글자의 뜻을 한 구씩):**
@@ -16,66 +23,61 @@
   - **T**riggers in hardware: a datapath beside the flash runs the trigger
 - 자유: 인사, 어떤 순서로 말할지 한 줄
 
-## S03 · A Float Keeps What It Cannot Send [0:40]
+## S03 · A Float Keeps What It Cannot Send [0:30]
 
 - **Must:** float이 기록한 지진 213개 중 10개만 보냈고 나머지는 flash에 남았다 (key line)
 - **Must:** 위성 link는 떠오를 때마다 수백 byte만 보낸다 → event 목록은 들어가고 원자료는 안 들어간다
-- **Must:** service 목표 두 개: 'find 95 % of events' and '20 % of the link'
+- 자유 (12/6, 시간이 남을 때만): service 목표 두 개 'find 95 % of events' and '20 % of the link' (S04에서 다시 나온다)
 - **Must:** 실제로 쓰이는 서비스라는 것: about 100 floats since 2018, 공개 data (FDSN network MH)
 - 자유: 그림 설명 (지진과 고래 소리를 듣고 위성으로 event 목록을 보냄), 'etc.' 신호는 B18에 있다는 말
 
-## S05 · PACT: The System in Two Stages [0:40]
+## S05 · PACT: The System in Two Stages [0:30]
 
 - **Must:** stage 1은 float 위의 범용 trigger, stage 2는 육상에서 세부 분석 (분류, float 간 짝 맞추기)
 - **Must:** 부품 번호 ①~⑥을 한 번 짚는다. 이후 장 오른쪽 아래 작은 그림이 이 번호를 쓴다
 - **Must:** 'One query: an interval and a trigger setting. One answer: the event list.'
 - 자유: 각 부품 설명의 깊이
 
-## S15 · Prior Work: Two Stages in the Field [0:30]
-
-- **Must:** 현장 시스템 (MERMAID, 고래 buoy, 화산 network)도 node에서 검출하고 육상에서 판단한다
-- **Must:** stage 1의 설정은 위성으로 바꿀 수 있지만 알고리즘은 배치 전에 고정된다 (Sukhovich 2015)
-- 자유: 표의 어느 칸을 짚을지
-
-## S04 · What a Re-run Must Do [0:30]
+## S04 · What a Re-run Must Do [0:25]
 
 - **Must:** 다시 돌리기 (re-run)가 해야 할 다섯 가지를 번호로: ① 새 설정으로 다시 돌리기 ② link에 맞추기 ③ streaming과 같은 event ④ page마다 답 하나 ⑤ 가장 적은 읽기
 - **Must:** 에너지는 제약이 아니다: 하루 전체를 훑어도 하루 예산 74 J의 약 2 % 이하
 - 자유: 'Where:' 부품 이름을 다 읽을지 (작은 그림으로 충분하면 생략 가능)
 
-## S18 · What Prior Work Covers [0:35]
+## S18 · What Prior Work Covers [0:25]
 
 - **Must:** ①~③은 선행연구가 덮는다 (각 줄 아래 작은 글씨의 연구 이름 정도만)
 - **Must:** ④ page마다 답 하나, ⑤ 가장 적은 읽기는 남아 있다. 재귀 trigger는 page를 넘어 상태를 가지고, 나눠 돌리는 재귀는 서버에서 돈다
 - **Handoff (끝 문장, 그대로):** "So two needs are still open. Jeongjin will show why, starting from how a recursive trigger works."
 
-## S10 · Board: Bit for Bit [0:35]
+## S10 · Board: Bit for Bit [0:40]
 
-- **Must:** 정진의 끝 문장 "Jeehwan will now show what it gives on real data."를 받아 시작
+- **Must:** 정진의 끝 문장 "Jeehwan will now show it running on the board."를 받아 시작
+- **Must (영상 20초, 12/6):** 영상을 틀고 그 위에 말한다. 예: "Here the laptop sends a lookup to the board. The board reads the pages and sends back the events. The laptop checks them against the PC model: the same, bit for bit."
 - **Must:** 해저 압력 data에서 board 요청 460개가 모두 PC model과 bit-exact; 읽은 page는 중앙값 6~11, S08의 bound 안
 - **Must (T 회수):** 'T, triggers in hardware'가 실제 board에서 같은 답을 낸다는 것
-- 자유: board 사진 설명
+- 영상이 안 나오면: 사진과 표로 같은 말을 하고 넘어간다 (영상에 시간을 더 쓰지 않는다)
 
-## S11 · Same Events as Streaming [0:30]
+## S11 · Same Events as Streaming [0:25]
 
 - **Must:** ε 0.005 (채택)에서 일치도 J 중앙값 0.9992~1.0000, 해저 압력 네 배치와 계류 hydrophone 두 곳 (NRS02, NRS04, 84일) 모두
 - **Must:** 원거리 지진 P파: 해저 압력 382개에서 같은 sample pick 99.8 %, hydrophone 62개에서 100 % (1,498개 모두)
 - **Must:** 판정 규칙을 실행 전에 정했고 판정한 것은 모두 충족 (첫 21일 hydrophone은 P파가 9개뿐이라 pick 판정 안 함)
 - **Must:** 그래프 읽는 법 한 마디: 점은 설정들의 중앙값, 막대는 가장 낮은 값까지; 파랑 ε 0.005, 회색 ε 0.05; 오른쪽 칸이 float와 같은 물속 hydrophone
 
-## S12 · One Answer per Page [0:30]
+## S12 · One Answer per Page [0:25]
 
 - **Must (A 회수):** 'A, answers repeat': 잃은 message 뒤 다시 물어 합친 목록이 request의 시작부터 warm-up하면 420일 중 33일 다르고, 고정 시작은 0일
 - 자유: 왜 이것이 float에서 중요한지 (접촉이 끊기고 다시 묻는 일이 잦음)
 
-## S13 · What It Buys a Float [0:25]
+## S13 · What It Buys a Float [0:20]
 
 - **Must:** 조회마다 읽을 page 수가 실행 전에 정해진다 (S08의 bound; 조회 하나는 중앙값 6~11 page) (key line)
 - **Must:** 하루 전체를 훑어도 하루 에너지 74 J의 약 2 % 이하: 작은 예산 안에서 읽기와 시간이 미리 정해진다
 - **Must:** float에 query 상태가 남지 않는다: 잃은 message는 그 page만 다시 묻는다 (S12)
 - 피할 말: 'not energy'처럼 부정형으로 끝내지 않는다 (긍정형: 예산 안에서 미리 정해진 읽기)
 
-## S14 · Conclusion [0:20]
+## S14 · Conclusion [0:15]
 
 - **Must:** 펀치라인 그대로: "Start each page's warm-up at a fixed page: one answer per page, from the fewest reads."
 - **Must:** PACT 네 글자를 한 번 더 (P · A · C · T가 각각 S07, S12, S08, S09 · S21 · S10에서 보였다는 정도)

@@ -23,8 +23,8 @@ DATE = "Team 16 · 2026.12.16"
 PARTS = [(1, "Hydrophone"), (2, "Flash log"), (3, "Datapath"), (4, "Firmware"), (5, "Satellite link"), (6, "Shore query")]
 
 SLIDES = [
-    dict(id="S01", who="Joint", kind="title", sec=20),
-    dict(id="S03", who="LJH", sec=40, topic="A Float Keeps What It Cannot Send",
+    dict(id="S01", who="Joint", kind="title", sec=15),
+    dict(id="S03", who="LJH", sec=30, topic="A Float Keeps What It Cannot Send",
          key="A float sent 10 of the 213 earthquakes it recorded; the rest stayed in flash.",
          show="left: application picture; right: service table (signals, users, service level, use, data)",
          picture="float_scene.png",
@@ -40,7 +40,7 @@ SLIDES = [
              "so far, and many have been operating continuously for over six years'); EarthScope FDSN station service, "
              "network MH (doi:10.7914/SN/MH): 19 floats archived 12/5, open end times, first 2018-06-26, one added 2025; "
              "service levels: S04; picture: make_illustration.py"),
-    dict(id="S05", who="LJH", sec=40, topic="PACT: The System in Two Stages",
+    dict(id="S05", who="LJH", sec=30, topic="PACT: The System in Two Stages",
          key="Stage 1 on the float is general; stage 2 on shore does the detail.",
          show="system diagram with numbered parts. Float: (1) hydrophone -> (2) flash log -> (3) read-path datapath, "
               "(4) firmware = stage 1, one general trigger re-run with settings chosen at query time; "
@@ -48,36 +48,21 @@ SLIDES = [
          ev="One query: an interval and a trigger setting. One answer: the event list.",
          foot="stage 1: one-channel trigger · stage 2: classify, match floats",
          src="paper Fig. 1 (figs/fig_system.pdf); ARGUMENT 22, 32, 83", system=True),
-    dict(id="S15", who="LJH", sec=30, topic="Prior Work: Two Stages in the Field",
-         key="Deployed systems split the work: detect on the node, decide on shore.",
-         show="table: system / stage 1 on the node / stage 2 on shore",
-         table=([("System", "Stage 1: on the node", "Stage 2: on shore"),
-                 ("MERMAID float", "Detects and screens P waves", "A person checks each record"),
-                 ("Whale buoy", "Detects calls, fixed detector", "An analyst reviews daily"),
-                 ("Volcano network", "Triggers on events", "Fetches windows, analyses")], [2.7, 4.8, 4.8]),
-         ev="Stage 1 settings can be tuned by satellite, but its algorithm is fixed before deployment.",
-         foot="Sukhovich 2015 · Simon 2022 · Baumgartner 2019 · OSDI 2006",
-         src="Sukhovich 2015 p.4 ('Each detected signal is then analysed by a dedicated discrimination algorithm'; "
-             "'we are unable to reprogram at distance the discrimination algorithm ... two-way communication via Iridium "
-             "allows us to manipulate digital filters and adapt acceptance parameters'); Simon 2022 p.14 ('Every single "
-             "MERMAID seismogram discussed here was reviewed by a human'); Baumgartner 2019 p.2 (detections sent every 2 h "
-             "over Iridium, 'reviewed once a day by an analyst'); Werner-Allen 2006 p.4 (Fetch: 'The node reads the "
-             "requested block from flash'). PDFs: tmp/me/paper/refs/deploy, systems"),
-    dict(id="S04", who="LJH", sec=30, topic="What a Re-run Must Do",
+    dict(id="S04", who="LJH", sec=25, topic="What a Re-run Must Do",
          key="A re-run of stage 1 must do five things; three are service levels.",
          show="five numbered sentences, one per line; service level at the right",
          lines=[("①", "Re-run with new settings", "", "plain", "Where: ② Flash log, ⑥ Shore query", (2, 6)), ("②", "Fit the link", "Link: 20 % a day", "plain", "Where: ⑤ Satellite link", (5,)), ("③", "Same events as streaming", "Find 95 % of events", "plain", "Where: ③ Datapath", (3,)), ("④", "One answer per page", "Reproducible", "plain", "Where: ② Flash log", (2,)), ("⑤", "Fewest reads", "", "plain", "Where: ② Flash log, ③ Datapath", (2, 3))],
          ev="Energy does not bind: a full-day scan costs at most about 2 % of a 74 J daily budget.",
          foot="streaming: one run over all data as it arrives",
          src="paper System and Service Levels (S1, S2, R; energy 2 % of 74 J); ARGUMENT 25, 31, 84; Prop. opt (reads)"),
-    dict(id="S18", who="LJH", sec=35, topic="What Prior Work Covers",
+    dict(id="S18", who="LJH", sec=25, topic="What Prior Work Covers",
          key="Prior work covers the first three needs; the last two stay open.",
          show="the same five sentences, each with its prior work in small type below; covered ones grey, open ones navy",
          lines=[("①", "Re-run with new settings", "Flash log, Shore query", "covered", "VoxNet 2008: new programs over stored audio · MERMAID: raw from its 1-year buffer (Simon 2022)", (2, 6)), ("②", "Fit the link", "Satellite link", "covered", "Floats send event lists (Sukhovich 2015) · Lance 2008: best raw first · buoys: 8 kB/h (Baumgartner 2019)", (5,)), ("③", "Same events as streaming", "Datapath", "covered", "Split into blocks with a warm-up: Belletti 2015 · exact splits: Nehab 2011 · shared windows: panes 2005", (3,)), ("④", "One answer per page", "Flash log", "open", "Filters inside storage give it only when they keep no state: Summarizer 2017, Biscuit 2016", (2,)), ("⑤", "Fewest reads", "Flash log, Datapath", "open", "No limit on pages read for a recursive trigger, in the works we examined", (2, 3))],
          ev="A recursive trigger keeps state across pages, and split recursions run on servers.",
          foot="Detail per scheme: Backup 8",
          src="see B8 (matrix with the source of every cell); paper Related Work; PDFs in tmp/me/paper/refs"),
-    dict(id="S19", who="HJJ", sec=30, topic="Background: Where a Trigger Starts",
+    dict(id="S19", who="HJJ", sec=25, topic="Background: Where a Trigger Starts",
          key="A recursive trigger remembers the past, so where it starts matters.",
          show="real sea-floor pressure record with an M3.1 earthquake; STA/LTA warmed up from 09:00 (one event, the quake) "
               "vs started cold at 180 s (a false event at once). Below: the two prior fixes.",
@@ -89,7 +74,7 @@ SLIDES = [
          src="host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed; USGS ComCat nc72172021 (M3.08, 09:03:02 UTC); "
              "figure: make_hjj_figs.py s19 (cold run crosses k at 183.7 s, warm run first at 211.6 s); "
              "Belletti 2015; Nehab 2011"),
-    dict(id="S20", who="HJJ", sec=35, topic="Background: Two Prior Fixes",
+    dict(id="S20", who="HJJ", sec=25, topic="Background: Two Prior Fixes",
          key="Prior fixes split one long run; a float's queries don't line up with it.",
          show="three rows of numbered pages, each with a caption: warm-up blocks (Belletti 2015), carried state "
               "(Nehab 2011), a float's short overlapping queries",
@@ -98,7 +83,7 @@ SLIDES = [
          foot="Differences in detail: Backup 21",
          src="paper Related Work; Belletti 2015 (overlapping blocks with padding); Nehab 2011 (exact carries between blocks); "
              "figure: make_hjj_figs.py s20 (schematic)"),
-    dict(id="S06", who="HJJ", sec=35, topic="Observation: The Start Matters",
+    dict(id="S06", who="HJJ", sec=30, topic="Observation: The Start Matters",
          key="Observed: the start changes answers, and restarting costs reads.",
          show="two observation sentences, each with its measurement in small type below",
          lines=[("④", "Two requests, same page, different events", "Flash log", "open",
@@ -111,7 +96,7 @@ SLIDES = [
          ev="7.9 % of days differ; restarting at midnight reads 124× the pages.",
          foot="days: one station, one day",
          src="results/X149_consistency.md (B CW 0.079, 33 of 420); results/X150_board_pressure.md (P5: median over all 276 lookups, 230 on the board + 46 reference-only, = 124; per-deployment median reads 6~11); figure: make_hjj_figs.py"),
-    dict(id="S02", who="HJJ", sec=30, topic="Our Answer",
+    dict(id="S02", who="HJJ", sec=25, topic="Our Answer",
          key="Fix where each page's warm-up starts: one answer per page, fewest reads.",
          show="left: three stacked boxes joined by down arrows (fix each page's start -> one answer per page in every query "
               "-> the fewest reads, proved, and a datapath runs it); "
@@ -120,7 +105,7 @@ SLIDES = [
          img=("s02_reads.png", 6.75, 2.05, 6.2),
          ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of restarting at midnight.",
          src="results/X150_board_pressure.md; figure: make_hjj_figs.py (all 276 lookups)"),
-    dict(id="S07", who="HJJ", sec=30, topic="Warm Up from a Fixed Page",
+    dict(id="S07", who="HJJ", sec=25, topic="Warm Up from a Fixed Page",
          key="Each page k warms up from a fixed page c(k), the same in every query.",
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
@@ -128,7 +113,7 @@ SLIDES = [
          eq=("s07_eq.png", 0.66, "Tₛ: slowest time constant · P: samples per page · ε: allowed state error"),
          foot="k: page · L: warm-up pages · s: start step · m: saved states",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
-    dict(id="S08", who="HJJ", sec=30, topic="Fewest Reads",
+    dict(id="S08", who="HJJ", sec=25, topic="Fewest Reads",
          key="A query reads its pages, one warm-up and one start step; none reads fewer.",
          show="left: the bound (xelatex image) and a bar of the three kinds of pages one query reads; "
               "right: bar chart, pages read vs saved states m (one state re-warms every page; two reach the bound)",
@@ -138,7 +123,7 @@ SLIDES = [
          ev="One saved state re-warms every page (256 reads); two reach 69; more add only logic.",
          foot="s: gap between start pages · q = 64, L = 3",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
-    dict(id="S09", who="HJJ", sec=30, topic="③ Datapath on the Read Path",
+    dict(id="S09", who="HJJ", sec=25, topic="③ Datapath on the Read Path",
          key="A datapath beside the flash runs the trigger; firmware sets each start.",
          show="datapath diagram: page buffer -> statistics passes -> filter -> state slots -> events; "
               "firmware sets the start page of each page",
@@ -147,7 +132,7 @@ SLIDES = [
          ev="142 µs per page read on the board, page open and firmware included.",
          foot="m: saved trigger states, one per start in use",
          src="paper Fig. datapath and caption; paper Section board test (median 142 us per page read incl. emulated page open and firmware; = median (t_dev - t_tx)/reads over 230 board rows of results/X150_rows.jsonl / 50 MHz); X85", loc=3),
-    dict(id="S21", who="HJJ", sec=25, topic="③ Datapath: Slots Keep the Runs",
+    dict(id="S21", who="HJJ", sec=20, topic="③ Datapath: Slots Keep the Runs",
          key="Each slot keeps one run across pages; firmware loads it only when a run starts.",
          show="left: state slot vs page (L 4, s 2, m 3): warming up, answering, load marks; right: implementation table",
          img=("s21_slots.png", 0.3, 2.0, 7.6),
@@ -160,13 +145,14 @@ SLIDES = [
              "L = 2 on three slots; sky130 1.58 mm2 at 50 MHz) and Design (430~740 LUT per slot; m = L + 1 about two to "
              "four times larger); results/X85_slots_pareto.md; Prop. query-shape proof (slot (c/s) mod m); "
              "figure: make_hjj_figs.py s21_slots"),
-    dict(id="S10", who="LJH", sec=35, topic="Board: Bit for Bit",
+    dict(id="S10", who="LJH", sec=40, topic="Board: Bit for Bit",
          key="On sea-floor pressure data, the board matched the PC model bit for bit.",
-         show="left: board photo (Artix-7 + flash); right: table, stations / lookups / requests / bit-exact / reads",
+         show="left: board photo (Artix-7 + flash) with the 20 s video of a lookup (played from the laptop); "
+              "right: table, stations / lookups / requests / bit-exact / reads",
          ev="460 requests, all bit-exact; median 6~11 pages, within the bound.",
          foot="PC model: the same trigger in software, bit for bit",
          src="results/X150_board_pressure.md"),
-    dict(id="S11", who="LJH", sec=30, topic="Same Events as Streaming",
+    dict(id="S11", who="LJH", sec=25, topic="Same Events as Streaming",
          key="On pressure sensors and hydrophones, the fixed start finds the streaming events.",
          show="dots: agreement J per deployment (median, whisker to the lowest setting), ε 0.005 and 0.05; "
               "moored hydrophones NRS02 / NRS04 over 84 days at ε 0.005; right: distant earthquakes, same pick",
@@ -179,20 +165,20 @@ SLIDES = [
          src="results/X151_pressure_j_tele.md (A1, A2, B1, B2 supported; 20 channels = 4+4+4+8; P: M >= 5, 30~95 deg); "
              "results/X153_nrs.md + results/X154_nrs_long.md (NRS02/NRS04, 4 x 21 days, 1,498 of 1,498 picks same); "
              "figure: make_hjj_figs.py s11"),
-    dict(id="S12", who="LJH", sec=30, topic="One Answer per Page",
+    dict(id="S12", who="LJH", sec=25, topic="One Answer per Page",
          key="Answers joined after a lost message match only with the fixed start.",
          show="bars: station-days whose stitched list differs, continuous warm-up 7.9 % vs fixed start 0 %; "
               "inset: picks equal the streaming picks 27 of 27",
          ev="Warm-up from the request's start: 33 of 420 days differ. Fixed start: 0 of 420.",
          foot="joined: pages re-asked after a loss, added to the first answer",
          src="results/X149_consistency.md"),
-    dict(id="S13", who="LJH", sec=25, topic="What It Buys a Float",
+    dict(id="S13", who="LJH", sec=20, topic="What It Buys a Float",
          key="Reads are known before each query; a full-day scan costs at most 2 % of energy.",
          show="three rows: reads known before a query runs (the bound, S08); a full-day scan at most about 2 % of the "
               "74 J daily budget; no query state on the float, a lost message is re-asked by page (S12)",
          ev="A lookup reads a median 6~11 pages; even a full-day scan uses at most about 2 % of a 74 J day.",
          src="paper Cost section; paper Prop. opt"),
-    dict(id="S14", who="LJH", sec=20, topic="Conclusion",
+    dict(id="S14", who="LJH", sec=15, topic="Conclusion",
          key="Start each page's warm-up at a fixed page: one answer per page, fewest reads.",
          show="chain of four boxes: a float keeps what it cannot send -> fix the start -> fewest reads (proved) -> "
               "bit-exact on the board; open items under it"),
@@ -227,6 +213,10 @@ BACKUP = [
      "EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat", None),
     ("Evidence", "B20", "What is measured, and what modelled?", "Answers and reads are measured; energy and the link are modelled.",
      "table", "paper Table 'What is measured'", None),
+    ("Prior work", "B22", "Do deployed systems already work in two stages?", "Yes: they detect on the node and decide on shore.",
+     "MERMAID float: detects and screens P waves; a person checks each record · whale buoy: fixed detector; an analyst "
+     "reviews daily · volcano network: triggers, then fetches windows", "Sukhovich 2015 p.4; Simon 2022 p.14; "
+     "Baumgartner 2019 p.2; Werner-Allen 2006 p.4 (was main slide S15 until 12/6)", None),
     ("Prior work", "B21", "How do we differ from split recursions?", "Prior splits fix the start per run or carry state; we fix it per page, for every query.",
      "table", "paper Related Work; Belletti 2015; Nehab 2011; Li 2005; Koo 2017; Gu 2016", None),
     ("Parts", "B18", "① What else does a float hear?", "Every sound below 20 Hz: quakes, eruptions, whales, ocean noise.",
@@ -249,12 +239,12 @@ BACKUP = [
 
 # Presenter split (HJJ 12/5): LJH problem, system (two stages, service levels, targets), prior work
 #   -> HJJ where prior work stops (our difference), punchline, design -> LJH evaluation
-FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S15", "S04", "S18"]),
+FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S18"]),
         ("HJJ", "Background, observation, gap, punchline and design", ["S19", "S20", "S06", "S02", "S07", "S08", "S09", "S21"]),
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
-                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ"}
+                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH"}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {

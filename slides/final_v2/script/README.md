@@ -1,12 +1,14 @@
-# Final talk script (12/16, 10 min, English)
+# Final talk script (12/16 수 09:30, 팀당 8분, English)
 
-- `HJJ_script.md`: 정진 구간 전체 대본 (S19 → S20 → S06 → S02 → S07 → S08 → S09 → S21, 4:05)
-- `LJH_script_spec.md`: 지환님 구간 대본 spec (S01, S03 → S05 → S15 → S04 → S18, S10 → S14, 5:15 + 표지 0:20). 꼭 들어갈 내용과 넘김 문장만 정하고, 나머지 말은 자유
+12/6 공지 (`../NOTICE_1216.md`): 8분을 넘긴 내용은 평가하지 않는다. 본편 목표 **7:30**, FPGA 영상 20초는 S10
+
+- `HJJ_script.md`: 정진 구간 전체 대본 (S19 → S20 → S06 → S02 → S07 → S08 → S09 → S21, 3:20)
+- `LJH_script_spec.md`: 지환님 구간 대본 spec (S01, S03 → S05 → S04 → S18, S10 → S14, 3:55 + 표지 0:15; S15는 backup B22로). 꼭 들어갈 내용과 넘김 문장만 정하고, 나머지 말은 자유
 - slide 내용과 숫자의 기준은 `../spec.py`와 `../SLIDES.md`, 형식 규칙은 `../PPT_SPEC.md`
 
 ## 공통 규칙
 
-- 말하는 속도는 초당 약 2.3 단어로 잡는다 (30 s ≈ 70 단어). 장마다 시간은 `spec.py`의 `sec`
+- 말하는 속도는 분당 약 130단어로 잡는다 (30 s ≈ 65 단어). 장마다 시간은 `spec.py`의 `sec`
 - 숫자는 slide에 있는 숫자만 말한다. slide에 없는 숫자를 새로 말하지 않는다
 - 내부 표기 (S1 / S2 / R, 실험 번호, 'stitched', 'host model', 'read bound')는 말하지 않는다. 'first', 'novel'도 쓰지 않는다
 - 'fixed start'는 '조회의 시작이 고정된다'는 뜻이 아니다. 고정되는 것은 page k의 warm-up이 시작하는 page c(k)이다
