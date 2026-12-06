@@ -63,6 +63,12 @@ def add_runs(par, text, size, color=DARK, bold_all=False):
             el.set("typeface", FONT)
 
 
+def nat_h(f):
+    """Height in inches of a typeset image at its natural size (rendered at 600 dpi), so its text stays 20 pt."""
+    from PIL import Image
+    return Image.open(HERE / "media" / f).height / 600
+
+
 def textbox(sl, x, y, w, h, lines, size=20, color=DARK, bold=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP,
             wrap=True, gap=0, name=None):
     tb = sl.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
@@ -456,7 +462,10 @@ def content(d, label):
         if d.get("eq_top"):
             f, ex, ey, eh, defs = d["eq_top"]
             sl.shapes.add_picture(str(HERE / "media" / f), Inches(ex), Inches(ey), height=Inches(eh))
-            textbox(sl, 6.3, ey + 0.02, 6.9, 0.8, defs, size=MIN_PT)
+            if isinstance(defs, str):             # definitions typeset as an image (symbols such as ell)
+                sl.shapes.add_picture(str(HERE / "media" / defs), Inches(6.3), Inches(ey - 0.05), height=Inches(nat_h(defs)))
+            else:
+                textbox(sl, 6.3, ey + 0.02, 6.9, 0.8, defs, size=MIN_PT)
         if d.get("below"):
             textbox(sl, 0.6, 5.85, 12.1, 0.45, d["below"], size=MIN_PT, color=NAVY)
         if d.get("side"):
@@ -496,8 +505,9 @@ def content(d, label):
         dashed(sl, 0.5, 2.05, 12.3, bottom - 2.05, "NEW: " + d["show"])
     if d.get("ev"):
         textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
-    if d.get("why"):                              # S07: why each part of the rule is there, in words (formulas in a backup)
-        textbox(sl, 0.9, 5.8, 11.5, 0.85, d["why"], size=MIN_PT)
+    if d.get("why"):                              # S07: why each part of the rule is there, drawn (formulas in a backup)
+        f, x, y, w = d["why"]
+        sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
     if d.get("eq"):                               # formula as a xelatex image, its symbols defined in a line below
         f, hgt, defs = d["eq"]
         pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(5.74), height=Inches(hgt))
@@ -544,8 +554,9 @@ def backup(g, bid, q, key, ev, src, loc):
         f, hgt, defs = spec.BACKUP_EQ[bid]
         pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(2.2), height=Inches(hgt))
         pic.left = int((prs.slide_width - pic.width) / 2)
-        textbox(sl, 0.35, 3.0, 12.7, 0.45, [defs], size=MIN_PT, align=PP_ALIGN.CENTER)
-        dashed(sl, 0.5, 3.75, 12.3, 3.0, "NEW: " + ev)
+        dp = sl.shapes.add_picture(str(HERE / "media" / defs), 0, Inches(3.0), height=Inches(nat_h(defs)))
+        dp.left = int((prs.slide_width - dp.width) / 2)
+        dashed(sl, 0.5, 3.95, 12.3, 2.8, "NEW: " + ev)
     elif bid in getattr(spec, "BACKUP_TABLE", {}):
         rows, colw = spec.BACKUP_TABLE[bid]
         table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62 if len(rows) <= 6 else 0.42)

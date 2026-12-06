@@ -22,11 +22,11 @@
 ## 한눈에: 장마다 읽는 순서
 
 ```
- S19  key -> formula (blue) -> right labels (warmed up / started cold) -> key again
+ S19  key -> formula (yellow) -> right labels (warmed up / started cold) -> key again
  S20  key -> row 1 Warm-up blocks -> row 2 Carried state -> row 3 A float's queries -> bottom question
  S06  page 8 -> Request A -> Request B -> line 4 (33 of 420) -> line 5 + top bar (midnight, 124x)
  S02  box 1 -> box 2 -> box 3 -> chart (8 vs 1417)
- S07  key -> bottom row (c(k)) -> page 8 in both queries -> two "Why" lines
+ S07  key -> page 8 in both queries -> left picture (why L) -> right picture (why s)
  S08  formula -> bar (s, L, q) -> sentence under it -> chart (256, 69)
  S09  key -> arrows (flash ... event list) -> firmware box -> table (142 us)
  S21  chart rows -> legend (light, dark, red marks) -> bottom sentence (7 %) -> handoff
@@ -36,11 +36,11 @@
 
 ## S19 · Background: Where a Trigger Starts [0:25]
 
-**읽는 순서:** ① key 줄 → ② 왼쪽 위 식과 파란 설명 → ③ 그래프 오른쪽 두 줄 (파랑, 빨강) → ④ key 줄 끝
+**읽는 순서:** ① key 줄 → ② 왼쪽 위 식의 노란 칸 → ③ 그래프 오른쪽 두 줄 (파랑, 빨강) → ④ key 줄 끝
 
 > **Thanks, Jeehwan.** First, some background.
 > ① **A recursive trigger remembers the past.**
-> ② `→ formula` Each new average comes from **the previous state**, the **blue** part.
+> ② `→ formula` Each new average comes from **the previous state**, the **highlighted** part.
 > ③ `→ right labels` Here's a real pressure record with an **earthquake**. **Warmed up from nine o'clock**, it finds **one event, the quake**. **Started cold at 180 seconds**, it finds **a false event first**.
 > ④ So **where it starts matters**.
 
@@ -80,14 +80,16 @@
 
 ## S07 · Warm Up from a Fixed Page [0:25]
 
-**읽는 순서:** ① key 줄 → ② 아래 "starts at c(k)" 줄과 그 밑 작은 글씨 → ③ 가운데 page 8 (두 query 막대 모두 지나감) → ④ 맨 아래 "Why" 두 줄
+**읽는 순서:** ① key 줄 → ② 가운데 page 8 (두 query 막대 모두 지나감) → ③ 아래 왼쪽 그림 → ④ 아래 오른쪽 그림
 
 > ① **P: page-aligned starts.** **Each page k warms up from a fixed page, c of k.**
-> ② `→ bottom row` Go **back L, four pages**, **then down to a step of s, two**.
-> ③ `→ page 8` **In both queries**, **page eight starts at four**. So it gets **the same** events.
-> ④ `→ Why lines` **Why back L pages?** **A cold start fades within L pages**, the false event we saw. **Why a step of s?** **Starts sit on a fixed grid, so every query finds the same start.**
+> ② `→ page 8` **In both queries**, **page eight starts at four**. Same start, same events.
+> ③ `→ left picture` **Why back L pages?** The **cold start** error **shrinks every page**: **below epsilon** after L.
+> ④ `→ right picture` **Why a step of s?** **Start every page**: **five runs** at once. **Every two pages**: **three runs, three saved states**.
 
+- c(k)를 만드는 규칙 줄 ("back L = 4 pages, then down to a step of s = 2")과 query 범위는 화면에 두고 말하지 않는다
 - 식 (L, s를 정하는 법)은 화면에서 뺐다 (12/6). 물으면 footer의 Backup 23으로 간다
+- ②의 '같은 시작점'은 c(k)가 k만으로 정해지기 때문이다 (Prop. 2). s는 같은 시작점과 상관없고, 동시에 살아 있는 run (= saved state) 수를 m 이하로 줄이려고 있다
 
 ## S08 · Fewest Reads [0:25]
 
@@ -127,7 +129,7 @@
 | S20 | "…into blocks, in two ways." · "But…are these red lines" |
 | S06 | "We observed two things." · "Look at…" · "starts early / starts later" · "but reads…" |
 | S02 | "So here's…" · "Then you get…" · "And the…" · "Next:" |
-| S07 | "Go back…, then down to…" · "In both queries…" · "So it gets…" · "…, the false event we saw." |
+| S07 | "In both queries…" · "Same start, same events." · "…after L." · "Start every page: … Every two pages: …" |
 | S08 | "…are at most…" · "That's the…" · "We prove it." · "With one…, with two…" |
 | S09 | "go from…into…, then…" · "Out comes…" · "only…" |
 | S21 | "Each row is…" · "Light is…, dark is…" · "At the red marks…" · "will now show it…" |
@@ -174,6 +176,7 @@
 | 화면에 있지만 말하지 않는 것 | 질문이 오면 |
 |---|---|
 | S19 식의 글자 (a, ℓ, T), M3.1 | 화면 그대로 |
+| S07 규칙 줄 (back L, step s), query 범위 | 화면 그대로 |
 | S06 아래 문장의 7.9 % | 화면 그대로 |
 | S02 아래 문장 (460, 6~11, 1/124) | 지환님 S10 |
 | S07 query 범위 (6~9, 8~13) | 화면 그대로 |

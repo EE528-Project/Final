@@ -67,10 +67,9 @@ SLIDES = [
          show="real sea-floor pressure record with an M3.1 earthquake; STA/LTA warmed up from 09:00 (one event, the quake) "
               "vs started cold at 180 s (a false event at once). Below: the two prior fixes.",
          img=("s19_background.png", 0.5, 3.0, 12.3),
-         eq_top=("s19_eq.png", 0.6, 2.0, 0.85, ["e: filtered-sample energy · a, ℓ: 1 s and 30 s averages",
-                                                 "blue: the previous state, which makes it recursive"]),
+         eq_top=("s19_eq.png", 0.6, 2.0, 0.85, "s19_defs.png"),
          ev="Started cold, the trigger fires before the quake; warmed up, it fires on the quake.",
-         foot="Real record (Gorda, 2014) · Tₐ, T_ℓ: time constants",
+         foot="Real record (Gorda, 2014)",
          src="host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed; USGS ComCat nc72172021 (M3.08, 09:03:02 UTC); "
              "figure: make_hjj_figs.py s19 (cold run crosses k at 183.7 s, warm run first at 211.6 s); "
              "Belletti 2015; Nehab 2011"),
@@ -109,9 +108,8 @@ SLIDES = [
          key="Each page k warms up from a fixed page c(k), the same in every query.",
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
-         img=("s07_schedule.png", 0.5, 2.05, 12.3),
-         why=["**Why back L pages?**  A cold start fades within L pages (the false event on S19).",
-              "**Why a step of s?**  Starts sit on a fixed grid, so every query finds the same start."],
+         img=("s07_schedule.png", 0.5, 1.9, 12.3),
+         why=("s07_why.png", 0.5, 5.17, 12.3),
          foot="k: page · L: warm-up pages · s: start step · Formulas: Backup 23",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
     dict(id="S08", who="HJJ", sec=25, topic="Fewest Reads",
@@ -248,7 +246,7 @@ FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S18"]),
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
                 "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH", "B23": "HJJ"}
-BACKUP_EQ = {"B23": ("s07_eq.png", 0.66, "k: page · Tₛ: slowest time constant · P: samples per page · ε: allowed state error · m: saved states")}
+BACKUP_EQ = {"B23": ("s07_eq.png", 0.66, "b23_defs.png")}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {

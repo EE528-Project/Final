@@ -103,10 +103,10 @@ def s07():
     is not drawn here. Rows: queries, page k, its start c(k) (pairs share one start: the start step s = 2)."""
     L, s = 4, 2
     c = lambda k: s * ((k - L) // s)  # noqa: E731
-    fig = plt.figure(figsize=(12.3, 3.75), dpi=300)
+    fig = plt.figure(figsize=(12.3, 3.35), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 12.3)
-    ax.set_ylim(0, 3.75)
+    ax.set_ylim(0.1, 3.45)
     ax.axis("off")
     x0, w, h = 2.7, 0.85, 0.5
     X = lambda k: x0 + (k - 4) * w  # noqa: E731
@@ -136,10 +136,58 @@ def s07():
     assert c(8) == 4 and c(9) == 4 and c(6) == 2
 
 
+def s07_why():
+    """Intent: why the rule has its two parts. Left: a cold start's state error shrinks page by page and is below
+    epsilon after L pages (Prop. 1), so each page warms up L pages back. Right: if every page had its own start (s = 1),
+    L + 1 runs would be alive at once (one state slot each); sharing a start per s pages leaves ceil((L+s)/s) <= m runs
+    (Prop. 2). Same L = 4, s = 2, m = 3 as the figure above; schematic."""
+    L = 4
+    fig = plt.figure(figsize=(12.3, 1.75), dpi=300)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 12.3)
+    ax.set_ylim(0, 1.75)
+    ax.axis("off")
+    # left: error fading over the warm-up
+    ax.text(0.3, 1.55, "Why back L pages?", fontsize=PT, color=INK, fontweight="bold", va="center")
+    w, h, y = 0.62, 0.42, 0.72
+    for i in range(L + 2):
+        warm = i < L
+        ax.add_patch(Rectangle((0.3 + i * w, y), w * 0.9, h, facecolor=RED if warm else LIGHT,
+                               alpha=(0.85 * 0.5 ** i) if warm else 1.0, edgecolor=GREY if warm else NAVY,
+                               lw=1.0 if warm else 1.8))
+    ax.annotate("", xy=(0.3 + L * w - 0.05, y - 0.12), xytext=(0.3, y - 0.12),
+                arrowprops=dict(arrowstyle="<->", color=INK, lw=1.4))
+    ax.text(0.3, y - 0.34, "L pages: the error shrinks every page", ha="left", va="center",
+            fontsize=PT * 0.8, color=INK)
+    ax.text(0.3 + L * w + w * 0.9 + 0.12, y + h + 0.17, r"below $\varepsilon$", ha="left", va="center", fontsize=PT * 0.8,
+            color=NAVY, fontweight="bold")
+    ax.text(0.3 + (L + 2) * w + 0.1, y + h / 2, "answers", ha="left", va="center", fontsize=PT * 0.8, color=NAVY)
+    ax.text(0.3, y + h + 0.17, "cold start", ha="left", va="center", fontsize=PT * 0.8, color=RED)
+    # right: runs alive at once, without and with a shared start
+    ax.plot([6.15, 6.15], [0.1, 1.65], color=GREY, lw=0.8)
+    ax.text(6.4, 1.55, "Why a step of s?", fontsize=PT, color=INK, fontweight="bold", va="center")
+    pw = 0.2
+    for x0, s, lab in ((6.4, 1, "start every page"), (9.4, 2, "start every s = 2 pages")):
+        starts = [c for c in range(0, 9, s) if c + L + s - 1 >= 8]   # runs alive at page 8
+        X = lambda p: x0 + (p - 3) * pw  # noqa: E731
+        bh = 0.62 / len(starts)
+        for i, c in enumerate(starts):
+            yy = 0.48 + i * bh
+            ax.add_patch(Rectangle((X(c), yy), (L + s) * pw - 0.02, bh * 0.75, facecolor=NAVY, edgecolor="none"))
+        ax.plot([X(8) + pw / 2] * 2, [0.42, 1.14], color=RED, lw=1.6, linestyle=(0, (2, 1.5)))
+        ax.text(x0, 1.24, f"{lab}:", fontsize=PT * 0.8, color=INK, va="center")
+        ax.text(X(8) + pw / 2, 0.24, f"{len(starts)} runs = {len(starts)} saved states", ha="center", va="center", fontsize=PT * 0.8,
+                color=INK, fontweight="bold" if s == 2 else "normal")
+    fig.savefig(MEDIA / "s07_why.png", dpi=300, transparent=True)
+    plt.close(fig)
+
+
 # ------------------------------------------------------------------ xelatex formulas
 def tex_png(name, body, pt=24):
-    """Formula as an image (deck rule: every formula is typeset with xelatex, never typed as slide text)."""
-    tex = (r"\documentclass[border=2pt]{standalone}\usepackage{amsmath}\usepackage{xcolor}\begin{document}"
+    """Formula as an image (deck rule: every formula is typeset with xelatex, never typed as slide text).
+    Text runs use the deck font (Malgun Gothic), so symbol definitions can be typeset here with their symbols."""
+    tex = (r"\documentclass[border=2pt]{standalone}\usepackage{amsmath}\usepackage{xcolor}\usepackage{fontspec}"
+           r"\setmainfont{Malgun Gothic}\begin{document}"
            + rf"\fontsize{{{pt}}}{{{int(pt * 1.2)}}}\selectfont " + body + r"\end{document}")
     with tempfile.TemporaryDirectory() as d:
         Path(d, "b.tex").write_text(tex)
@@ -149,10 +197,24 @@ def tex_png(name, body, pt=24):
 
 
 def s19_eq():
-    tex_png("s19_eq", r"\color[HTML]{262626}$\begin{aligned}a_n&=\textcolor[HTML]{1F3081}{a_{n-1}}+\tfrac{1}{T_a}\bigl(e_n-"
-                      r"\textcolor[HTML]{1F3081}{a_{n-1}}\bigr)\\ \ell_n&=\textcolor[HTML]{1F3081}{\ell_{n-1}}+"
-                      r"\tfrac{1}{T_\ell}\bigl(e_n-\textcolor[HTML]{1F3081}{\ell_{n-1}}\bigr)\end{aligned}"
+    tex_png("s19_eq", r"\color[HTML]{262626}\setlength{\fboxsep}{1.5pt}$\begin{aligned}a_n&=\colorbox[HTML]{FFD966}{$a_{n-1}$}+\tfrac{1}{T_a}\bigl(e_n-"
+                      r"\colorbox[HTML]{FFD966}{$a_{n-1}$}\bigr)\\ \ell_n&=\colorbox[HTML]{FFD966}{$\ell_{n-1}$}+"
+                      r"\tfrac{1}{T_\ell}\bigl(e_n-\colorbox[HTML]{FFD966}{$\ell_{n-1}$}\bigr)\end{aligned}"
                       r"\qquad \text{event if } \frac{a_n}{\ell_n}>k$", pt=22)
+
+
+def s19_defs():
+    """S19 symbol definitions, typeset so that l (ell) and the subscripts never fall back to another font."""
+    tex_png("s19_defs", r"\color[HTML]{262626}\setlength{\fboxsep}{1.5pt}\begin{tabular}{@{}l@{}}"
+                        r"$e$: filtered-sample energy\\"
+                        r"$a$, $\ell$: averages over $T_a$ = 1 s, $T_\ell$ = 30 s\\"
+                        r"\colorbox[HTML]{FFD966}{highlighted}: the previous state (recursive)"
+                        r"\end{tabular}", pt=20)
+
+
+def b23_defs():
+    tex_png("b23_defs", r"\color[HTML]{262626}\begin{tabular}{@{}c@{}}$k$: page · $T_s$: slowest time constant · $P$: samples per page\\"
+                        r"$\varepsilon$: allowed state error · $m$: saved states\end{tabular}", pt=20)
 
 
 def s07_eq():
@@ -217,7 +279,7 @@ def s19():
     a2.axhline(k, color=GREY, lw=1.2, linestyle=(0, (2, 2)))
     a2.set_yscale("log")
     a2.set_ylim(0.4, 50)
-    a2.set_ylabel("a / ℓ", fontsize=PT)
+    a2.set_ylabel(r"$a\,/\,\ell$", fontsize=PT)
     a2.set_xlabel("Seconds after 09:00 UTC", fontsize=PT)
     for ax in (a1, a2):
         ax.tick_params(labelsize=PT, direction="in", top=True, right=True)
@@ -292,7 +354,7 @@ def s20():
     ax.text(5.45, yl, "warm-up: run, report nothing", ha="left", va="center", fontsize=PT * 0.85, color=INK)
     ax.add_patch(FancyArrowPatch((8.95, yl - 0.08), (9.5, yl - 0.08), arrowstyle="-|>", mutation_scale=14, color=NAVY,
                                  lw=2.2, connectionstyle="arc3,rad=-0.8"))
-    ax.text(9.6, yl, "state (a, ℓ) handed on", ha="left", va="center", fontsize=PT * 0.85, color=INK)
+    ax.text(9.6, yl, r"state ($a$, $\ell$) handed on", ha="left", va="center", fontsize=PT * 0.85, color=INK)
     fig.savefig(MEDIA / "s20_prior.png", dpi=300, transparent=True)
     plt.close(fig)
 
@@ -415,5 +477,5 @@ def s21_slots():
 
 
 if __name__ == "__main__":
-    s06(); s02(); s07(); s07_eq(); s19_eq(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
+    s06(); s02(); s07(); s07_why(); s07_eq(); s19_eq(); s19_defs(); b23_defs(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
     print(MEDIA)
