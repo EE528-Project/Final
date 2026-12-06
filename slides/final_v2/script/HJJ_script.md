@@ -49,8 +49,8 @@
 **화면 단서:** key "Prior fixes split one long run; a float's queries don't line up with it." · 세 줄 (점선 괄호, 화살표, 빨간 짧은 막대)
 
 > People have fixed this before, in **two ways**.
-> `→ first row` Belletti cuts one long run into blocks. Each block **warms up** on the pages before it. That's the dashed bracket.
-> `→ second row` Nehab **passes the state** from one block to the next. That's the arrow. It's exact, but it needs every block before it.
+> `→ first row` **The first one** cuts one long run into blocks. Each block **warms up** on the pages before it. That's the dashed bracket.
+> `→ second row` **The second one** passes the state from one block to the next. That's the arrow. It's exact, but it needs every block before it.
 > Both assume **one long run, cut once**.
 > `→ red bars` But a float gets **short queries**. They start anywhere, and they overlap.
 > So **which page** should each query warm up from?
@@ -139,10 +139,10 @@
 - **EP**-si-lon
 - **AR**-tix
 - **FIRM**-ware
-- Bel-**LET**-ti
 
-**이름이 걸리면**
-- "Nehab"이 입에 안 붙으면 "**The second fix** passes the state…"로 말해도 된다. 화면 캡션에 이름이 있다
+**논문 이름은 말하지 않는다**
+- S20에서 선행 논문은 "the first one", "the second one"으로 가리킨다. 저자와 연도는 화면 캡션에 있다
+- 질문에서 이름을 물으면 "It's on the slide" 하고 캡션을 가리키거나, Backup 21로 넘긴다
 
 **바꾼 단어 (전 → 후)**
 
@@ -152,6 +152,7 @@
 | a multiple of the start step | round down to a step of s | multiple은 발음과 뜻 전달이 어렵다 |
 | re-warms | warms up again | re-warms는 낯선 말이다 |
 | hands the state | passes the state | — |
+| Belletti / Nehab | the first one / the second one | 이름을 잘못 읽는 실수를 없앤다. 화면 캡션에 이름이 있다 |
 | carries its past | remembers the past | 화면 key 줄과 같은 말로 맞췄다 |
 | a false event | fires too early, on nothing | false event는 그림 없이 알아듣기 어렵다 |
 | a median of 8 pages, against 1,417 | six to eleven pages each | 화면 ev 문장 (6~11)과 맞췄다. 124배는 S06에서 이미 말한다 |
