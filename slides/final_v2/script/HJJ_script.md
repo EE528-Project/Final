@@ -12,6 +12,8 @@
 
 - **넘기는 말은 화면 오른쪽 아래 'Next: …'에 있다** (12/6). 장 끝에서 그 회색 글씨를 보고 다음 장으로 넘어가는 말을 한다 (예: S02 'Next: P, C and T', S21 'Next: Jeehwan · the board')
 
+- **12/8 영어 점검:** 문법이 틀리거나 어색한 곳을 고쳤다 (예: 'reads 124 times the pages' → 'as many pages', 're-asked list' → 'the list we ask for again', 'An event is when…' → 'The trigger fires when…', 'P: …' → 'P is for …'). 글자 그대로의 목록 대신 짧은 완전한 문장, 장마다 분당 150단어 이하
+
 **연습 방법**
 1. 슬라이드만 띄우고 ①②③ 순서로 손가락으로 짚는다
 2. 짚은 곳의 굵은 단어를 읽고 연결어를 붙인다
@@ -41,8 +43,8 @@
 **읽는 순서:** ① key 줄 → ② 식 오른쪽의 세 줄 (위 → 아래, 화면 그대로 읽는다) → ③ 그래프 오른쪽 두 줄 (파랑, 빨강) → ④ key 줄 끝
 
 > **Thanks, Jeehwan.** ① **A recursive trigger remembers the past.**
-> ② `→ three lines` **A and ell** are **short and long averages of energy**. An **event** is **when a is over k times ell**. The **highlighted** part is **the previous state, so it remembers the past**.
-> ③ `→ right labels` On a real **earthquake**: **warmed up from nine o'clock**, **one event, the quake**. **Started cold at 180 seconds**, **a false event first**.
+> ② `→ three lines` **A and ell** are the **short and long averages of** the **energy**. The trigger fires **when a is over k times ell**. The **highlighted** part is **the previous state, so it remembers the past**.
+> ③ `→ right labels` Here's a real **earthquake**. **Warmed up from nine o'clock**, it finds **one event: the quake**. **Started cold at 180 seconds**, it fires **a false event first**.
 > ④ So **where it starts matters**.
 
 - ②의 세 문장은 식 오른쪽 세 줄과 같은 말이다 (12/6 화면을 대본에 맞춤). 식 자체는 읽지 않는다
@@ -53,7 +55,7 @@
 
 > ① **Prior fixes split one long run** into blocks, in two ways.
 > ② `→ row 1` **Warm-up blocks**: each block first **warms up on the pages before it**.
-> ③ `→ row 2` **Carried state**: each block **starts from the state the block before ended with**.
+> ③ `→ row 2` **Carried state**: each block **starts from** where **the block before** it **ended**.
 > ④ `→ row 3` But **a float's queries** are these **red lines**: **any start, overlapping, not on block edges**.
 > ⑤ **So which page should each query warm up from?**
 
@@ -67,8 +69,8 @@
 > ① `→ page 8` Look at **page eight**.
 > ② `→ Request A` **Request A** starts warming up early and **finds the event**.
 > ③ `→ Request B` **Request B** starts later and **misses it**. **Same page, different events.**
-> ④ `→ line 4` **After a lost message**, the re-asked list **differs on thirty-three of four hundred twenty days**.
-> ⑤ `→ line 5, top bar` A **midnight restart** gives the **same answer**, but reads **far more**: **a hundred and twenty-four times** the pages.
+> ④ `→ line 4` **After a lost message**, the list we ask for again **differs on thirty-three of four hundred and twenty days**.
+> ⑤ `→ line 5, top bar` A **midnight restart** gives the **same answer**, but reads **far more**: **a hundred and twenty-four times** as many pages.
 
 ## S02 · Our Answer [0:20]
 
@@ -77,17 +79,17 @@
 > So here's **our answer**.
 > ① `→ box 1` **Warm up each page from a fixed page.**
 > ② `→ box 2` Then you get **one answer per page, in every query**.
-> ③ `→ box 3` And the **fewest reads**, **proved**, and **run in hardware**.
+> ③ `→ box 3` With the **fewest reads**, **proved**, and built **in hardware**.
 > ④ `→ chart` A **fixed start** reads about **eight** pages. A **midnight restart**, about **fourteen hundred**.
-> Next: **P, C, and T**.
+> Now, **P, C, and T**.
 
 ## S07 · Warm Up from a Fixed Page [0:30]
 
 **읽는 순서:** ① key 줄 → ② 그림 아래 줄 1 (파란 화살표) → ③ 줄 2 (빨간 화살표) → ④ 줄 3 (위 두 query 막대) → ⑤ "As a formula"
 
-> ① **P: page-aligned starts.**
-> ② `→ step 1, blue arrow` **Back L, four pages, so a cold start fades**: **page eight goes to four**, nine to five.
-> ③ `→ step 2, red arrow` Then **down to a start, one every s, two pages**: **nine goes to four**. So **eight and nine share one run**.
+> ① **P** is for **page-aligned starts**.
+> ② `→ step 1, blue arrow` First, go **back L**, **four pages**, **so a cold start** can **fade**: **page eight goes to four**, nine to five.
+> ③ `→ step 2, red arrow` Then round **down to a start**, **one every s**, **two pages**: **nine** drops **to four**. So **eight and nine share one run**.
 > ④ `→ step 3, query bars` **The rule uses only k**, so **every query gives page eight the same start, four**.
 > ⑤ `→ formula` **As a formula**, that's c of k.
 
@@ -100,11 +102,11 @@
 
 **읽는 순서:** ① key 줄 → ② 왼쪽 예시 (pages 9~12, 칸 3~12) → ③ "In general" 줄 → ④ 그 밑 문장 → ⑤ 오른쪽 그래프 (1, 2)
 
-> ① **C: certified fewest reads.**
-> ② `→ example` Say **a query asks pages nine to twelve**: **four asked**, **four warm-up**, plus **two** for the start step. **Ten pages.**
-> ③ `→ In general` **In general, pages read** are at most **q plus L plus s**.
-> ④ **No schedule with m saved states reads fewer.** We prove it.
-> ⑤ `→ chart` With **one saved state**, **two hundred fifty-six**. With **two**, **sixty-nine**.
+> ① **C** is for **certified fewest reads**.
+> ② `→ example` Say **a query asks** for **pages nine to twelve**. It reads **four asked** pages, **four** for **warm-up**, and **two** for the start step: **ten**.
+> ③ `→ In general` **In general**, at most **q plus L plus s**.
+> ④ And **no schedule with m saved states** can **read fewer**.
+> ⑤ `→ chart` **One saved state** needs **two hundred fifty-six**; **two** need **sixty-nine**.
 
 - 예시의 s = 2 page: page 4 (시작점으로 내림)와 page 3 (filter history). 화면 회색 작은 글씨에 있다
 - 그래프는 다른 설정 (q = 64, L = 3, footer)이다. 물으면 "a 64-page query"라고 답한다
@@ -113,19 +115,18 @@
 
 **읽는 순서:** ① key 줄 → ② 그림의 화살표를 따라 (Flash → Page buffer → Averages → Filter, recursion → Saved states → Event list) → ③ 아래 firmware 상자 → ④ 오른쪽 표 첫 줄
 
-> ① **T: triggers in hardware.** **A datapath beside the flash runs the trigger.**
-> ② `→ follow the arrows` **Pages** go from **flash** into the **page buffer**, then **averages**, **filter and recursion**, and **saved states**. Out comes the **event list**, **to the link**.
-> ③ `→ bottom box` **Firmware** only **sets each page's start**.
-> ④ `→ table` **Time per page**: **a hundred forty-two microseconds**.
+> ① **T** is for **triggers in hardware**. **A datapath beside the flash runs the trigger.**
+> ② `→ follow the arrows` **Pages** go from the **flash** into the **page buffer**, then through the **averages**, the **filter and recursion**, and the **saved states**. Out comes the **event list**, sent **to the link**.
+> ③ `→ bottom box` The **firmware** only **sets each page's start**.
+> ④ `→ table` Each page takes **a hundred forty-two microseconds**.
 
 ## S21 · ③ Datapath: Slots Keep the Runs [0:20]
 
-**읽는 순서:** ① 그림 위 두 줄 → ② 빨간 점선 (page 13) → ③ 빨간 ▼ → ④ 넘김
+**읽는 순서:** ① 그림 위 두 줄과 빨간 점선 (page 13) → ② 빨간 ▼ → ③ 넘김
 
-> ① `→ top lines` **A run lives L plus s, six pages**: **warm up four, answer two**. **One starts every two pages**, so **m is three slots**.
-> ② `→ dashed line` At **page thirteen**, **three runs at once**.
-> ③ `→ red marks` **Firmware loads a start** only when a run begins.
-> ④ Jeehwan will now show **the board results**.
+> ① `→ top lines` Each **run lives L plus s** pages, **six** here: **four** to **warm up**, **two** to **answer**. A new **one starts every two pages**, so we need **three slots**, as at **page thirteen**.
+> ② `→ red marks` The **firmware loads a** slot only when its run begins.
+> ③ Jeehwan will now show **the board results**.
 
 - m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B23)
 - 표 숫자 (LUT, 7 % 등)는 화면에 두고 말하지 않는다
@@ -136,14 +137,14 @@
 
 | 장 | 연결어 |
 |---|---|
-| S19 | (화면 세 줄을 그대로) · "On a real earthquake:" · "So…" |
+| S19 | (화면 세 줄을 문장으로) · "The trigger fires when…" · "Here's a real earthquake." · "it finds… / it fires…" · "So…" |
 | S20 | "…into blocks, in two ways." · "But…are these red lines" |
-| S06 | "We observed two things." · "Look at…" · "starts early / starts later" · "but reads…" |
-| S02 | "So here's…" · "Then you get…" · "And the…" · "Next:" |
-| S07 | "Then down to…" · "So eight and nine share one run." · "so every query…" · "As a formula, that's c of k." |
-| S08 | "Say a query asks…" · "plus two for…" · "In general…" · "We prove it." · "With one…, with two…" |
-| S09 | "go from…into…, then…" · "Out comes…" · "only…" |
-| S21 | "A run lives…" · "so m is…" · "At page thirteen…" · "otherwise…" · "will now show the board results." |
+| S06 | "We observed two things." · "Look at…" · "starts early / starts later" · "the list we ask for again" · "as many pages" |
+| S02 | "So here's…" · "Then you get…" · "With the…, proved, and built in hardware." · "Now, P, C, and T." |
+| S07 | "First, go back…, so a cold start can fade" · "Then round down to a start" · "So eight and nine share one run." · "As a formula, that's c of k." |
+| S08 | "Say a query asks for…" · "It reads…, and two for…: ten." · "In general, at most…" · "And no schedule…" · "One saved state needs…; two need…" |
+| S09 | "T is for…" · "go from the…into the…, then through…" · "Out comes…, sent to…" · "Each page takes…" |
+| S21 | "Each run lives…, six here" · "so we need three slots, as at…" · "only when its run begins." · "will now show the board results." |
 
 ---
 
