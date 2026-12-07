@@ -3,7 +3,7 @@
 - **형식:** HJJ의 NQE402 기말 발표 (2026-12-04, 10분판)와 같은 형식이다
 - **발표자 나눔 (HJJ 12/5, proposal과 같은 방식):** 문제 정의 · 시스템 정의 · 선행연구 (LJH) → 펀치라인과 설계 (HJJ) → 평가 (LJH). 담당 · 시간 표는 `SLIDES.md` 1절, 작업 규칙은 `slides/proposal/README.md` 2절
 - **slide별 spec은 `SLIDES.md`에 있다.** `spec.py`에서 생성되므로 SLIDES.md를 직접 고치지 않는다
-  - 생성: `python3 slides/final_v2/make_placeholders.py` → `final_v2_placeholders.pptx` · `.pdf`, `SLIDES.md`
+  - 생성: `python3 slides/final_v2/make_placeholders.py` → `final_v2_placeholders.pdf` (PDF만, 12/8부터 pptx는 임시 폴더의 중간 파일), `SLIDES.md`
   - 줄바꿈 점검: `python3 slides/final_v2/check_fit.py`
 - **이미 있는 규칙은 여기서 반복하지 않는다.** 아래 문서를 그대로 따른다:
   - `slides/proposal/README.md` 1–3절: CAMEL template, 맑은 고딕 20 pt 이상, slide 하나 = 메시지 하나, 작업 규칙 (pptx는 한 번에 한 사람, 카톡 알림, `[slides]` commit), 담당 표시 shape, 제출 전 확인

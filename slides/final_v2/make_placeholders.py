@@ -8,8 +8,10 @@ right) where `loc` is set, and a grey tag (ID · seconds). Backups: "Backup N: q
 slide links. Content: spec.py. Template: slides/camel_base_ver2.pptx (cover kept, frame drawn as in NQE402).
 """
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from lxml import etree
@@ -27,7 +29,9 @@ import spec  # noqa: E402
 from textfit import width as tw  # noqa: E402
 
 TEMPLATE = HERE.parent / "camel_base_ver2.pptx"
-OUT = HERE / "final_v2_placeholders.pptx"
+PDF = HERE / "final_v2_placeholders.pdf"           # the deck is PDF only; the pptx is an intermediate in a temp dir
+_TMP = tempfile.TemporaryDirectory()
+OUT = Path(_TMP.name) / "final_v2_placeholders.pptx"
 NAVY = RGBColor(0x1F, 0x30, 0x81)
 DARK = RGBColor(0x26, 0x26, 0x26)       # one ink colour
 GREY = RGBColor(0x59, 0x59, 0x59)       # footers, tags, page numbers only
@@ -538,6 +542,11 @@ def content(d, label):
     elif d.get("picture"):                        # our own drawing at slide size (make_illustration.py)
         sl.shapes.add_picture(str(HERE / "media" / d["picture"]), Inches(0.5), Inches(2.05), Inches(7.85))
         dashed(sl, 8.55, 2.05, 4.55, bottom - 2.05, "NEW: " + d["show"])
+    elif d.get("video"):                          # S10: the board video (plays inside the PDF) + the right panel
+        f, poster, x, y, w = d["video"]
+        pic = sl.shapes.add_picture(str(HERE / "media" / poster), Inches(x), Inches(y), Inches(w))
+        pic.name = "Video"
+        dashed(sl, x + w + 0.2, y, 12.8 - (x + w + 0.2), pic.height / 914400, "NEW: " + d["show"])
     elif d.get("media"):
         media_row(sl, d["media"], 0.5, 2.05, 7.85, bottom - 2.05)
         dashed(sl, 8.55, 2.05, 4.55, bottom - 2.05, "NEW: " + d["show"])
@@ -722,8 +731,18 @@ for sh in LAB["S20"].shapes:
             jump(LAB["S20"], r, LAB["B21"])
 
 prs.save(str(OUT))
-subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(HERE), str(OUT)], check=True,
+subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(OUT.parent), str(OUT)], check=True,
                capture_output=True, timeout=180)
+# the board video plays inside the PDF (Screen annotation over its poster frame; embed_video.py)
+import embed_video  # noqa: E402
+vid = [(i, sh) for i, s in enumerate(prs.slides) for sh in s.shapes if sh.name == "Video"]
+if vid:
+    i, sh = vid[0]
+    f = next(d["video"][0] for d in spec.SLIDES if d.get("video"))
+    embed_video.embed(OUT.with_suffix(".pdf"), i, (sh.left / 914400, sh.top / 914400, sh.width / 914400,
+                      sh.height / 914400), HERE / "media" / f, PDF)
+else:
+    shutil.copy(OUT.with_suffix(".pdf"), PDF)
 
 # ---------------------------------------------------------------- SLIDES.md
 main = [d for d in spec.SLIDES]
@@ -776,4 +795,4 @@ L += ["", "## 4. Key numbers (각 숫자 → 보여주는 쪽)", ""]
 for bid, (title, rows) in spec.KEYNUM.items():
     L += [f"- **{bid} {title}:** " + "; ".join(f"{w} = {v} (<{PAGE[s]}>)" for w, v, s in rows)]
 (HERE / "SLIDES.md").write_text("\n".join(L) + "\n", encoding="utf-8")
-print(OUT, len(prs.slides._sldIdLst), "slides; main", f"{tot // 60}:{tot % 60:02d}")
+print(PDF, len(prs.slides._sldIdLst), "slides; main", f"{tot // 60}:{tot % 60:02d}")

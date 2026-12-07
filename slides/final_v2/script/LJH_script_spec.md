@@ -8,7 +8,7 @@
 - 본편 9:40 → 7:30 (30초는 영상 전환 · 말 끊김 여유)
 - S15 (Prior Work: Two Stages in the Field)는 backup **B22**로 옮겼다. 질문이 오면 B22로 간다
 - 장마다 시간을 줄였다. 아래 [시간]이 새 값이다
-- S10에서 FPGA 동작 영상 20초를 튼다 (공지가 권장). 촬영 계획은 `../VIDEO_PLAN.md`
+- S10에서 FPGA 동작 영상 14초 (2배속)가 PDF 안에서 장이 열리면 저절로 재생된다 (12/8, 클릭하면 다시 재생). `../VIDEO_PLAN.md`
 - **안전장치:** S13이 시작될 때 (계획 6:55) 7:15를 넘었으면 S13은 key 한 줄만 말하고 S14로 간다. S14 (결론)는 반드시 8:00 전에 끝낸다
 
 ---
@@ -55,7 +55,7 @@
 ## S10 · Board: Bit for Bit [0:40]
 
 - **Must:** 정진의 끝 문장 "Jeehwan will now show it running on the board."를 받아 시작
-- **Must (영상 20초, 12/6):** 영상을 틀고 그 위에 말한다. 영상은 노트북 터미널 + board 화면이고, 순서는 lookup 요청 → board 답 (event 수, 시간) → PC model → 'BIT-EXACT YES', 'SAME ANSWER on shared pages YES'다 (Gorda GB220 해저 압력, M3.4, X150 lookup 하나). 말 예시: "Here the laptop sends a lookup to the board. The board reads the pages and sends back the events. The laptop checks them against the PC model: the same, bit for bit. And two overlapping requests give the same answer on the shared pages."
+- **Must (영상 14초 2배속, 12/8):** 영상을 틀고 그 위에 말한다. 영상은 노트북 터미널 + board 화면이고, 순서는 lookup 요청 → board 답 (event 수, 시간) → PC model → 'BIT-EXACT YES', 'SAME ANSWER on shared pages YES'다 (Gorda GB220 해저 압력, M3.4, X150 lookup 하나). 말 예시: "Here the laptop sends a lookup to the board. The board reads the pages and sends back the events. The laptop checks them against the PC model: the same, bit for bit. And two overlapping requests give the same answer on the shared pages."
 - **Must:** 해저 압력 data에서 board 요청 460개가 모두 PC model과 bit-exact; 읽은 page는 중앙값 6~11, S08의 bound 안
 - **Must (T 회수):** 'T, triggers in hardware'가 실제 board에서 같은 답을 낸다는 것
 - 영상이 안 나오면: 사진과 표로 같은 말을 하고 넘어간다 (영상에 시간을 더 쓰지 않는다)

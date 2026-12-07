@@ -1,6 +1,6 @@
 """Final talk v2 (12/16, 10 min, English), NQE402-Final style: slide content for the placeholder deck and SLIDES.md.
 
-    python3 slides/final_v2/make_placeholders.py   -> final_v2_placeholders.pptx / .pdf, SLIDES.md
+    python3 slides/final_v2/make_placeholders.py   -> final_v2_placeholders.pdf (PDF only; the pptx is a temporary intermediate), SLIDES.md
 
 Fields per slide
   id, sec (target seconds), topic (short Title Case), key (navy claim sentence, one line), show (what the visual is),
@@ -146,8 +146,8 @@ SLIDES = [
              "figure: make_hjj_figs.py s21_slots"),
     dict(id="S10", who="LJH", sec=40, topic="Board: Bit for Bit",
          key="On sea-floor pressure data, the board matched the PC model bit for bit.",
-         show="left: board photo (Artix-7 + flash) with the 20 s video of a lookup (played from the laptop); "
-              "right: table, stations / lookups / requests / bit-exact / reads",
+         show="right: table, stations / lookups / requests / bit-exact / reads",
+         video=("fpga_demo.mp4", "fpga_demo_poster.png", 0.5, 2.05, 7.6),
          ev="460 requests, all bit-exact; median 6~11 pages, within the bound.",
          foot="PC model: the same trigger in software, bit for bit",
          src="results/X150_board_pressure.md"),
