@@ -12,7 +12,7 @@ Numbers marked (verify) are to be checked against results/ before the final deck
 
 ACRONYM = "PACT"
 # board demo video on YouTube (uploaded by HJJ); linked from the conclusion slide. Empty = link not set yet
-DEMO_URL = ""
+DEMO_URL = "https://youtu.be/BmwdzA1iSO8"
 TITLE = ("PACT: One Answer per Page,", "from the Fewest Flash Reads")
 SUBTITLE = "Re-running a MERMAID float's triggers over its flash log"
 EXPAND = "**P**age-aligned starts · **A**nswers repeat · **C**ertified fewest reads · **T**riggers in hardware"

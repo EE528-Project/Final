@@ -5,7 +5,7 @@
 ## 0. 현재 상태 (12/8)
 
 - **영상 완성:** `media/fpga_demo.mp4` (정진님이 OBS로 녹화 · 편집, 2560×1440, 13.8초, 2배속). 왼쪽 위 board 카메라, 왼쪽 아래 터미널 (`demo_video.py`), 오른쪽 request A/B 그래프 (PC model ○, FPGA board ×, 공유 page 1685), 아래 자막
-- **발표 맨 끝에 링크로 튼다 (12/8 결정):** S14 (결론) 아래 '▶ Demo: the board running (14 s video)'가 YouTube 영상으로 가는 링크다. 주소는 `spec.py`의 `DEMO_URL` 한 줄 (정진님이 올린 뒤 넣고 빌드). 비어 있으면 화면에 '(link to be added)'가 보인다
+- **발표 맨 끝에 링크로 튼다 (12/8 결정):** S14 (결론) 아래 '▶ Demo: the board running (14 s video)'가 YouTube 영상으로 가는 링크다. 주소: https://youtu.be/BmwdzA1iSO8 (12/8 정진님 업로드, `spec.py`의 `DEMO_URL`)
 - PDF 안 영상 재생 (Screen annotation)은 viewer마다 달라서 (Evince, 브라우저는 재생 안 함) 쓰지 않는다. 링크는 거의 모든 PDF viewer에서 열린다 (12/8 빌드에서 시험 주소로 PDF 링크 확인)
 - S10에는 영상 마지막 장면 (`media/fpga_demo_poster.png`, BIT-EXACT YES 화면)을 정지 그림으로 둔다
 - **YouTube 올릴 때:** '일부 공개 (unlisted)'를 권한다 (링크를 아는 사람만 본다). 발표장 인터넷이 없을 때를 위해 `media/fpga_demo.mp4`를 노트북에 둔다
