@@ -83,7 +83,7 @@
 - **Must:** 펀치라인 그대로: "Start each page's warm-up at a fixed page: one answer per page, from the fewest reads."
 - **Must:** PACT 네 글자를 한 번 더 (P · A · C · T가 각각 S07, S12, S08, S09 · S21 · S10에서 보였다는 정도)
 - **Must (demo, 12/8):** 결론을 말한 뒤 "Here it is running on the board." 하고 아래 링크를 눌러 YouTube 영상 (14초)을 튼다. 영상 위에 짧게 말한다 (예: "A lookup goes to the board … the events come back … bit-exact, and the same answer on the shared page."). 영상이 끝나면 "Thank you."로 끝낸다
-- 링크가 안 열리면 (인터넷 없음 등): 노트북의 `slides/final_v2/media/fpga_demo.mp4`를 바로 연다. 그것도 안 되면 S10 그림을 가리키며 한 줄로 말하고 끝낸다
+- 발표는 조교님 컴퓨터에서 PDF로 한다 (인터넷 됨, 로컬 mp4는 못 씀). 링크가 안 열리면 S10 그림을 가리키며 한 줄로 말하고 끝낸다
 - 자유: 남은 일 한 줄
 
 ---
