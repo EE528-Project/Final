@@ -144,8 +144,8 @@ def s07():
 def s07_steps():
     """S07 below the figure: the three steps in words, then the same rule as a formula (formula last)."""
     tex_png("s07_steps", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
-                         r"\textbf{1.} Back $L$ = 4 pages, so a cold start fades (S19): 8 → 4, 9 → 5\\"
-                         r"\textbf{2.} Down to a start, one every $s$ = 2 pages: 9 → 4, so 8 and 9 share one run\\"
+                         r"\textbf{1.} Go back $L$ = 4 pages, so a cold start can fade (S19): 8 → 4, 9 → 5\\"
+                         r"\textbf{2.} Then round down to a start, one every $s$ = 2 pages: 9 → 4, so 8 and 9 share one run\\"
                          r"\textbf{3.} The rule uses only $k$: every query gives page 8 the same start, 4\\[3pt]"
                          r"\textcolor[HTML]{1F3081}{\textbf{As a formula:}}\quad "
                          r"$c(k)=s\left\lfloor\dfrac{k-L}{s}\right\rfloor$"
@@ -153,28 +153,33 @@ def s07_steps():
 
 
 def s08_example():
-    """S08 left. Intent: what one query reads, page by page, before the general bound. Query pages 9-12 (q = 4) with
-    L = 4, s = 2 (S07): page 9 starts at 4, so it reads 5-8 (warm-up L), 4 (rounded down to the start) and 3 (the
-    filter history), 10 pages = q + L + s, as in the paper's schedule figure (pages 3-12)."""
-    fig = plt.figure(figsize=(6.3, 2.6), dpi=300)
+    """S08 left. Intent: what a query reads, page by page, and that L and s are fixed by the trigger while only the
+    query (its length q and where it starts) changes. L = 4, s = 2 (S07). Query 8~11: page 8 starts at 4, so it reads
+    4~7 (L) and page 3 (filter history): 4 + 4 + 1 = 9. Query 9~12: page 9 also starts at 4, so it reads 5~8 (L), 4
+    (rounded down) and 3: 4 + 4 + 2 = 10 = q + L + s, the worst case (the paper's schedule figure: 9~12 reads 3~12)."""
+    fig = plt.figure(figsize=(6.4, 3.0), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 6.3)
-    ax.set_ylim(-0.4, 2.2)
+    ax.set_xlim(0, 6.4)
+    ax.set_ylim(0, 3.0)
     ax.axis("off")
-    ax.text(0.05, 1.98, "Example: a query asks pages 9~12 (q = 4)", fontsize=PT, color=INK, va="center")
-    x0, w, y, h = 0.25, 0.58, 1.05, 0.5
-    kind = {3: "s", 4: "s", 5: "L", 6: "L", 7: "L", 8: "L", 9: "q", 10: "q", 11: "q", 12: "q"}
+    ax.text(0.05, 2.8, "Two queries of q = 4 pages (L = 4, s = 2 fixed):", fontsize=PT * 0.9, color=INK, va="center")
     fill = {"s": "#BFBFBF", "L": "#EDEDED", "q": LIGHT}
-    for i, k in enumerate(range(3, 13)):
-        ax.add_patch(Rectangle((x0 + i * w, y), w * 0.92, h, facecolor=fill[kind[k]], edgecolor=GREY, lw=1.0))
-        ax.text(x0 + i * w + w * 0.46, y + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.85, color=INK)
-    for lab, a, b in (("s = 2", 0, 2), ("L = 4", 2, 6), ("q = 4", 6, 10)):
-        xa, xb = x0 + a * w, x0 + b * w - w * 0.08
-        ax.plot([xa, xb], [y - 0.1, y - 0.1], color=INK, lw=1.4)
-        ax.text((xa + xb) / 2, y - 0.33, lab, ha="center", va="center", fontsize=PT, color=INK, fontweight="bold")
-    ax.text(0.05, 0.2, "s: round down to the start (4) + filter history (3)", fontsize=PT * 0.8, color=GREY,
+    x0, w, h = 0.95, 0.36, 0.42
+    rows = (("8~11", 8, 2.15, "4 + 4 + 1 = 9"), ("9~12", 9, 1.3, "4 + 4 + 2 = 10"))
+    for name, a, y, total in rows:
+        ax.text(x0 - 0.1, y + h / 2, name, ha="right", va="center", fontsize=PT * 0.9, color=INK, fontweight="bold")
+        for k in range(3, a + 4):
+            kind = "q" if k >= a else ("L" if k >= a - 4 else "s")
+            xx = x0 + (k - 3) * w
+            ax.add_patch(Rectangle((xx, y), w * 0.9, h, facecolor=fill[kind], edgecolor=GREY, lw=1.0))
+            ax.text(xx + w * 0.45, y + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.7, color=INK)
+        ax.text(x0 + 10 * w + 0.1, y + h / 2, total, ha="left", va="center", fontsize=PT * 0.8, color=NAVY,
+                fontweight="bold")
+    for lab, kind, xx in (("start step (≤ s)", "s", 0.05), ("warm-up L", "L", 2.55), ("asked q", "q", 4.55)):
+        ax.add_patch(Rectangle((xx, 0.72), 0.3, 0.26, facecolor=fill[kind], edgecolor=GREY, lw=1.0))
+        ax.text(xx + 0.38, 0.85, lab, ha="left", va="center", fontsize=PT * 0.75, color=INK)
+    ax.text(0.05, 0.3, "page 3: filter history · page 4: rounded down to the start", fontsize=PT * 0.7, color=GREY,
             va="center")
-    ax.text(0.05, -0.2, "2 + 4 + 4 = 10 pages read", fontsize=PT, color=NAVY, va="center", fontweight="bold")
     fig.savefig(MEDIA / "s08_example.png", dpi=300, transparent=True)
     plt.close(fig)
 
@@ -210,7 +215,7 @@ def s19_top():
                        r"\end{aligned}$"
                        r"&\begin{tabular}{@{}l@{}}"
                        r"$a$, $\ell$: short and long averages of energy $e$ ($T_a$ = 1 s, $T_\ell$ = 30 s)\\"
-                       r"event when $a$ is over $k$ times $\ell$\\"
+                       r"the trigger fires when $a$ is over $k$ times $\ell$\\"
                        + hl + r"{highlighted}: the previous state, so it remembers the past"
                        r"\end{tabular}\end{tabular}", pt=20)
 
@@ -314,7 +319,7 @@ def s20():
     gap = 0.18
     X = lambda p: x0 + p * w + (min(p, 11) // 4) * gap + (0 if p < 12 else 0)  # noqa: E731
     rows = [("Warm-up blocks", "Belletti 2015", 2.9, "Each block first warms up on the 2 pages before it"),
-            ("Carried state", "Nehab 2011", 1.68, "Each block starts from the state the block before ended with"),
+            ("Carried state", "Nehab 2011", 1.68, "Each block starts from where the block before it ended"),
             ("A float's queries", "our setting", 0.38, "Each red line is a query: any start, overlapping, not on block edges")]
     for name, ref, y, cap in rows:
         ax.text(3.15, y + h / 2 + 0.1, name, ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
@@ -465,8 +470,8 @@ def s21_slots():
     ax.set_xlabel("Page  (L = 4, s = 2, as on S07)", fontsize=PT); ax.set_ylabel("State slot", fontsize=PT)
     for sp in ax.spines.values():
         sp.set_linewidth(1.2)
-    fig.text(0.02, 0.985, "A run lives L + s = 6 pages (warm up 4, answer 2);", color=INK, fontsize=PT, va="top")
-    fig.text(0.02, 0.905, "one starts every s = 2 pages  →  m = 3 slots", color=INK, fontsize=PT, va="top",
+    fig.text(0.02, 0.985, "Each run lives L + s = 6 pages: 4 to warm up, 2 to answer;", color=INK, fontsize=PT, va="top")
+    fig.text(0.02, 0.905, "a new one starts every s = 2 pages  →  m = 3 slots", color=INK, fontsize=PT, va="top",
              fontweight="bold")
     y2 = 0.79
     fig.text(0.02, y2, "■", color=LIGHT, fontsize=PT, va="top")
@@ -474,7 +479,7 @@ def s21_slots():
     fig.text(0.27, y2, "■", color=NAVY, fontsize=PT, va="top")
     fig.text(0.31, y2, "answering", color=INK, fontsize=PT * 0.85, va="top")
     fig.text(0.50, y2, "▼", color=RED, fontsize=PT, va="top")
-    fig.text(0.54, y2, "firmware loads a start", color=INK, fontsize=PT * 0.85, va="top")
+    fig.text(0.54, y2, "firmware loads a slot", color=INK, fontsize=PT * 0.85, va="top")
     fig.savefig(MEDIA / "s21_slots.png", dpi=300, transparent=True)
     plt.close(fig)
 

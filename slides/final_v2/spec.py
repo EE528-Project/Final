@@ -84,13 +84,13 @@ SLIDES = [
          foot="Differences in detail: Backup 21",
          src="paper Related Work; Belletti 2015 (overlapping blocks with padding); Nehab 2011 (exact carries between blocks); "
              "figure: make_hjj_figs.py s20 (schematic)"),
-    dict(id="S06", who="HJJ", sec=30, topic="Observation: The Start Matters",
+    dict(id="S06", who="HJJ", sec=25, topic="Observation: The Start Matters",
          key="Observed: the start changes answers, and restarting costs reads.",
          show="two observation sentences, each with its measurement in small type below",
          lines=[("④", "Two requests, same page, different events", "Flash log", "open",
-                 "After a lost message, the re-asked list differs on 33 of 420 days (20 sea-floor pressure channels)", (2,)),
+                 "After a lost message, the list we ask for again differs on 33 of 420 days (20 sea-floor pressure channels)", (2,)),
                 ("⑤", "Midnight restart: same answer, far more reads", "Flash log, Datapath", "open",
-                 "Median over 276 lookups: 124 times the pages our method reads (6~11 pages)", (2, 3))],
+                 "Median over 276 lookups: 124 times as many pages as our method reads (6~11 pages)", (2, 3))],
          img=("s06_start.png", 0.5, 3.7, 12.3),
          figure="same page, two overlapping queries that start at different pages: the running average differs, so one "
                 "event is in one answer and not in the other; a third bar, restart at midnight, reads from 00:00",
@@ -102,7 +102,7 @@ SLIDES = [
          show="left: three stacked boxes joined by down arrows (fix each page's start -> one answer per page in every query "
               "-> the fewest reads, proved, and a datapath runs it); "
               "right: reads per query vs query length, fixed start against restart at midnight",
-         steps=["Warm up each page from a fixed page", "④ One answer per page, in every query", "⑤ Fewest reads, proved, run in hardware"],
+         steps=["Warm up each page from a fixed page", "④ One answer per page, in every query", "⑤ Fewest reads, proved, built in hardware"],
          img=("s02_reads.png", 6.75, 2.05, 6.2),
          ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of restarting at midnight.",
          src="results/X150_board_pressure.md; figure: make_hjj_figs.py (all 276 lookups)"),
@@ -114,14 +114,14 @@ SLIDES = [
          why=("s07_steps.png", 1.8, 4.92, 9.73),
          foot="k: page · L: warm-up · s: start step · How L, s are set: Backup 23",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
-    dict(id="S08", who="HJJ", sec=25, topic="Fewest Reads",
+    dict(id="S08", who="HJJ", sec=30, topic="Fewest Reads",
          key="A query reads its pages, one warm-up and one start step; none reads fewer.",
          show="left: the bound (xelatex image) and a bar of the three kinds of pages one query reads; "
               "right: bar chart, pages read vs saved states m (one state re-warms every page; two reach the bound)",
          bound=True,
          side_table=([("m", "Reads", "LUT", "FF"), ("1", "256", "3,708", "3,382"), ("2", "69", "4,447", "3,511"),
                       ("3", "68", "4,876", "3,649")], [0.7, 1.15, 1.35, 1.35]),
-         ev="One saved state warms up every page again (256 reads); two reach 69; more add only logic.",
+         ev="One saved state needs 256 reads; two need 69; more add only logic.",
          foot="Chart: q = 64, L = 3 · m: saved states (S21)",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
     dict(id="S09", who="HJJ", sec=25, topic="③ Datapath on the Read Path",
@@ -250,6 +250,7 @@ FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S18"]),
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
                 "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH", "B23": "HJJ"}
 # transition cue, bottom right of each main slide: what the next slide is, in the words the speaker uses to bridge
+PACT_OF = {"S07": "P", "S12": "A", "S08": "C", "S09": "T", "S21": "T", "S10": "T"}  # locator, top left
 NEXT = {"S03": "the two-stage system", "S05": "what a re-run must do", "S04": "prior work",
         "S18": "Jeongjin · background", "S19": "two prior fixes", "S20": "what we observed",
         "S06": "our answer", "S02": "P, C and T", "S07": "C · fewest reads", "S08": "T · hardware",

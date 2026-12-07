@@ -171,6 +171,22 @@ def tag(sl, text):
             name="Owner tag (delete before submit)")
 
 
+def pact_badge(sl, sid):
+    """Top left: P A C T, the letter of this slide filled, so the audience sees which part of PACT it is."""
+    cur = getattr(spec, "PACT_OF", {}).get(sid)
+    if not cur:
+        return
+    for i, ch in enumerate("PACT"):
+        on = ch == cur
+        b = rect(sl, 0.25 + i * 0.42, 0.33, 0.38, 0.42, fill=NAVY if on else WHITE, line=NAVY if on else GREY,
+                 lw=1.25)
+        p = b.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.CENTER
+        b.text_frame.margin_left = b.text_frame.margin_right = b.text_frame.margin_top = b.text_frame.margin_bottom = 0
+        b.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+        add_runs(p, ch, 16, WHITE if on else GREY, bold_all=True)
+
+
 def next_cue(sl, sid):
     """Bottom right: what comes next, so the speaker sees the bridge without memorising it."""
     nx = getattr(spec, "NEXT", {}).get(sid)
@@ -248,9 +264,9 @@ def steps_fig(sl, steps):
 
 def bound_fig(sl):
     """S08 left. Intent: the bound counts three kinds of pages; the bar shows which, in the order they are read."""
-    sl.shapes.add_picture(str(HERE / "media" / "s08_example.png"), Inches(0.45), Inches(2.0), Inches(6.3))
-    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.5), Inches(4.75), height=Inches(nat_h("s08_bound.png")))
-    textbox(sl, 0.45, 5.25, 6.4, 0.45, ["No schedule with m saved states reads fewer."], size=MIN_PT)
+    sl.shapes.add_picture(str(HERE / "media" / "s08_example.png"), Inches(0.4), Inches(2.0), Inches(6.4))
+    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.5), Inches(5.05), height=Inches(nat_h("s08_bound.png")))
+    textbox(sl, 0.45, 5.5, 6.4, 0.45, ["No schedule with m saved states reads fewer."], size=MIN_PT)
 
 
 def datapath_fig(sl):
@@ -561,6 +577,7 @@ def content(d, label):
         if spec.DEMO_URL:
             r.hyperlink.address = spec.DEMO_URL
     next_cue(sl, d["id"])
+    pact_badge(sl, d["id"])
     if d.get("ev"):
         textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
     if d.get("eq"):                               # formula as a xelatex image, its symbols defined in a line below
