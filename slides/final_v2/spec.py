@@ -11,6 +11,8 @@ Numbers marked (verify) are to be checked against results/ before the final deck
 """
 
 ACRONYM = "PACT"
+# board demo video on YouTube (uploaded by HJJ); linked from the conclusion slide. Empty = link not set yet
+DEMO_URL = ""
 TITLE = ("PACT: One Answer per Page,", "from the Fewest Flash Reads")
 SUBTITLE = "Re-running a MERMAID float's triggers over its flash log"
 EXPAND = "**P**age-aligned starts · **A**nswers repeat · **C**ertified fewest reads · **T**riggers in hardware"
@@ -144,10 +146,10 @@ SLIDES = [
              "L = 2 on three slots; sky130 1.58 mm2 at 50 MHz) and Design (430~740 LUT per slot; m = L + 1 about two to "
              "four times larger); results/X85_slots_pareto.md; Prop. query-shape proof (slot (c/s) mod m); "
              "figure: make_hjj_figs.py s21_slots"),
-    dict(id="S10", who="LJH", sec=40, topic="Board: Bit for Bit",
+    dict(id="S10", who="LJH", sec=25, topic="Board: Bit for Bit",
          key="On sea-floor pressure data, the board matched the PC model bit for bit.",
          show="right: table, stations / lookups / requests / bit-exact / reads",
-         video=("fpga_demo.mp4", "fpga_demo_poster.png", 0.5, 2.05, 7.6),
+         still=("fpga_demo_poster.png", 0.5, 2.05, 7.6),
          ev="460 requests, all bit-exact; median 6~11 pages, within the bound.",
          foot="PC model: the same trigger in software, bit for bit",
          src="results/X150_board_pressure.md"),
@@ -177,10 +179,11 @@ SLIDES = [
               "74 J daily budget; no query state on the float, a lost message is re-asked by page (S12)",
          ev="A lookup reads a median 6~11 pages; even a full-day scan uses at most about 2 % of a 74 J day.",
          src="paper Cost section; paper Prop. opt"),
-    dict(id="S14", who="LJH", sec=15, topic="Conclusion",
+    dict(id="S14", who="LJH", sec=30, topic="Conclusion",
          key="Start each page's warm-up at a fixed page: one answer per page, fewest reads.",
          show="chain of four boxes: a float keeps what it cannot send -> fix the start -> fewest reads (proved) -> "
-              "bit-exact on the board; open items under it"),
+              "bit-exact on the board; open items under it",
+         demo="▶ Demo: the board running (14 s video)"),
 ]
 
 BACKUP = [

@@ -121,7 +121,7 @@
 > ① `→ chart rows` Each row is a **state slot**.
 > ② `→ legend` Light is **warming up**. Dark is **answering its pages**. At the red marks, **firmware loads a start state**. **Otherwise, the slot keeps it.**
 > ③ `→ bottom line` **Three slots add seven percent cycles per page.**
-> ④ Jeehwan will now show it **running on the board**.
+> ④ Jeehwan will now show **the board results**.
 
 ---
 
@@ -136,7 +136,7 @@
 | S07 | "In both queries…" · "Same start, same events." · "…after L." · "Start every page: … Every two pages: …" |
 | S08 | "…are at most…" · "That's the…" · "We prove it." · "With one…, with two…" |
 | S09 | "go from…into…, then…" · "Out comes…" · "only…" |
-| S21 | "Each row is…" · "Light is…, dark is…" · "At the red marks…" · "will now show it…" |
+| S21 | "Each row is…" · "Light is…, dark is…" · "At the red marks…" · "will now show the board results." |
 
 ---
 

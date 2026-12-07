@@ -483,7 +483,7 @@ def content(d, label):
     sl = new_slide(d["id"])
     frame(sl, d["topic"], d["key"], label)
     n0 = len(sl.shapes)
-    bottom = 5.85 if (d.get("ev") or d.get("eq") or d.get("why")) else 6.7
+    bottom = 5.85 if (d.get("ev") or d.get("eq") or d.get("why") or d.get("demo")) else 6.7
     if d.get("bound"):                            # S08: the bound, what it counts, the slot table
         bound_fig(sl)
         sl.shapes.add_picture(str(HERE / "media" / "s08_slots.png"), Inches(6.95), Inches(2.0), Inches(5.9))
@@ -542,10 +542,9 @@ def content(d, label):
     elif d.get("picture"):                        # our own drawing at slide size (make_illustration.py)
         sl.shapes.add_picture(str(HERE / "media" / d["picture"]), Inches(0.5), Inches(2.05), Inches(7.85))
         dashed(sl, 8.55, 2.05, 4.55, bottom - 2.05, "NEW: " + d["show"])
-    elif d.get("video"):                          # S10: the board video (plays inside the PDF) + the right panel
-        f, poster, x, y, w = d["video"]
+    elif d.get("still"):                          # S10: the board video's last frame (the video is linked on S14)
+        poster, x, y, w = d["still"]
         pic = sl.shapes.add_picture(str(HERE / "media" / poster), Inches(x), Inches(y), Inches(w))
-        pic.name = "Video"
         dashed(sl, x + w + 0.2, y, 12.8 - (x + w + 0.2), pic.height / 914400, "NEW: " + d["show"])
     elif d.get("media"):
         media_row(sl, d["media"], 0.5, 2.05, 7.85, bottom - 2.05)
@@ -559,7 +558,14 @@ def content(d, label):
     if d.get("why"):                              # S07: why each part of the rule is there, drawn (formulas in a backup)
         f, x, y, w = d["why"]
         sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
-    centre_content(sl, n0, len(sl.shapes), bool(d.get("ev") or d.get("eq")))
+    centre_content(sl, n0, len(sl.shapes), bool(d.get("ev") or d.get("eq") or d.get("demo")))
+    if d.get("demo"):                             # conclusion: link to the board video (YouTube), the talk ends on it
+        txt = d["demo"] + ("" if spec.DEMO_URL else "  (link to be added)")
+        tb = textbox(sl, 0.35, 6.2, 12.7, 0.6, [txt], size=22, color=NAVY, bold=True, align=PP_ALIGN.CENTER,
+                     name="Demo link")
+        r = tb.text_frame.paragraphs[0].runs[0]
+        if spec.DEMO_URL:
+            r.hyperlink.address = spec.DEMO_URL
     next_cue(sl, d["id"])
     if d.get("ev"):
         textbox(sl, 0.35, 5.95, 12.7, 0.9, [d["ev"]], size=MIN_PT, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
@@ -733,16 +739,9 @@ for sh in LAB["S20"].shapes:
 prs.save(str(OUT))
 subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(OUT.parent), str(OUT)], check=True,
                capture_output=True, timeout=180)
-# the board video plays inside the PDF (Screen annotation over its poster frame; embed_video.py)
-import embed_video  # noqa: E402
-vid = [(i, sh) for i, s in enumerate(prs.slides) for sh in s.shapes if sh.name == "Video"]
-if vid:
-    i, sh = vid[0]
-    f = next(d["video"][0] for d in spec.SLIDES if d.get("video"))
-    embed_video.embed(OUT.with_suffix(".pdf"), i, (sh.left / 914400, sh.top / 914400, sh.width / 914400,
-                      sh.height / 914400), HERE / "media" / f, PDF)
-else:
-    shutil.copy(OUT.with_suffix(".pdf"), PDF)
+shutil.copy(OUT.with_suffix(".pdf"), PDF)
+if not spec.DEMO_URL:
+    print("NOTE: spec.DEMO_URL is empty: the demo link on the conclusion slide is not set yet")
 
 # ---------------------------------------------------------------- SLIDES.md
 main = [d for d in spec.SLIDES]
