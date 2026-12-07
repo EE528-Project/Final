@@ -98,88 +98,84 @@ def s02():
 
 # ------------------------------------------------------------------ S07
 def s07():
-    """Intent: what is ours is the map from a page to its warm-up start, c(k), fixed by the page alone; two queries that
-    both contain page 8 use the same start (4). Warming up on earlier pages before reporting is prior work (S20), so it
-    is not drawn here. Rows: queries, page k, its start c(k) (pairs share one start: the start step s = 2)."""
+    """Intent: the rule, built from the example before its formula. Page 8 goes back L = 4 pages to page 4, a start;
+    page 9 goes back to 5, then down to the start 4 (starts sit every s = 2 pages), so pages 8 and 9 share one run.
+    Both queries that contain page 8 use the same start. Starts are shaded. L = 4, s = 2 (same on S08, S21)."""
     L, s = 4, 2
     c = lambda k: s * ((k - L) // s)  # noqa: E731
-    fig = plt.figure(figsize=(12.3, 3.1), dpi=300)
+    fig = plt.figure(figsize=(12.3, 2.85), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 12.3)
-    ax.set_ylim(0.12, 3.22)
+    ax.set_ylim(0, 2.85)
     ax.axis("off")
-    x0, w, h = 2.7, 0.85, 0.5
-    X = lambda k: x0 + (k - 4) * w  # noqa: E731
-    ya, yb = 1.75, 0.9
-    ax.text(x0 - 0.2, ya + h / 2, "page k", ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
-    ax.text(x0 - 0.2, yb + h / 2, "starts at c(k)", ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
-    for k in range(4, 14):
-        hi = k == 8
-        ax.add_patch(Rectangle((X(k), ya), w * 0.92, h, facecolor=LIGHT if hi else "white",
-                               edgecolor=NAVY if hi else GREY, lw=2.4 if hi else 1.0))
-        ax.text(X(k) + w * 0.46, ya + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.85, color=INK)
-    for k in range(4, 14, 2):                    # one start per pair of pages: start step s = 2
-        hi = k == 8
-        ax.add_patch(Rectangle((X(k), yb), 2 * w - 0.07, h, facecolor=LIGHT if hi else "white",
-                               edgecolor=NAVY if hi else GREY, lw=2.4 if hi else 1.0))
-        ax.text(X(k) + w - 0.035, yb + h / 2, str(c(k)), ha="center", va="center", fontsize=PT * 0.85, color=INK,
-                fontweight="bold" if hi else "normal")
-    for name, (p0, p1), y in (("Query 1", (6, 9), 3.0), ("Query 2", (8, 13), 2.55)):
-        ax.plot([X(p0), X(p1) + w * 0.92], [y, y], color=INK, lw=2.4)
+    x0, w, h, yr = 1.75, 0.74, 0.46, 1.42
+    X = lambda k: x0 + k * w  # noqa: E731
+    ax.text(x0 - 0.15, yr + h / 2, "page k", ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
+    ax.add_patch(Rectangle((0.25, 2.27), 0.3, 0.26, facecolor=LIGHT, edgecolor=GREY, lw=1.0))
+    ax.text(0.62, 2.4, "start page", ha="left", va="center", fontsize=PT * 0.8, color=INK)
+    for k in range(14):
+        start, focus = k % s == 0, k in (8, 9)
+        ax.add_patch(Rectangle((X(k), yr), w * 0.92, h, facecolor=LIGHT if start else "white",
+                               edgecolor=NAVY if k == 4 else (INK if focus else GREY),
+                               lw=2.6 if k == 4 else (2.0 if focus else 1.0)))
+        ax.text(X(k) + w * 0.46, yr + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.85, color=INK,
+                fontweight="bold" if focus or k == 4 else "normal")
+    for name, (p0, p1), y in (("Query 1: pages 6~9", (6, 9), 2.6), ("Query 2: pages 8~13", (8, 13), 2.18)):
+        ax.plot([X(p0), X(p1) + w * 0.92], [y, y], color=INK, lw=2.2)
         for xx in (X(p0), X(p1) + w * 0.92):
-            ax.plot([xx, xx], [y - 0.12, y + 0.12], color=INK, lw=2.4)
-        ax.text(X(p0) - 0.15, y, f"{name}: pages {p0}~{p1}", ha="right", va="center", fontsize=PT, color=INK)
-    ax.text(6.15, 0.35, f"c(k): back L = {L} pages, then down to a start (one every s = {s} pages), "
-                        f"so each page warms up {L}~{L + s - 1} pages",
-            ha="center", va="center", fontsize=PT * 0.85, color=INK)
+            ax.plot([xx, xx], [y - 0.1, y + 0.1], color=INK, lw=2.2)
+        ax.text(X(p0) - 0.12, y, name, ha="right", va="center", fontsize=PT * 0.85, color=INK)
+    mid = lambda k: X(k) + w * 0.46  # noqa: E731
+    ax.add_patch(FancyArrowPatch((mid(8), yr - 0.02), (mid(4), yr - 0.02), connectionstyle="arc3,rad=-0.5",
+                                 arrowstyle="-|>", mutation_scale=18, color=NAVY, lw=2.2))
+    ax.add_patch(FancyArrowPatch((mid(9), yr - 0.02), (mid(5) + 0.05, yr - 0.02), connectionstyle="arc3,rad=-0.25",
+                                 arrowstyle="-|>", mutation_scale=18, color=RED, lw=2.0, linestyle=(0, (4, 2))))
+    ax.add_patch(FancyArrowPatch((mid(5) - 0.02, yr - 0.1), (mid(4) + 0.14, yr - 0.1), arrowstyle="-|>",
+                                 mutation_scale=16, color=RED, lw=2.0))
+    ax.text(0.2, 0.72, "page 8: back L = 4  →  4", ha="left", va="center", fontsize=PT * 0.85, color=NAVY,
+            fontweight="bold")
+    ax.text(0.2, 0.32, "page 9: back 4 → 5, then down to 4", ha="left", va="center", fontsize=PT * 0.85, color=RED,
+            fontweight="bold")
     fig.savefig(MEDIA / "s07_schedule.png", dpi=300, transparent=True)
     plt.close(fig)
     assert c(8) == 4 and c(9) == 4 and c(6) == 2
 
 
-def s07_why():
-    """Intent: why the rule has its two parts. Left: a cold start's state error shrinks page by page and is below
-    epsilon after L pages (Prop. 1), so each page warms up L pages back. Right: if every page had its own start (s = 1),
-    L + 1 runs would be alive at once (one state slot each); sharing a start per s pages leaves ceil((L+s)/s) <= m runs
-    (Prop. 2). Same L = 4, s = 2, m = 3 as the figure above; schematic."""
-    L = 4
-    fig = plt.figure(figsize=(12.3, 1.6), dpi=300)
+def s07_steps():
+    """S07 below the figure: the three steps in words, then the same rule as a formula (formula last)."""
+    tex_png("s07_steps", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
+                         r"\textbf{1.} Back $L$ = 4 pages, so a cold start fades (S19): 8 → 4, 9 → 5\\"
+                         r"\textbf{2.} Down to a start, one every $s$ = 2 pages: 9 → 4, so 8 and 9 share one run\\"
+                         r"\textbf{3.} The rule uses only $k$: every query gives page 8 the same start, 4\\[3pt]"
+                         r"\textcolor[HTML]{1F3081}{\textbf{As a formula:}}\quad "
+                         r"$c(k)=s\left\lfloor\dfrac{k-L}{s}\right\rfloor$"
+                         r"\end{tabular}", pt=20)
+
+
+def s08_example():
+    """S08 left. Intent: what one query reads, page by page, before the general bound. Query pages 9-12 (q = 4) with
+    L = 4, s = 2 (S07): page 9 starts at 4, so it reads 5-8 (warm-up L), 4 (rounded down to the start) and 3 (the
+    filter history), 10 pages = q + L + s, as in the paper's schedule figure (pages 3-12)."""
+    fig = plt.figure(figsize=(6.3, 2.6), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 12.3)
-    ax.set_ylim(0.1, 1.7)
+    ax.set_xlim(0, 6.3)
+    ax.set_ylim(-0.4, 2.2)
     ax.axis("off")
-    # left: error fading over the warm-up
-    ax.text(0.3, 1.55, "Why back L pages?", fontsize=PT, color=INK, fontweight="bold", va="center")
-    w, h, y = 0.62, 0.42, 0.72
-    for i in range(L + 2):
-        warm = i < L
-        ax.add_patch(Rectangle((0.3 + i * w, y), w * 0.9, h, facecolor=RED if warm else LIGHT,
-                               alpha=(0.85 * 0.5 ** i) if warm else 1.0, edgecolor=GREY if warm else NAVY,
-                               lw=1.0 if warm else 1.8))
-    ax.annotate("", xy=(0.3 + L * w - 0.05, y - 0.12), xytext=(0.3, y - 0.12),
-                arrowprops=dict(arrowstyle="<->", color=INK, lw=1.4))
-    ax.text(0.3, y - 0.34, "L pages: the error shrinks every page", ha="left", va="center",
-            fontsize=PT * 0.8, color=INK)
-    ax.text(0.3 + L * w + w * 0.9 + 0.12, y + h + 0.17, r"below $\varepsilon$", ha="left", va="center", fontsize=PT * 0.8,
-            color=NAVY, fontweight="bold")
-    ax.text(0.3 + (L + 2) * w + 0.1, y + h / 2, "answers", ha="left", va="center", fontsize=PT * 0.8, color=NAVY)
-    ax.text(0.3, y + h + 0.17, "cold start", ha="left", va="center", fontsize=PT * 0.8, color=RED)
-    # right: runs alive at once, without and with a shared start
-    ax.plot([6.15, 6.15], [0.1, 1.65], color=GREY, lw=0.8)
-    ax.text(6.4, 1.55, "Why a step of s?", fontsize=PT, color=INK, fontweight="bold", va="center")
-    pw = 0.2
-    for x0, s, lab in ((6.4, 1, "start every page"), (9.4, 2, "start every s = 2 pages")):
-        starts = [c for c in range(0, 9, s) if c + L + s - 1 >= 8]   # runs alive at page 8
-        X = lambda p: x0 + (p - 3) * pw  # noqa: E731
-        bh = 0.62 / len(starts)
-        for i, c in enumerate(starts):
-            yy = 0.48 + i * bh
-            ax.add_patch(Rectangle((X(c), yy), (L + s) * pw - 0.02, bh * 0.75, facecolor=NAVY, edgecolor="none"))
-        ax.plot([X(8) + pw / 2] * 2, [0.42, 1.14], color=RED, lw=1.6, linestyle=(0, (2, 1.5)))
-        ax.text(x0, 1.24, f"{lab}:", fontsize=PT * 0.8, color=INK, va="center")
-        ax.text(X(8) + pw / 2, 0.24, f"{len(starts)} runs = {len(starts)} saved states", ha="center", va="center", fontsize=PT * 0.8,
-                color=INK, fontweight="bold" if s == 2 else "normal")
-    fig.savefig(MEDIA / "s07_why.png", dpi=300, transparent=True)
+    ax.text(0.05, 1.98, "Example: a query asks pages 9~12 (q = 4)", fontsize=PT, color=INK, va="center")
+    x0, w, y, h = 0.25, 0.58, 1.05, 0.5
+    kind = {3: "s", 4: "s", 5: "L", 6: "L", 7: "L", 8: "L", 9: "q", 10: "q", 11: "q", 12: "q"}
+    fill = {"s": "#BFBFBF", "L": "#EDEDED", "q": LIGHT}
+    for i, k in enumerate(range(3, 13)):
+        ax.add_patch(Rectangle((x0 + i * w, y), w * 0.92, h, facecolor=fill[kind[k]], edgecolor=GREY, lw=1.0))
+        ax.text(x0 + i * w + w * 0.46, y + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.85, color=INK)
+    for lab, a, b in (("s = 2", 0, 2), ("L = 4", 2, 6), ("q = 4", 6, 10)):
+        xa, xb = x0 + a * w, x0 + b * w - w * 0.08
+        ax.plot([xa, xb], [y - 0.1, y - 0.1], color=INK, lw=1.4)
+        ax.text((xa + xb) / 2, y - 0.33, lab, ha="center", va="center", fontsize=PT, color=INK, fontweight="bold")
+    ax.text(0.05, 0.2, "s: round down to the start (4) + filter history (3)", fontsize=PT * 0.8, color=GREY,
+            va="center")
+    ax.text(0.05, -0.2, "2 + 4 + 4 = 10 pages read", fontsize=PT, color=NAVY, va="center", fontweight="bold")
+    fig.savefig(MEDIA / "s08_example.png", dpi=300, transparent=True)
     plt.close(fig)
 
 
@@ -232,229 +228,23 @@ def s07_eq():
 
 # ------------------------------------------------------------------ S08 (xelatex)
 def s08():
-    tex = r"""\documentclass[border=2pt]{standalone}
-\usepackage{amsmath}
-\begin{document}
-\fontsize{30}{36}\selectfont
-$\text{pages read} \;\le\; q + L + s$
-\end{document}
-"""
-    with tempfile.TemporaryDirectory() as d:
-        Path(d, "b.tex").write_text(tex)
-        subprocess.run(["xelatex", "-interaction=batchmode", "b.tex"], cwd=d, check=True, stdout=subprocess.DEVNULL)
-        subprocess.run(["pdftocairo", "-png", "-r", "600", "-transp", "-singlefile", "b.pdf", str(MEDIA / "s08_bound")],
-                       cwd=d, check=True)
-
-
-# ------------------------------------------------------------------ S19
-def s19():
-    """Intent: a recursive trigger carries its state (a, l) from sample to sample, so where it starts changes its events.
-    Real record: sea-floor pressure (Gorda GB220, HDH, 21 Feb 2014) with a ComCat M3.1 earthquake (09:03:02 UTC).
-    The recursion on the slide, exactly: e_n = y_n^2 (3-15 Hz), a_n = a_{n-1} + (e_n - a_{n-1})/T_a, T_a = 100 samples
-    (1 s); l_n likewise with T_l = 3000 (30 s); event when a_n/l_n > k = 4. Warm: started at 09:00 from the mean energy
-    of the first 30 s. Cold: started at 180 s with a = l = that sample's energy."""
-    import sys
-    from datetime import datetime, timezone
-    from scipy.signal import butter, sosfiltfilt
-    sys.path.insert(0, str(ROOT / "host" / "exp2"))
-    import seis
-    t0 = datetime(2014, 2, 21, 9, 0, 0, tzinfo=timezone.utc)
-    x, m = seis.grid([str(ROOT / "host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed")], t0, 300, 100.0)
-    assert m.mean() > 0.99
-    y = sosfiltfilt(butter(4, [3, 15], "bandpass", fs=100, output="sos"), x - x.mean())
-    e = y * y
-
-    def run(i0, init):
-        a = np.full(len(e), np.nan)
-        b = np.full(len(e), np.nan)
-        a[i0] = b[i0] = init
-        for i in range(i0 + 1, len(e)):
-            a[i] = a[i - 1] + (e[i] - a[i - 1]) / 100
-            b[i] = b[i - 1] + (e[i] - b[i - 1]) / 3000
-        return a / b
-    warm, cold = run(0, e[:3000].mean()), run(18000, e[18000])
-    k, ts = 4.0, np.arange(len(e)) / 100
-    sl = (ts >= 165) & (ts <= 240)
-    fig = plt.figure(figsize=(12.3, 2.85), dpi=300)
-    a1 = fig.add_axes([0.1, 0.68, 0.62, 0.3])
-    a2 = fig.add_axes([0.1, 0.24, 0.62, 0.42], sharex=a1)
-    a1.plot(ts[sl], y[sl] / np.abs(y[sl]).max(), color=INK, lw=0.6)
-    a1.set_yticks([])
-    a1.set_ylabel("Pressure", fontsize=PT)
-    a2.plot(ts[sl], warm[sl], color=NAVY, lw=1.8)
-    a2.plot(ts[sl], cold[sl], color=RED, lw=1.8, linestyle=(0, (4, 2)))
-    a2.axhline(k, color=GREY, lw=1.2, linestyle=(0, (2, 2)))
-    a2.set_yscale("log")
-    a2.set_ylim(0.4, 50)
-    a2.set_ylabel(r"$a\,/\,\ell$", fontsize=PT)
-    a2.set_xlabel("Seconds after 09:00 UTC", fontsize=PT)
-    for ax in (a1, a2):
-        ax.tick_params(labelsize=PT, direction="in", top=True, right=True)
-        for s in ax.spines.values():
-            s.set_linewidth(1.2)
-    plt.setp(a1.get_xticklabels(), visible=False)
-    i_f = 18000 + int(np.argmax(cold[18000:] > k))
-    a2.annotate("false event", xy=(ts[i_f], cold[i_f]), xytext=(166, 20), fontsize=PT, color=RED, fontweight="bold",
-                arrowprops=dict(arrowstyle="-|>", color=RED, lw=2, mutation_scale=16))
-    a2.plot([ts[i_f]], [cold[i_f]], "o", ms=9, mfc="none", mec=RED, mew=2)
-    i_q = 16500 + int(np.argmax(warm[16500:] > k))
-    a2.text(ts[i_q] - 1, 25, "quake", fontsize=PT, color=NAVY, fontweight="bold", ha="right", va="center")
-    a2.set_yticks([1, 4])
-    a2.set_yticklabels(["1", "k = 4"])
-    a2.minorticks_off()
-    fig.text(0.74, 0.8, "Earthquake, M3.1", fontsize=PT, color=INK, va="center")
-    fig.text(0.74, 0.55, "Warmed up from 09:00:", fontsize=PT, color=NAVY, va="center")
-    fig.text(0.76, 0.44, "one event, the quake", fontsize=PT, color=NAVY, va="center")
-    fig.text(0.74, 0.3, "Started cold at 180 s:", fontsize=PT, color=RED, va="center")
-    fig.text(0.76, 0.19, "a false event first", fontsize=PT, color=RED, va="center")
-    fig.savefig(MEDIA / "s19_background.png", dpi=300, transparent=True)
-    plt.close(fig)
-    print("S19 cold first > k at", ts[18000 + np.argmax(cold[18000:] > k)], "warm first > k after 165 s at",
-          ts[16500 + np.argmax(warm[16500:] > k)])
-
-
-
-# ------------------------------------------------------------------ S20
-def s20():
-    """Intent: the two closest prior fixes split one long run (blocks with warm-up; blocks handing on the state), but a
-    float's queries start anywhere and overlap. One row each, a caption under each row, a legend for every mark.
-    Units are inches on the slide (12.3 x 3.9)."""
-    fig = plt.figure(figsize=(12.3, 4.15), dpi=300)
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 12.3)
-    ax.set_ylim(-0.15, 4.0)
-    ax.axis("off")
-    x0, w, h, n = 3.35, 0.7, 0.4, 12
-    gap = 0.18
-    X = lambda p: x0 + p * w + (min(p, 11) // 4) * gap + (0 if p < 12 else 0)  # noqa: E731
-    rows = [("Warm-up blocks", "Belletti 2015", 2.9, "Each block first warms up on the 2 pages before it"),
-            ("Carried state", "Nehab 2011", 1.68, "Each block starts from the state the block before ended with"),
-            ("A float's queries", "our setting", 0.38, "Each red line is a query: any start, overlapping, not on block edges")]
-    for name, ref, y, cap in rows:
-        ax.text(3.15, y + h / 2 + 0.1, name, ha="right", va="center", fontsize=PT, color=INK, fontweight="bold")
-        ax.text(3.15, y + h / 2 - 0.25, ref, ha="right", va="center", fontsize=PT * 0.75, color=INK)
-        shade = name != "A float's queries"
-        for p in range(n):
-            ax.add_patch(Rectangle((X(p), y), w * 0.92, h, facecolor=LIGHT if shade else "white",
-                                   edgecolor=GREY, lw=1.0))
-            ax.text(X(p) + w * 0.46, y + h / 2, str(p), ha="center", va="center", fontsize=PT * 0.7, color=INK)
-        ax.text(x0, y - 0.3, cap, ha="left", va="center", fontsize=PT, color=INK)
-    y = 2.9                                    # warm-up brackets: 2 pages before blocks starting at 4 and 8
-    for b0 in (4, 8):
-        ax.plot([X(b0 - 2), X(b0) - 0.06], [y + h + 0.16] * 2, color=NAVY, lw=2.2, linestyle=(0, (3, 2)))
-        ax.plot([X(b0 - 2)] * 2, [y + h + 0.06, y + h + 0.26], color=NAVY, lw=2.2)
-    y = 1.68                                   # carried state arrows from the last page of a block to the next
-    for b0 in (4, 8):
-        ax.add_patch(FancyArrowPatch((X(b0 - 1) + 0.3, y + h + 0.02), (X(b0) + 0.3, y + h + 0.02), arrowstyle="-|>",
-                                     mutation_scale=14, color=NAVY, lw=2.2, connectionstyle="arc3,rad=-0.8"))
-    y = 0.38                                   # queries: red bars at different pages and heights
-    for (q0, q1), lv in (((5, 6), 0), ((6, 9), 1), ((9, 10), 0), ((2, 3), 1)):
-        yy = y + h + 0.08 + 0.18 * lv
-        ax.plot([X(q0), X(q1) + w * 0.92], [yy, yy], color=RED, lw=2.6, solid_capstyle="butt")
-    # legend: every mark used above
-    yl = 3.8
-    for i in range(4):
-        ax.add_patch(Rectangle((0.2 + i * 0.16, yl - 0.11), 0.14, 0.22, facecolor=LIGHT, edgecolor=GREY, lw=0.8))
-    ax.text(0.92, yl, "block of 4 pages, run on its own", ha="left", va="center", fontsize=PT * 0.85, color=INK)
-    ax.plot([4.75, 5.35], [yl, yl], color=NAVY, lw=2.2, linestyle=(0, (3, 2)))
-    ax.plot([4.75, 4.75], [yl - 0.11, yl + 0.11], color=NAVY, lw=2.2)
-    ax.text(5.45, yl, "warm-up: run, report nothing", ha="left", va="center", fontsize=PT * 0.85, color=INK)
-    ax.add_patch(FancyArrowPatch((8.95, yl - 0.08), (9.5, yl - 0.08), arrowstyle="-|>", mutation_scale=14, color=NAVY,
-                                 lw=2.2, connectionstyle="arc3,rad=-0.8"))
-    ax.text(9.6, yl, r"state ($a$, $\ell$) handed on", ha="left", va="center", fontsize=PT * 0.85, color=INK)
-    fig.savefig(MEDIA / "s20_prior.png", dpi=300, transparent=True)
-    plt.close(fig)
-
-
-
-# ------------------------------------------------------------------ S11 (evaluation, numbers from results/X151_pressure_j_tele.md)
-def s11():
-    """Event agreement J (median, whisker to min over 27 settings) per deployment, eps 0.005 and 0.05; 20 pressure channels."""
-    import re
-    txt = (ROOT / "results" / "X151_pressure_j_tele.md").read_text()
-    names = {"X116b": "Cascadia\n2013", "X120": "Alaska\nJul 2018", "X123": "Gorda\n2014", "X129bw1": "Alaska\nAug 2018"}
-    rows = {}
-    for dep, eps, med, mn in re.findall(r"^\| (\w+) \| (0\.0+5) \| 27 \| ([0-9.]+) \| ([0-9.]+) \|", txt, re.M):
-        rows[(dep, eps)] = (float(med), float(mn))
-    assert len(rows) == 8
-    import sys, pandas as pd                    # moored hydrophones, eps 0.005: X153 window + three X154 blocks (84 days)
-    sys.path.insert(0, str(ROOT / "host" / "exp2"))
-    import x137
-    nrs = {}
-    for st in ("NRS02", "NRS04"):
-        fs = [ROOT / "results" / "x153" / f"X131_rows_{st}_e0.005.jsonl"] + \
-             [ROOT / "results" / "x154" / f"X131_rows_{st}b{i}_e0.005.jsonl" for i in (1, 2, 3)]
-        g = pd.concat([x137.jtab(f)[1] for f in fs])
-        nrs[st] = (float(g.J.median()), float(g.J.min()))
-    fig = plt.figure(figsize=(8.0, 3.75), dpi=300)
-    ax = fig.add_axes([0.17, 0.36, 0.8, 0.6])
-    for j, (eps, c, lab, dx) in enumerate((("0.005", NAVY, "ε 0.005", -0.12), ("0.05", GREY, "ε 0.05", 0.12))):
-        for i, dep in enumerate(names):
-            med, mn = rows[(dep, eps)]
-            ax.plot([i + dx] * 2, [mn, med], color=c, lw=2)
-            ax.plot(i + dx, med, "o", color=c, ms=10)
-            ax.plot(i + dx, mn, "_", color=c, ms=14, mew=2)
-    for i, st in enumerate(nrs):
-        med, mn = nrs[st]
-        x = 4.3 + i
-        ax.plot([x - 0.12] * 2, [mn, med], color=NAVY, lw=2)
-        ax.plot(x - 0.12, med, "o", color=NAVY, ms=10)
-        ax.plot(x - 0.12, mn, "_", color=NAVY, ms=14, mew=2)
-    ax.axvline(3.65, color=GREY, lw=1)
-    ax.text(1.1, 0.94, "sea-floor pressure", ha="center", va="center", fontsize=PT * 0.85, color=INK)
-    ax.text(4.8, 0.94, "moored\nhydrophone\n84 days", ha="center", va="center", fontsize=PT * 0.85, color=INK)
-    ax.axhline(0.99, color=GREY, lw=1, linestyle=(0, (2, 2)))
-    ax.set_xticks([0, 1, 2, 3, 4.3, 5.3])
-    ax.set_xticklabels(list(names.values()) + ["NRS02", "NRS04"], fontsize=PT)
-    ax.set_ylim(0.9, 1.003)
-    ax.set_yticks([0.90, 0.95, 1.00])
-    ax.set_ylabel("Agreement J", fontsize=PT)
-    ax.set_xlabel("dot: median over settings · bar: down to the lowest", fontsize=PT * 0.85, color=INK)
-    ax.tick_params(axis="y", labelsize=PT, direction="in", right=True)
-    ax.tick_params(axis="x", direction="in", top=True)
-    ax.set_xlim(-0.5, 5.8)
-    ax.text(5.75, 0.9885, "0.99", ha="right", va="top", fontsize=PT * 0.8, color=INK)
-    for s in ax.spines.values():
-        s.set_linewidth(1.2)
-    fig.savefig(MEDIA / "s11_agree.png", dpi=300, transparent=True)
-    plt.close(fig)
-
-
-
-# ------------------------------------------------------------------ S08 right (results/X85_slots_pareto.md, q = 64, L = 3)
-def s08_slots():
-    """Intent: one saved state re-warms every page (4x the asked pages); two already reach the bound, more only cost logic."""
-    m = [1, 2, 3, 4]
-    reads = [256, 69, 68, 67]
-    lut = [3708, 4447, 4876, 5515]
-    fig = plt.figure(figsize=(5.9, 3.7), dpi=300)
-    ax = fig.add_axes([0.2, 0.25, 0.77, 0.72])
-    ax.bar(m, reads, width=0.6, color=[GREY, NAVY, GREY, GREY])
-    for x, r, l in zip(m, reads, lut):
-        ax.text(x, r + 6, f"{r}", ha="center", va="bottom", fontsize=PT, color=INK)
-        ax.text(x, 20, f"{l / 1000:.1f}k", ha="center", va="center", fontsize=PT * 0.8, color="white")
-    ax.axhline(64, color=INK, lw=1.2, linestyle=(0, (2, 2)))
-    ax.set_xticks(m)
-    ax.set_ylim(0, 300)
-    ax.set_yticks([0, 64, 200, 300])
-    ax.set_xlabel("Saved states m (bar text: LUT)", fontsize=PT)
-    ax.set_ylabel("Pages read", fontsize=PT)
-    ax.tick_params(labelsize=PT, direction="in", top=False, right=True)
-    for s in ax.spines.values():
-        s.set_linewidth(1.2)
-    fig.savefig(MEDIA / "s08_slots.png", dpi=300, transparent=True)
-    plt.close(fig)
+    """S08: the general bound, typeset in the deck font (text) with math symbols, after the example."""
+    tex_png("s08_bound", r"\color[HTML]{262626}In general:\quad "
+                         r"\textbf{pages read} $\le q + L + s$", pt=22)
 
 
 def s21_slots():
-    """Intent: in hardware each run keeps its own state slot across pages (keep bit); firmware loads a slot only when a
-    run starts, and the slot is free again before it is reused. Same example as S07: L = 4, s = 2, m = 3; pages 8-24
-    (away from the record's first page)."""
+    """Intent: why m = 3 slots, read off the example (L = 4, s = 2 as on S07): a run lives L + s = 6 pages (warm up 4,
+    answer 2) and a new run starts every s = 2 pages, so 3 runs are alive at once (dashed line at page 13: runs started
+    at 8, 10, 12); each keeps its own slot (keep bit), loaded by firmware only when the run starts."""
     L, s, m, p0, p1 = 4, 2, 3, 8, 24
-    fig = plt.figure(figsize=(7.8, 3.7), dpi=300)
-    ax = fig.add_axes([0.13, 0.25, 0.85, 0.5])
+    fig = plt.figure(figsize=(7.8, 4.25), dpi=300)
+    ax = fig.add_axes([0.11, 0.17, 0.86, 0.42])
+    alive13 = []
     for c in range(0, p1, s):
         last = c + L + s - 1
+        if c <= 13 <= last:
+            alive13.append(c)
         if last < p0:
             continue
         y = m - 1 - (c // s) % m
@@ -466,23 +256,30 @@ def s21_slots():
             ax.add_patch(Rectangle((a, y + 0.18), b - a, 0.64, facecolor=NAVY, edgecolor=INK, lw=1.0, clip_on=True))
         if p0 <= c < p1:
             ax.plot(c, y + 0.82, marker="v", color=RED, ms=11, zorder=5)
+    assert alive13 == [8, 10, 12], alive13
+    ax.plot([13.5, 13.5], [0, m], color=RED, lw=1.8, linestyle=(0, (3, 2)), zorder=6)
+    ax.text(13.7, m + 0.12, "page 13: 3 runs at once", color=RED, fontsize=PT * 0.85, va="bottom",
+            fontweight="bold")
     ax.set_xlim(p0, p1); ax.set_ylim(0, m)
     ax.set_yticks([m - 0.5 - i for i in range(m)]); ax.set_yticklabels([f"{i}" for i in range(m)], fontsize=PT)
     ax.set_xticks(range(p0, p1 + 1, 2)); ax.tick_params(labelsize=PT, direction="in", top=True, right=True)
-    ax.set_xlabel("Page  (L = 4, s = 2, m = 3, as on S07)", fontsize=PT); ax.set_ylabel("State slot", fontsize=PT)
+    ax.set_xlabel("Page  (L = 4, s = 2, as on S07)", fontsize=PT); ax.set_ylabel("State slot", fontsize=PT)
     for sp in ax.spines.values():
         sp.set_linewidth(1.2)
-    y1, y2 = 0.985, 0.88
-    fig.text(0.13, y1, "\u25bc", color=RED, fontsize=PT, va="top")
-    fig.text(0.17, y1, "firmware loads a start state; otherwise the slot keeps it", color=INK, fontsize=PT * 0.85, va="top")
-    fig.text(0.13, y2, "\u25a0", color=LIGHT, fontsize=PT, va="top")
-    fig.text(0.17, y2, "warming up", color=INK, fontsize=PT * 0.85, va="top")
-    fig.text(0.45, y2, "\u25a0", color=NAVY, fontsize=PT, va="top")
-    fig.text(0.49, y2, "answering its pages", color=INK, fontsize=PT * 0.85, va="top")
+    fig.text(0.02, 0.985, "A run lives L + s = 6 pages (warm up 4, answer 2);", color=INK, fontsize=PT, va="top")
+    fig.text(0.02, 0.905, "one starts every s = 2 pages  →  m = 3 slots", color=INK, fontsize=PT, va="top",
+             fontweight="bold")
+    y2 = 0.79
+    fig.text(0.02, y2, "■", color=LIGHT, fontsize=PT, va="top")
+    fig.text(0.06, y2, "warming up", color=INK, fontsize=PT * 0.85, va="top")
+    fig.text(0.27, y2, "■", color=NAVY, fontsize=PT, va="top")
+    fig.text(0.31, y2, "answering", color=INK, fontsize=PT * 0.85, va="top")
+    fig.text(0.50, y2, "▼", color=RED, fontsize=PT, va="top")
+    fig.text(0.54, y2, "firmware loads a start", color=INK, fontsize=PT * 0.85, va="top")
     fig.savefig(MEDIA / "s21_slots.png", dpi=300, transparent=True)
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    s06(); s02(); s07(); s07_why(); s07_eq(); s19_eq(); s19_top(); b23_defs(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
+    s06(); s02(); s07(); s07_steps(); s08_example(); s07_eq(); s19_eq(); s19_top(); b23_defs(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
     print(MEDIA)

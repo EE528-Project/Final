@@ -248,15 +248,9 @@ def steps_fig(sl, steps):
 
 def bound_fig(sl):
     """S08 left. Intent: the bound counts three kinds of pages; the bar shows which, in the order they are read."""
-    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.7), Inches(2.2), Inches(5.6))
-    textbox(sl, 0.7, 3.3, 6.0, 0.45, ["Pages one query reads, in order:"], size=MIN_PT)
-    segs = [("s", "start step", 1.15, STORE), ("L", "warm-up", 1.75, STORE), ("q", "asked pages", 3.0, PROC)]
-    x = 0.7
-    for sym, name, w, fill in segs:
-        box(sl, x, 3.85, w, 0.6, sym, fill=fill, bold=True)
-        textbox(sl, x - 0.1, 4.5, w + 0.2, 0.45, [name], size=MIN_PT, align=PP_ALIGN.CENTER)
-        x += w
-    textbox(sl, 0.7, 5.1, 6.2, 0.45, ["No schedule reads fewer without stored state."], size=MIN_PT)
+    sl.shapes.add_picture(str(HERE / "media" / "s08_example.png"), Inches(0.45), Inches(2.0), Inches(6.3))
+    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.5), Inches(4.75), height=Inches(nat_h("s08_bound.png")))
+    textbox(sl, 0.45, 5.25, 6.4, 0.45, ["No schedule with m saved states reads fewer."], size=MIN_PT)
 
 
 def datapath_fig(sl):

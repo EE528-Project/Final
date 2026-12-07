@@ -28,10 +28,10 @@
  S20  key -> row 1 Warm-up blocks -> row 2 Carried state -> row 3 A float's queries -> bottom question
  S06  page 8 -> Request A -> Request B -> line 4 (33 of 420) -> line 5 + top bar (midnight, 124x)
  S02  box 1 -> box 2 -> box 3 -> chart (8 vs 1417)
- S07  key -> page 8 in both queries -> left picture (why L) -> right picture (why s)
- S08  formula -> bar (s, L, q) -> sentence under it -> chart (256, 69)
+ S07  key -> step 1 (blue arrow) -> step 2 (red arrow) -> step 3 (query bars) -> formula
+ S08  example (pages 9~12) -> "In general" -> sentence under it -> chart (256, 69)
  S09  key -> arrows (flash ... event list) -> firmware box -> table (142 us)
- S21  chart rows -> legend (light, dark, red marks) -> bottom sentence (7 %) -> handoff
+ S21  two lines on top -> dashed line (page 13) -> red marks -> handoff
 ```
 
 ---
@@ -83,27 +83,31 @@
 
 ## S07 · Warm Up from a Fixed Page [0:30]
 
-**읽는 순서:** ① key 줄 → ② 가운데 page 8 (두 query 막대 모두 지나감) → ③ 아래 왼쪽 그림 → ④ 아래 오른쪽 그림
+**읽는 순서:** ① key 줄 → ② 그림 아래 줄 1 (파란 화살표) → ③ 줄 2 (빨간 화살표) → ④ 줄 3 (위 두 query 막대) → ⑤ "As a formula"
 
-> ① **P: page-aligned starts.** **Each page k warms up from a fixed page, c of k.**
-> ② `→ page 8` **In both queries**, **page eight starts at four**. Same start, same events.
-> ③ `→ left picture` **Why back L pages?** The **cold start** error **shrinks every page**: **below epsilon** after L.
-> ④ `→ right picture` **Why a step of s?** **Start every page**: **five runs** at once. **Every two pages**: **three runs, three saved states**.
+> ① **P: page-aligned starts.**
+> ② `→ step 1, blue arrow` **Back L, four pages, so a cold start fades**: **page eight goes to four**, nine to five.
+> ③ `→ step 2, red arrow` Then **down to a start, one every s, two pages**: **nine goes to four**. So **eight and nine share one run**.
+> ④ `→ step 3, query bars` **The rule uses only k**, so **every query gives page eight the same start, four**.
+> ⑤ `→ formula` **As a formula**, that's c of k.
 
-- c(k)를 만드는 규칙 줄 ("back L = 4 pages, then down to a step of s = 2")과 query 범위는 화면에 두고 말하지 않는다
-- 식 (L, s를 정하는 법)은 화면에서 뺐다 (12/6). 물으면 footer의 Backup 23으로 간다
-- s = 2는 '시작점을 2 page마다 하나 둔다'는 뜻이다. 그래서 page마다 warm-up이 L ~ L + s − 1 = 4~5 page다 (page 8은 4, page 9는 5). 화면 규칙 줄에 있다
-- ②의 '같은 시작점'은 c(k)가 k만으로 정해지기 때문이다 (Prop. 2). s는 같은 시작점과 상관없고, 동시에 살아 있는 run (= saved state) 수를 m 이하로 줄이려고 있다
+- 순서가 "말로 된 규칙 → 예시 → 식"이다 (12/8). 식은 읽지 않고 "that's c of k"로만 가리킨다
+- s = 2는 "시작점을 2 page마다 하나"라는 뜻이다. 그래서 page마다 warm-up이 4~5 page다 (page 8은 4, page 9는 5)
+- '같은 시작점'은 c(k)가 k만으로 정해지기 때문이다 (Prop. 2). s는 같은 시작점과 상관없고, 동시에 살아 있는 run 수를 줄인다 (S21)
+- 물으면: L, s를 정하는 법은 footer의 Backup 23
 
 ## S08 · Fewest Reads [0:25]
 
-**읽는 순서:** ① 큰 식 → ② 그 밑 막대 (s, L, q) → ③ 막대 밑 문장 → ④ 오른쪽 그래프 (1, 2)
+**읽는 순서:** ① key 줄 → ② 왼쪽 예시 (pages 9~12, 칸 3~12) → ③ "In general" 줄 → ④ 그 밑 문장 → ⑤ 오른쪽 그래프 (1, 2)
 
-> **C: certified fewest reads.**
-> ① `→ formula` **Pages read** are at most **q plus L plus s**.
-> ② `→ bar` That's the **asked pages**, one **warm-up**, and one **start step**.
-> ③ **No schedule reads fewer without stored state.** We prove it.
-> ④ `→ chart` With **one saved state**, it's **two hundred fifty-six**. With **two**, **sixty-nine**. More states only add **LUTs**.
+> ① **C: certified fewest reads.**
+> ② `→ example` Say **a query asks pages nine to twelve**: **four asked**, **four warm-up**, plus **two** for the start step. **Ten pages.**
+> ③ `→ In general` **In general, pages read** are at most **q plus L plus s**.
+> ④ **No schedule with m saved states reads fewer.** We prove it.
+> ⑤ `→ chart` With **one saved state**, **two hundred fifty-six**. With **two**, **sixty-nine**.
+
+- 예시의 s = 2 page: page 4 (시작점으로 내림)와 page 3 (filter history). 화면 회색 작은 글씨에 있다
+- 그래프는 다른 설정 (q = 64, L = 3, footer)이다. 물으면 "a 64-page query"라고 답한다
 
 ## S09 · ③ Datapath on the Read Path [0:25]
 
@@ -116,12 +120,15 @@
 
 ## S21 · ③ Datapath: Slots Keep the Runs [0:20]
 
-**읽는 순서:** ① 그래프의 세 줄 (State slot 0, 1, 2) → ② 위 범례 (밝은 칸, 어두운 칸, 빨간 ▼) → ③ 아래 문장 앞부분 → ④ 넘김
+**읽는 순서:** ① 그림 위 두 줄 → ② 빨간 점선 (page 13) → ③ 빨간 ▼ → ④ 넘김
 
-> ① `→ chart rows` Each row is a **state slot**.
-> ② `→ legend` Light is **warming up**. Dark is **answering its pages**. At the red marks, **firmware loads a start state**. **Otherwise, the slot keeps it.**
-> ③ `→ bottom line` **Three slots add seven percent cycles per page.**
+> ① `→ top lines` **A run lives L plus s, six pages**: **warm up four, answer two**. **One starts every two pages**, so **m is three slots**.
+> ② `→ dashed line` At **page thirteen**, **three runs at once**.
+> ③ `→ red marks` **Firmware loads a start** only when a run begins.
 > ④ Jeehwan will now show **the board results**.
+
+- m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B23)
+- 표 숫자 (LUT, 7 % 등)는 화면에 두고 말하지 않는다
 
 ---
 
@@ -133,10 +140,10 @@
 | S20 | "…into blocks, in two ways." · "But…are these red lines" |
 | S06 | "We observed two things." · "Look at…" · "starts early / starts later" · "but reads…" |
 | S02 | "So here's…" · "Then you get…" · "And the…" · "Next:" |
-| S07 | "In both queries…" · "Same start, same events." · "…after L." · "Start every page: … Every two pages: …" |
-| S08 | "…are at most…" · "That's the…" · "We prove it." · "With one…, with two…" |
+| S07 | "Then down to…" · "So eight and nine share one run." · "so every query…" · "As a formula, that's c of k." |
+| S08 | "Say a query asks…" · "plus two for…" · "In general…" · "We prove it." · "With one…, with two…" |
 | S09 | "go from…into…, then…" · "Out comes…" · "only…" |
-| S21 | "Each row is…" · "Light is…, dark is…" · "At the red marks…" · "will now show the board results." |
+| S21 | "A run lives…" · "so m is…" · "At page thirteen…" · "otherwise…" · "will now show the board results." |
 
 ---
 
