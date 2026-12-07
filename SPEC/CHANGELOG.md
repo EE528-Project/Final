@@ -775,3 +775,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-08 [slides] demo 영상을 발표 맨 끝으로: S14 (결론) 아래 '▶ Demo: the board running (14 s video)' YouTube 링크 (spec.DEMO_URL, 정진님 업로드 후 입력; 시험 주소로 PDF 링크 확인), S10은 영상 마지막 장면 정지 그림. PDF 안 영상 내장 (embed_video.py) 제거. 시간 S10 40 → 25, S14 15 → 30 (본편 7:30 그대로). LJH spec (S10 말, S14 demo, 7:20 넘으면 영상 생략), HJJ 대본 S21 끝 문장 'Jeehwan will now show the board results.'
 - 2026-12-08 [slides] demo 링크 주소 입력: https://youtu.be/BmwdzA1iSO8 (spec.DEMO_URL). PDF S14 링크 확인 (URI 1개)
 - 2026-12-08 [slides] 발표는 조교님 컴퓨터 (인터넷 됨, 로컬 mp4 못 씀): LJH spec · VIDEO_PLAN에서 로컬 mp4 예비책 삭제, 링크 실패 시 S10 그림으로
+- 2026-12-08 [slides] 8분 안이면 되므로 본편 목표 7:30 → 7:45: S07 25 → 30, S20 25 → 30 (가장 빠르던 두 장, 분당 약 126 · 122단어), S14 30 → 35 (YouTube 여는 시간). 정진 3:30 (끝 5:35), 점검 시각 · LJH 안전장치 (S13 7:05, S14 7:25) · NOTICE · VIDEO_PLAN · 카톡 txt 맞춤

@@ -75,7 +75,7 @@ SLIDES = [
          src="host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed; USGS ComCat nc72172021 (M3.08, 09:03:02 UTC); "
              "figure: make_hjj_figs.py s19 (cold run crosses k at 183.7 s, warm run first at 211.6 s); "
              "Belletti 2015; Nehab 2011"),
-    dict(id="S20", who="HJJ", sec=25, topic="Background: Two Prior Fixes",
+    dict(id="S20", who="HJJ", sec=30, topic="Background: Two Prior Fixes",
          key="Prior fixes split one long run; a float's queries don't line up with it.",
          show="three rows of numbered pages, each with a caption: warm-up blocks (Belletti 2015), carried state "
               "(Nehab 2011), a float's short overlapping queries",
@@ -106,7 +106,7 @@ SLIDES = [
          img=("s02_reads.png", 6.75, 2.05, 6.2),
          ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of restarting at midnight.",
          src="results/X150_board_pressure.md; figure: make_hjj_figs.py (all 276 lookups)"),
-    dict(id="S07", who="HJJ", sec=25, topic="Warm Up from a Fixed Page",
+    dict(id="S07", who="HJJ", sec=30, topic="Warm Up from a Fixed Page",
          key="Each page k warms up from a fixed page c(k), the same in every query.",
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
@@ -179,7 +179,7 @@ SLIDES = [
               "74 J daily budget; no query state on the float, a lost message is re-asked by page (S12)",
          ev="A lookup reads a median 6~11 pages; even a full-day scan uses at most about 2 % of a 74 J day.",
          src="paper Cost section; paper Prop. opt"),
-    dict(id="S14", who="LJH", sec=30, topic="Conclusion",
+    dict(id="S14", who="LJH", sec=35, topic="Conclusion",
          key="Start each page's warm-up at a fixed page: one answer per page, fewest reads.",
          show="chain of four boxes: a float keeps what it cannot send -> fix the start -> fewest reads (proved) -> "
               "bit-exact on the board; open items under it",
