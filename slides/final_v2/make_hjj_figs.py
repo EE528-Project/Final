@@ -152,32 +152,45 @@ def s07_steps():
                          r"\end{tabular}", pt=20)
 
 
+# S08 term colours (one per term, strong against white, same on cells, sums and the bound): s rose (as the round-down
+# arrow on S07), L navy (as the go-back arrow on S07), q green
+TERM = {"s": "#CC6677", "L": "#1F3081", "q": "#117733"}
+
+
 def s08_example():
-    """S08 left. Intent: what a query reads, page by page, and that L and s are fixed by the trigger while only the
-    query (its length q and where it starts) changes. L = 4, s = 2 (S07). Query 8~11: page 8 starts at 4, so it reads
-    4~7 (L) and page 3 (filter history): 1 + 4 + 4 = 9 (left to right: s, L, q). Query 9~12: page 9 also starts at 4, so it reads 5~8 (L), 4
-    (rounded down) and 3: 2 + 4 + 4 = 10 = q + L + s, the worst case (the paper's schedule figure: 9~12 reads 3~12)."""
+    """S08 left. Intent: what a query reads, page by page, in the order the pages lie (start step s, warm-up L, asked
+    q), and that L and s are fixed while only the query changes. L = 4, s = 2 (S07). Query 8~11: page 8 starts at 4;
+    it reads page 3 (filter history), 4~7 (L) and 8~11 (q): 1 + 4 + 4 = 9. Query 9~12: page 9 also starts at 4; it
+    reads 3 and 4 (filter history, rounded down), 5~8 (L), 9~12 (q): 2 + 4 + 4 = 10 = s + L + q, the worst case."""
     fig = plt.figure(figsize=(6.4, 3.0), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 6.4)
     ax.set_ylim(0, 3.0)
     ax.axis("off")
     ax.text(0.05, 2.8, "Two queries of q = 4 pages (L = 4, s = 2 fixed):", fontsize=PT * 0.9, color=INK, va="center")
-    fill = {"s": "#BFBFBF", "L": "#EDEDED", "q": LIGHT}
     x0, w, h = 0.95, 0.36, 0.42
-    rows = (("8~11", 8, 2.15, "1 + 4 + 4 = 9"), ("9~12", 9, 1.3, "2 + 4 + 4 = 10"))
-    for name, a, y, total in rows:
+    rows = (("8~11", 8, 2.15, (("1", "s"), ("4", "L"), ("4", "q")), "9"),
+            ("9~12", 9, 1.3, (("2", "s"), ("4", "L"), ("4", "q")), "10"))
+    for name, a, y, parts, total in rows:
         ax.text(x0 - 0.1, y + h / 2, name, ha="right", va="center", fontsize=PT * 0.9, color=INK, fontweight="bold")
         for k in range(3, a + 4):
             kind = "q" if k >= a else ("L" if k >= a - 4 else "s")
             xx = x0 + (k - 3) * w
-            ax.add_patch(Rectangle((xx, y), w * 0.9, h, facecolor=fill[kind], edgecolor=GREY, lw=1.0))
-            ax.text(xx + w * 0.45, y + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.7, color=INK)
-        ax.text(x0 + 10 * w + 0.1, y + h / 2, total, ha="left", va="center", fontsize=PT * 0.8, color=NAVY,
-                fontweight="bold")
+            ax.add_patch(Rectangle((xx, y), w * 0.9, h, facecolor=TERM[kind], edgecolor="white", lw=1.0))
+            ax.text(xx + w * 0.45, y + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.7, color="white",
+                    fontweight="bold")
+        seq = []
+        for n_, (v, kd) in enumerate(parts):
+            seq += [(v, TERM[kd])] + ([(" + ", INK)] if n_ < 2 else [])
+        seq += [(" = " + total, INK)]
+        prev = ax.text(x0 + 10 * w + 0.1, y + h / 2, seq[0][0], ha="left", va="center", fontsize=PT * 0.8,
+                       color=seq[0][1], fontweight="bold")
+        for s_, c_ in seq[1:]:
+            prev = ax.annotate(s_, xy=(1, 0.5), xycoords=prev, ha="left", va="center", fontsize=PT * 0.8, color=c_,
+                               fontweight="bold")
     for lab, kind, xx in (("start step (≤ s)", "s", 0.05), ("warm-up L", "L", 2.55), ("asked q", "q", 4.55)):
-        ax.add_patch(Rectangle((xx, 0.72), 0.3, 0.26, facecolor=fill[kind], edgecolor=GREY, lw=1.0))
-        ax.text(xx + 0.38, 0.85, lab, ha="left", va="center", fontsize=PT * 0.75, color=INK)
+        ax.add_patch(Rectangle((xx, 0.72), 0.3, 0.26, facecolor=TERM[kind], edgecolor="white", lw=1.0))
+        ax.text(xx + 0.38, 0.85, lab, ha="left", va="center", fontsize=PT * 0.75, color=TERM[kind], fontweight="bold")
     ax.text(0.05, 0.3, "page 3: filter history · page 4: rounded down to the start", fontsize=PT * 0.7, color=GREY,
             va="center")
     fig.savefig(MEDIA / "s08_example.png", dpi=300, transparent=True)
@@ -234,8 +247,9 @@ def s07_eq():
 # ------------------------------------------------------------------ S08 (xelatex)
 def s08():
     """S08: the general bound, typeset in the deck font (text) with math symbols, after the example."""
-    tex_png("s08_bound", r"\color[HTML]{262626}In general:\quad "
-                         r"\textbf{pages read} $\le q + L + s$", pt=22)
+    tex_png("s08_bound", r"\color[HTML]{262626}In general:\quad \textbf{pages read} $\le "
+                         r"\textcolor[HTML]{CC6677}{s}+\textcolor[HTML]{1F3081}{L}+\textcolor[HTML]{117733}{q}$",
+                         pt=22)  # same order and colours as the S08 cells (s, L, q)
 
 
 def s19():

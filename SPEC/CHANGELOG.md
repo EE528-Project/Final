@@ -785,3 +785,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-09 [slides] 넘김 말: 정진 시작 'Thanks, Jeehwan.' → 'Now, let's start with how a trigger works.' (S19, 'so it remembers the past' 중복 빼서 분당 146), 정진 끝 → 'Now, Jeehwan will show our board results.' (LJH spec S10 Must도 맞춤)
 - 2026-12-09 [slides] 제목 · 첫 문장: S19 'Background: How a Recursive Trigger Works', S07 'P: Page-Aligned Starts', S08 'C: Certified Fewest Reads', S09 'T: Triggers in Hardware', S21 'T: Slots Keep the Runs'; S06 key 'Observed:' 뺌. HJJ 대본 장마다 첫 문장 = 화면 글 그대로 (제목 또는 key). 장마다 분당 122~152단어
 - 2026-12-09 [slides] S08 합계를 그림 순서 (왼쪽부터 start step, warm-up L, asked q)로: 1 + 4 + 4 = 9, 2 + 4 + 4 = 10; 대본도 'one plus four plus four'
+- 2026-12-09 [slides] S08: s, L, q에 진한 색 하나씩 (s #CC6677, L #1F3081, q #117733; S07 화살표와 같은 색), 칸 · 합계 숫자 · 범례 · 식에 똑같이. 식 순서를 그림 순서로 'pages read ≤ s + L + q', 대본도. (편집 중 tex_png가 또 잘려 나가 HEAD에서 복구, 함수 목록 대조)
