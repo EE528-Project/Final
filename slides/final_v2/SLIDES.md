@@ -31,7 +31,7 @@
 - 발표자별 합계: LJH 4:00, HJJ 3:30 (S01 표지 0:20은 Joint)
 - 순서 근거: 요구 다섯 (S04) → 선행연구가 덮은 것 (S18) → 관찰 (S06) → HJJ가 S02 Our Answer로 남은 두 요구 (④ ⑤)를 닫는 펀치라인을 말한다 (12/5: S17은 S02에 합침). 설계는 S07 (P) → S08 (C) → S09 · S21 (T, datapath와 slot 동작). 평가는 board → streaming과 같은 event → 이어 붙인 답 → 무엇을 얻나 → 결론 순서
 - 메시지 일관성: S02의 펀치라인과 S14의 결론은 같은 문장이다. ID는 바꾸지 않았으므로 쪽 순서와 ID 순서가 다르다
-- backup 담당 (답하는 사람): HJJ B1, B2, B3, B12, B13, B20, B21, B23, B24; LJH B4, B5, B6, B7, B8, B9, B10, B11, B14, B15, B18, B19, B22. B0 · Key numbers · R은 Joint
+- backup 담당 (답하는 사람): HJJ B1, B2, B3, B12, B13, B20, B21, B23, B24, B25; LJH B4, B5, B6, B7, B8, B9, B10, B11, B14, B15, B18, B19, B22. B0 · Key numbers · R은 Joint
 
 ## 2. 본 발표 slide
 
@@ -74,6 +74,7 @@
 | B20 | HJJ | Evidence | Backup 20: What is measured, and what modelled? | Answers and reads are measured; energy and the link are modelled. | table | paper Table 'What is measured' |  |
 | B23 | HJJ | Method | Backup 23: Where do L and s come from? | L: pages for a cold start to fade below ε; s: the step m saved states allow. | formulas for c(k), L and s; L = 22 pages at the default ε = 0.005 and the slowest time constant | paper Prop. 1 (warm-up), Prop. 2 (schedule) |  |
 | B24 | HJJ | Method | Backup 24: What is a run? | A run: one pass of the trigger from a start page forward, in one slot. | table: runs started at pages 4, 6, 8 with warm-up, answered pages and slot (L = 4, s = 2, m = 3) | paper Prop. 2 (schedule; slot (c/s) mod m) and Fig. schedule (L = 4, s = 2, m = 3) |  |
+| B25 | HJJ | Method | Backup 25: What do s, L, q and m each do? | Only q comes from the query; s, L and m are fixed in the design. | table: each symbol, what it is, what sets it, what it costs or gives | paper Prop. 1 (L), Prop. 2 (s, slots, reads), Prop. 3 (fewest reads); results/X85_slots_pareto.md (reads, LUT) |  |
 | B22 | LJH | Prior work | Backup 22: Do deployed systems already work in two stages? | Yes: they detect on the node and decide on shore. | MERMAID float: detects and screens P waves; a person checks each record · whale buoy: fixed detector; an analyst reviews daily · volcano network: triggers, then fetches windows | Sukhovich 2015 p.4; Simon 2022 p.14; Baumgartner 2019 p.2; Werner-Allen 2006 p.4 (was main slide S15 until 12/6) |  |
 | B21 | HJJ | Prior work | Backup 21: How do we differ from split recursions? | Prior splits fix the start per run or carry state; we fix it per page, for every query. | table | paper Related Work; Belletti 2015; Nehab 2011; Li 2005; Koo 2017; Gu 2016 |  |
 | B18 | LJH | Parts | Backup 18: ① What else does a float hear? | Below 20 Hz: earthquakes, eruptions, ships and ocean noise. | table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); T-phases and local earthquakes (catalogs; Pipatprathanporn 2022); volcanic eruptions (Hunga Tonga 2022 recorded network-wide; EarthScope-Oceans 2025); ships, ocean ambient noise and microseisms (Pipatprathanporn 2022, sec. 3.2); whale calls: 'frequencies above 20 Hz are filtered out by the acquisition module, which effectively avoids whale vocalizations' (Pipatprathanporn 2022, p. 2; ARGUMENT 34.4) | Pipat. 2022 · Simon 2022 · Nolet 2019 · ESO 2025 |  |

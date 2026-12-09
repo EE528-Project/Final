@@ -122,7 +122,7 @@ SLIDES = [
          side_table=([("m", "Reads", "LUT", "FF"), ("1", "256", "3,708", "3,382"), ("2", "69", "4,447", "3,511"),
                       ("3", "68", "4,876", "3,649")], [0.7, 1.15, 1.35, 1.35]),
          ev="One saved state needs 256 reads; two need 69; more add only logic.",
-         foot="Chart: q = 64, L = 3 · m: saved states (S21)",
+         foot="Chart: q = 64, L = 3 · What s, L, q, m do: Backup 25",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
     dict(id="S09", who="HJJ", sec=25, topic="T: Triggers in Hardware",
          key="A datapath beside the flash runs the trigger; firmware sets each start.",
@@ -259,6 +259,9 @@ BACKUP = [
     ("Method", "B24", "What is a run?", "A run: one pass of the trigger from a start page forward, in one slot.",
      "table: runs started at pages 4, 6, 8 with warm-up, answered pages and slot (L = 4, s = 2, m = 3)",
      "paper Prop. 2 (schedule; slot (c/s) mod m) and Fig. schedule (L = 4, s = 2, m = 3)", None),
+    ("Method", "B25", "What do s, L, q and m each do?", "Only q comes from the query; s, L and m are fixed in the design.",
+     "table: each symbol, what it is, what sets it, what it costs or gives",
+     "paper Prop. 1 (L), Prop. 2 (s, slots, reads), Prop. 3 (fewest reads); results/X85_slots_pareto.md (reads, LUT)", None),
     ("Prior work", "B22", "Do deployed systems already work in two stages?", "Yes: they detect on the node and decide on shore.",
      "MERMAID float: detects and screens P waves; a person checks each record · whale buoy: fixed detector; an analyst "
      "reviews daily · volcano network: triggers, then fetches windows", "Sukhovich 2015 p.4; Simon 2022 p.14; "
@@ -299,7 +302,7 @@ FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S18"]),
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
-                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH", "B23": "HJJ", "B24": "HJJ"}
+                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH", "B23": "HJJ", "B24": "HJJ", "B25": "HJJ"}
 # transition cue, bottom right of each main slide: what the next slide is, in the words the speaker uses to bridge
 PACT_OF = {"S07": "P", "S12": "A", "S08": "C", "S09": "T", "S21": "T", "S10": "T"}  # locator, top left
 NEXT = {"S03": "the two-stage system", "S05": "what a re-run must do", "S04": "prior work",
@@ -334,6 +337,11 @@ KEYNUM = {
 
 # Backups drawn as a final table instead of a placeholder
 BACKUP_TABLE = {
+    "B25": ([("Symbol", "What it is", "Set by", "What it costs or gives"),
+             ("s", "a start every s pages", "slots: L / (m − 1), up", "up to s more reads"),
+             ("L", "warm-up pages", "time constant and ε", "error below ε; L reads"),
+             ("q", "pages asked", "the query", "q reads; only q varies"),
+             ("m", "saved states (slots)", "430~740 LUT each", "read once: 68, not 256")], [1.4, 3.6, 3.6, 3.7]),
     "B24": ([("Run (start page)", "Warm-up: L = 4", "Answers: s = 2", "Slot (c / s) mod m"),
              ("page 4", "pages 4~7", "pages 8, 9", "2"),
              ("page 6", "pages 6~9", "pages 10, 11", "0"),
@@ -420,6 +428,8 @@ BACKUP_TABLE = {
 
 # LJH backups: sentences under the table (20 pt), part backups (why lines, alternative table), public footers
 BACKUP_NOTE = {
+    "B25": ["A slot keeps one run's state, so each page is read once and fed to every live run.",
+            "s sets how many slots: bigger s, fewer runs alive at once, so fewer slots, more reads."],
     "B24": ["A run starts its state at one page and carries it forward, page after page.",
             "Pages 8 and 9 come from the run started at page 4: computed once, same in every query.",
             "Each run lives L + s pages and one starts every s, so 3 are alive at once (S21)."],
@@ -483,6 +493,7 @@ BACKUP_PART = {
              ("Ask for raw windows", "≈ 170× a day's share, each")], [3.65, 4.2]),
 }
 BACKUP_FOOT = {
+    "B25": "68 vs 256: three slots vs one, q = 64, L = 3 · default L = 22",
     "B24": "Same example as S07, S08, S21: L = 4, s = 2, m = 3",
     "B1": "Sources: S19 record · paper: OBS table, Lemma",
     "B2": "Joined: re-asked pages added to the first answer",

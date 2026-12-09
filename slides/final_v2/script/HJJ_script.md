@@ -235,6 +235,9 @@
 ### B24 · "What do you mean by a run?" (S21 footer)
 > **A run is one pass of the trigger from a start page forward**, keeping its state in one slot. The run started at **page four** warms up on **pages four to seven** and answers **pages eight and nine**. So pages eight and nine **share one run**: it's computed once, and it's **the same in every query**.
 
+### B25 · "What do s, L, q and m do?" / "Why do slots make it faster?" (S08 footer)
+> **Only q comes from the query; s, L and m are fixed in the design.** **A slot keeps one run's state, so each page is read once and fed to every live run.** With **one slot**, every page warms up again: **two hundred fifty-six reads**; with **three slots**, **sixty-eight**. And **s sets how many slots**: a **bigger s** means **fewer runs alive at once**, so **fewer slots**, but a few **more reads**.
+
 ### B12 · "What is inside the datapath?"
 > **A page is read once into a four-kilobyte buffer.** Two passes **replay it for statistics**, and a third runs **the filter and the recursion on three state slots**, in fixed point. In the SoC it uses **fifty-five hundred LUTs**, and it was **bit-exact in all two hundred eighty-four board runs**. The table shows each extra slot adds a few hundred LUTs.
 

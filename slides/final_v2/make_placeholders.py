@@ -695,7 +695,7 @@ def backup_index():
     groups = {}
     for g, bid, q, *_ in spec.BACKUP:
         groups.setdefault(g, []).append((bid, q))
-    cols = ((0.5, ["Method", "Evidence", "Cost"]), (6.9, ["Parts", "Prior work"]))
+    cols = ((0.5, ["Method", "Prior work", "Cost"]), (6.9, ["Parts", "Evidence"]))
     for x, gs in cols:
         tb = sl.shapes.add_textbox(Inches(x), Inches(1.95), Inches(6.3), Inches(4.9))
         tf = tb.text_frame
@@ -708,12 +708,12 @@ def backup_index():
             first = False
             add_runs(p, g, MIN_PT, bold_all=True)
             p.space_before, p.space_after = Pt(4), Pt(0)
-            p.line_spacing = 0.9
+            p.line_spacing = 0.84
             for bid, q in groups[g]:
                 p = tf.add_paragraph()
                 add_runs(p, f"{bid}  {q}", MIN_PT)
                 p.space_after = Pt(0)
-                p.line_spacing = 0.9
+                p.line_spacing = 0.84
 
 
 def backup(g, bid, q, key, ev, src, loc):
@@ -868,7 +868,7 @@ for sh in LAB["S20"].shapes:
             jump(LAB["S20"], r, LAB["B21"])
 
 # S07 footer "Backup 23" -> B23, S21 footer "Backup 24" -> B24
-for sid_, bid_ in (("S07", "B23"), ("S21", "B24")):
+for sid_, bid_ in (("S07", "B23"), ("S21", "B24"), ("S08", "B25")):
     for sh in LAB[sid_].shapes:
         if sh.has_text_frame and f"Backup {bid_[1:]}" in sh.text_frame.text and sh.name != "Page":
             for r in sh.text_frame.paragraphs[0].runs:
