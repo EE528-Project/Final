@@ -148,11 +148,17 @@ SLIDES = [
              "figure: make_hjj_figs.py s21_slots"),
     dict(id="S10", who="LJH", sec=25, topic="Board: Bit for Bit",
          key="On sea-floor pressure data, the board matched the PC model bit for bit.",
-         show="right: table, stations / lookups / requests / bit-exact / reads",
+         show="left: the board video's last frame (the video plays at the end, S14); right: table data / lookups / "
+              "settings / requests / bit-exact / pages read",
          still=("fpga_demo_poster.png", 0.5, 2.05, 7.6),
+         side_table=([("Item", "Value"), ("Data", "Sea-floor pressure"), ("Lookups", "23 at 12 stations"),
+                      ("Settings", "10 per lookup"), ("Requests", "460, two per setting"), ("Bit-exact", "460 of 460"),
+                      ("Pages read", "median 6~11")], [1.75, 2.9]),
          ev="460 requests, all bit-exact; median 6~11 pages, within the bound.",
          foot="PC model: the same trigger in software, bit for bit",
-         src="results/X150_board_pressure.md"),
+         src="results/X150_board_pressure.md (P1-P3 supported; median reads per deployment 6~11); results/X150_rows.jsonl "
+             "rechecked 12/9: 276 rows = 23 lookups x 12 settings, 230 on the board (10 settings per lookup) x 2 "
+             "overlapping requests = 460, bitexact and bitexact2 all 1, 12 stations, reads <= q + L + s in every row"),
     dict(id="S11", who="LJH", sec=25, topic="Same Events as Streaming",
          key="On pressure sensors and hydrophones, the fixed start finds the streaming events.",
          show="dots: agreement J per deployment (median, whisker to the lowest setting), ε 0.005 and 0.05; "
@@ -168,21 +174,37 @@ SLIDES = [
              "figure: make_hjj_figs.py s11"),
     dict(id="S12", who="LJH", sec=25, topic="One Answer per Page",
          key="Answers joined after a lost message match only with the fixed start.",
-         show="bars: station-days whose stitched list differs, continuous warm-up 7.9 % vs fixed start 0 %; "
-              "inset: picks equal the streaming picks 27 of 27",
+         show="left: how an answer is joined after a lost message (one query; the first reply loses its last part; "
+              "those pages are asked again and joined); right: bars, days whose joined list differs from the one-query "
+              "list, warm-up from the request's start 7.9 % vs fixed start 0 %",
+         draw="s12",
+         img=("s12_join.png", 7.45, 2.0, 5.6),
+         credit="420 days: 20 sea-floor pressure channels × 21 days · each differing day: 1~5 events",
          ev="Warm-up from the request's start: 33 of 420 days differ. Fixed start: 0 of 420.",
          foot="joined: pages re-asked after a loss, added to the first answer",
-         src="results/X149_consistency.md"),
+         src="results/X149_consistency.md (B CW 0.079 = 33 of 420, events differing median 1, max 5; B GLs 0 of 420); "
+             "paper Consistency section (cut at a random page, the pages from the cut on asked again; one to five "
+             "events); figure: make_ljh_figs.py s12"),
     dict(id="S13", who="LJH", sec=20, topic="What It Buys a Float",
-         key="Reads are known before each query; a full-day scan costs at most 2 % of energy.",
+         key="Reads are known before each query, so a full-day scan fits the daily budget.",
          show="three rows: reads known before a query runs (the bound, S08); a full-day scan at most about 2 % of the "
               "74 J daily budget; no query state on the float, a lost message is re-asked by page (S12)",
+         draw="s13",
+         rows=[("Reads are known before each query", "the bound (C) fixes them before the query runs"),
+               ("A full-day scan fits a small budget", "its energy is known in advance, within the daily budget"),
+               ("No query state on the float", "a lost message is asked again by its pages (A)")],
          ev="A lookup reads a median 6~11 pages; even a full-day scan uses at most about 2 % of a 74 J day.",
          src="paper Cost section; paper Prop. opt"),
     dict(id="S14", who="LJH", sec=35, topic="Conclusion",
          key="Start each page's warm-up at a fixed page: one answer per page, fewest reads.",
-         show="chain of four boxes: a float keeps what it cannot send -> fix the start -> fewest reads (proved) -> "
-              "bit-exact on the board; open items under it",
+         show="PACT, one row per letter: what we showed and the slides that show it (page links); what comes next; "
+              "the demo link below",
+         draw="s14",
+         pact=[("**P**age-aligned starts", "each page k warms up from a fixed page c(k)", ("S07",)),
+               ("**A**nswers repeat", "joined answers equal the one-query answer", ("S12",)),
+               ("**C**ertified fewest reads", "reads are known before each query", ("S08",)),
+               ("**T**riggers in hardware", "the board matches the PC model bit for bit", ("S09", "S21", "S10"))],
+         next="Next: real NAND flash, a satellite modem, and a float's own record.",
          demo="▶ Demo: the board running (14 s video)"),
 ]
 
@@ -194,25 +216,42 @@ BACKUP = [
      "stitched-list differences, continuous vs fixed start", "results/X149_consistency.md", None),
     ("Method", "B3", "Why not store every setting's state?", "A checkpoint grid costs 48 B per page for each setting.",
      "checkpoint storage vs settings", "results/X143_checkpoint_model.md", None),
-    ("Method", "B4", "How is ε chosen? Is 0.99 significant?", "ε is fixed by rule; at 0.005 every lower bound is at least 0.9992.",
-     "station-bootstrap intervals of J", "results/X144_disjoint_eps.md; results/X145_j_ci.md", None),
-    ("Evidence", "B5", "What about the vertical seismometers?", "They are a proxy; the float records pressure.",
-     "J on 20 vertical channels", "results/X135 (verify file)", None),
-    ("Evidence", "B6", "Does re-running raise recall?", "Keeping the record raises recall; the schedule keeps answers exact.",
-     "recall with and without the record", "results/X132; results/X141_writetime_log.md", None),
-    ("Evidence", "B7", "Were the tests chosen after the fact?", "Each rule was committed before its run.",
-     "ledger: rule commit time vs result time", "supplement ledger", None),
+    ("Method", "B4", "How is ε chosen? Is 0.99 significant?", "ε 0.005 was set on one sample; on three new windows, all intervals exceed 0.999.",
+     "table: window / J at ε 0.005 [95 % interval] / J at ε 0.05 [95 % interval]",
+     "results/X144_disjoint_eps.md (E1, E2 supported; 27 settings, stations pooled per setting); results/X145_j_ci.md "
+     "(station bootstrap, 2,000 draws, seed 1; median over settings of pooled J); paper (eps 0.005 adopted on one "
+     "ocean-bottom sample, confirmed on three windows not used to choose it; vertical channels)", None),
+    ("Evidence", "B5", "What about the vertical seismometers?", "They agree too, but they are a proxy: the float records pressure.",
+     "table: test on vertical channels / result",
+     "paper Introduction (contribution 2) and Evaluation: bytes at recall 0.95 within 5 % on 19 of 20 stations, lower on "
+     "the 20th, SNR >= 5 (X116b, X120, X123, X129b W1); results/X127_event_agreement.md (pooled 0.9915, min 0.9789); "
+     "results/X145_j_ci.md ([0.9870, 0.9955]); results/X144_disjoint_eps.md (0.9998)", None),
+    ("Evidence", "B6", "Does re-running raise recall?", "Keeping the record raises recall; the fixed start keeps those answers exact.",
+     "table: case / fixed trigger / lookups in the record",
+     "paper Evaluation, 'Looking up the stored record within a short-burst-data share' (13 of 45 vs 42 of 45; 0.70 vs "
+     "0.72; 0.50 vs 0.93, write-time log 0.93); results/X117_targeted_requery.md, X128_fair_lookup.md, "
+     "X132_lookup_tuned.md, X141_writetime_log.md", None),
+    ("Evidence", "B7", "Were the tests chosen after the fact?", "No: each rule was committed before its data; failed tests are reported too.",
+     "ledger rows: test / rule committed / result committed / verdict",
+     "paper supplement ledger (rule commit and time: X149 2b5d3fb, X150 a142b96, X151 a35672e, X153 4c01047, "
+     "X154 a0eb4bd, X148 fff1b25); result commits from git log (fde7f97, 47ebd64, 038ec6e, 3d21199, dabbe45, 7ce7a8a)", None),
     ("Prior work", "B8", "How does each prior scheme compare?", "Each line of work meets some needs; ④ with ⑤ for a recursion is left.",
      "table: pane / overlap-save / PRESTO vs this work", "paper Related Work", None),
-    ("Evidence", "B9", "How much energy does a lookup cost?", "(verify) a lookup reads a few pages; reads are a small share.",
-     "energy per lookup vs daily budget", "paper Cost section; results/X150_board_pressure.md", None),
-    ("Parts", "B10", "① Hydrophone: what is recorded?", "One hydrophone at about 40 Hz.",
-     "sensor, rate, page size", "paper System", 1),
-    ("Evidence", "B19", "What does stage 1 target, on what data?", "Earthquakes and calls below 20 Hz, on 20 pressure channels.",
-     "table signal / why users want it / test data: teleseismic P and T-phase (tomography picks); local earthquakes "
-     "(catalogs); fin and blue whale calls below 20 Hz (presence). Test data: pressure channels of 20 ocean-bottom "
-     "stations (hydrophone / DPG, 40~125 Hz), Cascadia 7D, Alaska XO, Gorda Z5, Blanco X9; truth: USGS ComCat",
-     "EarthScope FDSN 7D, XO, Z5, X9 · USGS ComCat", None),
+    ("Evidence", "B9", "How much energy does a lookup cost?", "A one-page lookup costs under 1 mJ; a full-day scan, at most about 2 % of 74 J.",
+     "table: item / energy / how it is known",
+     "paper Cost section (one-page interval query, T_s 8,192, L* 12, s 6: at most 19 reads, 0.59 mJ flash + 0.22 mJ "
+     "datapath, 1.4 mJ in firmware; full day at 100 Hz, three components: flash 0.17~0.53 %, firmware 1.2 %, datapath "
+     "0.2 % of 74 J), Table 'What is measured' (per-page energies), Discussion (midnight restart about 0.1 J a lookup)", None),
+    ("Parts", "B10", "① Hydrophone: what is recorded?", "One hydrophone at about 40 Hz, a year of it kept in flash.",
+     "why: sensor, rate, pages a day; table: test data standing in for the float's record / why (not)",
+     "paper Introduction (1,500 m, hydrophone, a year of continuous 40 Hz data in flash), Cost (1,688 pages a day at "
+     "40 Hz), Limitations (the MH archive holds only the windows each float sent); Pipatprathanporn 2022 p.2 (nominal "
+     "40 Hz, Nyquist 20 Hz)", 1),
+    ("Evidence", "B19", "What does stage 1 target, on what data?", "Distant and local earthquakes, on sea-floor pressure and moored hydrophones.",
+     "table data / where and when / used for: pressure channels of 20 ocean-bottom stations (Cascadia 2013, Gorda 2014, "
+     "Alaska Jul and Aug 2018, 21 days each); NOAA NRS02 and NRS04 moored hydrophones (84 days each); vertical channels "
+     "of the same stations (a proxy); truth: USGS ComCat",
+     "paper Evaluation and Data Availability; results/X151, X153, X154, X149, X150", None),
     ("Evidence", "B20", "What is measured, and what modelled?", "Answers and reads are measured; energy and the link are modelled.",
      "table", "paper Table 'What is measured'", None),
     ("Method", "B23", "Where do L and s come from?", "L: pages for a cold start to fade below ε; s: the step m saved states allow.",
@@ -223,22 +262,31 @@ BACKUP = [
      "Baumgartner 2019 p.2; Werner-Allen 2006 p.4 (was main slide S15 until 12/6)", None),
     ("Prior work", "B21", "How do we differ from split recursions?", "Prior splits fix the start per run or carry state; we fix it per page, for every query.",
      "table", "paper Related Work; Belletti 2015; Nehab 2011; Li 2005; Koo 2017; Gu 2016", None),
-    ("Parts", "B18", "① What else does a float hear?", "Every sound below 20 Hz: quakes, eruptions, whales, ocean noise.",
+    ("Parts", "B18", "① What else does a float hear?", "Below 20 Hz: earthquakes, eruptions, ships and ocean noise.",
      "table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); "
      "T-phases and local earthquakes (catalogs; Pipatprathanporn 2022); volcanic eruptions (Hunga Tonga 2022 recorded "
-     "network-wide; EarthScope-Oceans 2025); fin and blue whale calls below 20 Hz (presence); ocean ambient noise and "
-     "microseisms (Sukhovich 2015, Pipatprathanporn 2022). Out of band: sperm whale clicks (kHz)",
+     "network-wide; EarthScope-Oceans 2025); ships, ocean ambient noise and microseisms (Pipatprathanporn 2022, "
+     "sec. 3.2); whale calls: 'frequencies above 20 Hz are filtered out by the acquisition module, which effectively "
+     "avoids whale vocalizations' (Pipatprathanporn 2022, p. 2; ARGUMENT 34.4)",
      "Pipat. 2022 · Simon 2022 · Nolet 2019 · ESO 2025", None),
-    ("Parts", "B11", "② Flash log: how are pages laid out?", "Fixed-size pages in time order.",
-     "page layout", "paper System; host/isp/defs.py", 2),
+    ("Parts", "B11", "② Flash log: how are pages laid out?", "Fixed-size pages in time order, one stream per page.",
+     "why: page size, descriptor, page number = time; table: alternative / why not",
+     "paper System (each stream to its own pages of 2,048 16-bit samples, 4 KB, spare-area descriptor: stream, sequence "
+     "number, time, rate), Introduction (a write-time sketch fixes which statistics exist and costs energy on every "
+     "page), Discussion (checkpoints give R only for settings fixed before deployment)", 2),
     ("Parts", "B12", "③ Datapath: what is inside?", "Page buffer, averages, filter and state slots.",
      "block diagram + LUT / FF table", "results/X85_slots_pareto.md", 3),
     ("Parts", "B13", "④ Firmware: what does it do?", "It steps the start pages and reads the events.",
      "firmware loop", "paper Implementation", 4),
     ("Parts", "B14", "⑤ Link: what fits in a message?", "An event list fits; raw data does not.",
-     "answer sizes vs message size", "paper Table 'Answer sizes'", 5),
-    ("Parts", "B15", "⑥ Shore query: what does it carry?", "A stream, an interval and a trigger setting.",
-     "query fields", "paper Protocol", 6),
+     "why: message and entry sizes, link shares; table: what is sent / size / fits",
+     "paper Table 'Answer Sizes Against Daily Link Shares' and System Protocol (8-byte entries, 20-byte trailer, "
+     "340-byte messages)", 5),
+    ("Parts", "B15", "⑥ Shore query: what does it carry?", "A stream, an interval and a trigger setting, in one short message.",
+     "why: query fields and size, lost messages; table: alternative / why not",
+     "paper System Queries and Protocol (12-byte request + 32 bytes of Q15 taps, about 50 B with framing, one short-burst "
+     "message; lost message re-queried by its pages, no query state), Introduction (a changed trigger applies only to "
+     "data recorded afterwards; raw windows expensive, about 75 USD per float and month on Iridium)", 6),
 ]
 
 # Presenter split (HJJ 12/5): LJH problem, system (two stages, service levels, targets), prior work
@@ -274,14 +322,58 @@ KEYNUM = {
         ("Board", "460 of 460 requests bit-exact", "S10"),
         ("Reads", "median 6~11 pages; 1/124 of a midnight restart", "S02"),
         ("Time", "142 µs per page read, all included", "S09"),
-        ("Consistency", "stitched lists differ: 7.9 % vs 0 %", "S12"),
-        ("Picks", "27 of 27 equal streaming", "S12"),
-        ("Agreement", "median J 0.9992~1.0000 at ε 0.005; 2,687 of 2,689 picks same", "S11"),
+        ("Agreement", "median J 0.9992~1.0000 at ε 0.005, every window", "S11"),
+        ("Picks", "same P pick: 99.8 % sea floor, 100 % water column", "S11"),
+        ("Joined lists", "differ on 33 of 420 days; fixed start 0 of 420", "S12"),
+        ("Energy", "full-day scan: at most about 2 % of 74 J", "S13"),
     ]),
 }
 
 # Backups drawn as a final table instead of a placeholder
 BACKUP_TABLE = {
+    # LJH backups (12/9); every cell from the source named in BACKUP[...][5]
+    "B4": ([("Window, vertical channels", "ε 0.005: J [95 %]", "ε 0.05: J [95 %]"),
+            ("Alaska, second window", "0.9998 [0.9997, 0.9999]", "0.9904 [0.9885, 0.9934]"),
+            ("Blanco, first window", "0.9998 [0.9997, 0.9999]", "0.9947 [0.9889, 0.9954]"),
+            ("Blanco, second window", "0.9998 [0.9996, 0.9999]", "0.9951 [0.9883, 0.9965]")], [3.9, 4.2, 4.2]),
+    "B5": ([("Test on vertical channels", "Result"),
+            ("Bytes at recall 0.95, 20 stations", "within 5 % of streaming on 19, lower on 1"),
+            ("Agreement J, 12 stations", "0.992 pooled, every station at least 0.979"),
+            ("Agreement J, 3 new windows, ε 0.005", "median 0.9998"),
+            ("Why only a proxy", "the float records pressure, not ground motion")], [5.2, 7.1]),
+    "B6": ([("Case (visible earthquakes)", "Fixed trigger", "Lookups in the record"),
+            ("Cascadia, 4 stations (45)", "13 of 45", "42 of 45"),
+            ("12 stations, the whole link share", "0.70", "0.72"),
+            ("8 new Alaska stations", "0.50", "0.93; write-time log 0.93")], [4.7, 2.6, 5.0]),
+    "B7": ([("Test", "Rule fixed", "Result", "Verdict"),
+            ("Joined lists after a lost message", "12-04 22:45", "12-05 01:10", "supported"),
+            ("Board, 460 requests", "12-04 22:56", "12-05 00:47", "supported"),
+            ("Same events, sea-floor pressure", "12-05 00:25", "12-05 02:58", "supported"),
+            ("Water column, first 21 days", "12-05 10:33", "12-05 13:12", "J supported; too few P"),
+            ("Water column, next 63 days", "12-05 13:22", "12-05 14:32", "supported"),
+            ("Bytes at recall 0.95, pressure", "12-04 22:31", "12-05 00:24", "not supported")], [4.6, 2.1, 2.1, 3.5]),
+    "B9": ([("Item", "Energy", "How it is known"),
+            ("Flash read, per 4 KiB page", "9.7~31 µJ", "datasheet values"),
+            ("Datapath, per page", "9.0~11.8 µJ", "sky130 post-layout"),
+            ("Firmware, per page", "72.7 µJ", "board cycles × MCU power"),
+            ("One-page lookup, ≤ 19 reads", "0.59 + 0.22 mJ", "flash + datapath"),
+            ("Full-day scan, 3 × 100 Hz", "at most about 2 % of 74 J", "flash, firmware, datapath"),
+            ("Midnight restart, one lookup", "at most about 0.1 J", "124× the pages")], [4.4, 3.8, 4.1]),
+    "B18": ([("Signal", "Who uses it", "Source"),
+             ("Distant quakes: P, PKIKP", "Seismologists: mantle images", "Simon 2022 · Nolet 2019"),
+             ("T-phases", "Seismologists: events at sea", "Pipatprathanporn 2022"),
+             ("Volcanic eruptions", "Hunga Tonga 2022, network-wide", "EarthScope-Oceans 2025"),
+             ("Ships, microseisms", "Ocean-noise studies", "Pipatprathanporn 2022"),
+             ("Whale calls", "Mostly filtered out above 20 Hz", "Pipatprathanporn 2022")], [3.9, 4.8, 3.6]),
+    "B19": ([("Data", "Where", "Used for"),
+             ("Sea-floor pressure, 20 stations", "Cascadia, Gorda, Alaska (2)", "agreement, picks,\nboard, joined lists"),
+             ("Moored hydrophones, 2 sites", "NE Pacific, off Hawaii", "agreement, picks"),
+             ("Vertical channels, same sites", "same windows", "bytes at recall 0.95 (proxy)"),
+             ("Earthquake truth", "USGS ComCat", "distant: M ≥ 5, 30~95°")], [4.25, 3.85, 4.2]),
+    "B22": ([("System", "Stage 1: on the node", "Stage 2: on shore"),
+             ("MERMAID float", "Detects and screens P waves", "A person checks each record"),
+             ("Whale buoy", "Detects calls, fixed detector", "An analyst reviews daily"),
+             ("Volcano network", "Triggers on events", "Fetches windows, analyses")], [2.7, 4.8, 4.8]),
     "B21": ([("Method", "Splits", "Each part starts", "Many short queries"),
              ("Warm-up, Belletti 2015", "Fixed blocks", "Padding before it", "Blocks fixed per run"),
              ("Carries, Nehab 2011", "GPU blocks", "Block before it", "Needs all earlier"),
@@ -306,6 +398,61 @@ BACKUP_TABLE = {
             ("Split recursions", "–", "–", "yes", "part", "no")], [3.3, 1.8, 1.8, 1.8, 1.8, 1.8]),
 }
 
+# LJH backups: sentences under the table (20 pt), part backups (why lines, alternative table), public footers
+BACKUP_NOTE = {
+    "B4": ["Smaller ε means a longer warm-up; these windows were not used to set ε.",
+           "At ε 0.05 the intervals reach below 0.99; at ε 0.005 all stay above 0.999."],
+    "B5": ["On pressure channels the byte test was not supported: it held on 9 of 11 stations.",
+           "With a median of two visible quakes per station, one event moves the bytes a lot."],
+    "B6": ["The gain comes from keeping the record; the fixed start makes those answers repeat.",
+           "Lookup: one pick per cataloged earthquake, from the pages around its P arrival."],
+    "B7": ["Rule: data, method, metric and pass mark, committed before download or scoring."],
+    "B9": ["Run in firmware instead of the datapath, the trigger part costs 1.4 mJ.",
+           "A 40 Hz hydrophone writes 1,688 pages a day, eight times fewer than this scan."],
+    "B18": ["Its filter removes sound above 20 Hz: it 'effectively avoids whale vocalizations'."],
+    "B19": ["Each window: 21 days (2013~2018); each hydrophone site: 84 days.",
+            "MERMAID's own continuous record is not public: its archive keeps only what floats sent."],
+    "B22": ["Stage 1 settings can be tuned by satellite, but its algorithm is fixed before deployment."],
+}
+BACKUP_PART = {
+    "B10": (["A MERMAID float carries one hydrophone at 1,500 m, sampled at about 40 Hz.",
+             "It keeps a year of continuous data in flash: 1,688 pages a day.",
+             "Its band ends at 20 Hz: earthquakes and ocean noise (Backup 18)."],
+            [("Test data", "Why (not)"), ("MERMAID archive (MH)", "Keeps only what floats sent"),
+             ("Sea-floor pressure", "Used: the float's kind of sensor"), ("Moored hydrophones", "Used: open water, like a float"),
+             ("Vertical seismometers", "Proxy: not the float's sensor")], [3.45, 4.4]),
+    "B11": (["Each stream is written to its own 4 KB pages: 2,048 samples of 16 bits.",
+             "A spare area keeps the stream, sequence number, time and rate.",
+             "So a page number fixes its time, and the page its warm-up starts from."],
+            [("Alternative", "Why not"), ("Store trigger state per page", "Only for settings fixed\nbefore deployment"),
+             ("Store a summary per page", "Fixed at write time;\ncosts energy per page")],
+            [3.95, 3.9]),
+    "B14": (["Answers go in 340-byte messages: 8 bytes per event and a 20-byte trailer.",
+             "The service may use 20 % of a day's link: 72 B on short-burst data, 4 MB on dial-up."],
+            [("What is sent", "Size", "Fits"), ("Query with a new filter", "about 50 B", "short-burst"),
+             ("Pick per cataloged quake", "10~21 B a day", "short-burst"), ("Quake list at recall 0.95", "≤ 3.3 KB a day", "dial-up"),
+             ("Raw window, ±60 s", "12 KB per event", "neither")], [3.65, 2.4, 1.8]),
+    "B15": (["A query names a stream, an interval and the trigger setting, start included.",
+             "The request is 12 bytes; a new 16-tap filter adds 32: about 50 B, one message.",
+             "A lost answer message is asked again by its pages; the float keeps no query state."],
+            [("Alternative", "Why not"), ("Change the float's trigger", "Applies only to later data"),
+             ("Ask for raw windows", "≈ 170× a day's share, each")], [3.65, 4.2]),
+}
+BACKUP_FOOT = {
+    "B4": "8 stations per window · rules fixed before computing",
+    "B5": "Byte test at SNR ≥ 5 · J: shared events / events of either",
+    "B6": "Short-burst share: about nine 8-byte entries a day",
+    "B7": "Times: KST, 2026 · full ledger: paper supplement",
+    "B9": "Daily budget 74 J: a 27 kJ battery over a year",
+    "B10": "Sources: paper; Pipatprathanporn 2022",
+    "B11": "4 KB page: 2,048 samples × 16 bits",
+    "B14": "Shares: 20 % of 360 B or 20 MB a day",
+    "B15": "Q15: 16-bit fixed-point filter taps",
+    "B18": "Quote: Pipatprathanporn and Simons 2022, p. 2",
+    "B19": "Data: EarthScope FDSN 7D, XO, Z5 · NOAA NRS · ComCat",
+    "B22": "Sukhovich 2015 · Simon 2022 · Baumgartner 2019 · OSDI 2006",
+}
+
 # References slide (cited on the slides; full entries as in the paper bibliography), two columns
 REFS = [
     [("Problem and field systems", [
@@ -319,6 +466,7 @@ REFS = [
      ("Data", [
         "MERMAID network MH (doi:10.7914/SN/MH), EarthScope Consortium.",
         "Ocean-bottom pressure channels, via EarthScope FDSN services:\n7D (Cascadia Initiative; Wilcock et al., Oceanography, 2016),\nXO (AACSE), Z5 (Gorda), X9 (Blanco).",
+        "Water-column hydrophones: NOAA Ocean Noise Reference Stations\nNRS02, NRS04, NOAA passive bioacoustic archive.",
         "Earthquake catalog: USGS ComCat."])],
     [("Prior work on stored records", [
         "G. Werner-Allen, S. Dawson-Haggerty, M. Welsh, “Lance: Optimizing high-resolution signal collection in wireless sensor networks,” ACM SenSys, 2008.",

@@ -18,8 +18,11 @@ from PIL import ImageFont
 NBSP = " "
 # Measure with the deck font (Malgun Gothic) when installed, so widths match PowerPoint; Noto CJK otherwise.
 _MG = Path.home() / ".local/share/fonts"
+_WIN = Path("C:/Windows/Fonts")                  # Windows: the deck font itself
 if (_MG / "malgun.ttf").exists():
     REG, BOLD, _IDX = str(_MG / "malgun.ttf"), str(_MG / "malgunbd.ttf"), 0
+elif (_WIN / "malgun.ttf").exists():
+    REG, BOLD, _IDX = str(_WIN / "malgun.ttf"), str(_WIN / "malgunbd.ttf"), 0
 else:
     REG, BOLD, _IDX = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 1
 SAFETY = 1.04

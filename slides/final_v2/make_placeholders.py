@@ -7,6 +7,7 @@ one evidence line at the bottom, a grey footer beside the page number, the locat
 right) where `loc` is set, and a grey tag (ID · seconds). Backups: "Backup N: question?", B0 index, key numbers with
 slide links. Content: spec.py. Template: slides/camel_base_ver2.pptx (cover kept, frame drawn as in NQE402).
 """
+import os
 import re
 import shutil
 import subprocess
@@ -111,13 +112,37 @@ def rect(sl, x, y, w, h, fill=None, line=GREY, lw=1.0, dash=False):
     return b
 
 
-def table(sl, x, y, rows, colw, rowh=0.5, size=20):
-    gt = sl.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(sum(colw)), Inches(rowh * len(rows)))
+def nlines(text, width, size=MIN_PT, bold=False):
+    """Lines a cell text takes when wrapped word by word at `width` inches (a newline breaks a line)."""
+    n = 0
+    for para in re.sub(r"\*\*", "", text).split("\n"):
+        line, k = "", 1
+        for w_ in para.split(" "):
+            t_ = (line + " " + w_).strip()
+            if line and tw(t_, size, bold) > width:
+                k, line = k + 1, w_
+            else:
+                line = t_
+        n += k
+    return n
+
+
+def row_heights(rows, colw, rowh, size=MIN_PT):
+    """Row heights that hold the wrapped text (LJH tables): one line 0.38 in at 20 pt plus the cell margins."""
+    return [max(rowh, 0.1 + 0.38 * max(nlines(str(v), colw[j] - 0.2, size, i == 0) for j, v in enumerate(r)))
+            for i, r in enumerate(rows)]
+
+
+def table(sl, x, y, rows, colw, rowh=0.5, size=20, fit=False):
+    hs = row_heights(rows, colw, rowh, size) if fit else None
+    gt = sl.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(sum(colw)),
+                             Inches(sum(hs) if fit else rowh * len(rows)))
+    gt.fit_h = sum(hs) if fit else rowh * len(rows)
     t = gt.table
     for j, cw in enumerate(colw):
         t.columns[j].width = Inches(cw)
     for i, r in enumerate(rows):
-        t.rows[i].height = Inches(rowh)
+        t.rows[i].height = Inches(hs[i] if fit else rowh)
         for j, v in enumerate(r):
             c = t.cell(i, j)
             c.text = ""
@@ -397,7 +422,7 @@ def system(sl):
     y, h, w = 2.75, 0.9, 2.0
     xs = {1: 0.5, 2: 2.75, 3: 5.0, 5: 8.25, 6: 10.75}
     rect(sl, 0.3, 2.1, 7.0, 3.0, line=GREY)
-    textbox(sl, 0.4, 2.13, 3.0, 0.45, ["MERMAID float"], size=MIN_PT, color=GREY)
+    textbox(sl, 0.4, 2.13, 3.0, 0.45, ["MERMAID float"], size=MIN_PT)
     for n, name in spec.PARTS:
         x, yy = (5.0, y + 1.35) if n == 4 else (xs[n], y)
         b = rect(sl, x, yy, w, h, fill=PROC if n in (3, 4) else STORE)
@@ -413,9 +438,73 @@ def system(sl):
     for x0, x1 in ((2.5, 2.75), (4.75, 5.0), (7.0, 8.25), (10.25, 10.75)):
         arrow(x0, ym, x1, ym)
     arrow(6.0, y + 1.35, 6.0, y + h)
-    textbox(sl, 0.3, 5.15, 7.0, 0.45, ["Stage 1: general, on the float"], size=MIN_PT, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
-    textbox(sl, 10.3, 3.75, 2.9, 0.45, ["Stage 2: detail"], size=MIN_PT, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
-    textbox(sl, 0.4, 5.55, 12.5, 0.4, ["preview; final drawing in Visio style (FIGURE_STYLE.md)"], size=MIN_PT, color=GREY)
+    textbox(sl, 0.3, 5.15, 7.0, 0.45, ["Stage 1: one general trigger, on the float"], size=MIN_PT, color=NAVY,
+            bold=True, align=PP_ALIGN.CENTER)
+    textbox(sl, 10.45, 3.75, 2.6, 0.85, ["Stage 2: detail,", "on shore"], size=MIN_PT, color=NAVY, bold=True,
+            align=PP_ALIGN.CENTER)
+
+
+def join_fig(sl, d):
+    """S12 left. Intent: how an answer is joined after a lost message. One query asks ten pages; its first reply
+    loses the last part; those pages are asked again and joined to the first part. The chart at the right answers
+    the question under it: with a warm-up from the request's start the joined list sometimes differs, with the
+    fixed start never."""
+    cw, x0, h = 0.42, 2.75, 0.45
+    rows = (("One query", range(10), ()), ("First reply", range(6), range(6, 10)),
+            ("Asked again", range(6, 10), ()), ("Joined", range(10), ()))
+    for i, (lab, full, lost) in enumerate(rows):
+        yy = 2.2 + i * 0.75
+        textbox(sl, 0.4, yy - 0.01, 2.3, 0.45, [lab], size=MIN_PT)
+        for k in full:
+            again = (i == 3 and k >= 6)
+            rect(sl, x0 + k * cw, yy, cw, h, fill=PROC, line=NAVY if again else GREY, lw=2.0 if again else 1.0)
+        if lost:                                  # the lost part: one dashed box, no page lines through the word
+            rect(sl, x0 + lost[0] * cw, yy, cw * len(lost), h, line=GREY, lw=1.0, dash=True)
+            textbox(sl, x0 + lost[0] * cw, yy - 0.01, cw * len(lost), 0.45, ["lost"], size=MIN_PT, align=PP_ALIGN.CENTER)
+    textbox(sl, 0.4, 5.15, 6.9, 0.45, ["Is the joined list the one-query list?"], size=MIN_PT, color=NAVY, bold=True)
+    f, x, y, w = d["img"]
+    sl.shapes.add_picture(str(HERE / "media" / f), Inches(x), Inches(y), Inches(w))
+    assert tw(d["credit"], REF_PT) <= 12.3
+    textbox(sl, 0.5, 5.85, 12.3, 0.3, [d["credit"]], size=REF_PT, align=PP_ALIGN.CENTER)
+
+
+def buys_fig(sl, d):
+    """S13: what the fixed start buys a float, three rows (bold claim, then what it rests on); numbers stay in the
+    takeaway line."""
+    for i, (head, why) in enumerate(d["rows"]):
+        assert tw(head, MIN_PT, True) <= 11.0 and tw(why, MIN_PT) <= 11.0, head
+        b = rect(sl, 0.9, 2.1 + i * 1.15, 11.5, 0.95, fill=PROC if i == 0 else STORE, line=NAVY if i == 0 else GREY,
+                 lw=1.5 if i == 0 else 1.0)
+        tf = b.text_frame
+        tf.margin_left = Inches(0.3)
+        p = tf.paragraphs[0]
+        p.alignment = PP_ALIGN.LEFT
+        add_runs(p, head, MIN_PT, NAVY, bold_all=True)
+        q = tf.add_paragraph()
+        q.alignment = PP_ALIGN.LEFT
+        add_runs(q, why, MIN_PT, DARK)
+
+
+def pact_fig(sl, d):
+    """S14: PACT, one row per letter: what we showed and the slides that show it (page numbers, clickable); under it
+    what comes next. The demo link (drawn by content()) follows."""
+    rows = [("PACT", "What we showed", "Slides")] + [(a, b, "") for a, b, _ in d["pact"]]
+    gt = table(sl, 0.5, 2.05, rows, [3.2, 6.35, 2.75], rowh=0.52, fit=True)
+    assert all(tw(" ".join(f"<{PAGE[i]}>" for i in ids), MIN_PT) <= 2.55 for *_, ids in d["pact"])
+    for i, (_, _, ids) in enumerate(d["pact"], start=1):
+        p = gt.table.cell(i, 2).text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.CENTER
+        for k, sid in enumerate(ids):
+            if k:
+                add_runs(p, " ", MIN_PT)
+            add_runs(p, f"<{PAGE[sid]}>", MIN_PT)
+            jump(sl, p.runs[-1], LAB[sid])
+    gt.table.cell(0, 2).text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
+    assert tw(d["next"], MIN_PT) <= 12.2
+    textbox(sl, 0.5, 2.05 + gt.fit_h + 0.2, 12.3, 0.45, [d["next"]], size=MIN_PT)
+
+
+DRAW = {"s12": join_fig, "s13": buys_fig, "s14": pact_fig}
 
 
 def media_row(sl, items, x, y, w, h):
@@ -494,7 +583,9 @@ def content(d, label):
     frame(sl, d["topic"], d["key"], label)
     n0 = len(sl.shapes)
     bottom = 5.85 if (d.get("ev") or d.get("eq") or d.get("why") or d.get("demo")) else 6.7
-    if d.get("bound"):                            # S08: the bound, what it counts, the slot table
+    if d.get("draw"):                             # LJH slides drawn by their own function (S12, S13, S14)
+        DRAW[d["draw"]](sl, d)
+    elif d.get("bound"):                          # S08: the bound, what it counts, the slot table
         bound_fig(sl)
         sl.shapes.add_picture(str(HERE / "media" / "s08_slots.png"), Inches(6.95), Inches(2.0), Inches(5.9))
     elif d.get("datapath"):                       # S09: datapath blocks
@@ -555,7 +646,11 @@ def content(d, label):
     elif d.get("still"):                          # S10: the board video's last frame (the video is linked on S14)
         poster, x, y, w = d["still"]
         pic = sl.shapes.add_picture(str(HERE / "media" / poster), Inches(x), Inches(y), Inches(w))
-        dashed(sl, x + w + 0.2, y, 12.8 - (x + w + 0.2), pic.height / 914400, "NEW: " + d["show"])
+        if d.get("side_table"):                   # S10: what was tested, beside the still
+            rows, colw = d["side_table"]
+            table(sl, x + w + 0.2, y, [list(r) for r in rows], colw, rowh=0.5, fit=True)
+        else:
+            dashed(sl, x + w + 0.2, y, 12.8 - (x + w + 0.2), pic.height / 914400, "NEW: " + d["show"])
     elif d.get("media"):
         media_row(sl, d["media"], 0.5, 2.05, 7.85, bottom - 2.05)
         dashed(sl, 8.55, 2.05, 4.55, bottom - 2.05, "NEW: " + d["show"])
@@ -631,14 +726,31 @@ def backup(g, bid, q, key, ev, src, loc):
         dashed(sl, 0.5, 3.95, 12.3, 2.8, "NEW: " + ev)
     elif bid in getattr(spec, "BACKUP_TABLE", {}):
         rows, colw = spec.BACKUP_TABLE[bid]
-        table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62 if len(rows) <= 6 else 0.42)
+        ljh = spec.BACKUP_OWNER[bid] == "LJH"
+        g = table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62 if len(rows) <= 6 else 0.42, fit=ljh)
+        notes_ = getattr(spec, "BACKUP_NOTE", {}).get(bid, []) if ljh else []
+        if notes_:
+            for t_ in notes_:
+                assert tw(t_, MIN_PT) <= 12.2, f"{bid} note wraps: {t_}"
+            y = 2.05 + g.fit_h + 0.2
+            assert y + 0.45 * len(notes_) <= 6.85, f"{bid}: notes run into the footer"
+            textbox(sl, 0.5, y, 12.3, 0.45 * len(notes_), notes_, size=MIN_PT)
+    elif bid in getattr(spec, "BACKUP_PART", {}):  # LJH part backups: why lines, alternative table, locator
+        why, rows, colw = spec.BACKUP_PART[bid]
+        for t_ in why:
+            assert tw(t_, MIN_PT) <= 12.2, f"{bid} line wraps: {t_}"
+        textbox(sl, 0.5, 2.0, 12.3, 0.45 * len(why), why, size=MIN_PT)
+        ty = 2.2 + 0.44 * len(why)
+        g = table(sl, 0.5, ty, [list(r) for r in rows], colw, rowh=0.45, fit=True)
+        assert ty + g.fit_h <= 6.85 and sum(colw) <= 7.9, f"{bid}: table too large"
+        locator(sl, loc)
     elif loc:
         dashed(sl, 0.5, 2.05, 12.3, 1.8, "NEW: bullets (why this part) — " + ev)
         dashed(sl, 0.5, 4.15, 7.85, 1.7, "NEW: table, alternative / why not")
         locator(sl, loc)
     else:
         dashed(sl, 0.5, 2.05, 12.3, 4.7, "NEW: " + ev)
-    foot(sl, "Sources: " + src if len(src) < 70 else "")
+    foot(sl, spec.BACKUP_FOOT[bid] if bid in getattr(spec, "BACKUP_FOOT", {}) else "Sources: " + src if len(src) < 70 else "")
     tag(sl, f"{bid} · {spec.BACKUP_OWNER[bid]}")
     sl.notes_slide.notes_text_frame.text = f"{bid} · Numbers from: {src}"
 
@@ -748,9 +860,28 @@ for sh in LAB["S20"].shapes:
             jump(LAB["S20"], r, LAB["B21"])
 
 prs.save(str(OUT))
-subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(OUT.parent), str(OUT)], check=True,
-               capture_output=True, timeout=180)
+
+
+def to_pdf(path):
+    """PDF beside the pptx: LibreOffice where installed, else PowerPoint itself (Windows, COM)."""
+    try:
+        subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(path.parent), str(path)],
+                       check=True, capture_output=True, timeout=180)
+        return
+    except FileNotFoundError:
+        pass
+    exe = Path("C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe")
+    ps = (f"$p = New-Object -ComObject PowerPoint.Application; "
+          f"$d = $p.Presentations.Open('{path}', $true, $false, $false); "
+          f"$d.SaveAs('{path.with_suffix('.pdf')}', 32); $d.Close(); $p.Quit()")
+    subprocess.run([str(exe) if exe.exists() else "powershell", "-NoProfile", "-Command", ps], check=True,
+                   capture_output=True, timeout=300)
+
+
+to_pdf(OUT)
 shutil.copy(OUT.with_suffix(".pdf"), PDF)
+if os.environ.get("KEEP_PPTX"):                   # optional copy of the intermediate, for slide-by-slide checks
+    shutil.copy(OUT, os.environ["KEEP_PPTX"])
 if not spec.DEMO_URL:
     print("NOTE: spec.DEMO_URL is empty: the demo link on the conclusion slide is not set yet")
 
