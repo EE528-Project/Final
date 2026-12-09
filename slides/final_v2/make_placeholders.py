@@ -693,9 +693,9 @@ def backup_index():
     textbox(sl, 8.6, 1.33, 4.45, 0.55, [f"{k0}  Key numbers →"], size=22, color=NAVY, bold=True, align=PP_ALIGN.RIGHT,
             name="Keynum link")
     groups = {}
-    for g, bid, q, *_ in spec.BACKUP:
+    for g, bid, q, *_ in sorted(spec.BACKUP, key=lambda b: int(b[1][1:])):
         groups.setdefault(g, []).append((bid, q))
-    cols = ((0.5, ["Method", "Prior work", "Cost"]), (6.9, ["Parts", "Evidence"]))
+    cols = ((0.5, ["Method", "Parts", "Cost"]), (6.9, ["Evidence", "Prior work"]))
     for x, gs in cols:
         tb = sl.shapes.add_textbox(Inches(x), Inches(1.95), Inches(6.3), Inches(4.9))
         tf = tb.text_frame
@@ -807,7 +807,7 @@ for d in spec.SLIDES:
     else:
         content(d, PAGE[d["id"]])
 backup_index()
-for b in spec.BACKUP:
+for b in sorted(spec.BACKUP, key=lambda b: int(b[1][1:])):
     backup(*b)
 for bid, (title, rows) in spec.KEYNUM.items():
     keynum(bid, title, rows)
@@ -853,22 +853,22 @@ for sh in LAB["S03"].shapes:
             for c in row.cells:
                 if c.text.endswith("etc."):
                     for r in c.text_frame.paragraphs[0].runs:
-                        jump(LAB["S03"], r, LAB["B18"])
+                        jump(LAB["S03"], r, LAB["B20"])
 
-# S18 footer "Backup 8" -> B8
+# S18 footer "Backup 16" -> B8
 for sh in LAB["S18"].shapes:
-    if sh.has_text_frame and "Backup 8" in sh.text_frame.text and sh.name != "Page":
+    if sh.has_text_frame and "Backup 16" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S18"], r, LAB["B8"])
+            jump(LAB["S18"], r, LAB["B16"])
 
-# S20 footer "Backup 21" -> B21
+# S20 footer "Backup 17" -> B21
 for sh in LAB["S20"].shapes:
-    if sh.has_text_frame and "Backup 21" in sh.text_frame.text and sh.name != "Page":
+    if sh.has_text_frame and "Backup 17" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S20"], r, LAB["B21"])
+            jump(LAB["S20"], r, LAB["B17"])
 
-# S07 footer "Backup 23" -> B23, S21 footer "Backup 24" -> B24
-for sid_, bid_ in (("S07", "B23"), ("S21", "B24"), ("S08", "B25")):
+# S07 footer "Backup 4" -> B23, S21 footer "Backup 5" -> B24
+for sid_, bid_ in (("S07", "B4"), ("S21", "B5"), ("S08", "B6")):
     for sh in LAB[sid_].shapes:
         if sh.has_text_frame and f"Backup {bid_[1:]}" in sh.text_frame.text and sh.name != "Page":
             for r in sh.text_frame.paragraphs[0].runs:
@@ -919,7 +919,7 @@ for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)
     topics = " --> ".join(f"{i} {next(d['topic'] for d in main if d['id'] == i)}" for i in ids)
     L.append(f" {topics}   {who}  {secs // 60}:{secs % 60:02d}")
-L += [" B0 Backup --> B1 .. B17 --> R References", "```", "",
+L += [" B0 Backup --> B1 .. B27 --> R References", "```", "",
       "| 구간 | 담당 | slide | 시간 |", "|---|---|---|---|"]
 for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)

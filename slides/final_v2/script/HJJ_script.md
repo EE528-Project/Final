@@ -99,7 +99,7 @@
 - 순서가 "말로 된 규칙 → 예시 → 식"이다 (12/8). 식은 읽지 않고 "that's c of k"로만 가리킨다
 - s = 2는 "시작점을 2 page마다 하나"라는 뜻이다. 그래서 page마다 warm-up이 4~5 page다 (page 8은 4, page 9는 5)
 - '같은 시작점'은 c(k)가 k만으로 정해지기 때문이다 (Prop. 2). s는 같은 시작점과 상관없고, 동시에 살아 있는 run 수를 줄인다 (S21)
-- 물으면: L, s를 정하는 법은 footer의 Backup 23
+- 물으면: L, s를 정하는 법은 footer의 Backup 4
 
 ## S08 · C: Certified Fewest Reads [0:30]
 
@@ -113,7 +113,7 @@
 **외울 말 (화면에 없음):** reads · only the query changes · a query reads at most
 
 - 두 질의 모두 L = 4, s = 2다. L과 s는 trigger 설정으로 정해지고 질의마다 바뀌지 않는다. 바뀌는 것은 질의의 길이 q와 시작 위치뿐이다
-- 더하는 순서와 식은 그림의 왼쪽부터 (start step s + warm-up L + asked q)다. 색도 칸 · 합계 · 식에서 같다 (s 빨강, L 남색, q 초록). 덱 전체 (S08, B1~B3, B16)가 s + L + q 순서와 이 색을 쓴다 (S07 식, B23 식, S21 그림 포함). 논문은 q + L + s로 쓰지만 같은 식이다
+- 더하는 순서와 식은 그림의 왼쪽부터 (start step s + warm-up L + asked q)다. 색도 칸 · 합계 · 식에서 같다 (s 빨강, L 남색, q 초록). 덱 전체 (S08, B1~B3, B26)가 s + L + q 순서와 이 색을 쓴다 (S07 식, B4 식, S21 그림 포함). 논문은 q + L + s로 쓰지만 같은 식이다
 - 시작점 위에서 시작하면 (8~11) 앞에 1 page (page 3, filter history), 한 page 늦게 시작하면 (9~12) 2 page (page 4는 시작점으로 내린 몫, page 3은 filter history)가 더 든다. 2가 최악이고 그게 s다
 - 그래프는 다른 설정 (q = 64, L = 3, footer)이다. 물으면 "a 64-page query"라고 답한다
 
@@ -137,8 +137,8 @@
 
 **외울 말 (화면에 없음):** so we need · as at · Now, Jeehwan will show our board results.
 
-- run = 시작 page에서 상태를 만들어 page를 넘어가며 이어 가는 trigger 계산 한 줄기 (B24, S21 footer 링크)
-- m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B23)
+- run = 시작 page에서 상태를 만들어 page를 넘어가며 이어 가는 trigger 계산 한 줄기 (B5, S21 footer 링크)
+- m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B4)
 - 색: warm-up (L) 남색, 답하는 구간 (s) 빨강, S07 · S08과 같다
 - 표 숫자 (LUT, 7 % 등)는 화면에 두고 말하지 않는다
 
@@ -199,7 +199,7 @@
 
 **논문 이름은 말하지 않는다**
 - S20에서 선행 논문은 줄 이름 (Warm-up blocks, Carried state)으로 가리킨다. 저자와 연도는 줄 이름 밑 작은 글씨에 있다
-- 질문에서 이름을 물으면 "It's on the slide" 하고 가리키거나, Backup 21로 넘긴다
+- 질문에서 이름을 물으면 "It's on the slide" 하고 가리키거나, Backup 17로 넘긴다
 
 **8분에 맞추며 말하지 않는 것 (화면에는 있음)**
 
@@ -218,7 +218,7 @@
 
 ## Q&A: backup 답변 (정진 담당)
 
-**쓰는 법:** 질문이 오면 B0 (backup 목록)에서 그 장을 누르거나 (발표 화면 PDF에서 링크), 본편 footer의 Backup 링크를 누른다. 장을 띄운 뒤 아래 두세 문장을 말하고, 나머지는 화면을 가리킨다. 굵은 글씨는 그 장 화면에 있는 말이다. 지환님 담당 backup (B4~B11, B14, B15, B18, B19, B22) 질문이면 "Jeehwan will take this one."
+**쓰는 법:** 질문이 오면 B0 (backup 목록)에서 그 장을 누르거나 (발표 화면 PDF에서 링크), 본편 footer의 Backup 링크를 누른다. 장을 띄운 뒤 아래 두세 문장을 말하고, 나머지는 화면을 가리킨다. 굵은 글씨는 그 장 화면에 있는 말이다. 지환님 담당 backup (B7~B21, B24, B25, B20, B14, B18) 질문이면 "Jeehwan will take this one."
 
 ### B1 · "Why not start each page from itself?"
 > **A recursive trigger then loses its warm-up and its events.** On the earthquake from S19, a **page-local start** fires **a false event first**; a warm-up start finds **the quake only**. The reason is that **an event on the page raises the page's own start scale**, so its threshold rises. It does read fewer pages, just **q**, so we keep it as an option where it has been checked.
@@ -229,25 +229,31 @@
 ### B3 · "Why not store every setting's state?"
 > **A checkpoint grid costs forty-eight bytes per page for each setting**, written on every page. It is **exact only on its grid**: no other band, detector or time constant. And it **pays off only above about a hundred to three hundred lookups a day**. The fixed start **stores nothing**, and the setting can be **chosen later**.
 
-### B23 · "Where do L and s come from?" (S07 footer)
+### B4 · "Where do L and s come from?" (S07 footer)
 > **L** is the number of pages for **a cold start to fade below epsilon**. The error shrinks a little every sample, so L is the time constant over the page size, times log of one over epsilon. **At the default epsilon, L is twenty-two pages.** **s** is the **smallest step m slots allow**, L over m minus one, rounded up, so **no slot is reused while its run still answers.**
 
-### B24 · "What do you mean by a run?" (S21 footer)
+### B5 · "What do you mean by a run?" (S21 footer)
 > **A run is one pass of the trigger from a start page forward**, keeping its state in one slot. The run started at **page four** warms up on **pages four to seven** and answers **pages eight and nine**. So pages eight and nine **share one run**: it's computed once, and it's **the same in every query**.
 
-### B25 · "What do s, L, q and m do?" / "Why do slots make it faster?" (S08 footer)
+### B6 · "What do s, L, q and m do?" / "Why do slots make it faster?" (S08 footer)
 > **Only q comes from the query; s, L and m are fixed in the design.** **A slot keeps one run's state, so each page is read once and fed to every live run.** With **one slot**, every page warms up again: **two hundred fifty-six reads**; with **three slots**, **sixty-eight**. And **s sets how many slots**: a **bigger s** means **fewer runs alive at once**, so **fewer slots**, but a few **more reads**.
 
-### B12 · "What is inside the datapath?"
+### B8 · "What exactly does bit-exact mean?"
+> **The board's event list equals the PC model's, bit for bit, in every request.** We compare **every event: its page, its sample and its value**; **one extra event, or one sample off, fails.** It's possible because **all arithmetic is fixed point**, so equal inputs give equal bits. It shows the board computes the model; agreement with streaming is **J**, on S11.
+
+### B9 · "How general is it?" / "Does it work on other signals?"
+> **The guarantees hold for any signal**: one answer per page and the read bound come from **proofs that use no signal values**. **Accuracy was checked on float-like signals**: **sea-floor pressure and moored hydrophones**, below twenty hertz. **Not tested: a float's own record**, a deployed float, real NAND or Iridium. Other nodes keep the guarantees, but **their accuracy needs their own data**.
+
+### B22 · "What is inside the datapath?"
 > **A page is read once into a four-kilobyte buffer.** Two passes **replay it for statistics**, and a third runs **the filter and the recursion on three state slots**, in fixed point. In the SoC it uses **fifty-five hundred LUTs**, and it was **bit-exact in all two hundred eighty-four board runs**. The table shows each extra slot adds a few hundred LUTs.
 
-### B13 · "What does the firmware do?"
+### B23 · "What does the firmware do?"
 > **For each page, it takes the start, c of k, and the slot of that run.** It **loads a start state only when a run begins**; otherwise **the slot keeps its state**. Then it **collects the events** for the answer message. Running the trigger in firmware instead would cost **one point four millijoules a lookup**.
 
-### B20 · "What did you measure, and what did you model?"
+### B15 · "What did you measure, and what did you model?"
 > **Answers and reads are measured on the board.** **Energy and the link are modelled**: flash energy from datasheets, the datapath from the post-layout chip. The table says which is which, row by row.
 
-### B21 · "How do you differ from split recursions?" (S20 footer)
+### B17 · "How do you differ from split recursions?" (S20 footer)
 > **Prior splits fix the start per run, or carry state from the block before.** That works for one long run, not for **many short, overlapping queries**. **We fix the start per page**, so it's the same in every query, and we **prove the reads are the fewest**.
 
 **전체 공통으로 막히면:** "That's in Backup N; let me open it." 하고 B0에서 연다.
@@ -256,7 +262,7 @@
 
 - "Why not start each page from itself?" → B1
 - "Why not a longer continuous warm-up?" → B2
-- "Where do L and s come from?" → B23 (S07 footer)
-- "How is ε chosen?" → B4
-- "How do you differ from prior split recursions?" → B21 (S20 footer 링크)
-- "What did you measure and what did you model?" → B20
+- "Where do L and s come from?" → B4 (S07 footer)
+- "How is ε chosen?" → B7
+- "How do you differ from prior split recursions?" → B17 (S20 footer 링크)
+- "What did you measure and what did you model?" → B15
