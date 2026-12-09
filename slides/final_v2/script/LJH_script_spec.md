@@ -55,7 +55,7 @@
 
 ## S10 · Board: Bit for Bit [0:25]
 
-- **Must:** 정진의 끝 문장 "Jeehwan will now show the board results."를 받아 시작
+- **Must:** 정진의 끝 문장 "Now, Jeehwan will show our board results."를 받아 시작 (12/9 바뀜)
 - **Must (정지 그림, 12/8):** 왼쪽 그림 (영상 마지막 장면)을 가리키며 말한다. 끝에 "We'll show it running at the end." 한 줄. 참고로 그림 내용: 영상은 노트북 터미널 + board 화면이고, 순서는 lookup 요청 → board 답 (event 수, 시간) → PC model → 'BIT-EXACT YES', 'SAME ANSWER on shared pages YES'다 (Gorda GB220 해저 압력, M3.4, X150 lookup 하나). 말 예시: "The laptop sends a lookup to the board, and the board sends back its events. They match the PC model bit for bit, and two overlapping requests agree on the shared page. We'll show it running at the end."
 - **Must:** 해저 압력 data에서 board 요청 460개가 모두 PC model과 bit-exact; 읽은 page는 중앙값 6~11, S08의 bound 안
 - **Must (T 회수):** 'T, triggers in hardware'가 실제 board에서 같은 답을 낸다는 것

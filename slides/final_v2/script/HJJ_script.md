@@ -38,12 +38,12 @@
 
 **읽는 순서:** ① key 줄 → ② 식 오른쪽 세 줄 → ③ 그래프 오른쪽 (파랑, 빨강) → ④ key 줄 끝
 
-> Thanks, Jeehwan. ① **A recursive trigger remembers the past.**
-> ② `→ three lines` **a and ell: short and long averages of energy.** **The trigger fires when a is over k times ell.** **The highlighted part is the previous state, so it remembers the past.**
+> Now, let's start with how a trigger works. ① **A recursive trigger remembers the past.**
+> ② `→ three lines` **a and ell: short and long averages of energy.** **The trigger fires when a is over k times ell.** **The highlighted part is the previous state.**
 > ③ `→ right labels` Here's a real **earthquake**. **Warmed up from nine o'clock**, it finds **one event, the quake**. **Started cold at a hundred eighty seconds**, it fires **a false event first**.
 > ④ So **where it starts matters**.
 
-**외울 말 (화면에 없음):** Thanks, Jeehwan. · The highlighted part is · Here's a real earthquake. · it finds / it fires · So
+**외울 말 (화면에 없음):** Now, let's start with how a trigger works. · The highlighted part is · Here's a real earthquake. · it finds / it fires · So
 
 - ②의 세 문장은 식 오른쪽 세 줄과 같은 말이다 (12/6 화면을 대본에 맞춤). 식 자체는 읽지 않는다
 
@@ -134,9 +134,9 @@
 
 > ① `→ top lines` **Each run lives L plus s, six pages: four to warm up, two to answer.** **A new one starts every two pages**, so we need **three slots**; **page thirteen** has **three runs at once**.
 > ② `→ key line` **Firmware loads** a slot **only when** its **run starts**.
-> ③ Jeehwan will now show the board results.
+> ③ **Now, Jeehwan will show our board results.** (천천히, 힘주어)
 
-**외울 말 (화면에 없음):** so we need · has · Jeehwan will now show the board results.
+**외울 말 (화면에 없음):** so we need · has · Now, Jeehwan will show our board results.
 
 - m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B23)
 - 표 숫자 (LUT, 7 % 등)는 화면에 두고 말하지 않는다
@@ -147,14 +147,14 @@
 
 | 장 | 외울 말 |
 |---|---|
-| S19 | Thanks, Jeehwan. · The highlighted part is · Here's a real earthquake. · it finds / it fires · So |
+| S19 | Now, let's start with how a trigger works. · The highlighted part is · Here's a real earthquake. · it finds / it fires · So |
 | S20 | in two ways · But look at |
 | S06 | Look at page eight. · A midnight restart gives …, but |
 | S02 | So here's our answer. · Now, P, C, and T. |
 | S07 | P is for page-aligned starts · So nine goes to four · that's c of k |
 | S08 | C is for certified fewest reads · Take … reads … · only the query changes · a query reads at most |
 | S09 | T is for triggers in hardware · go from … into …, then through · Out comes …, sent · Each page takes |
-| S21 | so we need · has · Jeehwan will now show the board results. |
+| S21 | so we need · has · Now, Jeehwan will show our board results. |
 
 ---
 
