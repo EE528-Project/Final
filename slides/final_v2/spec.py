@@ -64,7 +64,7 @@ SLIDES = [
          ev="A recursive trigger keeps state across pages, and split recursions run on servers.",
          foot="Detail per scheme: Backup 8",
          src="see B8 (matrix with the source of every cell); paper Related Work; PDFs in tmp/me/paper/refs"),
-    dict(id="S19", who="HJJ", sec=30, topic="Background: Where a Trigger Starts",
+    dict(id="S19", who="HJJ", sec=30, topic="Background: How a Recursive Trigger Works",
          key="A recursive trigger remembers the past, so where it starts matters.",
          show="real sea-floor pressure record with an M3.1 earthquake; STA/LTA warmed up from 09:00 (one event, the quake) "
               "vs started cold at 180 s (a false event at once). Below: the two prior fixes.",
@@ -85,7 +85,7 @@ SLIDES = [
          src="paper Related Work; Belletti 2015 (overlapping blocks with padding); Nehab 2011 (exact carries between blocks); "
              "figure: make_hjj_figs.py s20 (schematic)"),
     dict(id="S06", who="HJJ", sec=25, topic="Observation: The Start Matters",
-         key="Observed: the start changes answers, and restarting costs reads.",
+         key="The start changes answers, and restarting costs reads.",
          show="two observation sentences, each with its measurement in small type below",
          lines=[("④", "Two requests, same page, different events", "Flash log", "open",
                  "After a lost message, the list we ask for again differs on 33 of 420 days (20 sea-floor pressure channels)", (2,)),
@@ -106,7 +106,7 @@ SLIDES = [
          img=("s02_reads.png", 6.75, 2.05, 6.2),
          ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of restarting at midnight.",
          src="results/X150_board_pressure.md; figure: make_hjj_figs.py (all 276 lookups)"),
-    dict(id="S07", who="HJJ", sec=30, topic="Warm Up from a Fixed Page",
+    dict(id="S07", who="HJJ", sec=30, topic="P: Page-Aligned Starts",
          key="Each page k warms up from a fixed page c(k), the same in every query.",
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
@@ -114,7 +114,7 @@ SLIDES = [
          why=("s07_steps.png", 1.8, 4.92, 9.73),
          foot="k: page · L: warm-up · s: start step · How L, s are set: Backup 23",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
-    dict(id="S08", who="HJJ", sec=30, topic="Fewest Reads",
+    dict(id="S08", who="HJJ", sec=30, topic="C: Certified Fewest Reads",
          key="A query reads its pages, one warm-up and one start step; none reads fewer.",
          show="left: the bound (xelatex image) and a bar of the three kinds of pages one query reads; "
               "right: bar chart, pages read vs saved states m (one state re-warms every page; two reach the bound)",
@@ -124,7 +124,7 @@ SLIDES = [
          ev="One saved state needs 256 reads; two need 69; more add only logic.",
          foot="Chart: q = 64, L = 3 · m: saved states (S21)",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
-    dict(id="S09", who="HJJ", sec=25, topic="③ Datapath on the Read Path",
+    dict(id="S09", who="HJJ", sec=25, topic="T: Triggers in Hardware",
          key="A datapath beside the flash runs the trigger; firmware sets each start.",
          show="datapath diagram: page buffer -> averages passes -> filter -> state slots -> events; "
               "firmware sets the start page of each page",
@@ -133,7 +133,7 @@ SLIDES = [
          ev="142 µs per page read on the board, page open and firmware included.",
          foot="m: saved trigger states, one per start in use",
          src="paper Fig. datapath and caption; paper Section board test (median 142 us per page read incl. emulated page open and firmware; = median (t_dev - t_tx)/reads over 230 board rows of results/X150_rows.jsonl / 50 MHz); X85", loc=3),
-    dict(id="S21", who="HJJ", sec=20, topic="③ Datapath: Slots Keep the Runs",
+    dict(id="S21", who="HJJ", sec=20, topic="T: Slots Keep the Runs",
          key="Each slot keeps one run across pages; firmware loads it only when a run starts.",
          show="left: state slot vs page (L 4, s 2, m 3): warming up, answering, load marks; right: implementation table",
          img=("s21_slots.png", 0.3, 1.98, 7.6),
