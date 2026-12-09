@@ -31,8 +31,8 @@ SLIDES = [
          show="left: application picture; right: service table (signals, users, service level, use, data)",
          picture="float_scene.png",
          panel=[("Item", "MERMAID float service"),
-                ("Signals", "Earthquakes, whale calls, etc."),
-                ("Users", "Seismologists, biologists"),
+                ("Signals", "Earthquakes, ocean sound, etc."),
+                ("Users", "Seismologists,\nocean-noise studies"),
                 ("Service", "Find 95 % of events,\n20 % of the link"),
                 ("In use", "About 100 floats since 2018"),
                 ("Data", "Public: FDSN network MH")],
@@ -196,7 +196,7 @@ SLIDES = [
          ev="A lookup reads a median 6~11 pages; even a full-day scan uses at most about 2 % of a 74 J day.",
          src="paper Cost section; paper Prop. opt"),
     dict(id="S14", who="LJH", sec=35, topic="Conclusion",
-         key="Start each page's warm-up at a fixed page: one answer per page, fewest reads.",
+         key="Fix where each page's warm-up starts: one answer per page, fewest reads.",
          show="PACT, one row per letter: what we showed and the slides that show it (page links); what comes next; "
               "the demo link below",
          draw="s14",
@@ -277,7 +277,7 @@ BACKUP = [
     ("Parts", "B20", "① What else does a float hear?", "Below 20 Hz: earthquakes, eruptions, ships and ocean noise.",
      "table signal / who uses it / source: teleseismic P and PKP (mantle tomography; Simon 2022, Nolet 2019); "
      "T-phases and local earthquakes (catalogs; Pipatprathanporn 2022); volcanic eruptions (Hunga Tonga 2022 recorded "
-     "network-wide; EarthScope-Oceans 2025); ships, ocean ambient noise and microseisms (Pipatprathanporn 2022, "
+     "by more than two dozen floats; Simon et al., JGR Solid Earth 131(1), 2026); ships, ocean ambient noise and microseisms (Pipatprathanporn 2022, "
      "sec. 3.2); whale calls: 'frequencies above 20 Hz are filtered out by the acquisition module, which effectively "
      "avoids whale vocalizations' (Pipatprathanporn 2022, p. 2; ARGUMENT 34.4)",
      "Pipat. 2022 · Simon 2022 · Nolet 2019 · ESO 2025", None),
@@ -404,7 +404,7 @@ BACKUP_TABLE = {
     "B20": ([("Signal", "Who uses it", "Source"),
              ("Distant quakes: P, PKIKP", "Seismologists: mantle images", "Simon 2022 · Nolet 2019"),
              ("T-phases", "Seismologists: events at sea", "Pipatprathanporn 2022"),
-             ("Volcanic eruptions", "Hunga Tonga 2022, network-wide", "EarthScope-Oceans 2025"),
+             ("Volcanic eruptions", "Hunga Tonga 2022, many floats", "Simon 2026"),
              ("Ships, microseisms", "Ocean-noise studies", "Pipatprathanporn 2022"),
              ("Whale calls", "Mostly filtered out above 20 Hz", "Pipatprathanporn 2022")], [3.9, 4.8, 3.6]),
     "B14": ([("Data", "Where", "Used for"),
@@ -561,5 +561,7 @@ REFS = [
         "F. Belletti, E. Sparks, M. Franklin, A. M. Bayen, “Embarrassingly parallel time series analysis\nfor large scale weak memory systems,” arXiv:1511.06493, 2015.",
         "D. Nehab, A. Maximo, R. S. Lima, H. Hoppe, “GPU-efficient recursive filtering and summed-area tables,” ACM Trans. Graph., 30(6), 2011.",
         "J. Li et al., “No pane, no gain:\nEfficient evaluation of sliding-window aggregates over data streams,” SIGMOD Rec., 34(1), 2005."]),
+     ("Eruptions heard by floats", [
+        "J. D. Simon et al., “Hydroacoustic observations of the 15 January 2022\nHunga Tonga-Hunga Ha'apai eruption,” J. Geophys. Res. Solid Earth, 131(1), 2026."]),
      ("Pictures", ["All drawings and charts: ours (scripts in slides/final_v2)."])],
 ]
