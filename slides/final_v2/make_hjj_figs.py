@@ -144,11 +144,11 @@ def s07():
 def s07_steps():
     """S07 below the figure: the three steps in words, then the same rule as a formula (formula last)."""
     tex_png("s07_steps", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
-                         r"\textbf{1.} Go back $L$ = 4 pages, so a cold start can fade (S19): 8 → 4, 9 → 5\\"
-                         r"\textbf{2.} Then round down to a start, one every $s$ = 2 pages: 9 → 4, so 8 and 9 share one run\\"
+                         r"\textbf{1.} Go back $\cL$ = 4 pages, so a cold start can fade (S19): 8 → 4, 9 → 5\\"
+                         r"\textbf{2.} Then round down to a start, one every $\cs$ = 2 pages: 9 → 4, so 8 and 9 share one run\\"
                          r"\textbf{3.} The rule uses only $k$: every query gives page 8 the same start, 4\\[3pt]"
                          r"\textcolor[HTML]{1F3081}{\textbf{As a formula:}}\quad "
-                         r"$c(k)=s\left\lfloor\dfrac{k-L}{s}\right\rfloor$"
+                         r"$c(k)=\cs\left\lfloor\dfrac{k-\cL}{\cs}\right\rfloor$"
                          r"\end{tabular}", pt=20)
 
 
@@ -202,7 +202,9 @@ def tex_png(name, body, pt=24):
     """Formula as an image (deck rule: every formula is typeset with xelatex, never typed as slide text).
     Text runs use the deck font (Malgun Gothic), so symbol definitions can be typeset here with their symbols."""
     tex = (r"\documentclass[border=2pt]{standalone}\usepackage{amsmath}\usepackage{xcolor}\usepackage{fontspec}"
-           r"\setmainfont{Malgun Gothic}\begin{document}"
+           r"\setmainfont{Malgun Gothic}"
+           r"\newcommand{\cs}{\textcolor[HTML]{CC6677}{s}}\newcommand{\cL}{\textcolor[HTML]{1F3081}{L}}"
+           r"\newcommand{\cq}{\textcolor[HTML]{117733}{q}}\begin{document}"
            + rf"\fontsize{{{pt}}}{{{int(pt * 1.2)}}}\selectfont " + body + r"\end{document}")
     with tempfile.TemporaryDirectory() as d:
         Path(d, "b.tex").write_text(tex)
@@ -239,16 +241,16 @@ def b23_defs():
 
 
 def s07_eq():
-    tex_png("s07_eq", r"$c(k)=s\left\lfloor\dfrac{k-L}{s}\right\rfloor,\qquad "
-                      r"L=\left\lceil\dfrac{T_s}{P}\,\ln\dfrac{1}{\varepsilon}\right\rceil,\qquad "
-                      r"s=\left\lceil\dfrac{L}{m-1}\right\rceil$", pt=22)
+    tex_png("s07_eq", r"$c(k)=\cs\left\lfloor\dfrac{k-\cL}{\cs}\right\rfloor,\qquad "
+                      r"\cL=\left\lceil\dfrac{T_s}{P}\,\ln\dfrac{1}{\varepsilon}\right\rceil,\qquad "
+                      r"\cs=\left\lceil\dfrac{\cL}{m-1}\right\rceil$", pt=22)
 
 
 # ------------------------------------------------------------------ S08 (xelatex)
 def s08():
     """S08: the general bound, typeset in the deck font (text) with math symbols, after the example."""
     tex_png("s08_bound", r"\color[HTML]{262626}In general:\quad \textbf{pages read} $\le "
-                         r"\textcolor[HTML]{CC6677}{s}+\textcolor[HTML]{1F3081}{L}+\textcolor[HTML]{117733}{q}$",
+                         r"\cs+\cL+\cq$",
                          pt=22)  # same order and colours as the S08 cells (s, L, q)
 
 
@@ -468,15 +470,15 @@ def s21_slots():
         y = m - 1 - (c // s) % m
         a, b = max(c, p0), min(c + L, p1)
         if b > a:
-            ax.add_patch(Rectangle((a, y + 0.18), b - a, 0.64, facecolor=LIGHT, edgecolor=INK, lw=1.0, clip_on=True))
+            ax.add_patch(Rectangle((a, y + 0.18), b - a, 0.64, facecolor=TERM["L"], edgecolor="white", lw=1.0, clip_on=True))
         a, b = max(c + L, p0), min(last + 1, p1)
         if b > a:
-            ax.add_patch(Rectangle((a, y + 0.18), b - a, 0.64, facecolor=NAVY, edgecolor=INK, lw=1.0, clip_on=True))
+            ax.add_patch(Rectangle((a, y + 0.18), b - a, 0.64, facecolor=TERM["s"], edgecolor="white", lw=1.0, clip_on=True))
         if p0 <= c < p1:
-            ax.plot(c, y + 0.82, marker="v", color=RED, ms=11, zorder=5)
+            ax.plot(c, y + 0.82, marker="v", color=INK, ms=11, zorder=5)
     assert alive13 == [8, 10, 12], alive13
-    ax.plot([13.5, 13.5], [0, m], color=RED, lw=1.8, linestyle=(0, (3, 2)), zorder=6)
-    ax.text(13.7, m + 0.12, "page 13: 3 runs at once", color=RED, fontsize=PT * 0.85, va="bottom",
+    ax.plot([13.5, 13.5], [0, m], color=INK, lw=1.8, linestyle=(0, (3, 2)), zorder=6)
+    ax.text(13.7, m + 0.12, "page 13: 3 runs at once", color=INK, fontsize=PT * 0.85, va="bottom",
             fontweight="bold")
     ax.set_xlim(p0, p1); ax.set_ylim(0, m)
     ax.set_yticks([m - 0.5 - i for i in range(m)]); ax.set_yticklabels([f"{i}" for i in range(m)], fontsize=PT)
@@ -488,12 +490,12 @@ def s21_slots():
     fig.text(0.02, 0.905, "a new one starts every s = 2 pages  →  m = 3 slots", color=INK, fontsize=PT, va="top",
              fontweight="bold")
     y2 = 0.79
-    fig.text(0.02, y2, "■", color=LIGHT, fontsize=PT, va="top")
-    fig.text(0.06, y2, "warming up", color=INK, fontsize=PT * 0.85, va="top")
-    fig.text(0.27, y2, "■", color=NAVY, fontsize=PT, va="top")
-    fig.text(0.31, y2, "answering", color=INK, fontsize=PT * 0.85, va="top")
-    fig.text(0.50, y2, "▼", color=RED, fontsize=PT, va="top")
-    fig.text(0.54, y2, "firmware loads a slot", color=INK, fontsize=PT * 0.85, va="top")
+    fig.text(0.02, y2, "■", color=TERM["L"], fontsize=PT, va="top")
+    fig.text(0.06, y2, "warming up (L)", color=TERM["L"], fontsize=PT * 0.85, va="top")
+    fig.text(0.31, y2, "■", color=TERM["s"], fontsize=PT, va="top")
+    fig.text(0.35, y2, "answering (s)", color=TERM["s"], fontsize=PT * 0.85, va="top")
+    fig.text(0.60, y2, "▼", color=INK, fontsize=PT, va="top")
+    fig.text(0.64, y2, "firmware loads a slot", color=INK, fontsize=PT * 0.85, va="top")
     fig.savefig(MEDIA / "s21_slots.png", dpi=300, transparent=True)
     plt.close(fig)
 
