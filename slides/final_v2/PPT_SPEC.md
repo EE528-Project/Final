@@ -75,7 +75,7 @@
 - **문제 장 (S03)은 응용을 한눈에 보인다:** 왼쪽은 단순한 그림 (`make_illustration.py` → `media/float_scene.png`), 오른쪽은 서비스 표
   - 그림은 아이콘만 쓴다: 바다 속 float (직사각형), 해저 지진 (별 + 파면), 고래 (실루엣 + 소리), 위성 (몸체 + 격자 태양전지판 + 접시 안테나), float → 위성 점선 화살표 'event list'
   - float가 실제로 듣는 신호만 그린다 (hydrophone, 20 Hz 아래: 지진 P파 · T-phase, 참고래 · 대왕고래 call). 향유고래 click (수 kHz)은 대역 밖이다
-  - 서비스 표 (Item / MERMAID float service): Signals (`Earthquakes, whale calls, etc.`; etc.를 누르면 B20 "What else does a float hear?"로 간다. 자세한 신호 목록은 B18에만 둔다), Users, Service (SLO 요약, 자세히는 S04), In use (지금도 쓰이는가), Data (공개 archive)
+  - 서비스 표 (Item / MERMAID float service): Signals (`Earthquakes, ocean sound, etc.`; 그림도 Ocean sound (수면 파도) 12/9; etc.를 누르면 B20 "What else does a float hear?"로 간다. 자세한 신호 목록은 B18에만 둔다), Users, Service (SLO 요약, 자세히는 S04), In use (지금도 쓰이는가), Data (공개 archive)
   - 'In use' 숫자는 1차 출처만 쓴다: EarthScope-Oceans OOS2025 초록 (약 100대 투입, 여럿이 6년 넘게 기록), EarthScope FDSN network MH (12/5 조회: float 19대 공개, 종료일 없음, 2025년 1대 추가)
 - **References 장:** slide에 인용한 연구만, 묶음별 (Problem and field systems / Data / Prior work on stored records / Split recursions and warm-up / Pictures), 11 pt 두 단. 내용은 `spec.REFS`
 - **모형화 backup (B15):** 무엇을 측정 · 에뮬레이션 · 모형화 · 추정했고 왜 그렇게 했는지 (논문 표 'What is measured')

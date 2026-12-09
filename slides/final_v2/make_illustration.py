@@ -2,9 +2,9 @@
 
     python3 slides/final_v2/make_illustration.py   -> media/float_scene.png
 
-Scene (simple icons, not to scale): the application at a glance. A float (plain rectangle) in the sea hears earthquakes and whale calls
+Scene (simple icons, not to scale): the application at a glance. A float (plain rectangle) in the sea hears earthquakes and ocean sound
 and sends an event list to an Iridium satellite. Both sources are ones the float records (hydrophone, below 20 Hz:
-earthquake P waves and T-phases, fin and blue whale calls).
+earthquake P waves and T-phases, ocean noise from waves and storms; the S03 table, 12/9).
 Colours: muted (FIGURE_STYLE.md), no gradients or shadows; labels Malgun Gothic 20 pt at the size placed on the slide.
 """
 import math
@@ -28,7 +28,7 @@ plt.rcParams["font.family"] = font_manager.FontProperties(fname=str(FONT)).get_n
 W, H = 6.7, 3.6                        # inches = size on the slide (S03 left of the service table)
 PT = 20                                # label size at that size
 SKY, SEA, DEEP, FLOOR = "#F4F6FA", "#DCE6F2", "#C9D7EA", "#E6DCB8"
-NAVY, INK, QUAKE, WHALE, GREY = "#1F3081", "#262626", "#CC6677", "#117733", "#7F7F7F"
+NAVY, INK, QUAKE, WAVE, GREY = "#1F3081", "#262626", "#CC6677", "#117733", "#7F7F7F"
 
 fig = plt.figure(figsize=(W, H), dpi=300)
 ax = fig.add_axes([0, 0, 1, 1])
@@ -41,20 +41,6 @@ ax.add_patch(Rectangle((0, 38), 100, 11, color=SKY, lw=0))
 ax.add_patch(Rectangle((0, 7), 100, 31, color=SEA, lw=0))
 ax.add_patch(Polygon([(0, 7), (35, 7.8), (60, 6.6), (100, 7.6), (100, 0), (0, 0)], closed=True, color=FLOOR, lw=0))
 ax.plot([0, 100], [38, 38], color=NAVY, lw=1.2)
-
-
-def whale(x, y, s, color):
-    """Simple whale icon (side view, head left), size s = length / 20."""
-    P = lambda u, v: (x + u * s, y + v * s)  # noqa: E731
-    verts = [P(0, 1), P(0, 4), P(6, 5), P(11, 4), P(14, 3.5), P(16, 2.6), P(17, 2.0),        # back
-             P(19.6, 4.6), P(19.8, 3.0), P(18.6, 1.4),                                       # upper fluke
-             P(19.8, 0.4), P(19.8, -1.2), P(17.0, 0.6),                                      # lower fluke
-             P(14, -0.8), P(8, -2.2), P(3, -1.5), P(1, -1.2), P(0, -0.3), P(0, 1)]           # belly
-    codes = [MPath.MOVETO] + [MPath.CURVE4] * 6 + [MPath.LINETO, MPath.CURVE3, MPath.CURVE3,
-                                                   MPath.CURVE3, MPath.CURVE3, MPath.LINETO] + [MPath.CURVE4] * 6
-    ax.add_patch(PathPatch(MPath(verts, codes), facecolor=color, edgecolor="none", zorder=4))
-    ax.add_patch(Polygon([P(6, -0.6), P(9, -0.9), P(7, -2.6)], closed=True, facecolor=color, zorder=4))  # flipper
-    ax.add_patch(Circle(P(2.6, 1.6), 0.35 * s, facecolor="white", zorder=5))                            # eye
 
 
 def float_icon(x, y, w=3.6, h=6.0):
@@ -105,11 +91,12 @@ ax.add_patch(Polygon(pts, closed=True, facecolor=QUAKE, edgecolor=QUAKE, zorder=
 sound(qx, qy, QUAKE, 25, 80, radii=(6, 10, 14))
 ax.text(qx + 3, qy, "Earthquakes", fontsize=PT, ha="left", va="center", color=QUAKE, fontweight="bold")
 
-# whale calls: right
-wx, wy = 76, 18
-whale(wx, wy, 0.95, "#4A5A6A")
-sound(wx - 0.5, wy + 1.0, WHALE, 150, 210)
-ax.text(wx + 9.5, wy - 5.2, "Whale calls", fontsize=PT, ha="center", va="center", color=WHALE, fontweight="bold")
+# ocean sound: waves at the surface, right; the sound goes down to the float
+ox, oy = 80, 38
+xs = [ox - 12 + 0.25 * i for i in range(97)]
+ax.plot(xs, [oy + 1.1 * math.sin((x - ox) * 1.1) for x in xs], color=WAVE, lw=2.6, zorder=4)
+sound(ox, oy, WAVE, 230, 310, radii=(5, 8.5, 12))
+ax.text(ox, 20, "Ocean sound", fontsize=PT, ha="center", va="center", color=WAVE, fontweight="bold")
 
 out = HERE / "media" / "float_scene.png"
 fig.savefig(out, dpi=300)
