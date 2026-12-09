@@ -331,6 +331,19 @@ KEYNUM = {
 
 # Backups drawn as a final table instead of a placeholder
 BACKUP_TABLE = {
+    # HJJ backups (12/9); every cell from the source named in BACKUP[...][5] or BACKUP_FOOT
+    "B1": ([("Case", "Page-local start", "Warm-up start"),
+            ("Gorda M3.1, pressure (S19)", "a false event first", "the quake only"),
+            ("Alaska OBS: bytes, recall 0.95", "2.76× streaming; not reached on 1", "1.00× on 3 of 4"),
+            ("Pages read, q-page query", "q", "at most q + L + s")], [4.3, 4.8, 3.2]),
+    "B2": ([("Start", "Pages read", "Same in every query", "Joined lists differ"),
+            ("Continuous warm-up", "q + L + 1", "no: depends on its start", "33 of 420 days"),
+            ("Restart each midnight", "up to a day + q", "yes", "0; 124× the pages"),
+            ("Fixed start (ours)", "at most q + L + s", "yes", "0 of 420 days")], [3.3, 2.9, 3.4, 2.7]),
+    "B3": ([("Stored at write time", "Pages read", "Write cost", "Settings it covers"),
+            ("Checkpoints of a setting grid", "q + 1", "48 B a page per setting", "fixed in advance"),
+            ("Low-threshold event log", "the log", "every written page", "its detector only"),
+            ("Fixed start (ours)", "at most q + L + s", "nothing stored", "any, chosen later")], [3.9, 2.6, 3.3, 2.5]),
     # LJH backups (12/9); every cell from the source named in BACKUP[...][5]
     "B4": ([("Window, vertical channels", "ε 0.005: J [95 %]", "ε 0.05: J [95 %]"),
             ("Alaska, second window", "0.9998 [0.9997, 0.9999]", "0.9904 [0.9885, 0.9934]"),
@@ -400,6 +413,16 @@ BACKUP_TABLE = {
 
 # LJH backups: sentences under the table (20 pt), part backups (why lines, alternative table), public footers
 BACKUP_NOTE = {
+    "B23": ["Default ε 0.005 with the slowest time constant: L = 22 pages.",
+            "s is the smallest step m slots allow: no slot is reused while its run still answers.",
+            "m = 2 keeps the least state (s = L); m = L + 1 reads the least (s = 1)."],
+    "B1": ["An event on the page raises the page's own start scale, so its threshold rises (Lemma).",
+           "Cascadia lookups: page-local recall 0.69, 0.27 below streaming (vertical channels)."],
+    "B2": ["A longer warm-up shrinks the start error but not to zero: events near the threshold flip.",
+           "Distant-quake picks agreed (0 of 27 differ); the differing events: 1 to 5 a day.",
+           "Coincidence catalogs from joined lists, 84 days: continuous 9.5 %, fixed start 0."],
+    "B3": ["A checkpoint is exact only on its grid: no other band, detector or time constant.",
+           "Its write cost pays off only above about 102~325 lookups a day (100 Hz, 3 channels)."],
     "B4": ["Smaller ε means a longer warm-up; these windows were not used to set ε.",
            "At ε 0.05 the intervals reach below 0.99; at ε 0.005 all stay above 0.999."],
     "B5": ["On pressure channels the byte test was not supported: it held on 9 of 11 stations.",
@@ -415,6 +438,17 @@ BACKUP_NOTE = {
     "B22": ["Stage 1 settings can be tuned by satellite, but its algorithm is fixed before deployment."],
 }
 BACKUP_PART = {
+    "B12": (["A page is read once by DMA into a 4 KB buffer; passes 1 and 2 replay it for statistics.",
+             "Pass 3 runs the 15-tap FIR and the recursion on m = 3 state slots, in Q.16 fixed point.",
+             "In the SoC: 5,528 LUT and 3,832 FF at 50 MHz; bit-exact in 284 of 284 board runs."],
+            [("Slots m", "LUT", "FF"), ("1", "3,708", "3,382"), ("2", "4,447", "3,511"),
+             ("3", "4,876", "3,649"), ("4", "5,515", "3,787")], [2.2, 2.0, 2.0]),
+    "B13": (["For each page it takes the start c(k) and the slot (c / s) mod m of that run.",
+             "It loads a start state only when a run begins; otherwise the slot keeps its state.",
+             "It collects the events from the datapath for the answer message.",
+             "With L = 2 on three slots a page takes 6,506 cycles, against 6,079 page-local."],
+            [("Alternative", "Why not"), ("Run the trigger in firmware", "1.4 mJ a lookup, trigger part"),
+             ("Keep query state on the float", "a lost message is asked\nagain by its pages")], [3.6, 4.0]),
     "B10": (["A MERMAID float carries one hydrophone at 1,500 m, sampled at about 40 Hz.",
              "It keeps a year of continuous data in flash: 1,688 pages a day.",
              "Its band ends at 20 Hz: earthquakes and ocean noise (Backup 18)."],
@@ -439,6 +473,12 @@ BACKUP_PART = {
              ("Ask for raw windows", "≈ 170× a day's share, each")], [3.65, 4.2]),
 }
 BACKUP_FOOT = {
+    "B1": "Sources: S19 record · paper: OBS table, Lemma",
+    "B2": "Joined: re-asked pages added to the first answer",
+    "B3": "48 B: 1.2 % of a 4 KB page · model: X143",
+    "B12": "Table: datapath alone, out of context (X85)",
+    "B13": "Cycles: a page of a 32-page query, 50 MHz",
+    "B23": "ε: allowed error · T: slowest time constant",
     "B4": "8 stations per window · rules fixed before computing",
     "B5": "Byte test at SNR ≥ 5 · J: shared events / events of either",
     "B6": "Short-burst share: about nine 8-byte entries a day",

@@ -723,10 +723,16 @@ def backup(g, bid, q, key, ev, src, loc):
         pic.left = int((prs.slide_width - pic.width) / 2)
         dp = sl.shapes.add_picture(str(HERE / "media" / defs), 0, Inches(3.0), height=Inches(nat_h(defs)))
         dp.left = int((prs.slide_width - dp.width) / 2)
-        dashed(sl, 0.5, 3.95, 12.3, 2.8, "NEW: " + ev)
+        nts = getattr(spec, "BACKUP_NOTE", {}).get(bid)
+        if nts:
+            for t_ in nts:
+                assert tw(t_, MIN_PT) <= 12.2, f"{bid} note wraps: {t_}"
+            textbox(sl, 0.5, 4.3, 12.3, 0.45 * len(nts), nts, size=MIN_PT)
+        else:
+            dashed(sl, 0.5, 3.95, 12.3, 2.8, "NEW: " + ev)
     elif bid in getattr(spec, "BACKUP_TABLE", {}):
         rows, colw = spec.BACKUP_TABLE[bid]
-        ljh = spec.BACKUP_OWNER[bid] == "LJH"
+        ljh = spec.BACKUP_OWNER[bid] == "LJH" or bid in getattr(spec, "BACKUP_NOTE", {})
         g = table(sl, 0.5, 2.05, [list(r) for r in rows], colw, rowh=0.62 if len(rows) <= 6 else 0.42, fit=ljh)
         notes_ = getattr(spec, "BACKUP_NOTE", {}).get(bid, []) if ljh else []
         if notes_:
