@@ -707,11 +707,11 @@ def backup_index():
             p = tf.paragraphs[0] if first else tf.add_paragraph()
             first = False
             add_runs(p, g, MIN_PT, bold_all=True)
-            p.space_before, p.space_after = Pt(8), Pt(2)
+            p.space_before, p.space_after = Pt(5), Pt(0)
             for bid, q in groups[g]:
                 p = tf.add_paragraph()
                 add_runs(p, f"{bid}  {q}", MIN_PT)
-                p.space_after = Pt(2)
+                p.space_after = Pt(0)
 
 
 def backup(g, bid, q, key, ev, src, loc):
