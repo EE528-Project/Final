@@ -141,7 +141,7 @@ SLIDES = [
                       ("Cycles per page", "6,506 (3 slots)"), ("No warm-up", "6,079"),
                       ("Bit-exact runs", "284 of 284"), ("sky130 area", "1.58 mm²")], [2.6, 2.2]),
          ev="Three slots add 7 % cycles per page; a slot per warm-up page (L + 1) would make it 2~4× larger.",
-         foot="slot of run c: (c / s) mod m · keep bit: the slot holds its state",
+         foot="What a run is: Backup 24 · slot of run c: (c / s) mod m",
          src="paper Implementation (5,528 LUT, 3,832 FF at 50 MHz; 284 of 284 runs; 6,506 vs 6,079 cycles per page, "
              "L = 2 on three slots; sky130 1.58 mm2 at 50 MHz) and Design (430~740 LUT per slot; m = L + 1 about two to "
              "four times larger); results/X85_slots_pareto.md; Prop. query-shape proof (slot (c/s) mod m); "
@@ -256,6 +256,9 @@ BACKUP = [
      "table", "paper Table 'What is measured'", None),
     ("Method", "B23", "Where do L and s come from?", "L: pages for a cold start to fade below ε; s: the step m saved states allow.",
      "formulas for c(k), L and s; L = 22 pages at the default ε = 0.005 and the slowest time constant", "paper Prop. 1 (warm-up), Prop. 2 (schedule)", None),
+    ("Method", "B24", "What is a run?", "A run: one pass of the trigger from a start page forward, in one slot.",
+     "table: runs started at pages 4, 6, 8 with warm-up, answered pages and slot (L = 4, s = 2, m = 3)",
+     "paper Prop. 2 (schedule; slot (c/s) mod m) and Fig. schedule (L = 4, s = 2, m = 3)", None),
     ("Prior work", "B22", "Do deployed systems already work in two stages?", "Yes: they detect on the node and decide on shore.",
      "MERMAID float: detects and screens P waves; a person checks each record · whale buoy: fixed detector; an analyst "
      "reviews daily · volcano network: triggers, then fetches windows", "Sukhovich 2015 p.4; Simon 2022 p.14; "
@@ -296,7 +299,7 @@ FLOW = [("LJH", "Problem, system and prior work", ["S03", "S05", "S04", "S18"]),
         ("LJH", "Evaluation", ["S10", "S11", "S12", "S13", "S14"])]
 # backup owner = who answers it: method and design -> HJJ; system parts, prior work and evaluation -> LJH
 BACKUP_OWNER = {"B1": "HJJ", "B2": "HJJ", "B3": "HJJ", "B4": "LJH", "B5": "LJH", "B6": "LJH", "B7": "LJH", "B8": "LJH",
-                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH", "B23": "HJJ"}
+                "B9": "LJH", "B10": "LJH", "B11": "LJH", "B12": "HJJ", "B13": "HJJ", "B14": "LJH", "B15": "LJH", "B18": "LJH", "B19": "LJH", "B20": "HJJ", "B21": "HJJ", "B22": "LJH", "B23": "HJJ", "B24": "HJJ"}
 # transition cue, bottom right of each main slide: what the next slide is, in the words the speaker uses to bridge
 PACT_OF = {"S07": "P", "S12": "A", "S08": "C", "S09": "T", "S21": "T", "S10": "T"}  # locator, top left
 NEXT = {"S03": "the two-stage system", "S05": "what a re-run must do", "S04": "prior work",
@@ -331,6 +334,10 @@ KEYNUM = {
 
 # Backups drawn as a final table instead of a placeholder
 BACKUP_TABLE = {
+    "B24": ([("Run (start page)", "Warm-up: L = 4", "Answers: s = 2", "Slot (c / s) mod m"),
+             ("page 4", "pages 4~7", "pages 8, 9", "2"),
+             ("page 6", "pages 6~9", "pages 10, 11", "0"),
+             ("page 8", "pages 8~11", "pages 12, 13", "1")], [3.0, 3.0, 3.0, 3.3]),
     # HJJ backups (12/9); every cell from the source named in BACKUP[...][5] or BACKUP_FOOT
     "B1": ([("Case", "Page-local start", "Warm-up start"),
             ("Gorda M3.1, pressure (S19)", "a false event first", "the quake only"),
@@ -413,6 +420,9 @@ BACKUP_TABLE = {
 
 # LJH backups: sentences under the table (20 pt), part backups (why lines, alternative table), public footers
 BACKUP_NOTE = {
+    "B24": ["A run starts its state at one page and carries it forward, page after page.",
+            "Pages 8 and 9 come from the run started at page 4: computed once, same in every query.",
+            "Each run lives L + s pages and one starts every s, so 3 are alive at once (S21)."],
     "B23": ["Default ε 0.005 with the slowest time constant: L = 22 pages.",
             "s is the smallest step m slots allow: no slot is reused while its run still answers.",
             "m = 2 keeps the least state (s = L); m = L + 1 reads the least (s = 1)."],
@@ -473,6 +483,7 @@ BACKUP_PART = {
              ("Ask for raw windows", "≈ 170× a day's share, each")], [3.65, 4.2]),
 }
 BACKUP_FOOT = {
+    "B24": "Same example as S07, S08, S21: L = 4, s = 2, m = 3",
     "B1": "Sources: S19 record · paper: OBS table, Lemma",
     "B2": "Joined: re-asked pages added to the first answer",
     "B3": "48 B: 1.2 % of a 4 KB page · model: X143",

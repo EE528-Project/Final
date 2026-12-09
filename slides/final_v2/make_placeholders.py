@@ -707,11 +707,13 @@ def backup_index():
             p = tf.paragraphs[0] if first else tf.add_paragraph()
             first = False
             add_runs(p, g, MIN_PT, bold_all=True)
-            p.space_before, p.space_after = Pt(5), Pt(0)
+            p.space_before, p.space_after = Pt(4), Pt(0)
+            p.line_spacing = 0.9
             for bid, q in groups[g]:
                 p = tf.add_paragraph()
                 add_runs(p, f"{bid}  {q}", MIN_PT)
                 p.space_after = Pt(0)
+                p.line_spacing = 0.9
 
 
 def backup(g, bid, q, key, ev, src, loc):
@@ -864,6 +866,13 @@ for sh in LAB["S20"].shapes:
     if sh.has_text_frame and "Backup 21" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
             jump(LAB["S20"], r, LAB["B21"])
+
+# S07 footer "Backup 23" -> B23, S21 footer "Backup 24" -> B24
+for sid_, bid_ in (("S07", "B23"), ("S21", "B24")):
+    for sh in LAB[sid_].shapes:
+        if sh.has_text_frame and f"Backup {bid_[1:]}" in sh.text_frame.text and sh.name != "Page":
+            for r in sh.text_frame.paragraphs[0].runs:
+                jump(LAB[sid_], r, LAB[bid_])
 
 prs.save(str(OUT))
 

@@ -137,6 +137,7 @@
 
 **외울 말 (화면에 없음):** so we need · as at · Now, Jeehwan will show our board results.
 
+- run = 시작 page에서 상태를 만들어 page를 넘어가며 이어 가는 trigger 계산 한 줄기 (B24, S21 footer 링크)
 - m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B23)
 - 색: warm-up (L) 남색, 답하는 구간 (s) 빨강, S07 · S08과 같다
 - 표 숫자 (LUT, 7 % 등)는 화면에 두고 말하지 않는다
@@ -230,6 +231,9 @@
 
 ### B23 · "Where do L and s come from?" (S07 footer)
 > **L** is the number of pages for **a cold start to fade below epsilon**. The error shrinks a little every sample, so L is the time constant over the page size, times log of one over epsilon. **At the default epsilon, L is twenty-two pages.** **s** is the **smallest step m slots allow**, L over m minus one, rounded up, so **no slot is reused while its run still answers.**
+
+### B24 · "What do you mean by a run?" (S21 footer)
+> **A run is one pass of the trigger from a start page forward**, keeping its state in one slot. The run started at **page four** warms up on **pages four to seven** and answers **pages eight and nine**. So pages eight and nine **share one run**: it's computed once, and it's **the same in every query**.
 
 ### B12 · "What is inside the datapath?"
 > **A page is read once into a four-kilobyte buffer.** Two passes **replay it for statistics**, and a third runs **the filter and the recursion on three state slots**, in fixed point. In the SoC it uses **fifty-five hundred LUTs**, and it was **bit-exact in all two hundred eighty-four board runs**. The table shows each extra slot adds a few hundred LUTs.
