@@ -155,8 +155,8 @@ def s07_steps():
 def s08_example():
     """S08 left. Intent: what a query reads, page by page, and that L and s are fixed by the trigger while only the
     query (its length q and where it starts) changes. L = 4, s = 2 (S07). Query 8~11: page 8 starts at 4, so it reads
-    4~7 (L) and page 3 (filter history): 4 + 4 + 1 = 9. Query 9~12: page 9 also starts at 4, so it reads 5~8 (L), 4
-    (rounded down) and 3: 4 + 4 + 2 = 10 = q + L + s, the worst case (the paper's schedule figure: 9~12 reads 3~12)."""
+    4~7 (L) and page 3 (filter history): 1 + 4 + 4 = 9 (left to right: s, L, q). Query 9~12: page 9 also starts at 4, so it reads 5~8 (L), 4
+    (rounded down) and 3: 2 + 4 + 4 = 10 = q + L + s, the worst case (the paper's schedule figure: 9~12 reads 3~12)."""
     fig = plt.figure(figsize=(6.4, 3.0), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 6.4)
@@ -165,7 +165,7 @@ def s08_example():
     ax.text(0.05, 2.8, "Two queries of q = 4 pages (L = 4, s = 2 fixed):", fontsize=PT * 0.9, color=INK, va="center")
     fill = {"s": "#BFBFBF", "L": "#EDEDED", "q": LIGHT}
     x0, w, h = 0.95, 0.36, 0.42
-    rows = (("8~11", 8, 2.15, "4 + 4 + 1 = 9"), ("9~12", 9, 1.3, "4 + 4 + 2 = 10"))
+    rows = (("8~11", 8, 2.15, "1 + 4 + 4 = 9"), ("9~12", 9, 1.3, "2 + 4 + 4 = 10"))
     for name, a, y, total in rows:
         ax.text(x0 - 0.1, y + h / 2, name, ha="right", va="center", fontsize=PT * 0.9, color=INK, fontweight="bold")
         for k in range(3, a + 4):

@@ -106,13 +106,14 @@
 **읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장 (256, 69)
 
 > ① **C: certified fewest reads.** **A query reads its pages, one warm-up and one start step; none reads fewer.**
-> ② `→ two rows` **Eight to eleven** reads **four plus four plus one: nine**; **nine to twelve**, **four plus four plus two: ten**.
+> ② `→ two rows` **Eight to eleven** reads **one plus four plus four: nine**; **nine to twelve**, **two plus four plus four: ten**.
 > ③ `→ In general` **L and s** stay **fixed**; only the query changes. **In general**, a query **reads** at most **q plus L plus s** pages.
 > ④ `→ bottom line` **One saved state needs two hundred fifty-six reads; two need sixty-nine.**
 
 **외울 말 (화면에 없음):** reads · only the query changes · a query reads at most
 
 - 두 질의 모두 L = 4, s = 2다. L과 s는 trigger 설정으로 정해지고 질의마다 바뀌지 않는다. 바뀌는 것은 질의의 길이 q와 시작 위치뿐이다
+- 더하는 순서는 그림의 왼쪽부터 (start step + warm-up L + asked q)다
 - 시작점 위에서 시작하면 (8~11) 앞에 1 page (page 3, filter history), 한 page 늦게 시작하면 (9~12) 2 page (page 4는 시작점으로 내린 몫, page 3은 filter history)가 더 든다. 2가 최악이고 그게 s다
 - 그래프는 다른 설정 (q = 64, L = 3, footer)이다. 물으면 "a 64-page query"라고 답한다
 

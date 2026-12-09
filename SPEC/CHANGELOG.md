@@ -784,3 +784,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-09 [slides] HJJ 대본 영어 · 발음 점검: 조각 문장에 동사 (S19, S20, S06, S07, S08, S09, S21), 'a hundred twenty-four times', 발음 메모 (ℓ vs L, 두 k, MCU, certified, page-aligned). Q&A: backup 답변 대본 (B1, B2, B3, B12, B13, B20, B21, B23; 지환님 backup은 넘김). 장마다 분당 124~152단어
 - 2026-12-09 [slides] 넘김 말: 정진 시작 'Thanks, Jeehwan.' → 'Now, let's start with how a trigger works.' (S19, 'so it remembers the past' 중복 빼서 분당 146), 정진 끝 → 'Now, Jeehwan will show our board results.' (LJH spec S10 Must도 맞춤)
 - 2026-12-09 [slides] 제목 · 첫 문장: S19 'Background: How a Recursive Trigger Works', S07 'P: Page-Aligned Starts', S08 'C: Certified Fewest Reads', S09 'T: Triggers in Hardware', S21 'T: Slots Keep the Runs'; S06 key 'Observed:' 뺌. HJJ 대본 장마다 첫 문장 = 화면 글 그대로 (제목 또는 key). 장마다 분당 122~152단어
+- 2026-12-09 [slides] S08 합계를 그림 순서 (왼쪽부터 start step, warm-up L, asked q)로: 1 + 4 + 4 = 9, 2 + 4 + 4 = 10; 대본도 'one plus four plus four'
