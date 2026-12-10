@@ -121,8 +121,8 @@ SLIDES = [
          bound=True,
          side_table=([("m", "Reads", "LUT", "FF"), ("1", "256", "3,708", "3,382"), ("2", "69", "4,447", "3,511"),
                       ("3", "68", "4,876", "3,649")], [0.7, 1.15, 1.35, 1.35]),
-         ev="On a 64-page scan, one saved state reads 256 pages, two 69; a one-page lookup needs one.",
-         foot="Chart: 64-page scan, L = 3 · roles: Backup 6 · lookups: Backup 7",
+         ev="On 64 adjacent pages, one saved state reads 256 pages, two 69; one page needs one.",
+         foot="Chart: 64 adjacent pages · roles: Backup 6 · when: Backup 7",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
     dict(id="S09", who="HJJ", sec=25, topic="T: Triggers in Hardware",
          key="A datapath beside the flash runs the trigger; firmware sets each start.",
@@ -140,8 +140,8 @@ SLIDES = [
          side_table=([("Item", "Value"), ("LUT / FF, Artix-7", "5,528 / 3,832"), ("Extra slot", "+430~740 LUT"),
                       ("Cycles per page", "6,506 (3 slots)"), ("No warm-up", "6,079"),
                       ("Bit-exact runs", "284 of 284"), ("sky130 area", "1.58 mm²")], [2.6, 2.2]),
-         ev="Slots serve scans of many pages; three add 7 % cycles per page, L + 1 would be 2~4× larger.",
-         foot="What a run is: Backup 5 · when slots pay off: Backup 7",
+         ev="Slots help only for adjacent pages, whose runs overlap; scattered pages gain nothing.",
+         foot="What a run is: Backup 5 · when it helps: Backup 7",
          src="paper Implementation (5,528 LUT, 3,832 FF at 50 MHz; 284 of 284 runs; 6,506 vs 6,079 cycles per page, "
              "L = 2 on three slots; sky130 1.58 mm2 at 50 MHz) and Design (430~740 LUT per slot; m = L + 1 about two to "
              "four times larger); results/X85_slots_pareto.md; Prop. query-shape proof (slot (c/s) mod m); "
@@ -268,8 +268,8 @@ BACKUP = [
     ("Method", "B6", "What do s, L, q and m each do?", "Only q comes from the query; s, L and m are fixed in the design.",
      "table: each symbol, what it is, what sets it, what it costs or gives",
      "paper Prop. 1 (L), Prop. 2 (s, slots, reads), Prop. 3 (fewest reads); results/X85_slots_pareto.md (reads, LUT)", None),
-    ("Method", "B7", "When do slots save reads?", "Slots pay off when a query asks for many pages in a row.",
-     "table: slots, what is read, reads for 1 page and 64 pages in a row (L = 3)",
+    ("Method", "B7", "When does our design help?", "Every query gets the same answers; slots cut reads only for adjacent pages.",
+     "table: query shape, same answer, pages read with 1, 2, 3 slots (L = 3)",
      "results/X85_slots_pareto.md (reads per query, m = 1-4; L = 3, 6); paper Prop. 2, 3 (s = L / (m - 1), up; fewest reads q + L + L / (m - 1), up)", None),
     ("Prior work", "B19", "Do deployed systems already work in two stages?", "Yes: they detect on the node and decide on shore.",
      "MERMAID float: detects and screens P waves; a person checks each record · whale buoy: fixed detector; an analyst "
@@ -346,10 +346,10 @@ KEYNUM = {
 
 # Backups drawn as a final table instead of a placeholder
 BACKUP_TABLE = {
-    "B7": ([("Slots m", "What is read", "1 page", "64 pages"),
-            ("1", "each page again for every run: q (L + 1)", "4", "256"),
-            ("2", "each page once; start up to s = L back", "6", "69"),
-            ("3", "each page once; s = L / 2", "5", "68")], [1.5, 6.3, 2.2, 2.2]),
+    "B7": ([("Query", "Same answer", "1 slot", "2 slots", "3 slots"),
+            ("One page", "yes", "4", "6", "5"),
+            ("k scattered pages, apart > L + s", "yes", "4 k", "6 k", "5 k"),
+            ("64 adjacent pages", "yes", "256", "69", "68")], [4.6, 2.0, 1.9, 1.9, 1.9]),
     "B9": ([("Check", "What is compared", "Result"),
             ("Board vs PC model, each request", "every event: page, sample, value", "460 of 460"),
             ("Two overlapping requests", "the events on their shared pages", "230 of 230 pairs"),
@@ -449,9 +449,8 @@ BACKUP_TABLE = {
 
 # LJH backups: sentences under the table (20 pt), part backups (why lines, alternative table), public footers
 BACKUP_NOTE = {
-    "B7": ["One page needs one run, so slots do not help; pages in a row share their reads.",
-           "Two slots: one run answers s pages while the next warms up on them; one read feeds both.",
-           "Past two, only the round-down shrinks: L / (m − 1), never more than L pages.",
+    "B7": ["A slot holds one run; runs share reads only where they overlap: adjacent pages.",
+           "Scattered pages need a run each, so slots do not help; two read adjacent pages once.",
            "Known float requests: 240 s, about 5 pages; scans are assumed (no request logs)."],
     "B9": ["Same event list to the bit: one extra event, or one sample off, fails.",
            "Possible because all arithmetic is fixed point (Q.16): equal inputs, equal bits.",
@@ -524,7 +523,7 @@ BACKUP_PART = {
              ("Ask for raw windows", "≈ 170× a day's share, each")], [3.65, 4.2]),
 }
 BACKUP_FOOT = {
-    "B7": "Pages read, L = 3 · 4 slots: 4, 67 · board lookups: 1~2 pages",
+    "B7": "Pages read, L = 3 · board lookups: 1~2 pages",
     "B9": "23 lookups × 10 settings × 2 requests, sea-floor pressure",
     "B10": "Paper: Discussion, Limitations · data: Backup 15",
     "B6": "68 vs 256: three slots vs one, q = 64, L = 3 · default L = 22",

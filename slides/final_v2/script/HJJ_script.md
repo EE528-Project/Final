@@ -29,7 +29,7 @@
  S06  key -> line 4 + Request A, B -> small line (33 of 420) -> line 5 (124x)
  S02  title, key -> box 3 -> chart (8 vs 1417) -> "Now, P, C, and T"
  S07  title "P: ..." -> key -> step 1 -> step 2 -> step 3
- S08  title "C: ..." -> key -> two queries (9, 10) -> "In general" -> bottom line (64-page scan: 256, 69; one-page lookup)
+ S08  title "C: ..." -> key -> two queries (9, 10) -> "In general" -> bottom line (64 adjacent pages: 256, 69; one page)
  S09  title "T: ..." -> key -> arrows (flash ... event list) -> table (142 us)
  S21  key -> top lines + page 13 -> handoff
 ```
@@ -103,12 +103,12 @@
 
 ## S08 · C: Certified Fewest Reads [0:30]
 
-**읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장 (64-page scan: 256, 69; one-page lookup)
+**읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장 (64 adjacent pages: 256, 69; one page)
 
 > ① **C: certified fewest reads.** **A query reads one start step, one warm-up and its pages; none reads fewer.**
 > ② `→ two rows` **Eight to eleven** reads **one plus four plus four: nine**; **nine to twelve**, **two plus four plus four: ten**.
 > ③ `→ In general` **L and s** stay **fixed**; only the query changes. **In general**, a query **reads** at most **s plus L plus q** pages.
-> ④ `→ bottom line` **On a sixty-four-page scan, one saved state reads two hundred fifty-six pages, two sixty-nine**; **a one-page lookup needs just one.**
+> ④ `→ bottom line` **On sixty-four adjacent pages, one saved state reads two hundred fifty-six pages, two sixty-nine**; **one page needs just one.**
 
 **외울 말 (화면에 없음):** reads · only the query changes · a query reads at most
 
@@ -132,7 +132,7 @@
 **읽는 순서:** ① key 줄 → ② 그림 위 두 줄과 빨간 점선 (page 13) → ③ 넘김
 
 > ① `key` **Each slot keeps one run across pages; firmware loads it only when a run starts.**
-> ② `→ top lines` **Each run lives** six pages, **L plus s**, and **a new one starts every two pages**, so we need **three slots**, as at **page thirteen**. **Slots serve scans of many pages.**
+> ② `→ top lines` **Each run lives** six pages, **L plus s**, and **a new one starts every two pages**, so we need **three slots**, as at **page thirteen**. **Slots help only for adjacent pages, whose runs overlap.**
 > ③ **Now, Jeehwan will show our board results.** (천천히, 힘주어)
 
 **외울 말 (화면에 없음):** so we need · as at · Now, Jeehwan will show our board results.
@@ -141,7 +141,7 @@
 - m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B4)
 - 색: warm-up (L) 남색, 답하는 구간 (s) 빨강, S07 · S08과 같다
 - 표 숫자 (LUT, 7 % 등)는 화면에 두고 말하지 않는다
-- 아래 줄 첫 마디 "Slots serve scans of many pages"는 말한다 (화면 원문). slot은 연속 page 질의에서만 읽기를 줄이고, page 하나짜리 lookup은 slot 1개로 충분하다. 3개를 쓴 이유: 기본 L = 22에서 거슬러 가는 양이 22 → 11 page (LUT +429), 4개는 11 → 8로 3 page만 더 준다. scan이 얼마나 자주 오는지는 가정 (request log 없음; 알려진 float 요청은 약 5 page). footer의 Backup 7로 간다
+- 아래 줄 앞부분 "Slots help only for adjacent pages, whose runs overlap"은 말한다 (화면 원문). slot 하나에 run 하나: run이 겹칠 때 (요청 page들이 L + s 안으로 붙어 있을 때)만 한 번 읽은 page를 나눠 쓴다. 흩어진 page는 page마다 run이 따로라 slot 수와 무관하다 (B7 표). 3개를 쓴 이유: 기본 L = 22에서 거슬러 가는 양이 22 → 11 page (LUT +429), 4개는 11 → 8로 3 page만 더 준다. scan이 얼마나 자주 오는지는 가정 (request log 없음; 알려진 float 요청은 약 5 page). footer의 Backup 7로 간다
 
 ---
 
@@ -239,8 +239,8 @@
 ### B6 · "What do s, L, q and m do?" / "Why do slots make it faster?" (S08 footer)
 > **Only q comes from the query; s, L and m are fixed in the design.** **A slot keeps one run's state, so each page is read once and fed to every live run.** With **one slot**, every page warms up again: **two hundred fifty-six reads**; with **three slots**, **sixty-eight**. And **s sets how many slots**: a **bigger s** means **fewer runs alive at once**, so **fewer slots**, but a few **more reads**.
 
-### B7 · "Why three slots, not two?" / "Why do more slots read less?" / "Can one slot do it?"
-> **Slots pay off when a query asks for many pages in a row.** **One page needs one run, so slots do not help**: one slot reads four pages, as few as any. For **pages in a row**, one slot re-reads them for every run: **256 instead of 69**. **While one run answers its s pages, the next warms up on those same pages, so one read feeds both**; the runs share pages, never state. Past two slots, **only the round-down shrinks**, never more than L pages. **We took three because at L of twenty-two that halves the extra reads, twenty-two pages to eleven, for 429 LUTs; a fourth saves only three more pages.** (scan이 실제로 많냐고 물으면) **We have no request logs. The float requests we know of are short, about five pages, where slots barely matter; scans are the re-query case, which we assume rather than observe.**
+### B7 · "When does your design help?" / "Why three slots?" / "Can one slot do it?" / "Are scans common?"
+> **Every query gets the same answers; slots cut reads only for adjacent pages.** **A slot holds one run, and runs share reads only where they overlap.** **Scattered pages need a run each**, so the number of slots doesn't matter: one page reads four to six pages either way. For **sixty-four adjacent pages**, one slot re-reads them for every run, **256**; **two slots read each page once, 69**. **We took three because at L of twenty-two that halves the round-down, twenty-two pages to eleven, for 429 LUTs; a fourth saves only three more.** (scan이 많냐고 물으면) **We have no request logs. The float requests we know of are about five adjacent pages; long scans are the re-query case, which we assume rather than observe.**
 
 ### B9 · "What exactly does bit-exact mean?"
 > **The board's event list equals the PC model's, bit for bit, in every request.** We compare **every event: its page, its sample and its value**; **one extra event, or one sample off, fails.** It's possible because **all arithmetic is fixed point**, so equal inputs give equal bits. It shows the board computes the model; agreement with streaming is **J**, on S11.
