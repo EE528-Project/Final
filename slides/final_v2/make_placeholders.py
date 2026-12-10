@@ -193,7 +193,7 @@ def foot(sl, text):
 
 def tag(sl, text):
     textbox(sl, 9.6, 0.0, 3.6, 0.3, [text], size=12, color=GREY, align=PP_ALIGN.RIGHT,
-            name="Owner tag (delete before submit)")
+            name="Time tag")
 
 
 def pact_badge(sl, sid):
@@ -574,7 +574,7 @@ def cover(d):
     textbox(t, 0.51, 3.75, 12.3, 0.6, [spec.SUBTITLE], size=24, align=PP_ALIGN.CENTER)
     assert tw(re.sub(r"\*\*", "", spec.EXPAND), MIN_PT, True) <= 12.2, "acronym line wraps"
     textbox(t, 0.51, 4.4, 12.3, 0.5, [spec.EXPAND], size=MIN_PT, align=PP_ALIGN.CENTER, wrap=False)
-    tag(t, f"S01 · {d['who']} · 0:{d['sec']:02d}")
+    tag(t, f"{d['sec'] // 60}:{d['sec'] % 60:02d}")
     notes(t, d)
 
 
@@ -681,14 +681,13 @@ def content(d, label):
         pic.left = int((prs.slide_width - pic.width) / 2)
         textbox(sl, 0.35, 6.42, 12.7, 0.45, [defs], size=MIN_PT, align=PP_ALIGN.CENTER)
     foot(sl, d.get("foot", ""))
-    tag(sl, f"{d['id']} · {d['who']} · {d['sec'] // 60}:{d['sec'] % 60:02d}")
+    tag(sl, f"{d['sec'] // 60}:{d['sec'] % 60:02d}")
     notes(sl, d)
 
 
 def backup_index():
     sl = new_slide("B0")
     frame(sl, "Backup", "Questions we prepared for", "B0")
-    tag(sl, "B0 · Joint")
     k0 = list(spec.KEYNUM)[0]
     textbox(sl, 8.6, 1.33, 4.45, 0.55, [f"{k0}  Key numbers →"], size=22, color=NAVY, bold=True, align=PP_ALIGN.RIGHT,
             name="Keynum link")
@@ -759,7 +758,6 @@ def backup(g, bid, q, key, ev, src, loc):
     else:
         dashed(sl, 0.5, 2.05, 12.3, 4.7, "NEW: " + ev)
     foot(sl, spec.BACKUP_FOOT[bid] if bid in getattr(spec, "BACKUP_FOOT", {}) else "Sources: " + src if len(src) < 70 else "")
-    tag(sl, f"{bid} · {spec.BACKUP_OWNER[bid]}")
     sl.notes_slide.notes_text_frame.text = f"{bid} · Numbers from: {src}"
 
 
@@ -767,13 +765,11 @@ def keynum(bid, title, rows):
     sl = new_slide(bid)
     frame(sl, f"Backup {bid[1:]}: {title.split(' (')[0]}", f"Key numbers {title[title.index('('):]}: click a slide number to open it", bid)
     table(sl, 0.5, 1.95, [["What", "Value", "Slide"]] + [[w, v, f"<{PAGE[s]}>"] for w, v, s in rows], [2.6, 8.4, 1.3])
-    tag(sl, f"{bid} · Joint")
 
 
 def references():
     sl = new_slide("R")
     frame(sl, "References", "", "R")
-    tag(sl, "R · Joint")
     for k, (x, col) in enumerate(((0.45, spec.REFS[0]), (6.75, spec.REFS[1]))):
         tb = sl.shapes.add_textbox(Inches(x), Inches(1.45), Inches(6.15), Inches(5.3))
         tf = tb.text_frame
