@@ -73,7 +73,7 @@ def s02():
     a = np.array([r["reads"] for r in rows], float)
     b = np.array([r["reads_mid"] for r in rows], float)
     fig = plt.figure(figsize=(6.2, 3.75), dpi=300)
-    ax = fig.add_axes([0.2, 0.36, 0.76, 0.61])
+    ax = fig.add_axes([0.2, 0.3, 0.76, 0.67])
     rng = np.random.default_rng(0)
     for i, (v, c) in enumerate(((a, NAVY), (b, GREY))):
         ax.scatter(i + rng.uniform(-0.18, 0.18, len(v)), v, s=6, color=c, alpha=0.5, lw=0)
@@ -83,8 +83,13 @@ def s02():
     ax.set_yscale("log")
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["Fixed start", "Midnight restart"], fontsize=PT)
-    ax.set_ylabel("Pages read", fontsize=PT)
-    ax.set_xlabel("Where the warm-up starts\ndot: one query · line: median", fontsize=PT, color=INK, linespacing=1.3)
+    ax.set_ylabel("Pages read (log)", fontsize=PT)
+    ax.set_xlabel("Where the warm-up starts", fontsize=PT, color=INK, labelpad=6)
+    from matplotlib.lines import Line2D
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", color=INK, alpha=0.6, markersize=5, label="one query"),
+                       Line2D([], [], color=INK, lw=2.4, label="median")],
+              loc="upper left", fontsize=PT * 0.8, frameon=True, edgecolor=GREY, handletextpad=0.4,
+              borderpad=0.4, labelspacing=0.3)
     ax.tick_params(axis="y", labelsize=PT, direction="in", which="both", right=True)
     ax.tick_params(axis="x", direction="in", top=True)
     ax.set_xlim(-0.5, 1.75)
