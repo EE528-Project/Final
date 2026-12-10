@@ -349,8 +349,7 @@ BACKUP_TABLE = {
     "B7": ([("Slots m", "What is read", "1 page", "64 pages"),
             ("1", "each page again for every run: q (L + 1)", "4", "256"),
             ("2", "each page once; start up to s = L back", "6", "69"),
-            ("3", "each page once; s = L / 2", "5", "68"),
-            ("4", "each page once; s = L / 3", "4", "67")], [1.5, 6.3, 2.2, 2.2]),
+            ("3", "each page once; s = L / 2", "5", "68")], [1.5, 6.3, 2.2, 2.2]),
     "B9": ([("Check", "What is compared", "Result"),
             ("Board vs PC model, each request", "every event: page, sample, value", "460 of 460"),
             ("Two overlapping requests", "the events on their shared pages", "230 of 230 pairs"),
@@ -452,7 +451,8 @@ BACKUP_TABLE = {
 BACKUP_NOTE = {
     "B7": ["One page needs one run, so slots do not help; pages in a row share their reads.",
            "Two slots: one run answers s pages while the next warms up on them; one read feeds both.",
-           "Past two, only the round-down shrinks: L / (m − 1), never more than L pages."],
+           "Past two, only the round-down shrinks: L / (m − 1), never more than L pages.",
+           "Known float requests: 240 s, about 5 pages; scans are assumed (no request logs)."],
     "B9": ["Same event list to the bit: one extra event, or one sample off, fails.",
            "Possible because all arithmetic is fixed point (Q.16): equal inputs, equal bits.",
            "It shows the board computes the model; agreement with streaming is J (S11)."],
@@ -524,7 +524,7 @@ BACKUP_PART = {
              ("Ask for raw windows", "≈ 170× a day's share, each")], [3.65, 4.2]),
 }
 BACKUP_FOOT = {
-    "B7": "Pages read, L = 3 · board lookups: 1~2 pages · scans: many",
+    "B7": "Pages read, L = 3 · 4 slots: 4, 67 · board lookups: 1~2 pages",
     "B9": "23 lookups × 10 settings × 2 requests, sea-floor pressure",
     "B10": "Paper: Discussion, Limitations · data: Backup 15",
     "B6": "68 vs 256: three slots vs one, q = 64, L = 3 · default L = 22",
