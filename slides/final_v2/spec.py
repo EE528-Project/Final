@@ -140,8 +140,8 @@ SLIDES = [
          side_table=([("Item", "Value"), ("LUT / FF, Artix-7", "5,528 / 3,832"), ("Extra slot", "+430~740 LUT"),
                       ("Cycles per page", "6,506 (3 slots)"), ("No warm-up", "6,079"),
                       ("Bit-exact runs", "284 of 284"), ("sky130 area", "1.58 mm²")], [2.6, 2.2]),
-         ev="Three slots add 7 % cycles per page; a slot per warm-up page (L + 1) would make it 2~4× larger.",
-         foot="What a run is: Backup 5 · slot of run c: (c / s) mod m",
+         ev="Slots serve scans of many pages; three add 7 % cycles per page, L + 1 would be 2~4× larger.",
+         foot="What a run is: Backup 5 · when slots pay off: Backup 7",
          src="paper Implementation (5,528 LUT, 3,832 FF at 50 MHz; 284 of 284 runs; 6,506 vs 6,079 cycles per page, "
              "L = 2 on three slots; sky130 1.58 mm2 at 50 MHz) and Design (430~740 LUT per slot; m = L + 1 about two to "
              "four times larger); results/X85_slots_pareto.md; Prop. query-shape proof (slot (c/s) mod m); "

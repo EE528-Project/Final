@@ -132,7 +132,7 @@
 **읽는 순서:** ① key 줄 → ② 그림 위 두 줄과 빨간 점선 (page 13) → ③ 넘김
 
 > ① `key` **Each slot keeps one run across pages; firmware loads it only when a run starts.**
-> ② `→ top lines` **Each run lives** six pages, **L plus s**, and **a new one starts every two pages**, so we need **three slots**, as at **page thirteen**.
+> ② `→ top lines` **Each run lives** six pages, **L plus s**, and **a new one starts every two pages**, so we need **three slots**, as at **page thirteen**. **Slots serve scans of many pages.**
 > ③ **Now, Jeehwan will show our board results.** (천천히, 힘주어)
 
 **외울 말 (화면에 없음):** so we need · as at · Now, Jeehwan will show our board results.
@@ -141,6 +141,7 @@
 - m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B4)
 - 색: warm-up (L) 남색, 답하는 구간 (s) 빨강, S07 · S08과 같다
 - 표 숫자 (LUT, 7 % 등)는 화면에 두고 말하지 않는다
+- 아래 줄 첫 마디 "Slots serve scans of many pages"는 말한다 (화면 원문). slot은 연속 page 질의에서만 읽기를 줄이고, page 하나짜리 lookup은 slot 1개로 충분하다. 3개를 쓴 이유: 기본 L = 22에서 거슬러 가는 양이 22 → 11 page (LUT +429), 4개는 11 → 8로 3 page만 더 준다. scan이 얼마나 자주 오는지는 가정 (request log 없음; 알려진 float 요청은 약 5 page). footer의 Backup 7로 간다
 
 ---
 
