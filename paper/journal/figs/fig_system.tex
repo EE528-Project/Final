@@ -1,20 +1,23 @@
 \documentclass[tikz,border=2pt]{standalone}
+% Fig. 2 (figure*, text width). Encoding (2026-12-10, same as Fig. 4): navy outline + light navy fill = the block that
+% runs the fixed-start schedule (the query engine); all other blocks plain black outline. Navy = fixed start, as in Fig. 1.
 \usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
 \usetikzlibrary{positioning,arrows.meta}
+\definecolor{fsnavy}{RGB}{51,34,136}
 \begin{document}
 \begin{tikzpicture}[font=\footnotesize, >={Latex[length=1.6mm]},
-  box/.style={draw=black, line width=0.5pt, minimum height=9mm, minimum width=17mm, align=center, inner sep=2pt},
-  emph/.style={box, fill=blue!8, draw={rgb,255:red,0;green,32;blue,96}, line width=1pt},
+  box/.style={draw=black, line width=0.5pt, minimum height=10mm, minimum width=17mm, align=center, inner sep=2pt},
+  fs/.style={box, fill=fsnavy!10, draw=fsnavy, line width=1pt},
   lab/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}]
 \node[box] (sen) {Sensor\\20--100\,Hz};
-\node[box, right=12mm of sen] (fl) {Flash log\\4\,KB pages};
-\node[emph, right=17mm of fl, minimum width=24mm] (qe) {Query engine\\recursive trigger, $\theta$};
-\node[box, right=16mm of qe] (lk) {Iridium /\\modem link};
-\node[box, right=16mm of lk] (hs) {Shore\\host};
+\node[box, right=12mm of sen] (fl) {Flash record\\raw 4-KiB pages};
+\node[fs, right=15mm of fl, minimum width=24mm] (qe) {Query engine\\recursive trigger, $\theta$};
+\node[box, right=24mm of qe] (lk) {Iridium / modem link\\intermittent, lossy};
+\node[box, right=10mm of lk] (hs) {Shore\\host};
 \draw[->] (sen) -- node[lab, above=1mm] {write} (fl);
 \draw[->] (fl) -- node[lab, above=1mm] {page reads} (qe);
-\draw[->] (qe) -- node[lab, above=1mm] {event list} (lk);
-\draw[->] (lk) -- node[lab, above=1mm] {8\,B/event} (hs);
-\draw[->] (hs.south) -- ++(0,-5mm) -| node[lab, pos=0.25] {query: stream, interval, $\theta$ (start policy $L,m,s$)} (qe.south);
+\draw[->] (qe) -- node[lab, above=1mm] {event list\\(8\,B/event)} (lk);
+\draw[->] (lk) -- (hs);
+\draw[->] (hs.south) -- ++(0,-5mm) -| node[lab, pos=0.25] {query or re-request: stream, time range, $\theta$ (start policy $L$, $m$, hop $s$)} (qe.south);
 \end{tikzpicture}
 \end{document}

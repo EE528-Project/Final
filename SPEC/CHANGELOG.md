@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 2026-12-10 — IoT-J IEEE style, lineage terms, figures [P6, branch tmp]
+
+- IoT-J: new title (Query-Independent Re-Runs of Recursive Event Triggers on Intermittently Connected Ocean Sensor Nodes); one punchline in abstract/intro/conclusion; IEEE intro order with roadmap; related work by lineage (overlap-save, Glacier window instances, TIIR auxiliary reset, determinism) with one differentiating sentence each; 'no associative combine' corrected; terms unified (request-relative warm-up, hop s, sigma for scale state, re-analysis query vs re-request, deployed trigger); scope rewrites and Limitations (i)-(vi); captions self-contained and every figure/table cited; figures redrawn (one symbol one meaning, eps in panels, log axis, 124x defined, Fig. 3 pages 3-12, Fig. 4 two-column at >=7 pt); refs in citation order, +5 verified; 12 pages. Decisions: tmp/me/paper/1210-revision-decisions.md; logs 1210-ieee-style-review, 1210-lineage-terms, 1210-textrev-log, 1210-figrev-log.
+
 ## 2026-11-30 — journal 초안 리뷰 J1 (7155c31)과 X55 [P6, branch tmp]
 
 - **J1 (IoT-J 기준, 완성본 가정):** 시스템 2 / 8 / 32 / 58, 방법론 1 / 6 / 38 / 55 (L = 2 중심 재구성 + 확인된 자연 data + node 수준 에너지면 약 3 / 17 / 50 / 30). 공통 지적: 실제 이득 (stakes, workload, node 수명)이 안 보임, 강한 대안 (필터 고정 시 page당 상태 저장), datapath 에너지의 ASIC 추정, 자연 data에서 검증

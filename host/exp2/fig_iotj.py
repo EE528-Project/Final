@@ -117,28 +117,34 @@ def _jtable(md, eps="0.005"):
 
 
 def summary():
-    """Intent: the fixed start is the start whose answers do not depend on the query (a), at the reads of a continuous
-    warm-up and two orders of magnitude below a midnight restart (b), with the streaming trigger's events on the float's
-    kind of sensor (c). Sources: X149 (33 of 420 station-days), X152 (8 of 84 deployment-days), X150 rows (reads),
-    X151 table and X153 + X154 rows pooled per site (J, eps 0.005, 84 days)."""
+    """Intent: the fixed start is the start whose answers do not depend on the query (a), at the reads of a
+    request-relative warm-up and two orders of magnitude below a midnight restart (b), with the streaming trigger's
+    events on the float's kind of sensor (c). Sources: X149 (33 of 420 station-days), X152 (8 of 84 deployment-days),
+    X150 rows (reads), X151 table and X153 + X154 rows pooled per site (J, eps 0.005, 84 days).
+    Encoding (2026-12-10, one symbol = one meaning, same in every panel): fixed start = navy, request-relative
+    warm-up = rose, midnight restart = light grey; streaming trigger = black solid line; registered threshold = dark-grey
+    dashed line; site group in (c) = marker shape (square: ocean-bottom pressure, circle: moored hydrophone)."""
     import json
+    from matplotlib.lines import Line2D
+    FS, RR, MR = S.NAVY, S.ROSE, "#bfbfbf"          # fixed start, request-relative warm-up, midnight restart
+    FT = 7                                           # smallest font at the printed width (figure is drawn at 7.16 in)
     S.setup("paper")
-    fig, ax = S.figure(7.16, 1.85, 1, 3, gridspec_kw=dict(width_ratios=[1.05, 0.8, 1.35]))
+    fig, ax = S.figure(7.16, 2.1, 1, 3, gridspec_kw=dict(width_ratios=[1.0, 0.88, 1.4]))
     # (a) answers that change after a lost message
     a = ax[0]
     x = np.arange(2); w = 0.36
     cw = [100 * 33 / 420, 100 * 8 / 84]            # X149_consistency.md, X152_catalog.md
-    fs = [0.0, 0.0]
-    a.bar(x - w / 2, cw, w, color=S.ROSE, edgecolor=S.BLACK, lw=0.6, label="continuous warm-up")
-    a.bar(x + w / 2, [0.12, 0.12], w, color=S.BLACK, edgecolor=S.BLACK, lw=0.6, label="fixed start")
+    a.bar(x - w / 2, cw, w, color=RR, edgecolor=S.BLACK, lw=0.6, label="request-relative warm-up")
+    a.bar(x + w / 2, [0.12, 0.12], w, color=FS, edgecolor=S.BLACK, lw=0.6, label="fixed start")   # zero, drawn as a stub
     for i in range(2):
-        a.text(x[i] - w / 2, cw[i] + 0.3, f"{cw[i]:.1f}", ha="center", va="bottom", fontsize=7)
-        a.text(x[i] + w / 2, 0.45, "0", ha="center", va="bottom", fontsize=7)
-    a.set_xticks(x, ["lists\n(420 station-days)", "3-station catalogs\n(84 days)"], fontsize=7)
+        a.text(x[i] - w / 2, cw[i] + 0.3, f"{cw[i]:.1f}", ha="center", va="bottom", fontsize=FT)
+        a.text(x[i] + w / 2, 0.45, "0", ha="center", va="bottom", fontsize=FT)
+    a.set_xticks(x, ["lists\n(420\nstation-days)", "3-station\ncatalogs\n(84 days)"], fontsize=FT)
     a.tick_params(axis="x", which="minor", bottom=False, top=False)
-    a.set_ylim(0, 14.5)
-    a.set_ylabel("Re-queried answers that\ndiffer after a lost message (%)")
-    a.legend(loc="upper left", fontsize=6.5)
+    a.set_ylim(0, 12); a.set_yticks([0, 4, 8, 12])
+    a.set_xlim(-0.6, 1.6)
+    a.set_ylabel("Re-requested answers that differ\nfrom one-query answers (%)")
+    a.text(0.03, 0.97, "$\\varepsilon = 0.05$", transform=a.transAxes, ha="left", va="top", fontsize=FT + 1)
     a.text(0.97, 0.97, "(a)", transform=a.transAxes, ha="right", va="top")
     # (b) reads per lookup
     b = ax[1]
@@ -146,48 +152,58 @@ def summary():
     sched = np.median([x["reads"] for x in r])
     cwr = np.median([x["q"] + x["L"] + 1 for x in r])
     mid = np.median([x["reads_mid"] for x in r])
+    ratio = np.median([x["reads_mid"] / x["reads"] for x in r])     # median of per-lookup ratios (123.65 -> 124x)
     vals = [cwr, sched, mid]
-    cols = [S.ROSE, S.BLACK, S.CYAN]
-    names = ["continuous\nwarm-up", "fixed\nstart", "midnight\nrestart"]
+    cols = [RR, FS, MR]
+    names = ["request-\nrelative\nwarm-up", "fixed\nstart", "midnight\nrestart"]
     xb = np.arange(3)
     b.bar(xb, vals, 0.55, color=cols, edgecolor=S.BLACK, lw=0.6)
     for i, v in enumerate(vals):
-        b.text(xb[i], v * 1.25, f"{v:,.0f}" if v >= 10 else f"{v:g}", ha="center", va="bottom", fontsize=7)
-    b.set_yscale("log"); b.set_ylim(1, 2e4)
-    b.set_xticks(xb, names, fontsize=6.5)
+        b.text(xb[i], v * 1.25, f"{v:,.0f}" if v >= 10 else f"{v:g}", ha="center", va="bottom", fontsize=FT)
+    b.set_yscale("log"); b.set_ylim(1, 9e4)
+    b.set_xticks(xb, names, fontsize=FT)
     b.tick_params(axis="x", which="minor", bottom=False, top=False)
-    b.set_ylabel("Pages read per lookup\n(median, 23 lookups $\\times$ 12)")
-    b.text(0.03, 0.97, "(b)", transform=b.transAxes, ha="left", va="top")
+    b.set_ylabel("Pages read per lookup\n(log scale)")
+    b.text(0.03, 0.97, "midnight restart to fixed\nstart, median per-lookup\nratio %.0f$\\times$" % ratio,
+           transform=b.transAxes, ha="left", va="top", fontsize=FT)
+    b.text(0.97, 0.97, "(b)", transform=b.transAxes, ha="right", va="top")
     # (c) event agreement with the streaming trigger
     c = ax[2]
     names = {"X116b": "Cascadia", "X120": "Alaska\nJuly", "X123": "Gorda", "X129bw1": "Alaska\nAug.", "NRS02": "NRS02", "NRS04": "NRS04"}
     rows = _jtable("X151_pressure_j_tele.md")
-    import pandas as pd, x137                       # moored hydrophones: X153 window + three X154 blocks, 84 days
+    import x137                                     # moored hydrophones: X153 window + three X154 blocks, 84 days
     for st in ("NRS02", "NRS04"):
         fs = [RES / "x153" / f"X131_rows_{st}_e0.005.jsonl"] + [RES / "x154" / f"X131_rows_{st}b{i}_e0.005.jsonl" for i in (1, 2, 3)]
         g = pd.concat([x137.jtab(f)[1] for f in fs])
         rows.append((st, float(g.J.median()), float(g.J.min())))
     xc = np.arange(len(rows))
     med = np.array([m for _, m, _ in rows]); lo = np.array([m for _, _, m in rows])
-    col = [S.BLACK if n.startswith("X") else S.INDIGO for n, _, _ in rows]
+    mk = ["s" if n.startswith("X") else "o" for n, _, _ in rows]
+    c.axhline(1.0, color=S.BLACK, lw=0.8, zorder=1)                               # streaming trigger: J = 1
+    c.axhline(0.99, color=S.DARK, ls="--", lw=0.8, zorder=1)                      # registered pass threshold
     for i in range(len(rows)):
-        c.plot([xc[i], xc[i]], [lo[i], med[i]], color=col[i], lw=1.0)
-        c.plot(xc[i], med[i], marker="s" if col[i] == S.BLACK else "o", color=col[i], ms=4)
-    c.axhline(0.99, color=S.MID, ls="--", lw=0.8)
-    c.text(-0.45, 0.9904, "registered threshold", ha="left", va="bottom", fontsize=6.5, color=S.DARK)
-    c.set_ylim(0.988, 1.0045)
+        c.plot([xc[i], xc[i]], [lo[i], med[i]], color=FS, lw=1.0, zorder=3)
+        c.plot([xc[i] - 0.12, xc[i] + 0.12], [lo[i], lo[i]], color=FS, lw=1.0, zorder=3)   # cap at the minimum
+        c.plot(xc[i], med[i], marker=mk[i], color=FS, mfc=FS, mec=FS, ms=4.2, zorder=4)
+    c.text(-0.45, 0.9905, "registered pass threshold", ha="left", va="bottom", fontsize=FT, color=S.DARK)
+    c.text((len(rows) - 1) / 2, 1.0009, "streaming trigger ($J = 1$)", ha="center", va="bottom", fontsize=FT)
+    c.set_ylim(0.9812, 1.0042)
     c.set_xlim(-0.6, len(rows) - 0.4)
-    c.set_yticks([0.990, 0.995, 1.000]); c.set_yticklabels(["0.990", "0.995", "1.000"])
-    c.set_xticks(xc, [names[n] for n, _, _ in rows], fontsize=6.5)
+    c.set_yticks([0.985, 0.990, 0.995, 1.000]); c.set_yticklabels(["0.985", "0.990", "0.995", "1.000"])
+    c.set_xticks(xc, [names[n] for n, _, _ in rows], fontsize=FT)
     c.tick_params(axis="x", which="minor", bottom=False, top=False)
-    c.set_ylabel("Event agreement $J$\nwith streaming")
-    npr = sum(1 for n, _, _ in rows if n.startswith("X"))
-    c.text((npr - 1) / 2, 1.0026, "ocean-bottom pressure", ha="center", va="center", fontsize=6.5, color=S.BLACK)
-    c.text(npr + (len(rows) - npr - 1) / 2, 1.0026, "moored\nwater column", ha="center", va="center", fontsize=6.5, color=S.INDIGO)
-    c.axvline(npr - 0.5, color=S.LIGHT, lw=0.6)
-    c.text(0.03, 0.22, "mark: median over configurations\nline: down to the lowest", transform=c.transAxes,
-           ha="left", va="bottom", fontsize=6.5)
-    c.text(0.97, 0.03, "(c)", transform=c.transAxes, ha="right", va="bottom")
+    c.set_ylabel("Event agreement $J$ with\nthe streaming trigger")
+    h = [Line2D([], [], color=FS, marker="s", ls="none", ms=4.2), Line2D([], [], color=FS, marker="o", ls="none", ms=4.2),
+         Line2D([], [], color=FS, lw=1.0)]
+    c.legend(h, ["ocean-bottom pressure (median)", "moored hydrophone (median)", "minimum over configurations"],
+             loc="lower left", fontsize=FT, handlelength=1.4)
+    c.text(0.97, 0.97, "(c)", transform=c.transAxes, ha="right", va="top")
+    c.text(0.03, 0.97, "$\\varepsilon = 0.005$", transform=c.transAxes, ha="left", va="top", fontsize=FT + 1)
+    from matplotlib.patches import Patch            # one colour key for all panels
+    key = [Patch(facecolor=RR, edgecolor=S.BLACK, lw=0.6, label="request-relative warm-up"),
+           Patch(facecolor=FS, edgecolor=S.BLACK, lw=0.6, label="fixed start"),
+           Patch(facecolor=MR, edgecolor=S.BLACK, lw=0.6, label="midnight restart")]
+    fig.legend(handles=key, loc="outside upper center", ncol=3, fontsize=FT + 1, handlelength=1.6, columnspacing=2.0)
     S.save(fig, FIG / "fig_summary.pdf")
 
 

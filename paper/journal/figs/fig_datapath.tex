@@ -1,27 +1,35 @@
-\documentclass[tikz,border=2pt]{standalone}
+\documentclass[tikz,border=1pt]{standalone}
+% Fig. 4 (column width, drawn at <= 252 pt so it prints at scale >= 1: boxes \footnotesize = 8 pt, arrow labels 7 pt).
+% Encoding (2026-12-10, same as Fig. 2): navy outline + light navy fill = the blocks that run the fixed-start
+% schedule (state slots with keep bit, firmware stepping c(j)); all other blocks plain black outline.
 \usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
-\usetikzlibrary{positioning,arrows.meta,fit}
+\usetikzlibrary{arrows.meta,fit}
+\definecolor{fsnavy}{RGB}{51,34,136}
 \begin{document}
-\begin{tikzpicture}[font=\scriptsize, >={Latex[length=1.4mm]},
-  box/.style={draw=black, line width=0.5pt, minimum height=7mm, minimum width=13mm, align=center, inner sep=2pt},
-  emph/.style={box, fill=blue!8, draw={rgb,255:red,0;green,32;blue,96}, line width=0.9pt},
-  lab/.style={font=\tiny, align=center, fill=white, inner sep=0.5pt}]
-\node[box] (fl) {Flash\\(emulator)};
-\node[box, right=6mm of fl] (buf) {4\,KB page\\buffer};
-\node[box, right=6mm of buf] (fir) {16-tap FIR\\Q15, history};
-\node[emph, right=6mm of fir, minimum width=19mm] (rec) {Recursion unit\\$m=3$ state slots\\keep bit};
-\node[box, right=6mm of rec] (ev) {Threshold\\$k$, events};
-\node[box, below=6mm of buf] (st) {Page statistics\\passes 1, 2};
-\node[box, below=6mm of rec, minimum width=19mm] (fw) {RV32IM firmware\\schedule $c(j)$, start states};
-\draw[->] (fl) -- node[lab, above=0.8mm] {DMA} (buf);
-\draw[->] (buf) -- node[lab, above=0.8mm] {pass 3} (fir);
+\begin{tikzpicture}[font=\footnotesize, x=1mm, y=1mm, >={Latex[length=1.4mm]},
+  box/.style={draw=black, line width=0.5pt, minimum height=9mm, align=center, inner sep=1.5pt},
+  fs/.style={box, fill=fsnavy!10, draw=fsnavy, line width=1pt},
+  lab/.style={font=\scriptsize, align=center, inner sep=1pt}]
+% column B (detection path) x = 35.5, column C (statistics and control) x = 72.5
+\node[box, minimum width=13mm] (fl) at (5.5,0) {Flash\\(emulator)};
+\node[box, minimum width=26mm] (buf) at (35.5,0) {4-KiB page\\buffer};
+\node[box, minimum width=24mm] (st) at (72.5,0) {Page\\statistics};
+\node[box, minimum width=26mm] (fir) at (35.5,-14) {16-tap FIR,\\filter history};
+\node[fs, minimum width=26mm, minimum height=11mm] (rec) at (35.5,-29) {Recursion unit\\$m=3$ state slots\\keep bit};
+\node[fs, minimum width=24mm, minimum height=11mm] (fw) at (72.5,-29) {RV32IM firmware\\schedule $c(j)$,\\start states};
+\node[box, minimum width=26mm] (ev) at (35.5,-44) {Threshold $k$,\\events};
+% data path
+\draw[->] (fl) -- (buf);
+\node[lab, above] at (16,0) {DMA};  % between the flash box and the SoC boundary
+\draw[->] (buf) -- node[lab, above] {passes\\1, 2} (st);
+\draw[->] (buf) -- node[lab, right] {pass 3} (fir);
 \draw[->] (fir) -- (rec);
 \draw[->] (rec) -- (ev);
-\draw[->] (buf) -- (st);
-\draw[->] (st) -- node[lab, above=0.8mm] {page-local start} (fw);
-\draw[->] (fw) -- node[lab, right=0.5mm] {load / keep} (rec);
-\draw[->] (ev.east) -- ++(4mm,0) node[right, align=left] {8\,B\\entries};
-\node[draw=black, dashed, line width=0.4pt, inner sep=2.5mm, fit=(buf)(fir)(rec)(ev)(st)(fw)] (dp) {};
-\node[font=\tiny, anchor=south east] at (dp.north east) {AHB-Lite SoC};
+\draw[->] (st) -- node[lab, right, pos=0.45] {page-local\\start state} (fw);
+\draw[->] (fw) -- node[lab, above] {load\,/\\keep} (rec);
+\draw[->] (ev.west) -- (fl.east |- ev.west) node[lab, left, align=right] {8-B event\\entries\\to link};
+% SoC boundary
+\node[draw=black, dashed, line width=0.4pt, inner sep=2mm, fit=(buf)(st)(fir)(rec)(fw)(ev)] (dp) {};
+\node[lab, anchor=south east, inner sep=0.5pt] at (dp.north east) {AHB-Lite SoC};
 \end{tikzpicture}
 \end{document}
