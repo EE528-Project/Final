@@ -29,7 +29,7 @@
  S06  key -> line 4 + Request A, B -> small line (33 of 420) -> line 5 (124x)
  S02  title, key -> box 3 -> chart (8 vs 1417) -> "Now, P, C, and T"
  S07  title "P: ..." -> key -> step 1 -> step 2 -> step 3
- S08  title "C: ..." -> key -> two queries (9, 10) -> "In general" -> bottom line (256, 69)
+ S08  title "C: ..." -> key -> two queries (9, 10) -> "In general" -> bottom line (64-page scan: 256, 69; one-page lookup)
  S09  title "T: ..." -> key -> arrows (flash ... event list) -> table (142 us)
  S21  key -> top lines + page 13 -> handoff
 ```
@@ -103,19 +103,19 @@
 
 ## S08 · C: Certified Fewest Reads [0:30]
 
-**읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장 (256, 69)
+**읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장 (64-page scan: 256, 69; one-page lookup)
 
 > ① **C: certified fewest reads.** **A query reads one start step, one warm-up and its pages; none reads fewer.**
 > ② `→ two rows` **Eight to eleven** reads **one plus four plus four: nine**; **nine to twelve**, **two plus four plus four: ten**.
 > ③ `→ In general` **L and s** stay **fixed**; only the query changes. **In general**, a query **reads** at most **s plus L plus q** pages.
-> ④ `→ bottom line` **One saved state needs two hundred fifty-six reads; two need sixty-nine.**
+> ④ `→ bottom line` **On a sixty-four-page scan, one saved state reads two hundred fifty-six pages, two sixty-nine**; **a one-page lookup needs just one.**
 
 **외울 말 (화면에 없음):** reads · only the query changes · a query reads at most
 
 - 두 질의 모두 L = 4, s = 2다. L과 s는 trigger 설정으로 정해지고 질의마다 바뀌지 않는다. 바뀌는 것은 질의의 길이 q와 시작 위치뿐이다
 - 더하는 순서와 식은 그림의 왼쪽부터 (start step s + warm-up L + asked q)다. 색도 칸 · 합계 · 식에서 같다 (s 빨강, L 남색, q 초록). 덱 전체 (S08, B1~B3, B27)가 s + L + q 순서와 이 색을 쓴다 (S07 식, B4 식, S21 그림 포함). 논문은 q + L + s로 쓰지만 같은 식이다
 - 시작점 위에서 시작하면 (8~11) 앞에 1 page (page 3, filter history), 한 page 늦게 시작하면 (9~12) 2 page (page 4는 시작점으로 내린 몫, page 3은 filter history)가 더 든다. 2가 최악이고 그게 s다
-- 그래프는 다른 설정 (q = 64, L = 3, footer)이다. 물으면 "a 64-page query"라고 답한다
+- 그래프는 다른 설정 (연속 64 page scan, L = 3, footer)이다. slot은 연속된 page를 물을 때만 읽기를 줄인다: page 하나짜리 lookup은 run 하나면 되니 slot 1개로 충분하다 (B7; board lookup은 1~2 page). 그래서 ④에서 scan이라고 먼저 말한다
 
 ## S09 · T: Triggers in Hardware [0:25]
 

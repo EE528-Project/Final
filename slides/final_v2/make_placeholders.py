@@ -867,12 +867,30 @@ for sh in LAB["S20"].shapes:
         for r in sh.text_frame.paragraphs[0].runs:
             jump(LAB["S20"], r, LAB["B18"])
 
-# S07 footer "Backup 4" -> B23, S21 footer "Backup 5" -> B24
-for sid_, bid_ in (("S07", "B4"), ("S21", "B5"), ("S08", "B6")):
+# HJJ footers: each "... Backup N" piece links to backup N (S07 -> B4, S21 -> B5, S08 -> B6 and B7)
+import copy
+for sid_ in ("S07", "S21", "S08"):
     for sh in LAB[sid_].shapes:
-        if sh.has_text_frame and f"Backup {bid_[1:]}" in sh.text_frame.text and sh.name != "Page":
-            for r in sh.text_frame.paragraphs[0].runs:
-                jump(LAB[sid_], r, LAB[bid_])
+        if not (sh.has_text_frame and sh.name != "Page" and re.search(r"Backup \d+", sh.text_frame.text)):
+            continue
+        par = sh.text_frame.paragraphs[0]
+        r0 = par.runs[0]
+        text = "".join(r.text for r in par.runs)
+        pieces = re.findall(r".*?Backup \d+|.+$", text)
+        for r in par.runs[1:]:
+            r._r.getparent().remove(r._r)
+        r0.text = pieces[0]
+        prev, runs = r0._r, [r0]
+        for piece in pieces[1:]:
+            el = copy.deepcopy(r0._r)
+            prev.addnext(el)
+            prev = el
+            runs.append(type(r0)(el, par))
+            runs[-1].text = piece
+        for r, piece in zip(runs, pieces):
+            m_ = re.search(r"Backup (\d+)", piece)
+            if m_:
+                jump(LAB[sid_], r, LAB[f"B{m_.group(1)}"])
 
 prs.save(str(OUT))
 
