@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 2026-12-11 — IoT-J pre-submission review applied [P6, branch tmp]
+
+- sky130 estimate moved to the supplement (layout not signed off; no datapath energy claim in main text); ECG/EEG test-record source moved to the supplement; L<=15 stated as a 4-bit request-field limit; intro and discussion frame query independence as reproducible network products (9.5 % of coincidence catalogs, no cataloged earthquake changed); glosses for ComCat, iasp91 P arrivals, coda, Steim2; Table IV 'on >=90 % of stations'; Fig. 3 other runs dashed. The reported missing theta/epsilon/sigma symbols were a text-extraction artifact (pdftotext shows them). 12 pages.
+
 ## 2026-12-10 — IoT-J IEEE style, lineage terms, figures [P6, branch tmp]
 
 - IoT-J: new title (Query-Independent Re-Runs of Recursive Event Triggers on Intermittently Connected Ocean Sensor Nodes); one punchline in abstract/intro/conclusion; IEEE intro order with roadmap; related work by lineage (overlap-save, Glacier window instances, TIIR auxiliary reset, determinism) with one differentiating sentence each; 'no associative combine' corrected; terms unified (request-relative warm-up, hop s, sigma for scale state, re-analysis query vs re-request, deployed trigger); scope rewrites and Limitations (i)-(vi); captions self-contained and every figure/table cited; figures redrawn (one symbol one meaning, eps in panels, log axis, 124x defined, Fig. 3 pages 3-12, Fig. 4 two-column at >=7 pt); refs in citation order, +5 verified; 12 pages. Decisions: tmp/me/paper/1210-revision-decisions.md; logs 1210-ieee-style-review, 1210-lineage-terms, 1210-textrev-log, 1210-figrev-log.

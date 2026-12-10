@@ -1,13 +1,13 @@
 \documentclass[tikz,border=1pt]{standalone}
 % Fig. 3 (column width, printed at scale ~1: \footnotesize = 8 pt, \scriptsize = 7 pt).
 % Encoding (2026-12-10): white box = warm-up (L pages); hatched box = pages a run answers (s pages);
-% dotted box = filter-history page; black outline = runs this query uses; grey outline = other runs. No colour.
+% dotted box = filter-history page; black outline = runs this query uses; dashed grey outline = other runs. No colour.
 \usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}
 \usetikzlibrary{arrows.meta,patterns}
 \begin{document}
 \begin{tikzpicture}[font=\footnotesize, x=4.55mm, y=4.4mm, >={Latex[length=1.3mm]},
   used/.style={draw=black, line width=0.8pt},
-  other/.style={draw=black!40, line width=0.4pt},
+  other/.style={draw=black!55, line width=0.4pt, dashed},
   ans/.style={pattern=north east lines, pattern color=black},
   ansother/.style={pattern=north east lines, pattern color=black!40}]
 % pages j = 0..15 ; L = 4, s = 2, m = 3 ; a run starts every s pages (c = 0, 2, 4, ...) on slot (c/s) mod m
