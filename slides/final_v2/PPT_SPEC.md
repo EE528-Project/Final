@@ -18,14 +18,14 @@
 
 - **순서 (HJJ 12/5):**
   - LJH: 문제 (S03) → 시스템 두 단계 (S05) → 선행연구 1: 현장 시스템도 두 단계다 (S15) → 다시 돌리기의 다섯 요구 ①–⑤, 그중 셋이 service level (S04) → 선행연구 2: 다섯 요구에 대한 선행연구 표 (S18)
-  - HJJ: background 두 장. S19 How a Recursive Trigger Works (12/9 제목 바뀜) (실제 해저 압력 기록, Gorda 2014-02-21 M3.1: warm-up한 STA/LTA는 지진만, 180 s에서 바로 시작하면 지진 전에 거짓 event, 그림에 'false event'와 'quake' 표시) → S20 Two Prior Fixes (page 줄 세 개와 줄마다 한 문장 설명: Belletti 2015 warm-up 블록, Nehab 2011 상태 넘기기, float의 짧고 겹치는 조회. S07 schedule 그림과 같은 모양이라 어디가 달라지는지 비교된다. 세부 차이는 B17) → 관찰 (S06 Observation: The Start Matters) → 우리 답 (S02 Our Answer, 남은 두 요구 ④ ⑤를 닫는 펀치라인) → 설계 (S07 Warm Up from a Fixed Page, 읽기 하한, datapath S09, slot 동작 S21)
+  - HJJ: background 두 장. S19 How a Recursive Trigger Works (12/9 제목 바뀜) (실제 해저 압력 기록, Gorda 2014-02-21 M3.1: warm-up한 STA/LTA는 지진만, 180 s에서 바로 시작하면 지진 전에 거짓 event, 그림에 'false event'와 'quake' 표시) → S20 Two Prior Fixes (page 줄 세 개와 줄마다 한 문장 설명: Belletti 2015 warm-up 블록, Nehab 2011 상태 넘기기, float의 짧고 겹치는 조회. S07 schedule 그림과 같은 모양이라 어디가 달라지는지 비교된다. 세부 차이는 B18) → 관찰 (S06 Observation: The Start Matters) → 우리 답 (S02 Our Answer, 남은 두 요구 ④ ⑤를 닫는 펀치라인) → 설계 (S07 Warm Up from a Fixed Page, 읽기 하한, datapath S09, slot 동작 S21)
   - LJH: 평가 (board → streaming과 같은 event → 이어 붙인 답) → 무엇을 얻나 → 결론
 - **선행연구와 차별점 (12/5, 내용은 HJJ가 만들고 LJH가 발표):**
   - S15 Prior Work: Two Stages in the Field — 표 System / Stage 1 on the node / Stage 2 on shore (MERMAID, 고래 buoy, 화산 망). 두 단계 구조가 우리가 고른 것이 아니라 현장의 구조임을 보인다. 끝 문장: Stage 1 설정은 위성으로 바꾸지만 알고리즘은 배치 전에 고정된다
   - **본편은 표가 아니라 문장으로 보인다** (표는 한 번에 정보가 많고 축약되어 거부감을 줄 수 있다, HJJ 12/5). 표는 backup B8에 둔다
   - S04 What a Re-run Must Do — 시스템에서 생기는 요구를 문장 다섯 개로 나열한다: ① 새 설정으로 다시 돌리기, ② link에 맞는 것만 보내기 (S2), ③ streaming과 같은 event (S1), ④ page마다 같은 답 (R), ⑤ 가장 적은 읽기. 이후 장은 이 번호로 부른다
   - **흐름: 문제 (요구 ①–⑤) → 선행연구가 덮은 것 → 관찰 → 덮이지 않은 gap → 펀치라인**
-  - S18 What Prior Work Covers — 같은 문장 다섯 개를 다시 보이고, 각 문장 아래에 관련 연구를 작은 글씨 (14 pt) 한 줄로 나열하며, 선행연구가 덮은 문장 (①–③)은 연한 회색으로 바꾸고 오른쪽에 덮은 연구를 적는다. 남은 문장 (④, ⑤)은 남색 굵게 둔다. footer의 'Backup 16'을 누르면 표로 간다
+  - S18 What Prior Work Covers — 같은 문장 다섯 개를 다시 보이고, 각 문장 아래에 관련 연구를 작은 글씨 (14 pt) 한 줄로 나열하며, 선행연구가 덮은 문장 (①–③)은 연한 회색으로 바꾸고 오른쪽에 덮은 연구를 적는다. 남은 문장 (④, ⑤)은 남색 굵게 둔다. footer의 'Backup 17'을 누르면 표로 간다
   - S06 Observation: The Start Matters (HJJ) — 우리 측정으로 본 현상 두 문장 (→ ④ 겹치는 요청이 같은 page에 다른 event를 돌려줌, → ⑤ 자정 재시작은 맞지만 읽기가 훨씬 많음), 각 문장 아래 작은 글씨로 측정 조건과 숫자, 그 아래 그림
   - (12/5) S17 Where Prior Work Stops는 S02와 메시지가 겹쳐 S02에 합쳤다: S02 세 상자 중 둘째 · 셋째에 ④ · ⑤ 번호를 붙여 남은 두 요구를 닫는다는 것을 보인다
   - (12/5) S21 ③ Datapath: Slots Keep the Runs (HJJ, 0:25) — SoC 과목 발표라 HW 비중을 올린다. 왼쪽: state slot × page 그림 (S07과 같은 L 4, s 2, m 3; 빨간 표시 = firmware가 시작 상태를 load, 그 밖에는 keep bit가 유지; 연한색 warm-up, 진한색 답). 오른쪽 표: LUT / FF, slot 하나당 LUT, page당 cycle (3 slot 6,506 vs warm-up 없음 6,079), bit-exact 284/284, sky130 면적. 근거 줄: 3 slot은 cycle 7 % 증가, slot을 warm-up page마다 두면 (L + 1) 2~4배
@@ -36,7 +36,7 @@
   - 문장 아래 참고문헌 · 측정 줄 (14 pt)은 그림 출처 줄과 함께 20 pt 규칙의 예외다 (HJJ 12/5)
   - 표의 각 칸은 원문에서 확인한 것만 쓴다. 인용과 쪽은 `spec.py`의 `src`에 둔다 (PDF는 `tmp/me/paper/refs/`)
   - slide에 novel, first, unique를 쓰지 않는다. 'In the works we examined …'처럼 확인한 범위를 밝힌다
-  - 대상 신호와 시험 data의 상세 (옛 S16)는 backup B14로 옮겼다. 신호 목록은 S03 표와 B20
+  - 대상 신호와 시험 data의 상세 (옛 S16)는 backup B14로 옮겼다. 신호 목록은 S03 표와 B21
 - slide 순서를 바꿔도 ID는 바꾸지 않는다 (proposal README 2절 4). 그래서 쪽 순서와 ID 순서가 다르다 (S15 Prior Work는 새 ID)
 - **목차 slide와 "Thank you" slide는 두지 않는다** (10분판)
 - **펀치라인은 S02 Our Answer와 S14 Conclusion의 key line에 같은 문장으로 둔다**
@@ -75,10 +75,10 @@
 - **문제 장 (S03)은 응용을 한눈에 보인다:** 왼쪽은 단순한 그림 (`make_illustration.py` → `media/float_scene.png`), 오른쪽은 서비스 표
   - 그림은 아이콘만 쓴다: 바다 속 float (직사각형), 해저 지진 (별 + 파면), 고래 (실루엣 + 소리), 위성 (몸체 + 격자 태양전지판 + 접시 안테나), float → 위성 점선 화살표 'event list'
   - float가 실제로 듣는 신호만 그린다 (hydrophone, 20 Hz 아래: 지진 P파 · T-phase, 참고래 · 대왕고래 call). 향유고래 click (수 kHz)은 대역 밖이다
-  - 서비스 표 (Item / MERMAID float service): Signals (`Earthquakes, ocean sound, etc.`; 그림도 Ocean sound (수면 파도) 12/9; etc.를 누르면 B20 "What else does a float hear?"로 간다. 자세한 신호 목록은 B18에만 둔다), Users, Service (SLO 요약, 자세히는 S04), In use (지금도 쓰이는가), Data (공개 archive)
+  - 서비스 표 (Item / MERMAID float service): Signals (`Earthquakes, ocean sound, etc.`; 그림도 Ocean sound (수면 파도) 12/9; etc.를 누르면 B21 "What else does a float hear?"로 간다. 자세한 신호 목록은 B18에만 둔다), Users, Service (SLO 요약, 자세히는 S04), In use (지금도 쓰이는가), Data (공개 archive)
   - 'In use' 숫자는 1차 출처만 쓴다: EarthScope-Oceans OOS2025 초록 (약 100대 투입, 여럿이 6년 넘게 기록), EarthScope FDSN network MH (12/5 조회: float 19대 공개, 종료일 없음, 2025년 1대 추가)
 - **References 장:** slide에 인용한 연구만, 묶음별 (Problem and field systems / Data / Prior work on stored records / Split recursions and warm-up / Pictures), 11 pt 두 단. 내용은 `spec.REFS`
-- **모형화 backup (B15):** 무엇을 측정 · 에뮬레이션 · 모형화 · 추정했고 왜 그렇게 했는지 (논문 표 'What is measured')
+- **모형화 backup (B16):** 무엇을 측정 · 에뮬레이션 · 모형화 · 추정했고 왜 그렇게 했는지 (논문 표 'What is measured')
 - **데이터 출처를 밝힌다:** 논문 인용과 별도로, 데이터를 쓴 장의 footer에 `Data: …`를 적고 References에 '데이터 출처' 묶음을 둔다 (MH, FDSN 7D · XO · Z5 · X9 via EarthScope, USGS ComCat)
 
 ## 4. 시스템 부품 번호와 위치 안내
@@ -96,7 +96,7 @@
 - **B0 (질문 목록):**
   - 묶음별로 둔다: Method / Evidence / Cost / Parts
   - 질문을 누르면 그 backup으로 간다. 각 backup의 쪽 번호 `<Bn>`을 누르면 B0으로 돌아온다
-  - 오른쪽 위의 `B26 Key numbers →`를 누르면 key numbers 쪽으로 간다
+  - 오른쪽 위의 `B27 Key numbers →`를 누르면 key numbers 쪽으로 간다
 - **부품 backup (① … ⑥):**
   - 위: 왜 이 부품인가 (짧은 문장)
   - 왼쪽 아래: 표 `Alternative / Why not`
@@ -113,7 +113,7 @@
 - **전문 용어는 바꾸지 않는다:** flash page, recursive trigger, STA/LTA, warm-up, state slot, datapath, FPGA, bit-exact
 - **발표에서 붙인 이름도 바꾸지 않는다:** Stage 1 (general, on the float), Stage 2 (detail, on shore), fixed start, continuous warm-up, restart at midnight, one answer per page, fewest reads, stitched answer, pressure channel
 - 코드식 이름 (`GLs`, `d2_running`)과 실험 번호 (X149)는 slide에 쓰지 않는다
-- **본문 (key line, 근거 줄, 문장, 표)에는 내부 표기를 쓰지 않는다** (HJJ 12/5): S1 · S2 · R 같은 service level 기호, ①–⑤를 문장 안에서 부르는 것 (목록 머리표로만 쓴다), 'stitched' · 'station-day' · 'host model' · 'read bound'. 쉬운 말로 쓴다 (예: 'answers joined after a lost message', 'days', 'PC model', 'a known read count'). 식의 기호 (q, L, s, ε)는 그 장 footer에서 정의한 뒤에만 쓴다. backup으로 가는 링크 글 ('Backup 16')은 예외다
+- **본문 (key line, 근거 줄, 문장, 표)에는 내부 표기를 쓰지 않는다** (HJJ 12/5): S1 · S2 · R 같은 service level 기호, ①–⑤를 문장 안에서 부르는 것 (목록 머리표로만 쓴다), 'stitched' · 'station-day' · 'host model' · 'read bound'. 쉬운 말로 쓴다 (예: 'answers joined after a lost message', 'days', 'PC model', 'a known read count'). 식의 기호 (q, L, s, ε)는 그 장 footer에서 정의한 뒤에만 쓴다. backup으로 가는 링크 글 ('Backup 17')은 예외다
 - **유효숫자는 2–3자리다.** 숫자 범위는 `6~11`처럼 `~`로 쓴다. 모든 숫자에 단위를 붙인다
 - **설계 그림은 우리 차이만 그린다 (HJJ 12/5):** 앞 page로 warm-up하고 뒤 page에서 검출하는 것은 선행연구 (S20 Belletti)에도 있으므로 S07에 그리지 않는다. S07은 page k → 시작 page c(k)의 고정 대응 (start step s마다 같은 시작)과, 두 조회가 page 8에 같은 시작 4를 쓴다는 것만 그린다
 - **'fixed start'의 뜻을 오해 없게 쓴다 (HJJ 12/5):** 고정되는 것은 page k의 warm-up 시작 page c(k)이다. c(k)~k−1 page는 상태만 만들고 event를 내지 않으며, 요청한 page부터 그 상태로 event를 낸다. 조회의 시작이나 검출 시작이 고정되는 것이 아니다. 제목 · 단계 글은 'warm up from a fixed page'로 쓰고, 'fixed start'는 그림의 짧은 이름으로만 쓴다

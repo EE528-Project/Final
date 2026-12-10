@@ -697,7 +697,7 @@ def backup_index():
         groups.setdefault(g, []).append((bid, q))
     cols = ((0.5, ["Method", "Parts", "Cost"]), (6.9, ["Evidence", "Prior work"]))
     for x, gs in cols:
-        tb = sl.shapes.add_textbox(Inches(x), Inches(1.95), Inches(6.3), Inches(4.9))
+        tb = sl.shapes.add_textbox(Inches(x), Inches(1.82), Inches(6.3), Inches(5.0))
         tf = tb.text_frame
         tf.word_wrap = True
         first = True
@@ -708,12 +708,12 @@ def backup_index():
             first = False
             add_runs(p, g, MIN_PT, bold_all=True)
             p.space_before, p.space_after = Pt(4), Pt(0)
-            p.line_spacing = 0.84
+            p.line_spacing = 0.8
             for bid, q in groups[g]:
                 p = tf.add_paragraph()
                 add_runs(p, f"{bid}  {q}", MIN_PT)
                 p.space_after = Pt(0)
-                p.line_spacing = 0.84
+                p.line_spacing = 0.8
 
 
 def backup(g, bid, q, key, ev, src, loc):
@@ -853,19 +853,19 @@ for sh in LAB["S03"].shapes:
             for c in row.cells:
                 if c.text.endswith("etc."):
                     for r in c.text_frame.paragraphs[0].runs:
-                        jump(LAB["S03"], r, LAB["B20"])
+                        jump(LAB["S03"], r, LAB["B21"])
 
-# S18 footer "Backup 16" -> B8
+# S18 footer "Backup 17" -> B8
 for sh in LAB["S18"].shapes:
-    if sh.has_text_frame and "Backup 16" in sh.text_frame.text and sh.name != "Page":
-        for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S18"], r, LAB["B16"])
-
-# S20 footer "Backup 17" -> B21
-for sh in LAB["S20"].shapes:
     if sh.has_text_frame and "Backup 17" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S20"], r, LAB["B17"])
+            jump(LAB["S18"], r, LAB["B17"])
+
+# S20 footer "Backup 18" -> B21
+for sh in LAB["S20"].shapes:
+    if sh.has_text_frame and "Backup 18" in sh.text_frame.text and sh.name != "Page":
+        for r in sh.text_frame.paragraphs[0].runs:
+            jump(LAB["S20"], r, LAB["B18"])
 
 # S07 footer "Backup 4" -> B23, S21 footer "Backup 5" -> B24
 for sid_, bid_ in (("S07", "B4"), ("S21", "B5"), ("S08", "B6")):
@@ -919,7 +919,7 @@ for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)
     topics = " --> ".join(f"{i} {next(d['topic'] for d in main if d['id'] == i)}" for i in ids)
     L.append(f" {topics}   {who}  {secs // 60}:{secs % 60:02d}")
-L += [" B0 Backup --> B1 .. B27 --> R References", "```", "",
+L += [" B0 Backup --> B1 .. B28 --> R References", "```", "",
       "| 구간 | 담당 | slide | 시간 |", "|---|---|---|---|"]
 for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)
