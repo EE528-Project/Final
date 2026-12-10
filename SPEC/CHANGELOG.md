@@ -793,3 +793,4 @@ interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, �
 - 2026-12-09 [slides] S03 그림: 'Whale calls' (고래 icon)를 'Ocean sound' (수면 파도에서 내려오는 소리)로 바꿈. 지환님이 바꾼 S03 표 (Earthquakes, ocean sound, etc.)에 맞춤. PDF 다시 만듦
 - 2026-12-09 [slides] submit/final_16.pdf: 제출용 PDF (slides/final_v2/final_v2_placeholders.pdf a1f3d44와 같은 파일)
 - 2026-12-10 [slides] backup B7 'Why are two slots nearly enough?' 추가 (X85: slot 1 = 256/448, 2 = 69/75, 3 = 68/72, 4 = 67; 두 slot이면 page를 한 번만 읽음 — 한 run이 답하는 s page에서 다음 run이 warm-up; run은 상태를 공유하지 않고 읽은 page만 공유; slot 3 이상은 round-down L / (m − 1)만 줄임). 옛 B7~B27 → B8~B28. B0 목록 간격 0.8, 시작 1.82 in. 대본 답변 (왜 3 slot인가 포함). submit/final_16.pdf 갱신
+- 2026-12-10 [slides] B7을 'When do slots save reads?'로 바꿈: slot은 연속된 page를 묻는 질의에서만 이득 (X85 L = 3: 1 page 4/6/5/4, 64 pages 256/69/68/67); board lookup은 1~2 page (X150: q = 1 100건, q = 2 130건), scan은 연속 page 다수. 대본 답변 수정. submit/final_16.pdf 갱신

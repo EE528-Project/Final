@@ -268,8 +268,8 @@ BACKUP = [
     ("Method", "B6", "What do s, L, q and m each do?", "Only q comes from the query; s, L and m are fixed in the design.",
      "table: each symbol, what it is, what sets it, what it costs or gives",
      "paper Prop. 1 (L), Prop. 2 (s, slots, reads), Prop. 3 (fewest reads); results/X85_slots_pareto.md (reads, LUT)", None),
-    ("Method", "B7", "Why are two slots nearly enough?", "Two slots read each page once; more slots only shorten the round-down.",
-     "table: slots, what is read, reads for q = 64 (L = 3, 6)",
+    ("Method", "B7", "When do slots save reads?", "Slots pay off when a query asks for many pages in a row.",
+     "table: slots, what is read, reads for 1 page and 64 pages in a row (L = 3)",
      "results/X85_slots_pareto.md (reads per query, m = 1-4; L = 3, 6); paper Prop. 2, 3 (s = L / (m - 1), up; fewest reads q + L + L / (m - 1), up)", None),
     ("Prior work", "B19", "Do deployed systems already work in two stages?", "Yes: they detect on the node and decide on shore.",
      "MERMAID float: detects and screens P waves; a person checks each record · whale buoy: fixed detector; an analyst "
@@ -346,11 +346,11 @@ KEYNUM = {
 
 # Backups drawn as a final table instead of a placeholder
 BACKUP_TABLE = {
-    "B7": ([("Slots m", "What is read", "L = 3", "L = 6"),
-            ("1", "each page again for every run: q (L + 1)", "256", "448"),
-            ("2", "each page once; start up to s = L back", "69", "75"),
-            ("3", "each page once; s = L / 2", "68", "72"),
-            ("4", "each page once; s = L / 3", "67", "–")], [1.5, 6.3, 2.2, 2.2]),
+    "B7": ([("Slots m", "What is read", "1 page", "64 pages"),
+            ("1", "each page again for every run: q (L + 1)", "4", "256"),
+            ("2", "each page once; start up to s = L back", "6", "69"),
+            ("3", "each page once; s = L / 2", "5", "68"),
+            ("4", "each page once; s = L / 3", "4", "67")], [1.5, 6.3, 2.2, 2.2]),
     "B9": ([("Check", "What is compared", "Result"),
             ("Board vs PC model, each request", "every event: page, sample, value", "460 of 460"),
             ("Two overlapping requests", "the events on their shared pages", "230 of 230 pairs"),
@@ -450,8 +450,8 @@ BACKUP_TABLE = {
 
 # LJH backups: sentences under the table (20 pt), part backups (why lines, alternative table), public footers
 BACKUP_NOTE = {
-    "B7": ["Two slots: one run answers s pages while the next warms up on them; one read feeds both.",
-           "The runs stay independent: they share the pages read, never their state.",
+    "B7": ["One page needs one run, so slots do not help; pages in a row share their reads.",
+           "Two slots: one run answers s pages while the next warms up on them; one read feeds both.",
            "Past two, only the round-down shrinks: L / (m − 1), never more than L pages."],
     "B9": ["Same event list to the bit: one extra event, or one sample off, fails.",
            "Possible because all arithmetic is fixed point (Q.16): equal inputs, equal bits.",
@@ -524,7 +524,7 @@ BACKUP_PART = {
              ("Ask for raw windows", "≈ 170× a day's share, each")], [3.65, 4.2]),
 }
 BACKUP_FOOT = {
-    "B7": "Reads per query, q = 64 · one slot: any s, but runs re-read",
+    "B7": "Pages read, L = 3 · board lookups: 1~2 pages · scans: many",
     "B9": "23 lookups × 10 settings × 2 requests, sea-floor pressure",
     "B10": "Paper: Discussion, Limitations · data: Backup 15",
     "B6": "68 vs 256: three slots vs one, q = 64, L = 3 · default L = 22",
