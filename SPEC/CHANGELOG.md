@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 2026-12-11 — IoT-J review round 2 (text only) [P6, branch tmp]
+
+- Table IV grouped by evaluation section (accuracy, board, page-local, query independence, stored record), all rows kept; recovery alternatives costed with existing numbers (full re-request: reads up to a day per recovery; state trailer: 40 of every 340-byte message); hourly restart with warm-up = fixed-start schedule with a one-hour hop (inside Prop. 3); datapath stated as a reference implementation, not an accelerator; lookup and retrieval text trimmed (full-share result kept in Table IV). Packet-loss simulation not run: the paper's case against the alternatives is query independence across overlapping requests, caches and audits, not link cost. 12 pages.
+
 ## 2026-12-11 — IoT-J pre-submission review applied [P6, branch tmp]
 
 - sky130 estimate moved to the supplement (layout not signed off; no datapath energy claim in main text); ECG/EEG test-record source moved to the supplement; L<=15 stated as a 4-bit request-field limit; intro and discussion frame query independence as reproducible network products (9.5 % of coincidence catalogs, no cataloged earthquake changed); glosses for ComCat, iasp91 P arrivals, coda, Steim2; Table IV 'on >=90 % of stations'; Fig. 3 other runs dashed. The reported missing theta/epsilon/sigma symbols were a text-extraction artifact (pdftotext shows them). 12 pages.
