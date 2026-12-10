@@ -75,7 +75,7 @@ SLIDES = [
          src="host/realdata/obsP_obs_gorda/GB220_HDH_20140221.mseed; USGS ComCat nc72172021 (M3.08, 09:03:02 UTC); "
              "figure: make_hjj_figs.py s19 (cold run crosses k at 183.7 s, warm run first at 211.6 s); "
              "Belletti 2015; Nehab 2011"),
-    dict(id="S20", who="HJJ", sec=30, topic="Background: Two Prior Fixes",
+    dict(id="S20", who="HJJ", sec=25, topic="Background: Two Prior Fixes",
          key="Prior fixes split one long run; a float's queries don't line up with it.",
          show="three rows of numbered pages, each with a caption: warm-up blocks (Belletti 2015), carried state "
               "(Nehab 2011), a float's short overlapping queries",
@@ -121,7 +121,7 @@ SLIDES = [
          bound=True,
          side_table=([("m", "Reads", "LUT", "FF"), ("1", "256", "3,708", "3,382"), ("2", "69", "4,447", "3,511"),
                       ("3", "68", "4,876", "3,649")], [0.7, 1.15, 1.35, 1.35]),
-         ev="On 64 adjacent pages, one saved state reads 256 pages, two 69; one page needs one.",
+         ev="On 64 adjacent pages, one saved state reads 256 and two read 69; a single page gains nothing.",
          foot="Chart: 64 adjacent pages · roles: Backup 6 · when: Backup 7",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
     dict(id="S09", who="HJJ", sec=25, topic="T: Triggers in Hardware",
@@ -133,14 +133,14 @@ SLIDES = [
          ev="142 µs per page read on the board, page open and firmware included.",
          foot="m: saved trigger states, one per start in use",
          src="paper Fig. datapath and caption; paper Section board test (median 142 us per page read incl. emulated page open and firmware; = median (t_dev - t_tx)/reads over 230 board rows of results/X150_rows.jsonl / 50 MHz); X85", loc=3),
-    dict(id="S21", who="HJJ", sec=20, topic="T: Slots Keep the Runs",
+    dict(id="S21", who="HJJ", sec=25, topic="T: Slots Keep the Runs",
          key="Each slot keeps one run across pages; firmware loads it only when a run starts.",
          show="left: state slot vs page (L 4, s 2, m 3): warming up, answering, load marks; right: implementation table",
          img=("s21_slots.png", 0.3, 1.98, 7.6),
          side_table=([("Item", "Value"), ("LUT / FF, Artix-7", "5,528 / 3,832"), ("Extra slot", "+430~740 LUT"),
                       ("Cycles per page", "6,506 (3 slots)"), ("No warm-up", "6,079"),
                       ("Bit-exact runs", "284 of 284"), ("sky130 area", "1.58 mm²")], [2.6, 2.2]),
-         ev="Slots help only for adjacent pages, whose runs overlap; scattered pages gain nothing.",
+         ev="Slots help only on adjacent pages, where runs overlap; scattered pages gain nothing.",
          foot="What a run is: Backup 5 · when it helps: Backup 7",
          src="paper Implementation (5,528 LUT, 3,832 FF at 50 MHz; 284 of 284 runs; 6,506 vs 6,079 cycles per page, "
              "L = 2 on three slots; sky130 1.58 mm2 at 50 MHz) and Design (430~740 LUT per slot; m = L + 1 about two to "
@@ -362,7 +362,7 @@ BACKUP_TABLE = {
              ("s", "a start every s pages", "slots: L / (m − 1), up", "up to s more reads"),
              ("L", "warm-up pages", "time constant and ε", "error below ε; L reads"),
              ("q", "pages asked", "the query", "q reads; only q varies"),
-             ("m", "saved states (slots)", "430~740 LUT each", "read once: 68, not 256")], [1.4, 3.6, 3.6, 3.7]),
+             ("m", "saved states (slots)", "430~740 LUT each", "adjacent pages: 68, not 256")], [1.4, 3.6, 3.6, 3.7]),
     "B5": ([("Run (start page)", "Warm-up: L = 4", "Answers: s = 2", "Slot (c / s) mod m"),
              ("page 4", "pages 4~7", "pages 8, 9", "2"),
              ("page 6", "pages 6~9", "pages 10, 11", "0"),
@@ -450,7 +450,7 @@ BACKUP_TABLE = {
 # LJH backups: sentences under the table (20 pt), part backups (why lines, alternative table), public footers
 BACKUP_NOTE = {
     "B7": ["A slot holds one run; runs share reads only where they overlap: adjacent pages.",
-           "Scattered pages need a run each, so slots do not help; two read adjacent pages once.",
+           "Scattered pages need a run each, so slots don't help; two slots read adjacent pages once.",
            "Known float requests: 240 s, about 5 pages; scans are assumed (no request logs)."],
     "B9": ["Same event list to the bit: one extra event, or one sample off, fails.",
            "Possible because all arithmetic is fixed point (Q.16): equal inputs, equal bits.",
@@ -458,7 +458,7 @@ BACKUP_NOTE = {
     "B10": ["Float signals: below 20 Hz: distant quakes, T-phases, ocean noise (Backup 21).",
            "Not tested: a float's own record, drift and flow noise, NAND, Iridium.",
            "Other nodes with a stored record keep the guarantees; accuracy needs their data."],
-    "B6": ["A slot keeps one run's state, so each page is read once and fed to every live run.",
+    "B6": ["A slot keeps one run's state; on adjacent pages, each page is read once for every live run.",
             "s sets how many slots: bigger s, fewer runs alive at once, so fewer slots, more reads."],
     "B5": ["A run starts its state at one page and carries it forward, page after page.",
             "Pages 8 and 9 come from the run started at page 4: computed once, same in every query.",
@@ -526,7 +526,7 @@ BACKUP_FOOT = {
     "B7": "Pages read, L = 3 · board lookups: 1~2 pages",
     "B9": "23 lookups × 10 settings × 2 requests, sea-floor pressure",
     "B10": "Paper: Discussion, Limitations · data: Backup 15",
-    "B6": "68 vs 256: three slots vs one, q = 64, L = 3 · default L = 22",
+    "B6": "68 vs 256: 3 slots vs 1, 64 adjacent pages, L = 3 · default L = 22",
     "B5": "Same example as S07, S08, S21: L = 4, s = 2, m = 3",
     "B1": "Sources: S19 record · paper: OBS table, Lemma",
     "B2": "Joined: re-asked pages added to the first answer",

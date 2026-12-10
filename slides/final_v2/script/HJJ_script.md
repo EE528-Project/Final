@@ -29,9 +29,9 @@
  S06  key -> line 4 + Request A, B -> small line (33 of 420) -> line 5 (124x)
  S02  title, key -> box 3 -> chart (8 vs 1417) -> "Now, P, C, and T"
  S07  title "P: ..." -> key -> step 1 -> step 2 -> step 3
- S08  title "C: ..." -> key -> two queries (9, 10) -> "In general" -> bottom line (64 adjacent pages: 256, 69; one page)
+ S08  title "C: ..." -> key -> two queries (9, 10) -> "In general" -> bottom line (64 adjacent pages: 256, 69; a single page gains nothing)
  S09  title "T: ..." -> key -> arrows (flash ... event list) -> table (142 us)
- S21  key -> top lines + page 13 -> handoff
+ S21  key -> top lines -> bottom line (adjacent pages) -> handoff
 ```
 
 ---
@@ -49,12 +49,12 @@
 
 - ②의 세 문장은 식 오른쪽 세 줄과 같은 말이다 (12/6 화면을 대본에 맞춤). 식 자체는 읽지 않는다
 
-## S20 · Background: Two Prior Fixes [0:30]
+## S20 · Background: Two Prior Fixes [0:25]
 
 **읽는 순서:** ① key 줄 → ② 첫째 줄 → ③ 둘째 줄 → ④ 셋째 줄 (빨간 선) → ⑤ 아래 질문
 
 > ① `key` **Prior fixes split one long run; a float's queries don't line up with it.**
-> ② `→ row 1` **Warm-up blocks: each block first warms up on the pages before it.**
+> ② `→ row 1` **Warm-up blocks: each block first warms up on the two pages before it.**
 > ③ `→ row 2` **Carried state: each block starts from where the block before it ended.**
 > ④ `→ row 3` **Each red line is a query: any start, overlapping, not on block edges.**
 > ⑤ **So which page should each query warm up from?**
@@ -90,11 +90,11 @@
 **읽는 순서:** ① 제목 → key 줄 → ② 아래 줄 1 (파란 화살표) → ③ 줄 2 (빨간 화살표) → ④ 줄 3 (query 막대)
 
 > ① **P: page-aligned starts.** **Each page k warms up from a fixed page, c of k, the same in every query.**
-> ② `→ step 1` **Go back L, four pages, so a cold start can fade**: **eight to four, nine to five.**
-> ③ `→ step 2` **Then round down to a start, one every s, two pages.** So **nine** goes **to four**, and **eight and nine share one run.**
+> ② `→ step 1` **Go back L**, that's **four pages**, **so a cold start can fade**: **eight to four, nine to five.**
+> ③ `→ step 2` **Then round down to a start**: there's **one every s**, here **two pages**. So **nine** goes **to four**, and **eight and nine share one run.**
 > ④ `→ step 3` **The rule uses only k**, so **every query gives page eight the same start.**
 
-**외울 말 (화면에 없음):** So nine goes to four, and
+**외울 말 (화면에 없음):** that's · there's … here · So nine goes to four, and
 
 - 순서가 "말로 된 규칙 → 예시 → 식"이다 (12/8). 식은 읽지 않고 "that's c of k"로만 가리킨다
 - s = 2는 "시작점을 2 page마다 하나"라는 뜻이다. 그래서 page마다 warm-up이 4~5 page다 (page 8은 4, page 9는 5)
@@ -103,19 +103,19 @@
 
 ## S08 · C: Certified Fewest Reads [0:30]
 
-**읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장 (64 adjacent pages: 256, 69; one page)
+**읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장 (64 adjacent pages: 256, 69; a single page gains nothing)
 
 > ① **C: certified fewest reads.** **A query reads one start step, one warm-up and its pages; none reads fewer.**
 > ② `→ two rows` **Eight to eleven** reads **one plus four plus four: nine**; **nine to twelve**, **two plus four plus four: ten**.
 > ③ `→ In general` **L and s** stay **fixed**; only the query changes. **In general**, a query **reads** at most **s plus L plus q** pages.
-> ④ `→ bottom line` **On sixty-four adjacent pages, one saved state reads two hundred fifty-six pages, two sixty-nine**; **one page needs just one.**
+> ④ `→ bottom line` **On sixty-four adjacent pages, one saved state reads two hundred fifty-six, and two read sixty-nine; a single page gains nothing.**
 
 **외울 말 (화면에 없음):** reads · only the query changes · a query reads at most
 
 - 두 질의 모두 L = 4, s = 2다. L과 s는 trigger 설정으로 정해지고 질의마다 바뀌지 않는다. 바뀌는 것은 질의의 길이 q와 시작 위치뿐이다
 - 더하는 순서와 식은 그림의 왼쪽부터 (start step s + warm-up L + asked q)다. 색도 칸 · 합계 · 식에서 같다 (s 빨강, L 남색, q 초록). 덱 전체 (S08, B1~B3, B27)가 s + L + q 순서와 이 색을 쓴다 (S07 식, B4 식, S21 그림 포함). 논문은 q + L + s로 쓰지만 같은 식이다
 - 시작점 위에서 시작하면 (8~11) 앞에 1 page (page 3, filter history), 한 page 늦게 시작하면 (9~12) 2 page (page 4는 시작점으로 내린 몫, page 3은 filter history)가 더 든다. 2가 최악이고 그게 s다
-- 그래프는 다른 설정 (연속 64 page scan, L = 3, footer)이다. slot은 연속된 page를 물을 때만 읽기를 줄인다: page 하나짜리 lookup은 run 하나면 되니 slot 1개로 충분하다 (B7; board lookup은 1~2 page). 그래서 ④에서 scan이라고 먼저 말한다
+- 그래프는 다른 설정 (인접한 64 page, L = 3, footer)이다. slot은 인접한 page를 물을 때만 읽기를 줄인다: page 하나나 흩어진 page는 page마다 run이 따로라 slot이 몇 개든 같다 (B7; board lookup은 1~2 page). 그래서 ④에서 'adjacent'를 먼저, 'a single page gains nothing'을 끝에 말한다
 
 ## S09 · T: Triggers in Hardware [0:25]
 
@@ -127,21 +127,22 @@
 
 **외울 말 (화면에 없음):** go from … into …, then through · Out comes …, sent · Each page takes
 
-## S21 · T: Slots Keep the Runs [0:20]
+## S21 · T: Slots Keep the Runs [0:25]
 
-**읽는 순서:** ① key 줄 → ② 그림 위 두 줄과 빨간 점선 (page 13) → ③ 넘김
+**읽는 순서:** ① key 줄 → ② 그림 위 두 줄 → ③ 아래 줄 → ④ 넘김
 
 > ① `key` **Each slot keeps one run across pages; firmware loads it only when a run starts.**
-> ② `→ top lines` **Each run lives** six pages, **L plus s**, and **a new one starts every two pages**, so we need **three slots**, as at **page thirteen**. **Slots help only for adjacent pages, whose runs overlap.**
-> ③ **Now, Jeehwan will show our board results.** (천천히, 힘주어)
+> ② `→ top lines` **Each run lives** for **six pages**, and **a new one starts every two pages**, so we need **three slots**.
+> ③ `→ bottom line` **Slots help only on adjacent pages, where runs overlap; scattered pages gain nothing.**
+> ④ Now, Jeehwan will show our board results. (천천히, 힘주어)
 
-**외울 말 (화면에 없음):** so we need · as at · Now, Jeehwan will show our board results.
+**외울 말 (화면에 없음):** lives for · so we need · Now, Jeehwan will show our board results.
 
 - run = 시작 page에서 상태를 만들어 page를 넘어가며 이어 가는 trigger 계산 한 줄기 (B5, S21 footer 링크)
 - m = 3인 이유: run 하나가 L + s = 6 page 살고, 2 page마다 새 run이 시작하니 6 / 2 = 3개가 동시에 산다. 반대로 m이 정해지면 s는 그보다 작게 할 수 없다 (s = ⌈L/(m−1)⌉, B4)
 - 색: warm-up (L) 남색, 답하는 구간 (s) 빨강, S07 · S08과 같다
 - 표 숫자 (LUT, 7 % 등)는 화면에 두고 말하지 않는다
-- 아래 줄 앞부분 "Slots help only for adjacent pages, whose runs overlap"은 말한다 (화면 원문). slot 하나에 run 하나: run이 겹칠 때 (요청 page들이 L + s 안으로 붙어 있을 때)만 한 번 읽은 page를 나눠 쓴다. 흩어진 page는 page마다 run이 따로라 slot 수와 무관하다 (B7 표). 3개를 쓴 이유: 기본 L = 22에서 거슬러 가는 양이 22 → 11 page (LUT +429), 4개는 11 → 8로 3 page만 더 준다. scan이 얼마나 자주 오는지는 가정 (request log 없음; 알려진 float 요청은 약 5 page). footer의 Backup 7로 간다
+- 아래 줄 "Slots help only on adjacent pages, where runs overlap; scattered pages gain nothing."은 그대로 읽는다 (화면 원문). slot 하나에 run 하나: run이 겹칠 때 (요청 page들이 L + s 안으로 붙어 있을 때)만 한 번 읽은 page를 나눠 쓴다. 흩어진 page는 page마다 run이 따로라 slot 수와 무관하다 (B7 표). 3개를 쓴 이유: 기본 L = 22에서 거슬러 가는 양이 22 → 11 page (LUT +429), 4개는 11 → 8로 3 page만 더 준다. scan이 얼마나 자주 오는지는 가정 (request log 없음; 알려진 float 요청은 약 5 page). footer의 Backup 7로 간다
 
 ---
 
@@ -153,18 +154,18 @@
 | S20 | (없음: 화면만 읽는다) |
 | S06 | A … gives … with |
 | S02 | So here's · Now, P, C, and T. |
-| S07 | So nine goes to four, and |
+| S07 | that's · there's … here · So nine goes to four, and |
 | S08 | reads · only the query changes · a query reads at most |
 | S09 | go from … into …, then through · Out comes …, sent · Each page takes |
-| S21 | so we need · as at · Now, Jeehwan will show our board results. |
+| S21 | lives for · so we need · Now, Jeehwan will show our board results. |
 
 ---
 
 ## 시간이 밀릴 때 (실전용)
 
 시각은 모두 **발표 시작 (표지)부터** 잰다. 지환님 앞 구간은 2:05에 끝난다.
-- S06이 끝났을 때 계획은 **3:30**이다. **3:40을 넘었으면** S02는 ①과 ④만 말하고 "Now, P, C, and T"로 넘긴다
-- S09가 끝났을 때 계획은 **5:15**다. **5:25를 넘었으면** S21은 ①과 ③만 말한다 (②를 건너뜀)
+- S06이 끝났을 때 계획은 **3:25**다. **3:35를 넘었으면** S02는 ①과 ④만 말하고 "Now, P, C, and T"로 넘긴다
+- S09가 끝났을 때 계획은 **5:10**이다. **5:20을 넘었으면** S21은 ①, ③, ④만 말한다 (②를 건너뜀)
 - 정진 구간이 끝나는 목표는 **5:35**다 (앞 구간 2:05 + 정진 3:30)
 
 ---
@@ -180,6 +181,7 @@
 | 33 of 420 | thirty-three of four hundred twenty |
 | 124× | a hundred twenty-four times |
 | 8 / 1417 | about eight / about fourteen hundred |
+| 64 adjacent pages | sixty-four adjacent pages (ad-JAY-sent) |
 | 256 / 69 | two hundred fifty-six / sixty-nine |
 | 142 µs | a hundred forty-two microseconds |
 | 7 % | seven percent |
@@ -190,6 +192,7 @@
 - **MY**-cro-sec-onds
 - **FIRM**-ware
 - **AV**-er-a-ges
+- ad-**JA**-cent, over-**LAP** (동사), **SCAT**-tered
 
 **헷갈리기 쉬운 발음**
 - **ℓ (긴 평균)과 L (warm-up 길이)은 둘 다 "ell"이다.** S19에서는 "a and ell, the short and long averages"처럼 평균이라는 말을 붙이고, S07부터는 L을 처음 말할 때 "warm-up L"처럼 붙인다. 질문에서 헷갈리면 "lowercase ell is the long average; capital L is the warm-up"
