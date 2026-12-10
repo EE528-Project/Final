@@ -105,6 +105,7 @@ SLIDES = [
          steps=["Warm up each page from a fixed page", "④ One answer per page, in every query", "⑤ Fewest reads, proved, built in hardware"],
          img=("s02_reads.png", 6.75, 2.05, 6.2),
          ev="Board: 460 of 460 requests bit-exact; median 6~11 pages read, 1/124 of restarting at midnight.",
+         foot="Chart: 276 queries = 23 earthquakes × 12 settings",
          src="results/X150_board_pressure.md; figure: make_hjj_figs.py (all 276 lookups)"),
     dict(id="S07", who="HJJ", sec=30, topic="P: Page-Aligned Starts",
          key="Each page k warms up from a fixed page c(k), the same in every query.",
