@@ -150,7 +150,7 @@ def s07_steps():
     """S07 below the figure: the three steps in words, then the same rule as a formula (formula last)."""
     tex_png("s07_steps", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
                          r"\textbf{1.} Go back $\cL$ = 4 pages, so a cold start can fade (S19): 8 → 4, 9 → 5\\"
-                         r"\textbf{2.} Then round down to a start, one every $\cs$ = 2 pages: 9 → 4, so 8 and 9 share one run\\"
+                         r"\textbf{2.} Then round down to a start, one every $\cs$ = 2 pages: 9 → 4, so 8 and 9 share one run and its warm-up\\"
                          r"\textbf{3.} The rule uses only $k$: every query gives page 8 the same start, 4\\[3pt]"
                          r"\textcolor[HTML]{1F3081}{\textbf{As a formula:}}\quad "
                          r"$c(k)=\cs\left\lfloor\dfrac{k-\cL}{\cs}\right\rfloor$"
@@ -163,41 +163,61 @@ TERM = {"s": "#CC6677", "L": "#1F3081", "q": "#117733"}
 
 
 def s08_example():
-    """S08 left. Intent: what a query reads, page by page, in the order the pages lie (start step s, warm-up L, asked
-    q), and that L and s are fixed while only the query changes. L = 4, s = 2 (S07). Query 8~11: page 8 starts at 4;
-    it reads page 3 (filter history), 4~7 (L) and 8~11 (q): 1 + 4 + 4 = 9. Query 9~12: page 9 also starts at 4; it
-    reads 3 and 4 (filter history, rounded down), 5~8 (L), 9~12 (q): 2 + 4 + 4 = 10 = s + L + q, the worst case."""
+    """S08 left. Intent: what a query reads, page by page, and why the s term is there. L = 4, s = 2 (S07).
+    Runs start only on every s-th page (marked above), so a page may first round down to the start before it
+    (rose, at most s - 1 pages). The recursion starts cold on the start page; the page before it is read only for
+    the last 15 samples that fill the 16-tap filter (hatched, 1 page). So the s term = 1 + round-down <= s.
+    Query 8~11: (1 + 0) + 4 + 4 = 9. Query 9~12: (1 + 1) + 4 + 4 = 10 = s + L + q, the worst case.
+    One symbol, one meaning: hatched grey = filter history, rose = rounded down, navy = warm-up, green = asked."""
     fig = plt.figure(figsize=(6.4, 3.0), dpi=300)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 6.4)
     ax.set_ylim(0, 3.0)
     ax.axis("off")
-    ax.text(0.05, 2.8, "Two queries of q = 4 pages (L = 4, s = 2 fixed):", fontsize=PT * 0.9, color=INK, va="center")
-    x0, w, h = 0.95, 0.36, 0.42
-    rows = (("8~11", 8, 2.15, (("1", "s"), ("4", "L"), ("4", "q")), "9"),
-            ("9~12", 9, 1.3, (("2", "s"), ("4", "L"), ("4", "q")), "10"))
-    for name, a, y, parts, total in rows:
-        ax.text(x0 - 0.1, y + h / 2, name, ha="right", va="center", fontsize=PT * 0.9, color=INK, fontweight="bold")
-        for k in range(3, a + 4):
-            kind = "q" if k >= a else ("L" if k >= a - 4 else "s")
-            xx = x0 + (k - 3) * w
-            ax.add_patch(Rectangle((xx, y), w * 0.9, h, facecolor=TERM[kind], edgecolor="white", lw=1.0))
-            ax.text(xx + w * 0.45, y + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.7, color="white",
+    ax.text(0.05, 2.82, "Two queries of q = 4 pages (L = 4, s = 2 fixed):", fontsize=PT * 0.85, color=INK, va="center")
+    x0, w, h = 0.95, 0.335, 0.42
+    X = lambda k: x0 + (k - 3) * w  # noqa: E731
+    # start pages (every s = 2), as on S07
+    ys = 2.4
+    ax.text(X(13) + 0.15, ys + 0.07, "start pages (every s)", ha="left", va="center", fontsize=PT * 0.62, color=INK)
+    for k in range(4, 13, 2):
+        ax.add_patch(Rectangle((X(k), ys), w * 0.9, 0.14, facecolor=LIGHT, edgecolor=NAVY, lw=0.8))
+    def cell(k, y, kind):
+        xx = X(k)
+        if kind == "h":
+            ax.add_patch(Rectangle((xx, y), w * 0.9, h, facecolor="white", edgecolor=GREY, lw=1.0))
+            ax.add_patch(Rectangle((xx + w * 0.55, y), w * 0.35, h, facecolor="white", edgecolor=GREY, lw=0.0,
+                                   hatch="////"))
+            ax.text(xx + w * 0.3, y + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.66, color=GREY,
                     fontweight="bold")
-        seq = []
-        for n_, (v, kd) in enumerate(parts):
-            seq += [(v, TERM[kd])] + ([(" + ", INK)] if n_ < 2 else [])
-        seq += [(" = " + total, INK)]
-        prev = ax.text(x0 + 10 * w + 0.1, y + h / 2, seq[0][0], ha="left", va="center", fontsize=PT * 0.8,
+        else:
+            ax.add_patch(Rectangle((xx, y), w * 0.9, h, facecolor=TERM[kind], edgecolor="white", lw=1.0))
+            ax.text(xx + w * 0.45, y + h / 2, str(k), ha="center", va="center", fontsize=PT * 0.66, color="white",
+                    fontweight="bold")
+    rows = (("8~11", 8, 1.86, "0", "9"), ("9~12", 9, 1.22, "1", "10"))
+    for name, a, y, rd, total in rows:
+        ax.text(x0 - 0.1, y + h / 2, name, ha="right", va="center", fontsize=PT * 0.85, color=INK, fontweight="bold")
+        for k in range(3, a + 4):
+            kind = "q" if k >= a else ("L" if k >= a - 4 else ("s" if k >= 4 else "h"))
+            cell(k, y, kind)
+        seq = [("(", INK), ("1", GREY), ("+", INK), (rd, TERM["s"]), (") + ", INK), ("4", TERM["L"]), (" + ", INK),
+               ("4", TERM["q"]), (" = " + total, INK)]
+        prev = ax.text(X(13) + 0.15, y + h / 2, seq[0][0], ha="left", va="center", fontsize=PT * 0.72,
                        color=seq[0][1], fontweight="bold")
         for s_, c_ in seq[1:]:
-            prev = ax.annotate(s_, xy=(1, 0.5), xycoords=prev, ha="left", va="center", fontsize=PT * 0.8, color=c_,
+            prev = ax.annotate(s_, xy=(1, 0.5), xycoords=prev, ha="left", va="center", fontsize=PT * 0.72, color=c_,
                                fontweight="bold")
-    for lab, kind, xx in (("start step (≤ s)", "s", 0.05), ("warm-up L", "L", 2.55), ("asked q", "q", 4.55)):
-        ax.add_patch(Rectangle((xx, 0.72), 0.3, 0.26, facecolor=TERM[kind], edgecolor="white", lw=1.0))
-        ax.text(xx + 0.38, 0.85, lab, ha="left", va="center", fontsize=PT * 0.75, color=TERM[kind], fontweight="bold")
-    ax.text(0.05, 0.3, "page 3: filter history · page 4: rounded down to the start", fontsize=PT * 0.7, color=GREY,
-            va="center")
+    # legend: one entry per symbol, two rows
+    for lab, kind, xx, ly in (("filter history (1 page)", "h", 0.05, 0.74), ("rounded down to a start (≤ s - 1)", "s", 2.75, 0.74),
+                              ("warm-up L", "L", 0.05, 0.44), ("asked q", "q", 2.75, 0.44)):
+        if kind == "h":
+            ax.add_patch(Rectangle((xx, ly - 0.11), 0.24, 0.22, facecolor="white", edgecolor=GREY, lw=1.0, hatch="////"))
+        else:
+            ax.add_patch(Rectangle((xx, ly - 0.11), 0.24, 0.22, facecolor=TERM[kind], edgecolor="white", lw=1.0))
+        ax.text(xx + 0.3, ly, lab, ha="left", va="center", fontsize=PT * 0.6,
+                color=GREY if kind == "h" else TERM[kind], fontweight="bold")
+    ax.text(0.05, 0.13, "Hatched: page 3's last 15 samples fill the filter; the recursion starts cold on page 4.",
+            fontsize=PT * 0.6, color=INK, va="center")
     fig.savefig(MEDIA / "s08_example.png", dpi=300, transparent=True)
     plt.close(fig)
 
@@ -242,7 +262,67 @@ def s19_top():
 
 def b23_defs():
     tex_png("b23_defs", r"\color[HTML]{262626}\begin{tabular}{@{}c@{}}$k$: page · $T_s$: slowest time constant · $P$: samples per page\\"
-                        r"$\varepsilon$: allowed state error · $m$: saved states\end{tabular}", pt=20)
+                        r"$\varepsilon$: allowed state error · $m$: slots\end{tabular}", pt=20)
+
+
+def b4_warm():
+    """B4. Intent: what the warm-up does in the formula. The baseline is an exponential average with alpha = 1/T;
+    unrolled, its value is the start value times (1 - alpha)^n plus the stream's own weighted samples. The first term
+    (rose) is the cold-start error; the warm-up runs L pages (n = L P samples, answers discarded) until that term is
+    below epsilon, which gives L. Same for the scale state with T_s, the slowest constant. Exact arithmetic."""
+    tex_png("b4_warm", r"\color[HTML]{262626}\begin{tabular}{@{}c@{}}"
+                       r"$B_n=\textcolor[HTML]{CC6677}{(1-\alpha)^{n}\,B_0}\;+\;\sum_{i=1}^{n}\alpha(1-\alpha)^{n-i}\,y_i,"
+                       r"\qquad \alpha=\dfrac{1}{T}$\\[6pt]"
+                       r"\textcolor[HTML]{CC6677}{start error}: after $\cL$ warm-up pages ($n=\cL P$), "
+                       r"$(1-\alpha)^{\cL P}\le\varepsilon\;\Rightarrow\;\cL=\left\lceil\dfrac{T}{P}\ln\dfrac{1}{\varepsilon}\right\rceil$"
+                       r"\end{tabular}", pt=20)
+
+
+def b23_flow():
+    """B23. Intent: what a page is carried in, stage by stage, and in what order (numbers). One BRAM (RAMB36,
+    1,024 x 32 bit) holds exactly one 4 KB page; flash is read once per page by DMA; the statistics passes and the
+    detection pass read the buffer; each filtered sample goes to every live slot (2 x 32-bit registers per run);
+    events leave as 8-byte entries. Sources: isp_accel.v (pbuf, c_hist, rm_b, rm_s), defs.py, SPEC 02 3.6."""
+    fig = plt.figure(figsize=(12.3, 2.75), dpi=300)
+    ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 12.3); ax.set_ylim(0, 2.75); ax.axis("off")
+    bh = 0.8
+    def stage(x, y, bw, n, title, holds, fill="white"):
+        ax.add_patch(Rectangle((x, y), bw, bh, facecolor=fill, edgecolor=NAVY if fill != "white" else GREY, lw=1.2))
+        ax.text(x + bw / 2, y + bh * 0.68, title, ha="center", va="center", fontsize=PT * 0.75, color=INK, fontweight="bold")
+        ax.text(x + bw / 2, y + bh * 0.28, holds, ha="center", va="center", fontsize=PT * 0.62, color=INK)
+        ax.text(x, y + bh + 0.14, n, ha="left", va="center", fontsize=PT * 0.7, color=NAVY, fontweight="bold")
+    def arrow(x0, y0, x1, y1):
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.0))
+    y1, y2 = 1.66, 0.28
+    w1, g1 = 2.2, 0.3
+    x1s = [0.05 + i * (w1 + g1) for i in range(5)]
+    for x, n, ti, ho, f in zip(x1s, "12345", ("Flash page", "DMA (AHB)", "Page buffer", "Passes 1, 2", "Firmware"),
+                               ("4 KB, 2,048 samples", "32-bit words", "1 BRAM holds 1 page",
+                                "page sum, deviation", "start state of a run"),
+                               ("white", "white", LIGHT, LIGHT, "white")):
+        stage(x, y1, w1, n, ti, ho, f)
+    for a, b in zip(x1s, x1s[1:]):
+        arrow(a + w1, y1 + bh / 2, b, y1 + bh / 2)
+    w2, g2 = 1.82, 0.264
+    x2s = [0.05 + i * (w2 + g2) for i in range(6)]
+    for x, n, ti, ho, f in zip(x2s, ("6", "7", "8", "9", "10", "11"),
+                               ("Pass 3", "FIR window", "Slots (m = 3)", "Event rule", "Event list", "Link"),
+                               ("replays buffer", "16 taps", "2 x 32 bit per run", "vs threshold",
+                                "8 B per event", "SBD, 340 B max"),
+                               (LIGHT, LIGHT, LIGHT, LIGHT, "white", "white")):
+        stage(x, y2, w2, n, ti, ho, f)
+    for a, b in zip(x2s, x2s[1:]):
+        arrow(a + w2, y2 + bh / 2, b, y2 + bh / 2)
+    arrow(x1s[2] + w1 * 0.3, y1, x2s[0] + w2 * 0.7, y2 + bh)
+    ax.text(1.3, 1.38, "same page, no flash read", ha="center", va="center",
+            fontsize=PT * 0.6, color=GREY)
+    arrow(x1s[4] + w1 * 0.3, y1, x2s[2] + w2 * 0.6, y2 + bh)
+    ax.text(11.15, 1.38, "loads a slot when a run starts", ha="center", va="center",
+            fontsize=PT * 0.6, color=GREY)
+    ax.text(12.25, 0.1, "shaded: datapath (hardware)", ha="right", va="center",
+            fontsize=PT * 0.6, color=GREY)
+    fig.savefig(MEDIA / "b23_flow.png", dpi=300, transparent=True)
+    plt.close(fig)
 
 
 def s07_eq():
@@ -435,7 +515,7 @@ def s11():
 
 # ------------------------------------------------------------------ S08 right (results/X85_slots_pareto.md, q = 64, L = 3)
 def s08_slots():
-    """Intent: one saved state re-warms every page (4x the asked pages); two already reach the bound, more only cost logic."""
+    """Intent: one slot re-warms every page (4x the asked pages); two already reach the bound, more only cost logic."""
     m = [1, 2, 3, 4]
     reads = [256, 69, 68, 67]
     lut = [3708, 4447, 4876, 5515]
@@ -449,7 +529,7 @@ def s08_slots():
     ax.set_xticks(m)
     ax.set_ylim(0, 300)
     ax.set_yticks([0, 64, 200, 300])
-    ax.set_xlabel("Saved states m (bar text: LUT)", fontsize=PT)
+    ax.set_xlabel("Slots m (bar text: LUT)", fontsize=PT)
     ax.set_ylabel("Pages read", fontsize=PT)
     ax.tick_params(labelsize=PT, direction="in", top=False, right=True)
     for s in ax.spines.values():
@@ -488,7 +568,7 @@ def s21_slots():
     ax.set_xlim(p0, p1); ax.set_ylim(0, m)
     ax.set_yticks([m - 0.5 - i for i in range(m)]); ax.set_yticklabels([f"{i}" for i in range(m)], fontsize=PT)
     ax.set_xticks(range(p0, p1 + 1, 2)); ax.tick_params(labelsize=PT, direction="in", top=True, right=True)
-    ax.set_xlabel("Page  (L = 4, s = 2, as on S07)", fontsize=PT); ax.set_ylabel("State slot", fontsize=PT)
+    ax.set_xlabel("Page  (L = 4, s = 2, as on S07)", fontsize=PT); ax.set_ylabel("Slot", fontsize=PT)
     for sp in ax.spines.values():
         sp.set_linewidth(1.2)
     fig.text(0.02, 0.985, "Each run lives L + s = 6 pages: 4 to warm up, 2 to answer;", color=INK, fontsize=PT, va="top")
@@ -506,5 +586,5 @@ def s21_slots():
 
 
 if __name__ == "__main__":
-    s06(); s02(); s07(); s07_steps(); s08_example(); s07_eq(); s19_eq(); s19_top(); b23_defs(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
+    s06(); s02(); s07(); s07_steps(); s08_example(); s07_eq(); s19_eq(); s19_top(); b23_defs(); b4_warm(); b23_flow(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
     print(MEDIA)

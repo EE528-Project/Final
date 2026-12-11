@@ -118,11 +118,11 @@ SLIDES = [
     dict(id="S08", who="HJJ", sec=30, topic="C: Certified Fewest Reads",
          key="A query reads one start step, one warm-up and its pages; none reads fewer.",
          show="left: the bound (xelatex image) and a bar of the three kinds of pages one query reads; "
-              "right: bar chart, pages read vs saved states m (one state re-warms every page; two reach the bound)",
+              "right: bar chart, pages read vs slots m (one slot re-warms every page; two reach the bound)",
          bound=True,
          side_table=([("m", "Reads", "LUT", "FF"), ("1", "256", "3,708", "3,382"), ("2", "69", "4,447", "3,511"),
                       ("3", "68", "4,876", "3,649")], [0.7, 1.15, 1.35, 1.35]),
-         ev="On 64 adjacent pages, one saved state reads 256 and two read 69; a single page gains nothing.",
+         ev="On 64 adjacent pages, one slot reads 256 and two read 69; a single page gains nothing.",
          foot="Chart: 64 adjacent pages · roles: Backup 6 · when: Backup 7",
          src="paper Prop. opt; results/X85_slots_pareto.md; figure: make_hjj_figs.py s08_slots"),
     dict(id="S09", who="HJJ", sec=25, topic="T: Triggers in Hardware",
@@ -132,13 +132,13 @@ SLIDES = [
          datapath=True,
          side_table=([("Item", "Value"), ("Time per page", "142 µs"), ("Clock", "50 MHz"), ("FPGA", "Artix-7")], [2.75, 1.8]),
          ev="142 µs per page read on the board, page open and firmware included.",
-         foot="m: saved trigger states, one per start in use",
+         foot="m: slots; each slot holds one run's state",
          src="paper Fig. datapath and caption; paper Section board test (median 142 us per page read incl. emulated page open and firmware; = median (t_dev - t_tx)/reads over 230 board rows of results/X150_rows.jsonl / 50 MHz); X85", loc=3),
     dict(id="S21", who="HJJ", sec=25, topic="T: Slots Keep the Runs",
-         key="Each slot keeps one run across pages; firmware loads it only when a run starts.",
+         key="Each slot keeps one run; overlapping runs share every page read.",
          show="left: state slot vs page (L 4, s 2, m 3): warming up, answering, load marks; right: implementation table",
          img=("s21_slots.png", 0.3, 1.98, 7.6),
-         side_table=([("Item", "Value"), ("LUT / FF, Artix-7", "5,528 / 3,832"), ("Extra slot", "+430~740 LUT"),
+         side_table=([("Item", "Value"), ("LUT / FF, Artix-7", "5,528 / 3,832"), ("Extra slot", "+429~739 LUT"),
                       ("Cycles per page", "6,506 (3 slots)"), ("No warm-up", "6,079"),
                       ("Bit-exact runs", "284 of 284"), ("sky130 area", "1.58 mm²")], [2.6, 2.2]),
          ev="Slots help only on adjacent pages, where runs overlap; scattered pages gain nothing.",
@@ -261,7 +261,7 @@ BACKUP = [
     ("Evidence", "B10", "How general is it?", "The guarantees hold for any signal; accuracy was checked on float-like signals.",
      "table: claim, what it holds for, shown by",
      "paper Prop. 2, 3; Discussion 'Beyond ocean nodes' and Limitations; S11; Backup 15, 20", None),
-    ("Method", "B4", "Where do L and s come from?", "L: pages for a cold start to fade below ε; s: the step m saved states allow.",
+    ("Method", "B4", "Where do L and s come from?", "L: pages for a cold start to fade below ε; s: the step m slots allow.",
      "formulas for c(k), L and s; L = 22 pages at the default ε = 0.005 and the slowest time constant", "paper Prop. 1 (warm-up), Prop. 2 (schedule)", None),
     ("Method", "B5", "What is a run?", "A run: one pass of the trigger from a start page forward, in one slot.",
      "table: runs started at pages 4, 6, 8 with warm-up, answered pages and slot (L = 4, s = 2, m = 3)",
@@ -290,7 +290,7 @@ BACKUP = [
      "paper System (each stream to its own pages of 2,048 16-bit samples, 4 KB, spare-area descriptor: stream, sequence "
      "number, time, rate), Introduction (a write-time sketch fixes which statistics exist and costs energy on every "
      "page), Discussion (checkpoints give R only for settings fixed before deployment)", 2),
-    ("Parts", "B23", "③ Datapath: what is inside?", "Page buffer, averages, filter and state slots.",
+    ("Parts", "B23", "③ Datapath: what is inside?", "One buffer holds one page; every live run reads it there.",
      "block diagram + LUT / FF table", "results/X85_slots_pareto.md", 3),
     ("Parts", "B24", "④ Firmware: what does it do?", "It steps the start pages and reads the events.",
      "firmware loop", "paper Implementation", 4),
@@ -318,9 +318,11 @@ PACT_OF = {"S07": "P", "S12": "A", "S08": "C", "S09": "T", "S21": "T", "S10": "T
 NEXT = {"S03": "the two-stage system", "S05": "what a re-run must do", "S04": "prior work",
         "S18": "Jeongjin · background", "S19": "two prior fixes", "S20": "what we observed",
         "S06": "our answer", "S02": "P, C and T", "S07": "C · fewest reads", "S08": "T · hardware",
-        "S09": "state slots", "S21": "Jeehwan · the board", "S10": "same as streaming",
+        "S09": "slots", "S21": "Jeehwan · the board", "S10": "same as streaming",
         "S11": "one answer per page", "S12": "what it buys", "S13": "conclusion"}
-BACKUP_EQ = {"B4": ("s07_eq.png", 0.66, "b23_defs.png")}
+BACKUP_EQ = {"B4": ("s07_eq.png", 0.66, "b23_defs.png", "b4_warm.png")}
+BACKUP_FIG = {"B23": ("b23_flow.png", ["One BRAM (1,024 words of 32 bit) holds exactly one page; flash is read once per page.",
+                                       "Pass 3 replays it: each filtered sample updates every live slot (two 32-bit registers)."])}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {
@@ -332,7 +334,7 @@ KEYNUM = {
         ("Schedule", "each page starts at a fixed earlier page", "S07"),
         ("Warm-up", "set by the slowest time constant and ε", "S07"),
         ("Reads", "one step, one warm-up, pages asked; none fewer", "S08"),
-        ("Slot cost", "430~740 LUT, about 135 FF per slot", "S08"),
+        ("Slot cost", "429~739 LUT, about 135 FF per slot", "S08"),
     ]),
     "B28": ("Evidence and hardware (2/2)", [
         ("Board", "460 of 460 requests bit-exact", "S10"),
@@ -360,10 +362,10 @@ BACKUP_TABLE = {
             ("Board bit-exact", "any signal: same integer arithmetic", "460 of 460 (B8)"),
             ("Same events as streaming", "a float's kind of signal only", "S11: pressure, hydrophones")], [4.0, 4.8, 3.5]),
     "B6": ([("Symbol", "What it is", "Set by", "What it costs or gives"),
-             ("s", "a start every s pages", "slots: L / (m − 1), up", "up to s more reads"),
+             ("s", "s pages share one run", "slots: L / (m − 1), up", "up to s more reads"),
              ("L", "warm-up pages", "time constant and ε", "error below ε; L reads"),
              ("q", "pages asked", "the query", "q reads; only q varies"),
-             ("m", "saved states (slots)", "430~740 LUT each", "adjacent pages: 68, not 256")], [1.4, 3.6, 3.6, 3.7]),
+             ("m", "runs alive at once (slots)", "429~739 LUT each", "adjacent pages: 68, not 256")], [1.4, 3.6, 3.6, 3.7]),
     "B5": ([("Run (start page)", "Warm-up: L = 4", "Answers: s = 2", "Slot (c / s) mod m"),
              ("page 4", "pages 4~7", "pages 8, 9", "2"),
              ("page 6", "pages 6~9", "pages 10, 11", "0"),
@@ -459,8 +461,8 @@ BACKUP_NOTE = {
     "B10": ["Float signals: below 20 Hz: distant quakes, T-phases, ocean noise (Backup 21).",
            "Not tested: a float's own record, drift and flow noise, NAND, Iridium.",
            "Other nodes with a stored record keep the guarantees; accuracy needs their data."],
-    "B6": ["A slot keeps one run's state; on adjacent pages, each page is read once for every live run.",
-            "s sets how many slots: bigger s, fewer runs alive at once, so fewer slots, more reads."],
+    "B6": ["Two kinds of sharing: s pages share one warm-up; slots share each page read among runs.",
+            "Runs never share state: each starts cold at its page, so every query gets the same answer."],
     "B5": ["A run starts its state at one page and carries it forward, page after page.",
             "Pages 8 and 9 come from the run started at page 4: computed once, same in every query.",
             "Each run lives L + s pages and one starts every s, so 3 are alive at once (S21)."],
@@ -490,7 +492,7 @@ BACKUP_NOTE = {
 }
 BACKUP_PART = {
     "B23": (["A page is read once by DMA into a 4 KB buffer; passes 1 and 2 replay it for statistics.",
-             "Pass 3 runs the 15-tap FIR and the recursion on m = 3 state slots, in Q.16 fixed point.",
+             "Pass 3: 16-tap FIR (its 15-sample history costs one page), then the recursion on 3 slots.",
              "In the SoC: 5,528 LUT and 3,832 FF at 50 MHz; bit-exact in 284 of 284 board runs."],
             [("Slots m", "LUT", "FF"), ("1", "3,708", "3,382"), ("2", "4,447", "3,511"),
              ("3", "4,876", "3,649"), ("4", "5,515", "3,787")], [2.2, 2.0, 2.0]),
@@ -532,7 +534,7 @@ BACKUP_FOOT = {
     "B1": "Sources: S19 record · paper: OBS table, Lemma",
     "B2": "Joined: re-asked pages added to the first answer",
     "B3": "48 B: 1.2 % of a 4 KB page · model: X143",
-    "B23": "Table: datapath alone, out of context (X85)",
+    "B23": "Numbers 1~11: order · LUT per slot: Backup 6",
     "B24": "Cycles: a page of a 32-page query, 50 MHz",
     "B4": "ε: allowed error · T: slowest time constant",
     "B8": "8 stations per window · rules fixed before computing",

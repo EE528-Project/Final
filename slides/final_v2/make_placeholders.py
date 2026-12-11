@@ -291,7 +291,7 @@ def bound_fig(sl):
     """S08 left. Intent: the bound counts three kinds of pages; the bar shows which, in the order they are read."""
     sl.shapes.add_picture(str(HERE / "media" / "s08_example.png"), Inches(0.4), Inches(2.0), Inches(6.4))
     sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.5), Inches(5.05), height=Inches(nat_h("s08_bound.png")))
-    textbox(sl, 0.45, 5.5, 6.4, 0.45, ["No schedule with m saved states reads fewer."], size=MIN_PT)
+    textbox(sl, 0.45, 5.5, 6.4, 0.45, ["No schedule with m slots reads fewer."], size=MIN_PT)
 
 
 def datapath_fig(sl):
@@ -305,7 +305,7 @@ def datapath_fig(sl):
     box(sl, xs[1], y1, w, h, "Page buffer", fill=PROC)
     box(sl, xs[2], y1, w, h, "Averages", fill=PROC)
     box(sl, xs[2], y2, w, h, "Filter, recursion", fill=PROC)
-    box(sl, xs[1], y2, w, h, "Saved states", fill=PROC)
+    box(sl, xs[1], y2, w, h, "Slots", fill=PROC)
     box(sl, xs[0], y2, w, h, "Event list")
     for a_, b_ in ((0, 1), (1, 2)):
         arrow_line(sl, xs[a_] + w, y1 + h / 2, xs[b_], y1 + h / 2)
@@ -719,16 +719,19 @@ def backup(g, bid, q, key, ev, src, loc):
     sl = new_slide(bid)
     frame(sl, f"Backup {bid[1:]}: {q}", key, bid)
     if bid in getattr(spec, "BACKUP_EQ", {}):
-        f, hgt, defs = spec.BACKUP_EQ[bid]
+        f, hgt, defs, *extra = spec.BACKUP_EQ[bid]
         pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(2.2), height=Inches(hgt))
         pic.left = int((prs.slide_width - pic.width) / 2)
         dp = sl.shapes.add_picture(str(HERE / "media" / defs), 0, Inches(3.0), height=Inches(nat_h(defs)))
         dp.left = int((prs.slide_width - dp.width) / 2)
+        for ex in extra:                                   # B4: the warm-up term of the formula
+            xp = sl.shapes.add_picture(str(HERE / "media" / ex), 0, Inches(3.7), height=Inches(nat_h(ex)))
+            xp.left = int((prs.slide_width - xp.width) / 2)
         nts = getattr(spec, "BACKUP_NOTE", {}).get(bid)
         if nts:
             for t_ in nts:
                 assert tw(t_, MIN_PT) <= 12.2, f"{bid} note wraps: {t_}"
-            textbox(sl, 0.5, 4.3, 12.3, 0.45 * len(nts), nts, size=MIN_PT)
+            textbox(sl, 0.5, 4.3 + (0.8 if extra else 0), 12.3, 0.45 * len(nts), nts, size=MIN_PT)
         else:
             dashed(sl, 0.5, 3.95, 12.3, 2.8, "NEW: " + ev)
     elif bid in getattr(spec, "BACKUP_TABLE", {}):
@@ -742,6 +745,12 @@ def backup(g, bid, q, key, ev, src, loc):
             y = 2.05 + g.fit_h + 0.2
             assert y + 0.45 * len(notes_) <= 6.85, f"{bid}: notes run into the footer"
             textbox(sl, 0.5, y, 12.3, 0.45 * len(notes_), notes_, size=MIN_PT)
+    elif bid in getattr(spec, "BACKUP_FIG", {}):   # B23: what a page is carried in, stage by stage
+        f, nts = spec.BACKUP_FIG[bid]
+        sl.shapes.add_picture(str(HERE / "media" / f), Inches(0.5), Inches(2.0), Inches(12.3))
+        for t_ in nts:
+            assert tw(t_, MIN_PT) <= 12.2, f"{bid} note wraps: {t_}"
+        textbox(sl, 0.5, 4.95, 12.3, 0.45 * len(nts), nts, size=MIN_PT)
     elif bid in getattr(spec, "BACKUP_PART", {}):  # LJH part backups: why lines, alternative table, locator
         why, rows, colw = spec.BACKUP_PART[bid]
         for t_ in why:

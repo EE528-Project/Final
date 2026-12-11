@@ -109,7 +109,7 @@
 **읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장 (64 adjacent pages: 256, 69; a single page gains nothing)
 
 > ① **C: certified fewest reads.** **A query reads one start step, one warm-up and its pages; none reads fewer.**
-> ② `→ two rows` **Eight to eleven** reads **one plus four plus four: nine**; **nine to twelve**, **two plus four plus four: ten**.
+> ② `→ two rows` **Eight to eleven** reads **nine** pages. **Nine to twelve** must **round down** one more page **to a start**: **ten**.
 > ③ `→ In general` **L and s** stay **fixed**; only the query changes. **In general**, a query **reads** at most **s plus L plus q** pages.
 > ④ `→ bottom line` **On sixty-four adjacent pages, one saved state reads two hundred fifty-six, and two read sixty-nine; a single page gains nothing.**
 
@@ -117,7 +117,9 @@
 
 - 두 질의 모두 L = 4, s = 2다. L과 s는 trigger 설정으로 정해지고 질의마다 바뀌지 않는다. 바뀌는 것은 질의의 길이 q와 시작 위치뿐이다
 - 더하는 순서와 식은 그림의 왼쪽부터 (start step s + warm-up L + asked q)다. 색도 칸 · 합계 · 식에서 같다 (s 빨강, L 남색, q 초록). 덱 전체 (S08, B1~B3, B27)가 s + L + q 순서와 이 색을 쓴다 (S07 식, B4 식, S21 그림 포함). 논문은 q + L + s로 쓰지만 같은 식이다
-- 시작점 위에서 시작하면 (8~11) 앞에 1 page (page 3, filter history), 한 page 늦게 시작하면 (9~12) 2 page (page 4는 시작점으로 내린 몫, page 3은 filter history)가 더 든다. 2가 최악이고 그게 s다
+- s 칸 = filter history 1 page + 시작점으로 내린 몫 (0 … s − 1). run은 s page마다만 시작하므로 (그림 위 "start pages") 시작점이 아닌 page는 앞의 시작점까지 내려간다 (9 → 5 → 4, 분홍). 8~11은 내린 몫 0, 9~12는 1이라 (1+0)과 (1+1)이고, 1+1 = 2 = s가 최악이다
+- s와 slot은 서로 다른 공유다. s: 한 시작점 뒤의 s page가 run 하나를 같이 쓴다 (warm-up 한 번으로 s개 답). slot: 겹쳐 사는 run들이 page 한 번 읽은 것을 같이 쓴다 (읽기 공유). run끼리 state는 나누지 않는다: 각 run은 자기 시작점에서 차갑게 시작하고, 그래서 어느 질의든 같은 답이 나온다 (B6). 물으면: "s pages share one warm-up; slots share each page read. Runs never share state."
+- 빗금 page 3은 시작점이 아니다. recursion은 page 4에서 차갑게 시작하고, page 3은 16-tap filter를 채울 마지막 15 sample만 준다 (state를 가져오는 것이 아니다). 물으면: "Page three only fills the filter; the recursion itself starts cold on page four."
 - 그래프는 다른 설정 (인접한 64 page, L = 3, footer)이다. slot은 인접한 page를 물을 때만 읽기를 줄인다: page 하나나 흩어진 page는 page마다 run이 따로라 slot이 몇 개든 같다 (B7; board lookup은 1~2 page). 그래서 ④에서 'adjacent'를 먼저, 'a single page gains nothing'을 끝에 말한다
 
 ## S09 · T: Triggers in Hardware [0:25]

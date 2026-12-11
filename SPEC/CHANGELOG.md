@@ -2,6 +2,10 @@
 
 interface, 상수, algorithm 정의가 바뀔 때마다 기록한다 (날짜, 무엇, 왜, 누가 합의).
 
+## 2026-12-11 — Deck: slot terms, two kinds of sharing, B4 warm-up term, B23 datapath flow; paper tap count [slides][P6, branch tmp]
+
+- Deck uses 'slot' only (no 'saved state'); s = s pages share one warm-up, slots = overlapping runs share each page read, runs never share state (S07, S08, S09, S21, B4, B6, B23); S08 example separates filter history (hatched, 1 page) from rounding down to a start (rose); B4 shows the cold-start term (1-alpha)^n B0 that the warm-up drives below eps; B23 shows what a page is carried in (one BRAM = one page, slots 2 x 32 bit per run); LUT per slot 429~739. Paper: N_h = 16 filter taps (was '15 here'). Script notes for S08.
+
 ## 2026-12-11 — IoT-J review round 2 (text only) [P6, branch tmp]
 
 - Table IV grouped by evaluation section (accuracy, board, page-local, query independence, stored record), all rows kept; recovery alternatives costed with existing numbers (full re-request: reads up to a day per recovery; state trailer: 40 of every 340-byte message); hourly restart with warm-up = fixed-start schedule with a one-hour hop (inside Prop. 3); datapath stated as a reference implementation, not an accelerator; lookup and retrieval text trimmed (full-share result kept in Table IV). Packet-loss simulation not run: the paper's case against the alternatives is query independence across overlapping requests, caches and audits, not link cost. 12 pages.

@@ -176,7 +176,7 @@ W(j)&=j-c(j)\in[\min(j,L),\,L+s-1]\quad\text{(Fig.~\ref{fig:schedule})}.
 Fig.~\ref{fig:schedule} shows an example: because the run that answers a page is fixed by its page number, a query over pages 9--12 must start reading at page 3 but returns the answers any other covering query returns.
 \begin{proposition}[query-shape independence]
 \label{prop:c}
-For fixed $(L,m,s)$, page $j$'s answer depends only on pages $c(j),\dots,j$ and the $N_h-1$ samples before page $c(j)$ ($N_h$ filter taps; 15 here), and is bit-identical in every query that covers $j$. A $q$-page query reads at most $q+L+s$ pages, and at most $\lceil (L+s)/s\rceil\le m$ runs are alive at once.
+For fixed $(L,m,s)$, page $j$'s answer depends only on pages $c(j),\dots,j$ and the $N_h-1$ samples before page $c(j)$ ($N_h=16$ filter taps here), and is bit-identical in every query that covers $j$. A $q$-page query reads at most $q+L+s$ pages, and at most $\lceil (L+s)/s\rceil\le m$ runs are alive at once.
 \end{proposition}
 \begin{proof}
 $c(j)$ depends on $j$ only, and since $c$ is non-decreasing, a query starting at $a$ reads from $c(a)\le c(j)$, so every run it needs starts inside the pages it reads. An $N_h$-tap FIR output after page $c(j)$ depends only on the samples from $N_h-1$ before $c(j)$ on. The slot of run $c$ is $(c/s)\bmod m$; it is next overwritten at page $c+ms$, while run $c$ answers at most page $c+L+s-1$; $c+L+s-1<c+ms$ holds because $s\ge L/(m-1)$. With integer arithmetic, equal inputs give equal states.
