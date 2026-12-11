@@ -148,10 +148,10 @@ def s07():
 
 def s07_steps():
     """S07 below the figure: the three steps in words, then the same rule as a formula (formula last)."""
-    tex_png("s07_steps", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
+    tex_png("s07_steps", r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.45}\begin{tabular}{@{}l@{}}"
                          r"\textbf{1.} Go back $\cL$ = 4 pages, so a cold start can fade (S19): 8 → 4, 9 → 5\\"
                          r"\textbf{2.} Then round down to a start, one every $\cs$ = 2 pages: 9 → 4, so 8 and 9 share one run and its warm-up\\"
-                         r"\textbf{3.} The rule uses only $k$: every query gives page 8 the same start, 4\\[3pt]"
+                         r"\textbf{3.} The rule uses only $k$: every query gives page 8 the same start, 4\\[8pt]"
                          r"\textcolor[HTML]{1F3081}{\textbf{As a formula:}}\quad "
                          r"$c(k)=\cs\left\lfloor\dfrac{k-\cL}{\cs}\right\rfloor$"
                          r"\end{tabular}", pt=20)

@@ -112,7 +112,7 @@ SLIDES = [
          show="schedule c(k): page axis; two queries of different extent share the start page of every page; "
               "warm-up L pages, start step s",
          img=("s07_schedule.png", 0.5, 1.98, 12.3),
-         why=("s07_steps.png", 1.8, 4.92, 9.73),
+         why=("s07_steps.png", 0.85, 4.85, 11.6),
          foot="k: page · L: warm-up · s: start step · How L, s are set: Backup 4",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
     dict(id="S08", who="HJJ", sec=30, topic="C: Certified Fewest Reads",
