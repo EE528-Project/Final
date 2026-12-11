@@ -138,14 +138,14 @@
 **읽는 순서:** ① key 줄 → ② 그림 위 두 줄 → ③ 아래 줄 → ④ 넘김
 
 > ① So what is the role of a slot? **Each slot keeps one run**, and **overlapping runs share every page read**.
-> ② **Each run lives six pages: four to warm up, two to answer**. **A new one starts every two pages**, so three are alive at once: **three slots**.
-> ③ With **three** slots, we **read adjacent pages once**, with **half the start step** of **two**. **Scattered pages gain nothing.**
+> ② **Each run lives six pages: four to warm up, two to answer.** **With three slots, a new one starts every two pages**, like a pipeline: while one run answers, the next two warm up.
+> ③ So we **read adjacent pages once**, with **half the start step** of **two**. **Scattered pages gain nothing.**
 > ④ Now, Jeehwan will show our board results. (천천히, 힘주어)
 
-**외울 말 (화면에 없음):** So what is the role of a slot? · so three are alive at once · Now, Jeehwan
+**외울 말 (화면에 없음):** So what is the role of a slot? · like a pipeline: while one run answers, the next two warm up · So we · Now, Jeehwan
 
 - 공유 2: page를 한 번 읽어 살아 있는 run 모두에 먹인다. run끼리 state는 나누지 않는다 (각 run은 자기 시작점에서 차갑게 시작)
-- m = 3인 이유: run 하나가 L + s = 6 page 살고 2 page마다 새 run이 시작하니 3개가 동시에 산다. m = 2와 비교하면 시작점 간격 (start step)이 절반이다 (기본 L = 22에서 22 → 11 page, +429 LUT)
+- 인과 순서: m = 3은 설계에서 고른 값이고 (hardware, Backup 10), 그래서 s = ⌈L/(m−1)⌉ = 2 page마다 새 run을 시작할 수 있다 (pipeline). '3개가 살아 있으니 3 slot'이라고 말하지 않는다 (순환). m = 2와 비교하면 시작점 간격 (start step)이 절반이다 (기본 L = 22에서 22 → 11 page, +429 LUT)
 - 색: warm-up (L) 남색, 답하는 구간 (s) 분홍, S07 · S08과 같다. ▼는 firmware가 slot을 채우는 때 (run 시작)
 - 표 숫자는 화면에 두고 말하지 않는다. 물으면 Backup 6 (run), 7 (기록 맨 앞), 8 (state), 10 (기준), 11 (언제 도움)
 
@@ -162,7 +162,7 @@
 | S07 | stands for · First · here · So · Since |
 | S08 | stands for · For example · so |
 | S09 | go from … into, then through · The output is … for the · That takes |
-| S21 | So what is the role of a slot? · so three are alive at once · Now, Jeehwan |
+| S21 | So what is the role of a slot? · like a pipeline: while one run answers, the next two warm up · So we · Now, Jeehwan |
 
 ---
 
