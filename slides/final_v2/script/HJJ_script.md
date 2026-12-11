@@ -57,7 +57,7 @@
 > ② With **warm-up blocks**, **each block first warms up on the two pages before it**.
 > ③ With **carried state**, **each block starts from where the block before it ended**.
 > ④ But **each red line is a query**: **any start**, **overlapping**.
-> ⑤ **So which page should each query warm up from?**
+> ⑤ **So where should each warm-up start?**
 
 **외울 말 (화면에 없음):** With … · But
 

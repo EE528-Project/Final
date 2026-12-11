@@ -80,7 +80,7 @@ SLIDES = [
          show="three rows of numbered pages, each with a caption: warm-up blocks (Belletti 2015), carried state "
               "(Nehab 2011), a float's short overlapping queries",
          img=("s20_prior.png", 0.5, 1.95, 12.3),
-         ev="So which page should each query warm up from? That choice is what we fix.",
+         ev="So where should each warm-up start? That choice is what we fix.",
          foot="Differences in detail: Backup 31",
          src="paper Related Work; Belletti 2015 (overlapping blocks with padding); Nehab 2011 (exact carries between blocks); "
              "figure: make_hjj_figs.py s20 (schematic)"),
