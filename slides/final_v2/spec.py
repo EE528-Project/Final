@@ -141,7 +141,7 @@ SLIDES = [
          side_table=([("Item", "Value"), ("LUT / FF, Artix-7", "5,528 / 3,832"), ("Extra slot", "+429~739 LUT"),
                       ("Cycles per page", "6,506 (3 slots)"), ("No warm-up", "6,079"),
                       ("Bit-exact runs", "284 of 284"), ("sky130 area", "1.58 mm²")], [2.6, 2.2]),
-         ev="Slots help only on adjacent pages, where runs overlap; scattered pages gain nothing.",
+         ev="m = 3 reads adjacent pages once, with half the start step of m = 2; scattered pages gain nothing.",
          foot="What a run is: Backup 5 · when it helps: Backup 7",
          src="paper Implementation (5,528 LUT, 3,832 FF at 50 MHz; 284 of 284 runs; 6,506 vs 6,079 cycles per page, "
              "L = 2 on three slots; sky130 1.58 mm2 at 50 MHz) and Design (430~740 LUT per slot; m = L + 1 about two to "
@@ -366,10 +366,10 @@ BACKUP_TABLE = {
              ("L", "warm-up pages", "time constant and ε", "error below ε; L reads"),
              ("q", "pages asked", "the query", "q reads; only q varies"),
              ("m", "runs alive at once (slots)", "429~739 LUT each", "adjacent pages: 68, not 256")], [1.4, 3.6, 3.6, 3.7]),
-    "B5": ([("Run (start page)", "Warm-up: L = 4", "Answers: s = 2", "Slot (c / s) mod m"),
-             ("page 4", "pages 4~7", "pages 8, 9", "2"),
-             ("page 6", "pages 6~9", "pages 10, 11", "0"),
-             ("page 8", "pages 8~11", "pages 12, 13", "1")], [3.0, 3.0, 3.0, 3.3]),
+    "B5": ([("Run (start)", "Filter history", "Warm-up: L = 4", "Answers: s = 2", "Pages it uses", "Slot"),
+             ("page 4", "page 3", "pages 4~7", "pages 8, 9", "3~9 (7)", "2"),
+             ("page 6", "page 5", "pages 6~9", "pages 10, 11", "5~11 (7)", "0"),
+             ("page 8", "page 7", "pages 8~11", "pages 12, 13", "7~13 (7)", "1")], [2.3, 1.95, 2.55, 2.35, 2.0, 0.85]),
     # HJJ backups (12/9); every cell from the source named in BACKUP[...][5] or BACKUP_FOOT
     "B1": ([("Case", "Page-local start", "Warm-up start"),
             ("Gorda M3.1, pressure (S19)", "a false event first", "the quake only"),
@@ -463,7 +463,7 @@ BACKUP_NOTE = {
            "Other nodes with a stored record keep the guarantees; accuracy needs their data."],
     "B6": ["Two kinds of sharing: s pages share one warm-up; slots share each page read among runs.",
             "Runs never share state: each starts cold at its page, so every query gets the same answer."],
-    "B5": ["A run starts its state at one page and carries it forward, page after page.",
+    "B5": ["Each run uses L + s + 1 pages, but a query reads each page once for every live run.",
             "Pages 8 and 9 come from the run started at page 4: computed once, same in every query.",
             "Each run lives L + s pages and one starts every s, so 3 are alive at once (S21)."],
     "B4": ["Default ε 0.005 with the slowest time constant: L = 22 pages.",
