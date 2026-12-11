@@ -291,7 +291,7 @@ def bound_fig(sl):
     """S08 left. Intent: the bound counts three kinds of pages; the bar shows which, in the order they are read."""
     sl.shapes.add_picture(str(HERE / "media" / "s08_example.png"), Inches(0.4), Inches(2.0), Inches(6.4))
     sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.5), Inches(5.2), height=Inches(nat_h("s08_bound.png")))
-    textbox(sl, 0.45, 5.65, 6.4, 0.45, ["Proof: any scheme, nothing stored."], size=MIN_PT)
+    textbox(sl, 0.45, 5.65, 8.5, 0.45, ["Proved: none reads fewer without state saved in advance."], size=MIN_PT)
 
 
 def datapath_fig(sl):

@@ -110,11 +110,11 @@
 
 > ① **C** stands for **certified fewest reads**: **a query reads one step, one warm-up and its pages**, **the fewest for m slots**.
 > ② For example, **eight to eleven** reads **nine** pages; **nine to twelve** **rounds down** one more, so **ten**.
-> ③ **In general**, a query reads at most **s plus L plus q** pages; the **proof** covers **any scheme** with **nothing stored**.
+> ③ **In general**, a query reads at most **s plus L plus q** pages, and we **proved** that **none reads fewer without state saved in advance**.
 
 **외울 말 (화면에 없음):** stands for · For example · so
 
-- "the fewest for m slots" = 논문 Prop. 3: 같은 답 (R), 저장 없음, L page warm-up, page마다 한 번 읽기, run ≤ m개인 어떤 방식도 q + L + ⌈L/(m−1)⌉보다 적게 못 읽는다. checkpoint는 q + 1이라고 물으면: "That stores state per setting; with nothing stored, none reads fewer." (Backup 3)
+- "the fewest for m slots" = 논문 Prop. 3: 같은 답 (R), 저장 없음, L page warm-up, page마다 한 번 읽기, run ≤ m개인 어떤 방식도 q + L + ⌈L/(m−1)⌉보다 적게 못 읽는다. checkpoint는 q + 1이라고 물으면: "That stores state per setting; with nothing saved in advance, none reads fewer." (Backup 3) "우리도 state를 저장하나?"라고 물으면: "We save nothing; slots hold state only during a query." (Backup 8)
 - 두 질의 모두 L = 4, s = 2다. L, s, m은 설계에서 고정이고 질의마다 바뀌는 것은 q와 시작 위치뿐이다 (Backup 9)
 - s 칸 = filter history 1 page (회색 빗금) + 시작점으로 내린 몫 (0 … s − 1, 분홍). 8~11은 (1+0), 9~12는 (1+1)이고 1+1 = 2 = s가 최악이다
 - 빗금 page 3은 16-tap filter를 채울 마지막 15 sample만 준다. recursion은 page 4에서 차갑게 시작한다. 물으면: "Page three only fills the filter; the recursion itself starts cold on page four."
@@ -137,12 +137,12 @@
 
 **읽는 순서:** ① key 줄 → ② 그림 위 두 줄 → ③ 아래 줄 → ④ 넘김
 
-> ① So what does a slot do? **Each slot keeps one run**, and **overlapping runs share every page read**.
+> ① So what is the role of a slot? **Each slot keeps one run**, and **overlapping runs share every page read**.
 > ② **Each run lives six pages: four to warm up, two to answer**. **A new one starts every two pages**, so three are alive at once: **three slots**.
 > ③ With **three** slots, we **read adjacent pages once**, with **half the start step** of **two**. **Scattered pages gain nothing.**
 > ④ Now, Jeehwan will show our board results. (천천히, 힘주어)
 
-**외울 말 (화면에 없음):** So what does a slot do? · so three are alive at once · Now, Jeehwan
+**외울 말 (화면에 없음):** So what is the role of a slot? · so three are alive at once · Now, Jeehwan
 
 - 공유 2: page를 한 번 읽어 살아 있는 run 모두에 먹인다. run끼리 state는 나누지 않는다 (각 run은 자기 시작점에서 차갑게 시작)
 - m = 3인 이유: run 하나가 L + s = 6 page 살고 2 page마다 새 run이 시작하니 3개가 동시에 산다. m = 2와 비교하면 시작점 간격 (start step)이 절반이다 (기본 L = 22에서 22 → 11 page, +429 LUT)
@@ -162,7 +162,7 @@
 | S07 | stands for · First · here · So · Since |
 | S08 | stands for · For example · so |
 | S09 | go from … into, then through · out comes · That takes |
-| S21 | So what does a slot do? · so three are alive at once · Now, Jeehwan |
+| S21 | So what is the role of a slot? · so three are alive at once · Now, Jeehwan |
 
 ---
 
@@ -212,7 +212,7 @@
 | S06 아래 문장의 7.9 % | Backup 2 |
 | S02 아래 문장 (460, 6~11, 1/124) | 지환님 S10 |
 | S07 query 범위 (6~9, 8~13), 식 | Backup 4 |
-| S08 회색 작은 글씨, 'Proof: any scheme, nothing stored.' (논문 Prop. 3), 막대의 LUT | Backup 9, 11 |
+| S08 회색 작은 글씨, 'Proved: none reads fewer without state saved in advance.' (논문 Prop. 3), 막대의 LUT | Backup 9, 11 |
 | S09 표의 50 MHz, Artix-7 | Backup 15 |
 | S21 표 숫자 | Backup 6, 8, 10 |
 
