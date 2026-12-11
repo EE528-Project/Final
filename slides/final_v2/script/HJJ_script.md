@@ -41,10 +41,10 @@
 
 > ① First, **how a recursive trigger works**.
 > ② **A recursive trigger remembers the past, so where it starts matters.**
-> ③ **a and ell** are the **short and long averages of energy**. **The trigger fires when a is over k times ell.** The **highlighted** part is **the previous state**.
-> ④ On a real **earthquake**, **warmed up from nine o'clock**, it finds **one event, the quake**. **Started cold at a hundred eighty seconds**, it fires **a false event first**.
+> ③ **a and ell** are the **short and long averages of energy**. **The trigger fires when a is over k times ell.** **Highlighted: the previous state, so it remembers the past.**
+> ④ On a real **earthquake**: **warmed up from nine o'clock: one event, the quake. Started cold at a hundred eighty seconds: a false event first.**
 
-**외울 말 (화면에 없음):** First, · On a real earthquake, · it finds / it fires
+**외울 말 (화면에 없음):** First, · On a real earthquake
 
 - 식 자체는 읽지 않는다. 오른쪽 세 줄이 식의 뜻이다
 - 노란 표시 = 이전 state. 같은 노란색이 Backup 8 (state가 무엇인가)에 다시 나온다
@@ -70,9 +70,9 @@
 > ① **The start changes answers, and restarting costs reads.**
 > ② **Two requests, same page, different events**: **Request A finds the event**; **Request B misses it**.
 > ③ **After a lost message, the list we ask for again differs on thirty-three of four hundred twenty days.**
-> ④ A **midnight restart** gives the **same answer**, but reads **a hundred twenty-four times as many pages**.
+> ④ **Midnight restart: same answer, far more reads**: **a hundred twenty-four times as many pages**.
 
-**외울 말 (화면에 없음):** A … gives …, but reads
+**외울 말 (화면에 없음):** (없음: 화면만 읽는다)
 
 ## S02 · Our Answer [0:20]
 
@@ -110,10 +110,10 @@
 
 > ① **C: certified fewest reads.** **A query reads one step, one warm-up and its pages; no schedule reads fewer.**
 > ② **Eight to eleven** reads **nine** pages. **Nine to twelve** must **round down** one more page **to a start**: **ten**.
-> ③ **In general**, **pages read** stay at most **s plus L plus q**.
+> ③ **In general, pages read** are at most **s plus L plus q**.
 > ④ **On sixty-four adjacent pages, one slot reads two hundred fifty-six, and two read sixty-nine; a single page gains nothing.**
 
-**외울 말 (화면에 없음):** reads · must · stay at most
+**외울 말 (화면에 없음):** reads · must · are at most
 
 - 두 질의 모두 L = 4, s = 2다. L, s, m은 설계에서 고정이고 질의마다 바뀌는 것은 q와 시작 위치뿐이다 (Backup 9)
 - s 칸 = filter history 1 page (회색 빗금) + 시작점으로 내린 몫 (0 … s − 1, 분홍). 8~11은 (1+0), 9~12는 (1+1)이고 1+1 = 2 = s가 최악이다
@@ -138,11 +138,11 @@
 **읽는 순서:** ① key 줄 → ② 그림 위 두 줄 → ③ 아래 줄 → ④ 넘김
 
 > ① **Each slot keeps one run; overlapping runs share every page read.**
-> ② **Each run lives six pages**, and **a new one starts every two pages**, so we need **three slots**.
+> ② **Each run lives six pages: four to warm up, two to answer; a new one starts every two pages**, so **three slots**.
 > ③ **m equals three reads adjacent pages once, with half the start step of m equals two; scattered pages gain nothing.**
 > ④ Now, Jeehwan will show our board results. (천천히, 힘주어)
 
-**외울 말 (화면에 없음):** and · so we need · Now, Jeehwan will show our board results.
+**외울 말 (화면에 없음):** so · Now, Jeehwan will show our board results.
 
 - 공유 2: page를 한 번 읽어 살아 있는 run 모두에 먹인다. run끼리 state는 나누지 않는다 (각 run은 자기 시작점에서 차갑게 시작)
 - m = 3인 이유: run 하나가 L + s = 6 page 살고 2 page마다 새 run이 시작하니 3개가 동시에 산다. m = 2와 비교하면 시작점 간격 (start step)이 절반이다 (기본 L = 22에서 22 → 11 page, +429 LUT)
@@ -155,14 +155,14 @@
 
 | 장 | 외울 말 |
 |---|---|
-| S19 | First, · On a real earthquake, · it finds / it fires |
+| S19 | First, · On a real earthquake |
 | S20 | (없음: 화면만 읽는다) |
-| S06 | A … gives …, but reads |
+| S06 | (없음: 화면만 읽는다) |
 | S02 | So here's · Now, P, C, and T. |
 | S07 | here |
-| S08 | reads · must · stay at most |
+| S08 | reads · must · are at most |
 | S09 | go from … into …, then through · Out comes …, sent |
-| S21 | and · so we need · Now, Jeehwan will show our board results. |
+| S21 | so · Now, Jeehwan will show our board results. |
 
 ---
 
