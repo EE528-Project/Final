@@ -125,10 +125,10 @@
 **읽는 순서:** ① 제목 → key 줄 → ② 화살표 따라 (Flash → … → Event list) → ③ 아래 줄
 
 > ① **T** stands for **triggers in hardware**. **A datapath beside the flash runs the trigger**, and **firmware sets each start**.
-> ② **Pages** go from the **flash** into the **page buffer**, then through the **averages**, the **filter and recursion**, and the **slots**; out comes the **event list**.
+> ② **Pages** go from the **flash** into the **page buffer**, then through the **averages**, the **filter and recursion**, and the **slots**. The output is the **event list** for the **link**.
 > ③ That takes **a hundred forty-two microseconds per page**, **firmware included**.
 
-**외울 말 (화면에 없음):** go from … into, then through · out comes · That takes
+**외울 말 (화면에 없음):** go from … into, then through · The output is … for the · That takes
 
 - page buffer는 BRAM 하나, page 하나다. page가 그 안을 흘러 지나가므로 질의가 길어도 buffer는 모자라지 않는다 (Backup 15)
 - footer: "m: slots; each slot holds one run's state". 다음 장에서 slot을 설명한다
@@ -161,7 +161,7 @@
 | S02 | So here's · for · not · In three parts |
 | S07 | stands for · First · here · So · Since |
 | S08 | stands for · For example · so |
-| S09 | go from … into, then through · out comes · That takes |
+| S09 | go from … into, then through · The output is … for the · That takes |
 | S21 | So what is the role of a slot? · so three are alive at once · Now, Jeehwan |
 
 ---
