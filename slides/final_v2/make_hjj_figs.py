@@ -282,7 +282,7 @@ def b4_eqs():
     """B4 right. Intent: every term of every formula carries the colour of what it is in the example on the left
     (S08): s rose (start step, rounded down), L navy (warm-up), q green (asked), filter history grey; the start error
     (what the warm-up removes) amber, not in the example. Tinted boxes so each term reads at a glance."""
-    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B476A}{#1}}}}"
+    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B477A}{#1}}}}"
            r"\newcommand{\bL}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D9DEF2}{\textcolor[HTML]{1F3081}{#1}}}}"
            r"\newcommand{\bq}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D5EBDC}{\textcolor[HTML]{117733}{#1}}}}"
            r"\newcommand{\bh}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{E6E6E6}{\textcolor[HTML]{595959}{#1}}}}"
@@ -353,7 +353,7 @@ def b29_eqs():
 
 
 def b7_state():
-    """B7. Intent: which symbols of the update equations are the state. Yellow (as on slide 6): kept per run in a slot,
+    """B8. Intent: which symbols of the update equations are the state. Yellow (as on slide 6): kept per run in a slot,
     32 bits each; grey: the filter window, one copy shared by all runs. Equations follow SPEC 02 3.6/3.7 (written in
     real numbers; the hardware uses shifts, 16 fraction bits)."""
     mac = (r"\newcommand{\st}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{FFD966}{$#1$}}}"
@@ -369,7 +369,7 @@ def b7_state():
 
 
 def b23_flow():
-    """B14. Intent: what a page is carried in, stage by stage, and in what order (numbers). One BRAM (RAMB36,
+    """B15. Intent: what a page is carried in, stage by stage, and in what order (numbers). One BRAM (RAMB36,
     1,024 x 32 bit) holds exactly one 4 KB page; flash is read once per page by DMA; the statistics passes and the
     detection pass read the buffer; each filtered sample goes to every live slot (2 x 32-bit registers per run);
     events leave as 8-byte entries. Sources: isp_accel.v (pbuf, c_hist, rm_b, rm_s), defs.py, SPEC 02 3.6."""

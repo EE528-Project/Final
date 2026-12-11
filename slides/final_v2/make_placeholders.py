@@ -770,7 +770,7 @@ def backup(g, bid, q, key, ev, src, loc):
             y = 2.05 + g.fit_h + 0.2
             assert y + 0.45 * len(notes_) <= 6.85, f"{bid}: notes run into the footer"
             textbox(sl, 0.5, y, 12.3, 0.45 * len(notes_), notes_, size=MIN_PT)
-    elif bid in getattr(spec, "BACKUP_FIG", {}):   # B14: what a page is carried in, stage by stage
+    elif bid in getattr(spec, "BACKUP_FIG", {}):   # B15: what a page is carried in, stage by stage
         f, nts = spec.BACKUP_FIG[bid]
         sl.shapes.add_picture(str(HERE / "media" / f), Inches(0.5), Inches(2.0), Inches(12.3))
         for t_ in nts:
@@ -887,28 +887,28 @@ for bid in spec.KEYNUM:
                     for r in c.text_frame.paragraphs[0].runs:
                         jump(s, r, dst)
 
-# S03 service table: "etc." -> B29 (what else a float hears)
+# S03 service table: "etc." -> B30 (what else a float hears)
 for sh in LAB["S03"].shapes:
     if sh.has_table:
         for row in sh.table.rows:
             for c in row.cells:
                 if c.text.endswith("etc."):
                     for r in c.text_frame.paragraphs[0].runs:
-                        jump(LAB["S03"], r, LAB["B12"])
+                        jump(LAB["S03"], r, LAB["B13"])
 
-# S18 footer "Backup 28" -> B19
+# S18 footer "Backup 29" -> B20
 for sh in LAB["S18"].shapes:
-    if sh.has_text_frame and "Backup 28" in sh.text_frame.text and sh.name != "Page":
-        for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S18"], r, LAB["B28"])
-
-# S20 footer "Backup 29" -> B12
-for sh in LAB["S20"].shapes:
     if sh.has_text_frame and "Backup 29" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S20"], r, LAB["B29"])
+            jump(LAB["S18"], r, LAB["B29"])
 
-# HJJ footers: each "... Backup N" piece links to backup N (S07 -> B4, S21 -> B6, S08 -> B8 and B10)
+# S20 footer "Backup 30" -> B13
+for sh in LAB["S20"].shapes:
+    if sh.has_text_frame and "Backup 30" in sh.text_frame.text and sh.name != "Page":
+        for r in sh.text_frame.paragraphs[0].runs:
+            jump(LAB["S20"], r, LAB["B30"])
+
+# HJJ footers: each "... Backup N" piece links to backup N (S07 -> B4, S21 -> B6, S08 -> B9 and B11)
 import copy
 for sid_ in ("S07", "S21", "S08"):
     for sh in LAB[sid_].shapes:
@@ -978,7 +978,7 @@ for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)
     topics = " --> ".join(f"{i} {next(d['topic'] for d in main if d['id'] == i)}" for i in ids)
     L.append(f" {topics}   {who}  {secs // 60}:{secs % 60:02d}")
-L += [" B0 Backup --> B1 .. B32 --> R References", "```", "",
+L += [" B0 Backup --> B1 .. B33 --> R References", "```", "",
       "| 구간 | 담당 | slide | 시간 |", "|---|---|---|---|"]
 for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)

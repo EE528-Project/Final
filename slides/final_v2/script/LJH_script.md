@@ -9,9 +9,9 @@
 - 문장은 짧게, 한 문장에 생각 하나, 숫자도 한 문장에 하나. `/`는 숨 쉬는 곳이다
 - S10 · S12는 왼쪽 위 **P A C T** 칸의 글자 (T, A)로 시작한다. 정진 구간 (P, C, T)과 이어진다
 - 꼭 할 말 (Must)과 넘김 문장은 `LJH_script_spec.md`를 따른다. 화면이 바뀐 곳은 화면에 맞췄다
-  - S03: 'whale calls'가 아니라 **'ocean sound'** (float가 20 Hz 위를 거른다, Backup 12)
+  - S03: 'whale calls'가 아니라 **'ocean sound'** (float가 20 Hz 위를 거른다, Backup 13)
   - S14: 펀치라인은 화면 key 줄 (S02 key와 같은 문장)
-  - backup 번호는 12/10 정리를 따른다 (S03 'etc.' → **Backup 12**, 선행연구 표 → **Backup 28**)
+  - backup 번호는 12/10 정리를 따른다 (S03 'etc.' → **Backup 13**, 선행연구 표 → **Backup 29**)
 
 **연습 방법**
 1. PDF (`submit/final_16.pdf`)를 전체 화면으로 띄우고, 장마다 '이 장이 하는 일'을 먼저 한 번 소리 내어 말한다
@@ -68,7 +68,7 @@
 **외울 연결 말:** It … but sent only ten · Why? Each time it surfaces · And this is real
 
 - 'ten'에 힘을 준다. 213 다음에 짧게 쉬면 대비가 산다
-- 'etc.'를 누르면 Backup 12 (What else does a float hear?)로 간다. 발표 중에는 누르지 않는다
+- 'etc.'를 누르면 Backup 13 (What else does a float hear?)로 간다. 발표 중에는 누르지 않는다
 
 ## S05 · PACT: The System in Two Stages [0:30]
 
@@ -108,7 +108,7 @@
 **외울 연결 말:** already covers · But four and five are harder · so a page's answer depends on where you start · (넘김 문장 전체)
 
 - 넘김 문장은 정해진 문장이다. 그대로 말한다. 정진님은 "Now, let's start with how a recursive trigger works."로 받는다
-- 논문 이름은 말하지 않는다. 물으면 footer의 **Backup 28**
+- 논문 이름은 말하지 않는다. 물으면 footer의 **Backup 29**
 
 ---
 
@@ -144,8 +144,8 @@
 
 **외울 연결 말:** But does … · Agreement of one means identical. · the setting we use
 
-- 파랑은 ε 0.005 (adopted)다. 물으면 "epsilon point zero zero five", 고른 방법은 Backup 19
-- 판정 규칙을 먼저 정한 것 ('Rules set before each run')은 시간이 남을 때만: "And we set the rules before each run." 물으면 Backup 24
+- 파랑은 ε 0.005 (adopted)다. 물으면 "epsilon point zero zero five", 고른 방법은 Backup 20
+- 판정 규칙을 먼저 정한 것 ('Rules set before each run')은 시간이 남을 때만: "And we set the rules before each run." 물으면 Backup 25
 - 그래프 읽는 법 (점은 설정들의 중앙값, 막대는 가장 낮은 값까지)은 그래프 밑 작은 글씨에 있다. 물으면 그대로
 - 첫 21일 hydrophone은 P파가 9개뿐이라 pick 판정을 하지 않았다. 382 P, 62 P는 말하지 않는다
 
@@ -264,8 +264,8 @@
 | 0.9992 | point nine nine nine two |
 | 99.8 % | ninety-nine point eight percent |
 | 33 of 420 | thirty-three of four hundred twenty |
-| 1.4 mJ (Backup 26) | one point four millijoules |
-| 1,688 (Backup 26, 11) | sixteen eighty-eight |
+| 1.4 mJ (Backup 27) | one point four millijoules |
+| 1,688 (Backup 27, 12) | sixteen eighty-eight |
 
 **강세 (굵은 부분을 세게)**
 - **MER**-maid
@@ -278,9 +278,9 @@
 
 **헷갈리기 쉬운 말**
 - **'fixed start'는 조회의 시작이 고정된다는 뜻이 아니다.** 고정되는 것은 page k의 warm-up이 시작하는 page c(k)다. 물으면 "Each page warms up from a page fixed by its number, the same in every query."
-- **'fixed trigger' (Backup 21)와 'fixed start'는 다르다.** fixed trigger는 지금 float에 고정된 stage 1 trigger다
+- **'fixed trigger' (Backup 22)와 'fixed start'는 다르다.** fixed trigger는 지금 float에 고정된 stage 1 trigger다
 - **PC model**은 "P-C model", **NAND**는 "nand", **sky130**은 "sky one-thirty", **µJ**는 "microjoules"
-- **PKIKP** (Backup 12)는 글자로 "P-K-I-K-P", **NRS02**는 "N-R-S oh-two"
+- **PKIKP** (Backup 13)는 글자로 "P-K-I-K-P", **NRS02**는 "N-R-S oh-two"
 - **Hunga Tonga**는 "HOONG-ah TONG-ah"
 
 **말하지 않는 것**
@@ -292,52 +292,52 @@
 
 ## Q&A: backup 답변 (지환 담당)
 
-**쓰는 법:** 질문이 오면 B0 (backup 목록)에서 그 장을 누른다. 장을 띄운 뒤 아래 두세 문장을 말하고, 나머지는 화면을 가리킨다. 굵은 글씨는 그 장 화면에 있는 말이다. 다 말하면 왼쪽 아래 페이지 번호를 눌러 B0로 돌아간다. 정진님 담당 backup (B1~B10, B22, B23, B25, B29, B14, B15) 질문이면 "Jeongjin will take this one."
+**쓰는 법:** 질문이 오면 B0 (backup 목록)에서 그 장을 누른다. 장을 띄운 뒤 아래 두세 문장을 말하고, 나머지는 화면을 가리킨다. 굵은 글씨는 그 장 화면에 있는 말이다. 다 말하면 왼쪽 아래 페이지 번호를 눌러 B0로 돌아간다. 정진님 담당 backup (B1~B11, B23, B24, B26, B30, B15, B16) 질문이면 "Jeongjin will take this one."
 
 **답의 모양:** 첫 문장은 화면 key 줄로 바로 답하고 ("Short answer: …"), 둘째 문장에서 근거 숫자 하나, 셋째 문장에서 한계나 이유 하나.
 
-### B19 · "How is ε chosen?" / "Is 0.99 significant?"
+### B20 · "How is ε chosen?" / "Is 0.99 significant?"
 > Short answer: **epsilon point zero zero five was set on one sample**, and **on three new windows, all intervals exceed point nine nine nine.** **Smaller epsilon means a longer warm-up.** And **these windows were not used to set epsilon**. **At point zero five, the intervals reach below point nine nine.**
 
-### B20 · "What about the vertical seismometers?"
+### B21 · "What about the vertical seismometers?"
 > **They agree too, but they are a proxy: the float records pressure, not ground motion.** On **twelve stations**, agreement is **point nine nine two pooled**, every station **at least point nine seven nine**. One honest miss: **on pressure channels, the byte test was not supported**; **with a median of two visible quakes per station, one event moves the bytes a lot.**
 
 - byte test = recall 0.95에 필요한 byte가 streaming의 5 % 안에 드는가 (SNR ≥ 5인 지진 기준, footer)
 
-### B21 · "Does re-running raise recall?"
+### B22 · "Does re-running raise recall?"
 > Yes. **Keeping the record raises recall; the fixed start keeps those answers exact.** On **Cascadia**, the **fixed trigger** found **thirteen of forty-five** quakes; **lookups in the record** found **forty-two**. So **the gain comes from keeping the record**, and **the fixed start makes those answers repeat.**
 
 - 'Fixed trigger' = float에 고정된 지금의 stage 1 trigger. 'fixed start'와 다르다
 - Lookup = 목록에 있는 지진마다 P 도착 주변 page에서 pick 하나 (화면 둘째 줄)
 
-### B24 · "Were the tests chosen after the fact?"
+### B25 · "Were the tests chosen after the fact?"
 > **No: each rule was committed before its data, and failed tests are reported too.** **A rule is the data, method, metric and pass mark, committed before download or scoring.** For example, **the joined-list** rule was fixed **the evening before** its result. And **the byte test on pressure was not supported**; it's in the table.
 
-### B26 · "How much energy does a lookup cost?"
+### B27 · "How much energy does a lookup cost?"
 > **A one-page lookup costs under one millijoule**: **point five nine** for flash, **point two two** for the datapath. **A full-day scan costs at most about two percent of seventy-four joules**, **a twenty-seven kilojoule battery over a year**. **In firmware instead, the trigger part costs one point four millijoules.**
 
-### B18 · "What does stage 1 target, on what data?"
+### B19 · "What does stage 1 target, on what data?"
 > **Distant and local earthquakes, on sea-floor pressure and moored hydrophones.** That's **twenty pressure stations** in **Cascadia, Gorda and Alaska**, and **two hydrophone sites**. We didn't use the float's own data because **MERMAID's continuous record is not public: its archive keeps only what floats sent.**
 
-### B28 · "How does each prior scheme compare?" (S18 footer)
+### B29 · "How does each prior scheme compare?" (S18 footer)
 > **Each line of work meets some needs; four with five, for a recursion, is left.** **Read-path filters** give one answer per page and few reads, but only when they keep no state. **Split recursions** give the same events, but **no** bound on reads. A recursive trigger needs both.
 
-### B30 · "Do deployed systems already work in two stages?"
+### B31 · "Do deployed systems already work in two stages?"
 > **Yes: they detect on the node and decide on shore.** A **MERMAID float detects and screens P waves; a person checks each record**, and **whale buoys** and **volcano networks** work the same way. The catch: **stage 1 settings can be tuned by satellite, but its algorithm is fixed before deployment.** We keep the two stages and let stage 1 re-run on the stored record.
 
-### B11 · "What does the hydrophone record?" (part ①)
+### B12 · "What does the hydrophone record?" (part ①)
 > **One hydrophone at about forty hertz, a year of it kept in flash**: **sixteen eighty-eight pages a day**. **Its band ends at twenty hertz.** We test on **sea-floor pressure**, **the float's kind of sensor**, and **moored hydrophones**, **open water, like a float**.
 
-### B12 · "What else does a float hear?" (S03 'etc.')
+### B13 · "What else does a float hear?" (S03 'etc.')
 > **Below twenty hertz: earthquakes, eruptions, ships and ocean noise.** **Distant quakes** give **mantle images**, **T-phases** show **events at sea**, and many floats recorded the **Hunga Tonga** eruption in twenty twenty-two. Whale calls mostly don't make it: **its filter removes sound above twenty hertz.**
 
-### B13 · "How are pages laid out in flash?" (part ②)
+### B14 · "How are pages laid out in flash?" (part ②)
 > **Fixed-size pages in time order, one stream per page.** **Each page is four kilobytes: two thousand forty-eight samples of sixteen bits**, and **a spare area keeps the stream, sequence number, time and rate.** **So a page number fixes its time, and the page its warm-up starts from.**
 
-### B16 · "What fits in a message?" (part ⑤)
+### B17 · "What fits in a message?" (part ⑤)
 > **An event list fits; raw data does not.** **Answers go in three-hundred-forty-byte messages: eight bytes per event and a twenty-byte trailer.** But **a raw window of plus or minus sixty seconds** is **twelve kilobytes per event**: it fits **neither** link.
 
-### B17 · "What does a shore query carry?" (part ⑥)
+### B18 · "What does a shore query carry?" (part ⑥)
 > **A stream, an interval and a trigger setting, in one short message.** **The request is twelve bytes; a new sixteen-tap filter adds thirty-two: about fifty bytes.** And **a lost answer message is asked again by its pages; the float keeps no query state.**
 
 - footer의 Q15 = 16-bit fixed-point 형식 이름 ("Q fifteen")
@@ -346,10 +346,10 @@
 
 ## Q&A에서 자주 나올 질문 (backup 연결)
 
-- "Is 0.99 good enough?" / "How did you pick ε?" → Backup 19
-- "Why not use the MERMAID data itself?" → Backup 18, 11
-- "Does this improve detection?" → Backup 21
-- "Did you tune the tests to pass?" → Backup 24
-- "What does it cost in energy?" → Backup 26
-- "Doesn't prior work already do this?" → Backup 28 (S18 footer), 29
-- "Can't the float just send raw data?" → Backup 16
+- "Is 0.99 good enough?" / "How did you pick ε?" → Backup 20
+- "Why not use the MERMAID data itself?" → Backup 19, 12
+- "Does this improve detection?" → Backup 22
+- "Did you tune the tests to pass?" → Backup 25
+- "What does it cost in energy?" → Backup 27
+- "Doesn't prior work already do this?" → Backup 29 (S18 footer), 29
+- "Can't the float just send raw data?" → Backup 17
