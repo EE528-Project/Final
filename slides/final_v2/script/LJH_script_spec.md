@@ -6,7 +6,7 @@
 
 **12/6 변경 (발표 공지: 팀당 8분, 8분을 넘긴 내용은 평가하지 않음, `../NOTICE_1216.md`):**
 - 본편 9:40 → 7:45 (12/8: 8분 안이면 되므로 7:30에서 7:45로; 15초는 YouTube 여는 시간 · 말 끊김 여유)
-- S15 (Prior Work: Two Stages in the Field)는 backup **B19**로 옮겼다. 질문이 오면 B22로 간다
+- S15 (Prior Work: Two Stages in the Field)는 backup **B30**로 옮겼다. 질문이 오면 B30로 간다
 - 장마다 시간을 줄였다. 아래 [시간]이 새 값이다
 - **FPGA demo 영상은 발표 맨 끝 (12/8):** S14 (결론) 아래의 링크 '▶ Demo: the board running'을 눌러 YouTube 영상 (14초, 2배속)을 틀고 그것으로 끝낸다. S10에는 영상의 마지막 장면을 정지 그림으로 둔다. `../VIDEO_PLAN.md`
 - **안전장치:** S13이 시작될 때 (계획 6:50) 7:05를 넘었으면 S13은 key 한 줄만 말하고 S14로 간다. S14 (결론)는 반드시 8:00 전에 끝낸다. **S14 시작 (계획 7:10)이 7:25를 넘었으면 demo 영상은 건너뛰고** 결론만 말하고 끝낸다
@@ -32,7 +32,7 @@
 - **Must:** 위성 link는 떠오를 때마다 수백 byte만 보낸다 → event 목록은 들어가고 원자료는 안 들어간다
 - 자유 (12/6, 시간이 남을 때만): service 목표 두 개 'find 95 % of events' and '20 % of the link' (S04에서 다시 나온다)
 - **Must:** 실제로 쓰이는 서비스라는 것: about 100 floats since 2018, 공개 data (FDSN network MH)
-- 자유: 그림 설명 (지진과 고래 소리를 듣고 위성으로 event 목록을 보냄), 'etc.' 신호는 B18에 있다는 말
+- 자유: 그림 설명 (지진과 고래 소리를 듣고 위성으로 event 목록을 보냄), 'etc.' 신호는 B12에 있다는 말
 
 ## S05 · PACT: The System in Two Stages [0:30]
 

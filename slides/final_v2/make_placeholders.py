@@ -290,8 +290,8 @@ def steps_fig(sl, steps):
 def bound_fig(sl):
     """S08 left. Intent: the bound counts three kinds of pages; the bar shows which, in the order they are read."""
     sl.shapes.add_picture(str(HERE / "media" / "s08_example.png"), Inches(0.4), Inches(2.0), Inches(6.4))
-    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.5), Inches(5.05), height=Inches(nat_h("s08_bound.png")))
-    textbox(sl, 0.45, 5.5, 6.4, 0.45, ["No schedule with m slots reads fewer."], size=MIN_PT)
+    sl.shapes.add_picture(str(HERE / "media" / "s08_bound.png"), Inches(0.5), Inches(5.2), height=Inches(nat_h("s08_bound.png")))
+    textbox(sl, 0.45, 5.65, 6.4, 0.45, ["No schedule with m slots reads fewer."], size=MIN_PT)
 
 
 def datapath_fig(sl):
@@ -685,34 +685,45 @@ def content(d, label):
     notes(sl, d)
 
 
+INDEX = (("B0", "1/2", ["Method"], ["Parts"]), ("B0b", "2/2", ["Evidence"], ["Cost", "Prior work"]))
+LIST_OF = {}                                   # backup id -> its list slide (the back link goes there)
+
+
 def backup_index():
-    sl = new_slide("B0")
-    frame(sl, "Backup", "Questions we prepared for", "B0")
-    k0 = list(spec.KEYNUM)[0]
-    textbox(sl, 8.6, 1.33, 4.45, 0.55, [f"{k0}  Key numbers →"], size=22, color=NAVY, bold=True, align=PP_ALIGN.RIGHT,
-            name="Keynum link")
+    """Two list slides, two columns each, one group per column block; groups in the order a question would come."""
     groups = {}
     for g, bid, q, *_ in sorted(spec.BACKUP, key=lambda b: int(b[1][1:])):
         groups.setdefault(g, []).append((bid, q))
-    cols = ((0.5, ["Method", "Parts", "Cost"]), (6.9, ["Evidence", "Prior work"]))
-    for x, gs in cols:
-        tb = sl.shapes.add_textbox(Inches(x), Inches(1.82), Inches(6.3), Inches(5.0))
-        tf = tb.text_frame
-        tf.word_wrap = True
-        first = True
-        for g in gs:
-            if g not in groups:
-                continue
-            p = tf.paragraphs[0] if first else tf.add_paragraph()
-            first = False
-            add_runs(p, g, MIN_PT, bold_all=True)
-            p.space_before, p.space_after = Pt(4), Pt(0)
-            p.line_spacing = 0.8
-            for bid, q in groups[g]:
-                p = tf.add_paragraph()
-                add_runs(p, f"{bid}  {q}", MIN_PT)
-                p.space_after = Pt(0)
-                p.line_spacing = 0.8
+    for lab, part, left, right in INDEX:
+        sl = new_slide(lab)
+        frame(sl, f"Backup ({part})", "Questions we prepared for", "B0")
+        k0 = list(spec.KEYNUM)[0]
+        textbox(sl, 8.6, 1.33, 4.45, 0.55, [f"{k0}  Key numbers →"], size=22, color=NAVY, bold=True, align=PP_ALIGN.RIGHT,
+                name="Keynum link")
+        other = INDEX[1][0] if lab == "B0" else INDEX[0][0]
+        textbox(sl, 9.6, 6.9, 3.5, 0.4, ["Other list →" if lab == "B0" else "← Other list"], size=16, color=NAVY,
+                align=PP_ALIGN.RIGHT, name="List link:" + other)
+        for x, gs in ((0.5, left), (6.9, right)):
+            tb = sl.shapes.add_textbox(Inches(x), Inches(1.95), Inches(6.2), Inches(4.8))
+            tf = tb.text_frame
+            tf.word_wrap = True
+            first = True
+            for g in gs:
+                for bid, _ in groups.get(g, []):
+                    LIST_OF[bid] = lab
+                if g not in groups:
+                    continue
+                p = tf.paragraphs[0] if first else tf.add_paragraph()
+                first = False
+                add_runs(p, g, MIN_PT, bold_all=True)
+                p.space_before, p.space_after = Pt(8), Pt(2)
+                for bid, q in groups[g]:
+                    p = tf.add_paragraph()
+                    add_runs(p, f"{bid}  {q}", MIN_PT)
+                    p.space_after = Pt(1)
+                    p.line_spacing = 0.9
+    for bid in spec.KEYNUM:
+        LIST_OF[bid] = "B0"
 
 
 def backup(g, bid, q, key, ev, src, loc):
@@ -759,7 +770,7 @@ def backup(g, bid, q, key, ev, src, loc):
             y = 2.05 + g.fit_h + 0.2
             assert y + 0.45 * len(notes_) <= 6.85, f"{bid}: notes run into the footer"
             textbox(sl, 0.5, y, 12.3, 0.45 * len(notes_), notes_, size=MIN_PT)
-    elif bid in getattr(spec, "BACKUP_FIG", {}):   # B23: what a page is carried in, stage by stage
+    elif bid in getattr(spec, "BACKUP_FIG", {}):   # B14: what a page is carried in, stage by stage
         f, nts = spec.BACKUP_FIG[bid]
         sl.shapes.add_picture(str(HERE / "media" / f), Inches(0.5), Inches(2.0), Inches(12.3))
         for t_ in nts:
@@ -834,25 +845,36 @@ references()
 
 # links: B0 rows -> backups; each backup page number -> B0; B0 "Key numbers" -> first key-number page;
 # key-number tables: "<n>" -> slide n
+for lab0, *_ in INDEX:
+    sl0 = LAB[lab0]
+    for sh in sl0.shapes:
+        if not sh.has_text_frame:
+            continue
+        if sh.name == "Keynum link":
+            for r in sh.text_frame.paragraphs[0].runs:
+                jump(sl0, r, LAB[list(spec.KEYNUM)[0]])
+            continue
+        if sh.name.startswith("List link:"):
+            for r in sh.text_frame.paragraphs[0].runs:
+                jump(sl0, r, LAB[sh.name.split(":")[1]])
+            continue
+        for p in sh.text_frame.paragraphs:
+            m = re.match(r"(B\d+)\s", p.text)
+            if m and m.group(1) in LAB:
+                for r in p.runs:
+                    jump(sl0, r, LAB[m.group(1)])
 sl0 = LAB["B0"]
-for sh in sl0.shapes:
-    if not sh.has_text_frame:
-        continue
-    if sh.name == "Keynum link":
-        for r in sh.text_frame.paragraphs[0].runs:
-            jump(sl0, r, LAB[list(spec.KEYNUM)[0]])
-        continue
-    for p in sh.text_frame.paragraphs:
-        m = re.match(r"(B\d+)\s", p.text)
-        if m and m.group(1) in LAB:
-            for r in p.runs:
-                jump(sl0, r, LAB[m.group(1)])
 for lab, s in LAB.items():
-    if lab.startswith("B") and lab != "B0":
+    if lab.startswith("B") and lab not in ("B0", "B0b"):
+        dst = LAB[LIST_OF.get(lab, "B0")]
         for sh in s.shapes:
             if sh.name == "Page":
                 for r in sh.text_frame.paragraphs[0].runs:
-                    jump(s, r, sl0)
+                    jump(s, r, dst)
+        tb = textbox(s, 10.3, 0.05, 2.9, 0.4, ["← Backup list"], size=16, color=NAVY, align=PP_ALIGN.RIGHT,
+                     name="Back link")
+        for r in tb.text_frame.paragraphs[0].runs:
+            jump(s, r, dst)
 for bid in spec.KEYNUM:
     s = LAB[bid]
     for sh in s.shapes:
@@ -865,28 +887,28 @@ for bid in spec.KEYNUM:
                     for r in c.text_frame.paragraphs[0].runs:
                         jump(s, r, dst)
 
-# S03 service table: "etc." -> B18 (what else a float hears)
+# S03 service table: "etc." -> B29 (what else a float hears)
 for sh in LAB["S03"].shapes:
     if sh.has_table:
         for row in sh.table.rows:
             for c in row.cells:
                 if c.text.endswith("etc."):
                     for r in c.text_frame.paragraphs[0].runs:
-                        jump(LAB["S03"], r, LAB["B21"])
+                        jump(LAB["S03"], r, LAB["B12"])
 
-# S18 footer "Backup 17" -> B8
+# S18 footer "Backup 28" -> B19
 for sh in LAB["S18"].shapes:
-    if sh.has_text_frame and "Backup 17" in sh.text_frame.text and sh.name != "Page":
+    if sh.has_text_frame and "Backup 28" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S18"], r, LAB["B17"])
+            jump(LAB["S18"], r, LAB["B28"])
 
-# S20 footer "Backup 18" -> B21
+# S20 footer "Backup 29" -> B12
 for sh in LAB["S20"].shapes:
-    if sh.has_text_frame and "Backup 18" in sh.text_frame.text and sh.name != "Page":
+    if sh.has_text_frame and "Backup 29" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S20"], r, LAB["B18"])
+            jump(LAB["S20"], r, LAB["B29"])
 
-# HJJ footers: each "... Backup N" piece links to backup N (S07 -> B4, S21 -> B5, S08 -> B6 and B7)
+# HJJ footers: each "... Backup N" piece links to backup N (S07 -> B4, S21 -> B6, S08 -> B8 and B10)
 import copy
 for sid_ in ("S07", "S21", "S08"):
     for sh in LAB[sid_].shapes:
@@ -956,7 +978,7 @@ for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)
     topics = " --> ".join(f"{i} {next(d['topic'] for d in main if d['id'] == i)}" for i in ids)
     L.append(f" {topics}   {who}  {secs // 60}:{secs % 60:02d}")
-L += [" B0 Backup --> B1 .. B28 --> R References", "```", "",
+L += [" B0 Backup --> B1 .. B32 --> R References", "```", "",
       "| 구간 | 담당 | slide | 시간 |", "|---|---|---|---|"]
 for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)

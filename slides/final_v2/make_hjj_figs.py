@@ -149,7 +149,7 @@ def s07():
 def s07_steps():
     """S07 below the figure: the three steps in words, then the same rule as a formula (formula last)."""
     tex_png("s07_steps", r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.45}\begin{tabular}{@{}l@{}}"
-                         r"\textbf{1.} Go back $\cL$ = 4 pages, so a cold start can fade (S19): 8 → 4, 9 → 5\\"
+                         r"\textbf{1.} Go back $\cL$ = 4 pages, so a cold start can fade (slide 6): 8 → 4, 9 → 5\\"
                          r"\textbf{2.} Then round down to a start, one every $\cs$ = 2 pages: 9 → 4, so 8 and 9 share one run and its warm-up\\"
                          r"\textbf{3.} The rule uses only $k$: every query gives page 8 the same start, 4\\[8pt]"
                          r"\textcolor[HTML]{1F3081}{\textbf{As a formula:}}\quad "
@@ -250,10 +250,10 @@ def s19_top():
     Typeset so that l (ell) and the subscripts never fall back to another font."""
     hl = r"\colorbox[HTML]{FFD966}"
     tex_png("s19_top", r"\color[HTML]{262626}\setlength{\fboxsep}{1.5pt}\begin{tabular}{@{}l@{\hspace{0.9cm}}l@{}}"
-                       r"$\begin{aligned}a_n&=" + hl + r"{$a_{n-1}$}+\tfrac{1}{T_a}\bigl(e_n-" + hl + r"{$a_{n-1}$}\bigr)\\"
+                       r"$\begin{aligned}a_n&=" + hl + r"{$a_{n-1}$}+\tfrac{1}{T_a}\bigl(e_n-" + hl + r"{$a_{n-1}$}\bigr)\\[10pt]"
                        r"\ell_n&=" + hl + r"{$\ell_{n-1}$}+\tfrac{1}{T_\ell}\bigl(e_n-" + hl + r"{$\ell_{n-1}$}\bigr)"
                        r"\end{aligned}$"
-                       r"&\begin{tabular}{@{}l@{}}"
+                       r"&\renewcommand{\arraystretch}{1.4}\begin{tabular}{@{}l@{}}"
                        r"$a$, $\ell$: short and long averages of energy $e$ ($T_a$ = 1 s, $T_\ell$ = 30 s)\\"
                        r"the trigger fires when $a$ is over $k$ times $\ell$\\"
                        + hl + r"{highlighted}: the previous state, so it remembers the past"
@@ -282,7 +282,7 @@ def b4_eqs():
     """B4 right. Intent: every term of every formula carries the colour of what it is in the example on the left
     (S08): s rose (start step, rounded down), L navy (warm-up), q green (asked), filter history grey; the start error
     (what the warm-up removes) amber, not in the example. Tinted boxes so each term reads at a glance."""
-    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B0475A}{#1}}}}"
+    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B476A}{#1}}}}"
            r"\newcommand{\bL}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D9DEF2}{\textcolor[HTML]{1F3081}{#1}}}}"
            r"\newcommand{\bq}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D5EBDC}{\textcolor[HTML]{117733}{#1}}}}"
            r"\newcommand{\bh}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{E6E6E6}{\textcolor[HTML]{595959}{#1}}}}"
@@ -305,8 +305,71 @@ def b4_defs():
                        r"\end{tabular}", pt=16)
 
 
+def b29_decay():
+    """B5 left. Intent: L is where the start error crosses ε. Start error left after n pages, (1 - 1/T_s)^(nP),
+    for the slowest time constant T_s = 8,192 samples (4 pages); dashed lines: ε 0.05 and 0.005; marks at the first
+    whole page below each (L = 12, 22). Analytic curve, no data."""
+    import numpy as np
+    plt.rcParams["axes.unicode_minus"] = False
+    P, Ts = 2048, 8192
+    n = np.arange(0, 31)
+    err = (1 - 1 / Ts) ** (n * P)
+    fig = plt.figure(figsize=(5.0, 3.4), dpi=300)
+    ax = fig.add_axes([0.2, 0.22, 0.66, 0.72])
+    ax.semilogy(n, err, color="#1F3081", lw=2, marker="o", ms=3.5)
+    for eps, L in ((0.05, 12), (0.005, 22)):
+        ax.axhline(eps, color="#8A6400", lw=1.2, ls="--")
+        ax.text(30.6, eps, f"ε = {eps}", va="center", ha="left", fontsize=PT - 4, color="#8A6400")
+        ax.plot([L], [(1 - 1 / Ts) ** (L * P)], marker="s", ms=9, mfc="none", mec="#1F3081", mew=1.8)
+        ax.annotate(f"L = {L}", (L, (1 - 1 / Ts) ** (L * P)), xytext=(L + 0.8, (1 - 1 / Ts) ** (L * P) * 1.9),
+                    fontsize=PT - 4, color="#1F3081", ha="left", weight="bold")
+    ax.set_xlim(0, 30); ax.set_ylim(5e-4, 1.3)
+    ax.set_yticks([1e-3, 1e-2, 1e-1, 1]); ax.set_yticklabels(["0.001", "0.01", "0.1", "1"]); ax.minorticks_off()
+    ax.set_xlabel("Warm-up pages n", fontsize=PT - 4)
+    ax.set_ylabel("Start error left", fontsize=PT - 4)
+    ax.tick_params(labelsize=PT - 4)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.savefig(MEDIA / "b29_decay.png", bbox_inches="tight", transparent=True)
+    plt.close(fig)
+
+
+def b29_eqs():
+    """B5 right: the same derivation in three steps, the colors of B4 (L navy, start error amber)."""
+    mac = (r"\newcommand{\bL}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D9DEF2}{\textcolor[HTML]{1F3081}{#1}}}}"
+           r"\newcommand{\bE}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6E8C3}{\textcolor[HTML]{8A6400}{#1}}}}")
+    tex_png("b29_eqs", mac + r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.3}\begin{tabular}{@{}l@{}}"
+            r"\textbf{1.} Each sample keeps $1-\alpha$ of the \bE{start error}, $\alpha = 1/T_s$\\[14pt]"
+            r"\textbf{2.} After $n$ pages: \bE{$(1-\alpha)^{nP}$} $\approx e^{-nP/T_s}$, one page $\times\,0.78$\\[14pt]"
+            r"\textbf{3.} Below $\varepsilon$ once $n \ge \dfrac{T_s}{P}\ln\dfrac{1}{\varepsilon}$, so "
+            r"\bL{$L=\left\lceil\dfrac{T_s}{P}\ln\dfrac{1}{\varepsilon}\right\rceil$}\\[18pt]"
+            r"$T_s=8{,}192$, $P=2{,}048$: \ $\varepsilon=0.005 \Rightarrow$ \bL{$L=\lceil 4\times5.30\rceil=22$}\\[6pt]"
+            r"\hspace{4.95cm}$\varepsilon=0.05 \Rightarrow$ \bL{$L=\lceil 4\times3.00\rceil=12$}"
+            r"\end{tabular}", pt=20)
+    tex_png("b29_defs", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
+            r"$T_s$: slowest time constant, in samples · $P$: samples per page · $\alpha$: update weight\\"
+            r"$n$: pages since the cold start · $\varepsilon$: allowed start error · $L$: warm-up pages"
+            r"\end{tabular}", pt=16)
+
+
+def b7_state():
+    """B7. Intent: which symbols of the update equations are the state. Yellow (as on slide 6): kept per run in a slot,
+    32 bits each; grey: the filter window, one copy shared by all runs. Equations follow SPEC 02 3.6/3.7 (written in
+    real numbers; the hardware uses shifts, 16 fraction bits)."""
+    mac = (r"\newcommand{\st}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{FFD966}{$#1$}}}"
+           r"\newcommand{\sh}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{E6E6E6}{$#1$}}}")
+    tex_png("b7_state", mac + r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.25}"
+            r"\begin{tabular}{@{}l@{\qquad}l@{}}"
+            r"$y_n=\sum_{j=0}^{15} h_j\,\sh{x_{n-j}}$ & filter: \sh{\text{last 15 samples}}, one window for all runs\\[10pt]"
+            r"$\st{B_n}=\st{B_{n-1}}+\tfrac{1}{T_b}\bigl(y_n-\st{B_{n-1}}\bigr)$ & \st{\text{baseline}}: slot, 32 bit\\[10pt]"
+            r"$\st{S_n}=\st{S_{n-1}}+\tfrac{1}{T_s}\bigl(|y_n-B_n|-\st{S_{n-1}}\bigr)$ & \st{\text{scale}} (long average): slot, 32 bit\\[10pt]"
+            r"$\st{A_n}=\st{A_{n-1}}+\tfrac{1}{T_a}\bigl(|y_n-B_n|-\st{A_{n-1}}\bigr)$ & \st{\text{short average}}, STA/LTA only: slot, 32 bit\\[10pt]"
+            r"event if $|y_n-B_n|>k\,S_n$ \ (STA/LTA: $A_n>k\,S_n$) & $k$, taps $h_j$, $T_b, T_s, T_a$, $L$, $s$: from the request"
+            r"\end{tabular}", pt=20)
+
+
 def b23_flow():
-    """B23. Intent: what a page is carried in, stage by stage, and in what order (numbers). One BRAM (RAMB36,
+    """B14. Intent: what a page is carried in, stage by stage, and in what order (numbers). One BRAM (RAMB36,
     1,024 x 32 bit) holds exactly one 4 KB page; flash is read once per page by DMA; the statistics passes and the
     detection pass read the buffer; each filtered sample goes to every live slot (2 x 32-bit registers per run);
     events leave as 8-byte entries. Sources: isp_accel.v (pbuf, c_hist, rm_b, rm_s), defs.py, SPEC 02 3.6."""
@@ -334,7 +397,7 @@ def b23_flow():
     x2s = [0.05 + i * (w2 + g2) for i in range(6)]
     for x, n, ti, ho, f in zip(x2s, ("6", "7", "8", "9", "10", "11"),
                                ("Pass 3", "FIR window", "Slots (m = 3)", "Event rule", "Event list", "Link"),
-                               ("replays buffer", "16 taps", "2 x 32 bit per run", "vs threshold",
+                               ("replays buffer", "16 taps", "2~3 x 32 bit per run", "vs threshold",
                                 "8 B per event", "SBD, 340 B max"),
                                (LIGHT, LIGHT, LIGHT, LIGHT, "white", "white")):
         stage(x, y2, w2, n, ti, ho, f)
@@ -595,7 +658,7 @@ def s21_slots():
     ax.set_xlim(p0, p1); ax.set_ylim(0, m)
     ax.set_yticks([m - 0.5 - i for i in range(m)]); ax.set_yticklabels([f"{i}" for i in range(m)], fontsize=PT)
     ax.set_xticks(range(p0, p1 + 1, 2)); ax.tick_params(labelsize=PT, direction="in", top=True, right=True)
-    ax.set_xlabel("Page  (L = 4, s = 2, as on S07)", fontsize=PT); ax.set_ylabel("Slot", fontsize=PT)
+    ax.set_xlabel("Page  (L = 4, s = 2, as on slide 10)", fontsize=PT); ax.set_ylabel("Slot", fontsize=PT)
     for sp in ax.spines.values():
         sp.set_linewidth(1.2)
     fig.text(0.02, 0.985, "Each run lives L + s = 6 pages: 4 to warm up, 2 to answer;", color=INK, fontsize=PT, va="top")
@@ -613,5 +676,5 @@ def s21_slots():
 
 
 if __name__ == "__main__":
-    s06(); s02(); s07(); s07_steps(); s08_example(); s07_eq(); s19_eq(); s19_top(); b23_defs(); b4_warm(); b4_eqs(); b4_defs(); b23_flow(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
+    s06(); s02(); s07(); s07_steps(); s08_example(); s07_eq(); s19_eq(); s19_top(); b23_defs(); b4_warm(); b4_eqs(); b4_defs(); b23_flow(); b7_state(); b29_decay(); b29_eqs(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
     print(MEDIA)
