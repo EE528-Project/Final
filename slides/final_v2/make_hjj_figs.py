@@ -261,7 +261,7 @@ def s19_top():
 
 
 def b23_defs():
-    tex_png("b23_defs", r"\color[HTML]{262626}\begin{tabular}{@{}c@{}}$k$: page · $T_s$: slowest time constant · $P$: samples per page\\"
+    tex_png("b23_defs", r"\color[HTML]{262626}\begin{tabular}{@{}c@{}}$k$: page · $T_{\max}$: slowest time constant · $P$: samples per page\\"
                         r"$\varepsilon$: allowed state error · $m$: slots\end{tabular}", pt=20)
 
 
@@ -271,7 +271,7 @@ def b4_warm():
     (rose) is the cold-start error; the warm-up runs L pages (n = L P samples, answers discarded) until that term is
     below epsilon, which gives L. Same for the scale state with T_s, the slowest constant. Exact arithmetic."""
     tex_png("b4_warm", r"\color[HTML]{262626}\begin{tabular}{@{}c@{}}"
-                       r"$B_n=\textcolor[HTML]{CC6677}{(1-\alpha)^{n}\,B_0}\;+\;\sum_{i=1}^{n}\alpha(1-\alpha)^{n-i}\,y_i,"
+                       r"$\ell_n=\textcolor[HTML]{CC6677}{(1-\alpha)^{n}\,\ell_0}\;+\;\sum_{i=1}^{n}\alpha(1-\alpha)^{n-i}\,e_i,"
                        r"\qquad \alpha=\dfrac{1}{T}$\\[6pt]"
                        r"\textcolor[HTML]{CC6677}{start error}: after $\cL$ warm-up pages ($n=\cL P$), "
                        r"$(1-\alpha)^{\cL P}\le\varepsilon\;\Rightarrow\;\cL=\left\lceil\dfrac{T}{P}\ln\dfrac{1}{\varepsilon}\right\rceil$"
@@ -282,17 +282,17 @@ def b4_eqs():
     """B4 right. Intent: every term of every formula carries the colour of what it is in the example on the left
     (S08): s rose (start step, rounded down), L navy (warm-up), q green (asked), filter history grey; the start error
     (what the warm-up removes) amber, not in the example. Tinted boxes so each term reads at a glance."""
-    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B478A}{#1}}}}"
+    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B0475A}{#1}}}}"
            r"\newcommand{\bL}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D9DEF2}{\textcolor[HTML]{1F3081}{#1}}}}"
            r"\newcommand{\bq}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D5EBDC}{\textcolor[HTML]{117733}{#1}}}}"
            r"\newcommand{\bh}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{E6E6E6}{\textcolor[HTML]{595959}{#1}}}}"
            r"\newcommand{\bE}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6E8C3}{\textcolor[HTML]{8A6400}{#1}}}}")
     tex_png("b4_eqs", mac + r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}l@{\quad}l@{}}"
             r"$c(k)=\bs{$s$}\left\lfloor\dfrac{k-\bL{$L$}}{\bs{$s$}}\right\rfloor$ & \bL{back $L$}, then \bs{down to a start}\\[16pt]"
-            r"$\bL{$L$}=\left\lceil\dfrac{T_s}{P}\,\ln\dfrac{1}{\varepsilon}\right\rceil$ & \bL{warm up} until the \bE{start error} $<\varepsilon$\\[16pt]"
+            r"$\bL{$L$}=\left\lceil\dfrac{T_{\max}}{P}\,\ln\dfrac{1}{\varepsilon}\right\rceil$ & \bL{warm up} until the \bE{start error} $<\varepsilon$\\[16pt]"
             r"$\bs{$s$}=\left\lceil\dfrac{\bL{$L$}}{m-1}\right\rceil$ & the \bs{step} $m$ slots allow\\[22pt]"
             r"pages read $\le\bs{$s$}+\bL{$L$}+\bq{$q$}$ & \bs{$s$} = \bh{1 history page} + \bs{rounded down}\\[12pt]"
-            r"$B_n=\bE{$(1-\alpha)^{n}B_0$}+\sum_{i=1}^{n}\alpha(1-\alpha)^{n-i}y_i$ & \bE{start error} + the signal itself\\[12pt]"
+            r"$\ell_n=\bE{$(1-\alpha)^{n}\ell_0$}+\sum_{i=1}^{n}\alpha(1-\alpha)^{n-i}e_i$ & \bE{start error} + the signal itself\\[12pt]"
             r"$\bE{$(1-\alpha)^{n}$}\le\varepsilon$ at $n=\bL{$L$}\,P$ & after \bL{$L$ warm-up pages}: gives \bL{$L$} above"
             r"\end{tabular}", pt=18)
 
@@ -300,8 +300,8 @@ def b4_eqs():
 def b4_defs():
     tex_png("b4_defs", r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.45}\begin{tabular}{@{}l@{}}"
                        r"$k$: page · $c(k)$: its start page · $\cq$: pages asked · $m$: slots · $P$: samples per page\\"
-                       r"$B_n$: baseline $n$ samples after the start · $B_0$: its start value · $y_i$: filtered sample $i$\\"
-                       r"$\alpha=1/T$: update weight · $T$: time constant ($T_s$: slowest) · $\varepsilon$: allowed state error"
+                       r"$\ell_n$: long average $n$ samples after the start · $\ell_0$: its start value · $e_i$: energy of sample $i$\\"
+                       r"$\alpha=1/T$: update weight · $T$: time constant ($T_{\max}$: slowest) · $\varepsilon$: allowed state error"
                        r"\end{tabular}", pt=16)
 
 
@@ -339,15 +339,15 @@ def b29_eqs():
     mac = (r"\newcommand{\bL}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D9DEF2}{\textcolor[HTML]{1F3081}{#1}}}}"
            r"\newcommand{\bE}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6E8C3}{\textcolor[HTML]{8A6400}{#1}}}}")
     tex_png("b29_eqs", mac + r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.3}\begin{tabular}{@{}l@{}}"
-            r"\textbf{1.} Each sample keeps $1-\alpha$ of the \bE{start error}, $\alpha = 1/T_s$\\[14pt]"
-            r"\textbf{2.} After $n$ pages: \bE{$(1-\alpha)^{nP}$} $\approx e^{-nP/T_s}$, one page $\times\,0.78$\\[14pt]"
-            r"\textbf{3.} Below $\varepsilon$ once $n \ge \dfrac{T_s}{P}\ln\dfrac{1}{\varepsilon}$, so "
-            r"\bL{$L=\left\lceil\dfrac{T_s}{P}\ln\dfrac{1}{\varepsilon}\right\rceil$}\\[18pt]"
-            r"$T_s=8{,}192$, $P=2{,}048$: \ $\varepsilon=0.005 \Rightarrow$ \bL{$L=\lceil 4\times5.30\rceil=22$}\\[6pt]"
+            r"\textbf{1.} Each sample keeps $1-\alpha$ of the \bE{start error}, $\alpha = 1/T_{\max}$\\[14pt]"
+            r"\textbf{2.} After $n$ pages: \bE{$(1-\alpha)^{nP}$} $\approx \exp(-nP/T_{\max})$, one page $\times\,0.78$\\[14pt]"
+            r"\textbf{3.} Below $\varepsilon$ once $n \ge \dfrac{T_{\max}}{P}\ln\dfrac{1}{\varepsilon}$, so "
+            r"\bL{$L=\left\lceil\dfrac{T_{\max}}{P}\ln\dfrac{1}{\varepsilon}\right\rceil$}\\[18pt]"
+            r"$T_{\max}=8{,}192$, $P=2{,}048$: \ $\varepsilon=0.005 \Rightarrow$ \bL{$L=\lceil 4\times5.30\rceil=22$}\\[6pt]"
             r"\hspace{4.95cm}$\varepsilon=0.05 \Rightarrow$ \bL{$L=\lceil 4\times3.00\rceil=12$}"
             r"\end{tabular}", pt=20)
     tex_png("b29_defs", r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.45}\begin{tabular}{@{}l@{}}"
-            r"$T_s$: slowest time constant, in samples · $P$: samples per page · $\alpha$: update weight\\"
+            r"$T_{\max}$: slowest time constant, in samples · $P$: samples per page · $\alpha$: update weight\\"
             r"$n$: pages since the cold start · $\varepsilon$: allowed start error · $L$: warm-up pages"
             r"\end{tabular}", pt=16)
 
@@ -361,10 +361,10 @@ def b7_state():
     tex_png("b7_state", mac + r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.25}"
             r"\begin{tabular}{@{}l@{\qquad}l@{}}"
             r"$y_n=\sum_{j=0}^{15} h_j\,\sh{x_{n-j}}$ & filter: \sh{\text{last 15 samples}}, one window for all runs\\[10pt]"
-            r"$\st{B_n}=\st{B_{n-1}}+\tfrac{1}{T_b}\bigl(y_n-\st{B_{n-1}}\bigr)$ & \st{\text{baseline}}: slot, 32 bit\\[10pt]"
-            r"$\st{S_n}=\st{S_{n-1}}+\tfrac{1}{T_s}\bigl(|y_n-B_n|-\st{S_{n-1}}\bigr)$ & \st{\text{scale}} (long average): slot, 32 bit\\[10pt]"
-            r"$\st{A_n}=\st{A_{n-1}}+\tfrac{1}{T_a}\bigl(|y_n-B_n|-\st{A_{n-1}}\bigr)$ & \st{\text{short average}}, STA/LTA only: slot, 32 bit\\[10pt]"
-            r"event if $|y_n-B_n|>k\,S_n$ \ (STA/LTA: $A_n>k\,S_n$) & $k$, taps $h_j$, $T_b, T_s, T_a$, $L$, $s$: from the request"
+            r"$\st{b_n}=\st{b_{n-1}}+\tfrac{1}{T_b}\bigl(y_n-\st{b_{n-1}}\bigr)$, \ $e_n=|y_n-b_n|$ & \st{\text{baseline}}: slot, 32 bit\\[10pt]"
+            r"$\st{\ell_n}=\st{\ell_{n-1}}+\tfrac{1}{T_\ell}\bigl(e_n-\st{\ell_{n-1}}\bigr)$ & \st{\text{long average}}: slot, 32 bit\\[10pt]"
+            r"$\st{a_n}=\st{a_{n-1}}+\tfrac{1}{T_a}\bigl(e_n-\st{a_{n-1}}\bigr)$ & \st{\text{short average}}: slot, 32 bit\\[10pt]"
+            r"event if $a_n>k\,\ell_n$ \ (as on slide 6) & $k$, taps $h_j$, $T_b, T_\ell, T_a$, $L$, $s$: from the request"
             r"\end{tabular}", pt=20)
 
 
@@ -417,7 +417,7 @@ def b23_flow():
 
 def s07_eq():
     tex_png("s07_eq", r"$c(k)=\cs\left\lfloor\dfrac{k-\cL}{\cs}\right\rfloor,\qquad "
-                      r"\cL=\left\lceil\dfrac{T_s}{P}\,\ln\dfrac{1}{\varepsilon}\right\rceil,\qquad "
+                      r"\cL=\left\lceil\dfrac{T_{\max}}{P}\,\ln\dfrac{1}{\varepsilon}\right\rceil,\qquad "
                       r"\cs=\left\lceil\dfrac{\cL}{m-1}\right\rceil$", pt=22)
 
 

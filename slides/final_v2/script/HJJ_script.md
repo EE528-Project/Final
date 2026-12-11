@@ -226,7 +226,7 @@
 **지환님 담당:** B12~B14, B18~B23, B26, B28, B30, B32. 이 장들의 질문이면 "Jeehwan will take this one."
 
 ### B1 · "Why not start each page from itself?"
-> **A recursive trigger then loses its warm-up and its events.** On the earthquake of slide six, a **page-local start** fires **a false event first**; a warm-up start finds **the quake only**. **An event on the page raises the page's own start scale, so its threshold rises.** It reads only **q** pages, but its loss can't be predicted.
+> **A recursive trigger then loses its warm-up and its events.** On the earthquake of slide six, a **page-local start** fires **a false event first**; a warm-up start finds **the quake only**. **An event on the page raises its own starting long average, so the threshold rises.** It reads only **q** pages, but its loss can't be predicted.
 
 ### B2 · "Why not a longer continuous warm-up?"
 > **Overlapping requests then disagree on seven point nine percent of station-days.** A continuous warm-up **depends on its start**. **A longer warm-up shrinks the start error but not to zero: events near the threshold flip.** A **midnight restart** agrees too, but reads **a hundred twenty-four times the pages**.
@@ -247,7 +247,7 @@
 > **Before page L, runs start at page zero: a shorter warm-up, the same in every query.** The rule gives a start **before page zero**, so **it is moved to page zero: there is no earlier data.** **Page three warms up three pages**, page zero none, and **the filter starts from zeros**. **They warm up less, but start at the same page in every query**, so the answers still repeat. **Pages zero to four asked: one run from page zero, five reads, no history page.**
 
 ### B8 · "What does a run's state hold?"
-> **Per run: a baseline, a scale and a short average, thirty-two bits each; the rest is shared.** **Yellow is what a slot keeps between pages**; each run has its own. **Grey is the filter window, one copy for all runs.** The threshold, the taps and the time constants come with the request. **Firmware fills a slot when its run starts; nothing is kept between queries.**
+> **Per run: a baseline, a long and a short average, thirty-two bits each; the rest is shared.** They are the a and ell of slide six, plus the baseline. **Yellow is what a slot keeps between pages**; each run has its own. **Grey is the filter window, one copy for all runs.** The threshold, the taps and the time constants come with the request. **Firmware fills a slot when its run starts; nothing is kept between queries.**
 
 ### B9 · "What do s, L, q and m each do?" (S08 footer)
 > **Only q comes from the query; s, L and m are fixed in the design.** **s pages share one run; L is the warm-up; m is the number of runs alive at once.** **Two kinds of sharing: s pages share one warm-up; slots share each page read among runs.** **Runs never share state**, so every query gets the same answer.

@@ -314,7 +314,7 @@ BACKUP = [
      "table: fixed value / requirement / criterion / value / met?",
      "paper Prop. 1, 2; Section VI cost (L* = 22, s = 11, at most 34 reads one page; 33 extra on 4,219 pages); "
      "results/X144_disjoint_eps.md (eps confirmed); X85 slots (+429 LUT); board 460 requests within q + L + s", None),
-    ("Method", "B8", "What does a run's state hold?", "Per run: a baseline, a scale and a short average, 32 bits each; the rest is shared.",
+    ("Method", "B8", "What does a run's state hold?", "Per run: a baseline, a long and a short average, 32 bits each; the rest is shared.",
      "table: what is kept / what it is / width / where (per slot vs shared)",
      "SPEC/02-algorithm.md 3.6, 3.7 (Bm, Sd, As; Q.16); isp_accel.v rm_b, rm_s, rm_a per slot, c_hist/w_hist (15 samples), "
      "coef (16 taps), rm_k, tau; event FIFO f_pos, f_peak", None),
@@ -535,7 +535,7 @@ BACKUP_NOTE = {
     "B4": ["Default ε 0.005 with the slowest time constant: L = 22 pages.",
             "s is the smallest step m slots allow: no slot is reused while its run still answers.",
             "m = 2 keeps the least state (s = L); m = L + 1 reads the least (s = 1)."],
-    "B1": ["An event on the page raises the page's own start scale, so its threshold rises (Lemma).",
+    "B1": ["An event on the page raises its own starting long average, so the threshold rises (Lemma).",
            "Cascadia lookups: page-local recall 0.69, 0.27 below streaming (vertical channels)."],
     "B2": ["A longer warm-up shrinks the start error but not to zero: events near the threshold flip.",
            "Distant-quake picks agreed (0 of 27 differ); the differing events: 1 to 5 a day.",
