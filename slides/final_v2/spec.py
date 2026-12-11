@@ -116,7 +116,7 @@ SLIDES = [
          foot="k: page · L: warm-up · s: start step · How L, s are set: Backup 4",
          src="paper Sec. schedule; figs/fig_schedule.pdf"),
     dict(id="S08", who="HJJ", sec=30, topic="C: Certified Fewest Reads",
-         key="A query reads one step, one warm-up and its pages; no schedule reads fewer.",
+         key="A query reads one step, one warm-up and its pages: the fewest for m slots.",
          show="left: the bound (xelatex image) and a bar of the three kinds of pages one query reads; "
               "right: bar chart, pages read vs slots m (one slot re-warms every page; two reach the bound)",
          bound=True,

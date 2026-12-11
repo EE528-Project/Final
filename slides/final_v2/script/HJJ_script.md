@@ -16,7 +16,7 @@
 2. 장 시작과 끝에 '외울 말'을 붙인다
 3. 세 번쯤 하면 대본 없이 된다
 
-정진 구간은 **3:30** (본편 목표 7:45, 8분 안). '>' 줄은 모두 약 480단어라, **분당 135단어** (조금 빠른 보통 속도)로 약 3:34다. 130단어로 말하면 약 3:42라, 연습에서 늦으면 '시간이 밀릴 때'의 줄임을 쓴다.
+정진 구간은 **3:30** (본편 목표 7:45, 8분 안). '>' 줄은 모두 약 510단어다. 연결 말을 넣어 자연스럽게 한 대신 조금 길어서, **분당 140단어** (또렷한 보통 속도)로 약 3:39, 135단어면 약 3:47다. 연습에서 늦으면 '시간이 밀릴 때'의 줄임을 쓴다.
 
 ---
 
@@ -26,9 +26,9 @@
  S19  title -> key -> three lines right of the formula -> right labels (blue, red)
  S20  key -> row 1 -> row 2 -> row 3 (red lines) -> bottom question
  S06  key -> line 4 + Request A, B -> small line (33 of 420) -> line 5 (124x)
- S02  title, key -> box 3 -> chart (8 vs 1417) -> "Now, P, C, and T"
+ S02  title, key -> box 3 -> chart (8 vs 1417) -> "In three parts: P, C, and T"
  S07  title "P: ..." -> key -> step 1 -> step 2 -> step 3
- S08  title "C: ..." -> key -> two queries (9, 10) -> "In general" -> bottom line
+ S08  title "C: ..." -> key -> two queries (9, 10) -> "In general" + proof line
  S09  title "T: ..." -> key -> arrows (flash ... event list) -> bottom line (142 us)
  S21  key -> top lines (6 pages, every 2, 3 slots) -> bottom line -> handoff
 ```
@@ -41,10 +41,10 @@
 
 > ① First, **how a recursive trigger works**.
 > ② **A recursive trigger remembers the past, so where it starts matters.**
-> ③ **a and ell** are the **short and long averages of energy**. **The trigger fires when a is over k times ell.** **Highlighted: the previous state, so it remembers the past.**
-> ④ On a real **earthquake**: **warmed up from nine o'clock: one event, the quake. Started cold at a hundred eighty seconds: a false event first.**
+> ③ **a and ell** are the **short and long averages of energy**, and **the trigger fires when a is over k times ell**. The **highlighted** terms are **the previous state**.
+> ④ On a real **earthquake**, **warmed up from nine o'clock**, it finds **one event, the quake**. But **started cold at a hundred eighty seconds**, it fires **a false event first**.
 
-**외울 말 (화면에 없음):** First, · On a real earthquake
+**외울 말 (화면에 없음):** First, · On a real · But
 
 - 식 자체는 읽지 않는다. 오른쪽 세 줄이 식의 뜻이다
 - 노란 표시 = 이전 state. 같은 노란색이 Backup 8 (state가 무엇인가)에 다시 나온다
@@ -53,13 +53,13 @@
 
 **읽는 순서:** ① key 줄 → ② 첫째 줄 → ③ 둘째 줄 → ④ 셋째 줄 (빨간 선) → ⑤ 아래 질문
 
-> ① **Prior fixes split one long run; a float's queries don't line up with it.**
-> ② **Warm-up blocks: each block first warms up on the two pages before it.**
-> ③ **Carried state: each block starts from where the block before it ended.**
-> ④ **Each red line is a query: any start, overlapping.**
+> ① **Prior fixes split one long run**, but **a float's queries don't line up with it**.
+> ② With **warm-up blocks**, **each block first warms up on the two pages before it**.
+> ③ With **carried state**, **each block starts from where the block before it ended**.
+> ④ But **each red line is a query**: **any start**, **overlapping**.
 > ⑤ **So which page should each query warm up from?**
 
-**외울 말 (화면에 없음):** (없음: 화면만 읽는다)
+**외울 말 (화면에 없음):** With … · But
 
 - 논문 이름 (Belletti, Nehab)은 말하지 않는다. 줄 이름 (Warm-up blocks, Carried state)으로 가리킨다. 물으면 footer의 Backup 31
 
@@ -67,23 +67,23 @@
 
 **읽는 순서:** ① key 줄 → ② ④ 줄과 그림 (Request A, B) → ③ ④ 줄 밑 작은 글씨 → ④ ⑤ 줄
 
-> ① **The start changes answers, and restarting costs reads.**
-> ② **Two requests, same page, different events**: **Request A finds the event**; **Request B misses it**.
-> ③ **After a lost message, the list we ask for again differs on thirty-three of four hundred twenty days.**
-> ④ **Midnight restart: same answer, far more reads**: **a hundred twenty-four times as many pages**.
+> ① And in practice, **the start changes answers, and restarting costs reads**.
+> ② **Two requests** on the **same page** get **different events**: **A finds the event**, **B misses it**.
+> ③ **After a lost message, the list we ask for again differs on thirty-three of four hundred twenty days**.
+> ④ And a **midnight restart** gives the **same answer**, but reads **a hundred twenty-four times as many pages**.
 
-**외울 말 (화면에 없음):** (없음: 화면만 읽는다)
+**외울 말 (화면에 없음):** And in practice · And
 
 ## S02 · Our Answer [0:20]
 
 **읽는 순서:** ① 제목 → key 줄 → ② 상자 3 → ③ 그래프 두 숫자 → ④ 넘김
 
-> ① So here's **our answer**. **Fix where each page's warm-up starts: one answer per page, fewest reads.**
-> ② **Fewest reads, proved, built in hardware.**
-> ③ A **fixed start** reads about **eight** pages; a **midnight restart**, about **fourteen hundred**.
-> ④ Now, **P, C, and T**.
+> ① So here's **our answer**: **fix where each page's warm-up starts**, for **one answer per page** and the **fewest reads**.
+> ② We **proved** it, and **built** it **in hardware**.
+> ③ A **fixed start** reads about **eight** pages, not **fourteen hundred**.
+> ④ In three parts: **P, C, and T**.
 
-**외울 말 (화면에 없음):** So here's · Now, P, C, and T.
+**외울 말 (화면에 없음):** So here's · for · not · In three parts
 
 - 그래프: 점 하나 = 질의 하나 (지진 23개 × trigger 설정 12개 = 276, footer). y축은 log 눈금 (한 칸 10배), 검은 줄은 중앙값 (8, 1417). 점의 좌우 흩어짐은 겹치지 않게 한 것이라 뜻이 없다
 - 아래 줄의 1/124는 질의마다 비율을 낸 뒤의 중앙값이다. 두 중앙값을 나누면 약 177이라, 물으면 "the median of per-query ratios"
@@ -92,12 +92,12 @@
 
 **읽는 순서:** ① 제목 → key 줄 → ② step 1 (파란 화살표) → ③ step 2 (분홍 화살표) → ④ step 3
 
-> ① **P: page-aligned starts.** **Each page k warms up from a fixed page, c of k, the same in every query.**
-> ② **Go back L**, **four pages**, **so a cold start can fade**: **eight to four, nine to five.**
-> ③ **Then round down to a start, one every s**, here **two pages**: **nine to four**. **So eight and nine share one run and its warm-up.**
-> ④ **The rule uses only k**: **every query gives page eight the same start, four.**
+> ① **P** stands for **page-aligned starts**. **Each page k warms up from a fixed page, c of k, the same in every query.**
+> ② First, **go back L**, **four** pages here, **so a cold start can fade**: **eight to four, nine to five**.
+> ③ **Then round down to a start**, one **every s**, **two** pages here. So **nine** also goes **to four**, and **eight and nine share one run and its warm-up**.
+> ④ Since **the rule uses only k**, **every query gives page eight the same start: four**.
 
-**외울 말 (화면에 없음):** here
+**외울 말 (화면에 없음):** stands for · First · here · So · Since
 
 - 식 (As a formula)은 읽지 않는다. 가리키며 "that's c of k"만 해도 된다
 - s의 역할: 시작점을 s page마다 하나로 둔다. 그래서 s page가 run 하나와 warm-up 한 번을 같이 쓴다 (공유 1)
@@ -106,15 +106,15 @@
 
 ## S08 · C: Certified Fewest Reads [0:30]
 
-**읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general → ④ 아래 문장
+**읽는 순서:** ① 제목 → key 줄 → ② 두 질의 줄 (8~11, 9~12)과 합계 → ③ In general과 그 아래 Proof 줄
 
-> ① **C: certified fewest reads.** **A query reads one step, one warm-up and its pages; no schedule reads fewer.**
-> ② **Eight to eleven** reads **nine** pages. **Nine to twelve** must **round down** one more page **to a start**: **ten**.
-> ③ **In general, pages read** are at most **s plus L plus q**.
-> ④ **On sixty-four adjacent pages, one slot reads two hundred fifty-six, and two read sixty-nine; a single page gains nothing.**
+> ① **C** stands for **certified fewest reads**: **a query reads one step, one warm-up and its pages**, **the fewest for m slots**.
+> ② For example, **eight to eleven** reads **nine** pages; **nine to twelve** **rounds down** one more, so **ten**.
+> ③ **In general**, a query reads at most **s plus L plus q** pages; the **proof** covers **any scheme** with **nothing stored**.
 
-**외울 말 (화면에 없음):** reads · must · are at most
+**외울 말 (화면에 없음):** stands for · For example · so
 
+- "the fewest for m slots" = 논문 Prop. 3: 같은 답 (R), 저장 없음, L page warm-up, page마다 한 번 읽기, run ≤ m개인 어떤 방식도 q + L + ⌈L/(m−1)⌉보다 적게 못 읽는다. checkpoint는 q + 1이라고 물으면: "That stores state per setting; with nothing stored, none reads fewer." (Backup 3)
 - 두 질의 모두 L = 4, s = 2다. L, s, m은 설계에서 고정이고 질의마다 바뀌는 것은 q와 시작 위치뿐이다 (Backup 9)
 - s 칸 = filter history 1 page (회색 빗금) + 시작점으로 내린 몫 (0 … s − 1, 분홍). 8~11은 (1+0), 9~12는 (1+1)이고 1+1 = 2 = s가 최악이다
 - 빗금 page 3은 16-tap filter를 채울 마지막 15 sample만 준다. recursion은 page 4에서 차갑게 시작한다. 물으면: "Page three only fills the filter; the recursion itself starts cold on page four."
@@ -124,11 +124,11 @@
 
 **읽는 순서:** ① 제목 → key 줄 → ② 화살표 따라 (Flash → … → Event list) → ③ 아래 줄
 
-> ① **T: triggers in hardware.** **A datapath beside the flash runs the trigger; firmware sets each start.**
-> ② **Pages** go from the **flash** into the **page buffer**, then through the **averages**, the **filter and recursion**, and the **slots**. Out comes the **event list**, sent **to the link**.
-> ③ **A hundred forty-two microseconds per page read**, **firmware included**.
+> ① **T** stands for **triggers in hardware**. **A datapath beside the flash runs the trigger**, and **firmware sets each start**.
+> ② **Pages** go from the **flash** into the **page buffer**, then through the **averages**, the **filter and recursion**, and the **slots**; out comes the **event list**.
+> ③ That takes **a hundred forty-two microseconds per page**, **firmware included**.
 
-**외울 말 (화면에 없음):** go from … into …, then through · Out comes …, sent
+**외울 말 (화면에 없음):** go from … into, then through · out comes · That takes
 
 - page buffer는 BRAM 하나, page 하나다. page가 그 안을 흘러 지나가므로 질의가 길어도 buffer는 모자라지 않는다 (Backup 15)
 - footer: "m: slots; each slot holds one run's state". 다음 장에서 slot을 설명한다
@@ -137,12 +137,12 @@
 
 **읽는 순서:** ① key 줄 → ② 그림 위 두 줄 → ③ 아래 줄 → ④ 넘김
 
-> ① **Each slot keeps one run; overlapping runs share every page read.**
-> ② **Each run lives six pages: four to warm up, two to answer; a new one starts every two pages**, so **three slots**.
-> ③ **m equals three reads adjacent pages once, with half the start step of m equals two; scattered pages gain nothing.**
+> ① So what does a slot do? **Each slot keeps one run**, and **overlapping runs share every page read**.
+> ② **Each run lives six pages: four to warm up, two to answer**. **A new one starts every two pages**, so three are alive at once: **three slots**.
+> ③ With **three** slots, we **read adjacent pages once**, with **half the start step** of **two**. **Scattered pages gain nothing.**
 > ④ Now, Jeehwan will show our board results. (천천히, 힘주어)
 
-**외울 말 (화면에 없음):** so · Now, Jeehwan will show our board results.
+**외울 말 (화면에 없음):** So what does a slot do? · so three are alive at once · Now, Jeehwan
 
 - 공유 2: page를 한 번 읽어 살아 있는 run 모두에 먹인다. run끼리 state는 나누지 않는다 (각 run은 자기 시작점에서 차갑게 시작)
 - m = 3인 이유: run 하나가 L + s = 6 page 살고 2 page마다 새 run이 시작하니 3개가 동시에 산다. m = 2와 비교하면 시작점 간격 (start step)이 절반이다 (기본 L = 22에서 22 → 11 page, +429 LUT)
@@ -155,14 +155,14 @@
 
 | 장 | 외울 말 |
 |---|---|
-| S19 | First, · On a real earthquake |
-| S20 | (없음: 화면만 읽는다) |
-| S06 | (없음: 화면만 읽는다) |
-| S02 | So here's · Now, P, C, and T. |
-| S07 | here |
-| S08 | reads · must · are at most |
-| S09 | go from … into …, then through · Out comes …, sent |
-| S21 | so · Now, Jeehwan will show our board results. |
+| S19 | First, · On a real · But |
+| S20 | With … · But |
+| S06 | And in practice · And |
+| S02 | So here's · for · not · In three parts |
+| S07 | stands for · First · here · So · Since |
+| S08 | stands for · For example · so |
+| S09 | go from … into, then through · out comes · That takes |
+| S21 | So what does a slot do? · so three are alive at once · Now, Jeehwan |
 
 ---
 
@@ -212,7 +212,7 @@
 | S06 아래 문장의 7.9 % | Backup 2 |
 | S02 아래 문장 (460, 6~11, 1/124) | 지환님 S10 |
 | S07 query 범위 (6~9, 8~13), 식 | Backup 4 |
-| S08 회색 작은 글씨, 'No schedule with m slots reads fewer.', 막대의 LUT | Backup 9, 11 |
+| S08 회색 작은 글씨, 'Proof: any scheme, nothing stored.' (논문 Prop. 3), 막대의 LUT | Backup 9, 11 |
 | S09 표의 50 MHz, Artix-7 | Backup 15 |
 | S21 표 숫자 | Backup 6, 8, 10 |
 
