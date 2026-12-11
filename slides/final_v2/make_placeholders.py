@@ -887,7 +887,7 @@ for bid in spec.KEYNUM:
                     for r in c.text_frame.paragraphs[0].runs:
                         jump(s, r, dst)
 
-# S03 service table: "etc." -> B30 (what else a float hears)
+# S03 service table: "etc." -> B31 (what else a float hears)
 for sh in LAB["S03"].shapes:
     if sh.has_table:
         for row in sh.table.rows:
@@ -896,17 +896,17 @@ for sh in LAB["S03"].shapes:
                     for r in c.text_frame.paragraphs[0].runs:
                         jump(LAB["S03"], r, LAB["B13"])
 
-# S18 footer "Backup 29" -> B20
+# S18 footer "Backup 30" -> B21
 for sh in LAB["S18"].shapes:
-    if sh.has_text_frame and "Backup 29" in sh.text_frame.text and sh.name != "Page":
-        for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S18"], r, LAB["B29"])
-
-# S20 footer "Backup 30" -> B13
-for sh in LAB["S20"].shapes:
     if sh.has_text_frame and "Backup 30" in sh.text_frame.text and sh.name != "Page":
         for r in sh.text_frame.paragraphs[0].runs:
-            jump(LAB["S20"], r, LAB["B30"])
+            jump(LAB["S18"], r, LAB["B30"])
+
+# S20 footer "Backup 31" -> B13
+for sh in LAB["S20"].shapes:
+    if sh.has_text_frame and "Backup 31" in sh.text_frame.text and sh.name != "Page":
+        for r in sh.text_frame.paragraphs[0].runs:
+            jump(LAB["S20"], r, LAB["B31"])
 
 # HJJ footers: each "... Backup N" piece links to backup N (S07 -> B4, S21 -> B6, S08 -> B9 and B11)
 import copy
@@ -978,7 +978,7 @@ for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)
     topics = " --> ".join(f"{i} {next(d['topic'] for d in main if d['id'] == i)}" for i in ids)
     L.append(f" {topics}   {who}  {secs // 60}:{secs % 60:02d}")
-L += [" B0 Backup --> B1 .. B33 --> R References", "```", "",
+L += [" B0 Backup --> B1 .. B34 --> R References", "```", "",
       "| 구간 | 담당 | slide | 시간 |", "|---|---|---|---|"]
 for who, name, ids in spec.FLOW:
     secs = sum(next(d["sec"] for d in main if d["id"] == i) for i in ids)

@@ -61,7 +61,7 @@
 
 **외울 말 (화면에 없음):** (없음: 화면만 읽는다)
 
-- 논문 이름 (Belletti, Nehab)은 말하지 않는다. 줄 이름 (Warm-up blocks, Carried state)으로 가리킨다. 물으면 footer의 Backup 30
+- 논문 이름 (Belletti, Nehab)은 말하지 않는다. 줄 이름 (Warm-up blocks, Carried state)으로 가리킨다. 물으면 footer의 Backup 31
 
 ## S06 · Observation: The Start Matters [0:25]
 
@@ -222,8 +222,8 @@
 
 **쓰는 법:** 질문이 오면 backup 목록 (1/2, 2/2)에서 그 장을 누르거나, 본편 footer의 Backup 링크를 누른다. 장 오른쪽 위 **← Backup list**로 목록에 돌아간다. 장을 띄운 뒤 아래 두세 문장을 말하고, 나머지는 화면을 가리킨다. 굵은 글씨는 그 장 화면에 있는 말이다.
 
-**정진 담당:** B1~B11 (Method, 기록 맨 앞 page는 B7), B15, B16 (③ Datapath, ④ Firmware), B23, B24, B26, B28, B30
-**지환님 담당:** B12~B14, B17~B22, B25, B27, B29, B31. 이 장들의 질문이면 "Jeehwan will take this one."
+**정진 담당:** B1~B11 (Method, 기록 맨 앞 page는 B7), B15, B16, B17 (③ Datapath, page path, ④ Firmware), B24, B25, B27, B29, B31
+**지환님 담당:** B12~B14, B18~B23, B26, B28, B30, B32. 이 장들의 질문이면 "Jeehwan will take this one."
 
 ### B1 · "Why not start each page from itself?"
 > **A recursive trigger then loses its warm-up and its events.** On the earthquake of slide six, a **page-local start** fires **a false event first**; a warm-up start finds **the quake only**. **An event on the page raises the page's own start scale, so its threshold rises.** It reads only **q** pages, but its loss can't be predicted.
@@ -261,22 +261,25 @@
 ### B15 · "What is inside the datapath?" / "Does a long query fit the buffer?" / "Are three slots three buffers?"
 > **One buffer holds one page; every live run reads it there.** **Pages stream through it, so any q fits.** **Three slots are three sets of thirty-two-bit registers, not three buffers**; each keeps a run between pages. **The fifteen-sample filter window also carries over, and events wait in a sixty-four-entry FIFO.** The **sixty-four pages** and **L up to fifteen** are **prototype limits, not the datapath's**.
 
-### B16 · "What does the firmware do?"
+### B16 · "Is the page buffer the same BRAM as the flash?" / "What carries a page, step by step?"
+> **Two memories: a sixty-four-page flash emulator and a one-page buffer in the datapath.** The host **loads sixty-four pages** into the emulator, **sixty-four BRAMs**. A read **waits fifty microseconds** for the page to open, then **the DMA moves it on the flash's own port**, not the bus. **The page buffer, one BRAM in the datapath, keeps the page**, written once; **passes one to three** replay it through the filter and the slots. **Events wait in the FIFO** for the firmware. **They are separate BRAMs: the emulator stands in for flash; the buffer belongs to the datapath.**
+
+### B17 · "What does the firmware do?"
 > **It sets each run's start and collects the events.** **For each page it takes the start c of k and the slot of that run.** **It loads a start state only when a run begins; otherwise the slot keeps its state.** With three slots a page takes **six thousand five hundred six cycles**, against **six thousand seventy-nine** for a page-local start.
 
-### B23 · "What exactly does bit-exact mean?"
+### B24 · "What exactly does bit-exact mean?"
 > **The board's event list equals the PC model's, bit for bit, in every request.** **One extra event, or one sample off, fails.** It's possible because **all arithmetic is fixed point: equal inputs, equal bits.** It shows the board computes the model; agreement with streaming is **J**, on slide fifteen.
 
-### B24 · "How general is it?"
+### B25 · "How general is it?"
 > **The guarantees hold for any signal; accuracy was checked on float-like signals.** One answer per page and the read bound come from **proofs that use no signal values**. **Not tested: a float's own record, drift and flow noise, NAND, Iridium.** **Other nodes keep the guarantees; accuracy needs their data.**
 
-### B26 · "What did you measure, and what did you model?"
-> **Answers and reads are measured; energy and the link are modeled.** The table says which, row by row: the board gives **answers, pages read and cycles**; flash timing is **emulated**; energy comes from **datasheets** and the **post-layout chip**. How the energy is computed is in Backup twenty-eight.
+### B27 · "What did you measure, and what did you model?"
+> **Answers and reads are measured; energy and the link are modeled.** The table says which, row by row: the board gives **answers, pages read and cycles**; flash timing is **emulated**; energy comes from **datasheets** and the **post-layout chip**. How the energy is computed is in Backup twenty-nine.
 
-### B28 · "Where do the energy numbers come from?" / "Did you measure power?"
+### B29 · "Where do the energy numbers come from?" / "Did you measure power?"
 > **Nothing is metered: board counts times datasheet energy per page or cycle.** The board counts **page reads** and **cycles**. A flash read costs **nine point seven to thirty-one microjoules** a page from the datasheet; firmware is **a hundred fifty-six picojoules a cycle** on an **nRF52840**; the datapath comes from the **sky130 post-layout** power. The **FPGA's own power is unused**. The budget is **seventy-four joules a day**, two AA cells over a year.
 
-### B30 · "How do you differ from split recursions?" (S20 footer)
+### B31 · "How do you differ from split recursions?" (S20 footer)
 > **Prior splits fix the start per run or carry state; we fix it per page, for every query.** That works for one long run, not for **many short, overlapping queries**. Ours starts from **one fixed page**, with the **fewest reads**.
 
 **전체 공통으로 막히면:** "That's in Backup N; let me open it." 하고 목록에서 연다.
@@ -292,9 +295,10 @@
 | What is a run? | B6 (S21 footer) |
 | What about the first pages of the record? | B7 |
 | What is in the state? | B8 |
-| How did you choose ε, L, s, m? | B10 (ε 자체는 지환님 B20) |
+| How did you choose ε, L, s, m? | B10 (ε 자체는 지환님 B21) |
 | Why three slots? When do slots help? | B11 (S08, S21 footer) |
 | Does a long query fit the buffer? | B15 |
-| Did you measure power? | B28 |
-| How do you differ from split recursions? | B30 (S20 footer) |
-| What did you measure and what did you model? | B26 |
+| Is the buffer the same BRAM as the flash? | B16 |
+| Did you measure power? | B29 |
+| How do you differ from split recursions? | B31 (S20 footer) |
+| What did you measure and what did you model? | B27 |

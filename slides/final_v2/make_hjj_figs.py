@@ -282,7 +282,7 @@ def b4_eqs():
     """B4 right. Intent: every term of every formula carries the colour of what it is in the example on the left
     (S08): s rose (start step, rounded down), L navy (warm-up), q green (asked), filter history grey; the start error
     (what the warm-up removes) amber, not in the example. Tinted boxes so each term reads at a glance."""
-    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B477A}{#1}}}}"
+    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B478A}{#1}}}}"
            r"\newcommand{\bL}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D9DEF2}{\textcolor[HTML]{1F3081}{#1}}}}"
            r"\newcommand{\bq}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D5EBDC}{\textcolor[HTML]{117733}{#1}}}}"
            r"\newcommand{\bh}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{E6E6E6}{\textcolor[HTML]{595959}{#1}}}}"
@@ -298,7 +298,7 @@ def b4_eqs():
 
 
 def b4_defs():
-    tex_png("b4_defs", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
+    tex_png("b4_defs", r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.45}\begin{tabular}{@{}l@{}}"
                        r"$k$: page · $c(k)$: its start page · $\cq$: pages asked · $m$: slots · $P$: samples per page\\"
                        r"$B_n$: baseline $n$ samples after the start · $B_0$: its start value · $y_i$: filtered sample $i$\\"
                        r"$\alpha=1/T$: update weight · $T$: time constant ($T_s$: slowest) · $\varepsilon$: allowed state error"
@@ -346,7 +346,7 @@ def b29_eqs():
             r"$T_s=8{,}192$, $P=2{,}048$: \ $\varepsilon=0.005 \Rightarrow$ \bL{$L=\lceil 4\times5.30\rceil=22$}\\[6pt]"
             r"\hspace{4.95cm}$\varepsilon=0.05 \Rightarrow$ \bL{$L=\lceil 4\times3.00\rceil=12$}"
             r"\end{tabular}", pt=20)
-    tex_png("b29_defs", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
+    tex_png("b29_defs", r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.45}\begin{tabular}{@{}l@{}}"
             r"$T_s$: slowest time constant, in samples · $P$: samples per page · $\alpha$: update weight\\"
             r"$n$: pages since the cold start · $\varepsilon$: allowed start error · $L$: warm-up pages"
             r"\end{tabular}", pt=16)
@@ -386,8 +386,8 @@ def b23_flow():
     y1, y2 = 1.66, 0.28
     w1, g1 = 2.2, 0.3
     x1s = [0.05 + i * (w1 + g1) for i in range(5)]
-    for x, n, ti, ho, f in zip(x1s, "12345", ("Flash page", "DMA (AHB)", "Page buffer", "Passes 1, 2", "Firmware"),
-                               ("4 KB, 2,048 samples", "32-bit words", "1 BRAM holds 1 page",
+    for x, n, ti, ho, f in zip(x1s, "12345", ("Flash page", "DMA", "Page buffer", "Passes 1, 2", "Firmware"),
+                               ("4 KB, 2,048 samples", "flash port, not the bus", "1 BRAM holds 1 page",
                                 "start pages only", "start state of a run"),
                                ("white", "white", LIGHT, LIGHT, "white")):
         stage(x, y1, w1, n, ti, ho, f)
