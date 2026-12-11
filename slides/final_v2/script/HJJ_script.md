@@ -70,7 +70,7 @@
 > ① And in practice, **the start changes answers, and restarting costs reads**.
 > ② **Two requests** on the **same page** get **different events**: **A finds the event**, **B misses it**.
 > ③ **After a lost message, the list we ask for again differs on thirty-three of four hundred twenty days**.
-> ④ And a **midnight restart** gives the **same answer**, but reads **a hundred twenty-four times as many pages**.
+> ④ And a **midnight restart** gives the **same answer**, but with **far more reads**: **a hundred twenty-four times as many pages**.
 
 **외울 말 (화면에 없음):** And in practice · And
 
