@@ -240,7 +240,7 @@ BACKUP = [
      "table: pane / overlap-save / PRESTO vs this work", "paper Related Work", None),
     ("Cost", "B28", "How much energy does a lookup cost?", "A one-page lookup costs under 1 mJ; a full-day scan, at most about 2 % of 74 J.",
      "table: item / energy / how it is known",
-     "paper Cost section (one-page interval query, T_s 8,192, L* 12, s 6: at most 19 reads, 0.59 mJ flash + 0.22 mJ "
+     "paper Cost section (one-page interval query, T_max 8,192, L* 12, s 6: at most 19 reads, 0.59 mJ flash + 0.22 mJ "
      "datapath, 1.4 mJ in firmware; full day at 100 Hz, three components: flash 0.17~0.53 %, firmware 1.2 %, datapath "
      "0.2 % of 74 J), Table 'What is measured' (per-page energies), Discussion (midnight restart about 0.1 J a lookup)", None),
     ("Parts", "B12", "① Hydrophone: what is recorded?", "One hydrophone at about 40 Hz, a year of it kept in flash.",
@@ -304,8 +304,8 @@ BACKUP = [
      "message; lost message re-queried by its pages, no query state), Introduction (a changed trigger applies only to "
      "data recorded afterwards; raw windows expensive, about 75 USD per float and month on Iridium)", 6),
     ("Method", "B5", "How is L set?", "L: pages until the start error is below ε, from the slowest time constant.",
-     "start error left after n pages for T_s = 8,192 (4 pages); L = 12 at ε 0.05, 22 at ε 0.005",
-     "paper Prop. 1 (warm-up length), Section VI cost (T_s = 8,192, L* = 22); curve analytic", None),
+     "start error left after n pages for T_max = 8,192 (4 pages); L = 12 at ε 0.05, 22 at ε 0.005",
+     "paper Prop. 1 (warm-up length), Section VI cost (T_max = 8,192, L* = 22); curve analytic", None),
     ("Cost", "B29", "Where do energy numbers come from?", "Nothing is metered: board counts times datasheet energy per page or cycle.",
      "table: part / counted on the board / energy per unit / per page",
      "paper Table 'What is measured', Section VI cost; results/X64_energy_sources.md (156 pJ = 52 uA/MHz x 3 V; "

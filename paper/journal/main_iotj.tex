@@ -130,32 +130,32 @@ Energy and latency do not bind in the reference deployment: a full scan of a day
 \section{Design}
 \label{sec:design}
 % sources: ARGUMENT 3.1-3.3, 23, 28, 30, 33, 34
-\emph{Detectors.} With finite impulse response (FIR) filter output $y_n$ at sample $n$, the running-mean normalizer tracks an exponentially weighted baseline $b_n$ and scale $\sigma_n$ (mean absolute deviation),
+\emph{Detectors.} With finite impulse response (FIR) filter output $y_n$ at sample $n$, the running-mean normalizer tracks an exponentially weighted baseline $b_n$ and long average $\ell_n$ of $e_n=|y_n-b_n|$,
 \begin{equation}
-\begin{aligned}b_{n}&=b_{n-1}+\tfrac{1}{T_b}(y_n-b_{n-1}),\\ \sigma_{n}&=\sigma_{n-1}+\tfrac{1}{T_s}(|y_n-b_{n}|-\sigma_{n-1}),\end{aligned}
+\begin{aligned}b_{n}&=b_{n-1}+\tfrac{1}{T_b}(y_n-b_{n-1}),\\ \ell_{n}&=\ell_{n-1}+\tfrac{1}{T_\ell}(e_n-\ell_{n-1}),\end{aligned}
 \label{eq:rm}
 \end{equation}
-where $T_b$ and $T_s$ are time constants in samples. The ratio $z_n=|y_n-b_n|/\sigma_n$ is the detector's characteristic function~\cite{allen1978}: a trigger turns on when $z_n$ exceeds the threshold $k$ and off when it falls below a trigger-off level, and each trigger is one list entry. Recursive STA/LTA uses the ratio of a short average (time constant $T_a$) to a long one as its characteristic function. $T_b$, $T_a$, $T_s$, $k$ and the FIR taps are in $\theta$. All arithmetic is fixed point with 16 fractional bits, so node and host compute the same bits.
+where $T_b$ and $T_\ell$ are time constants in samples. The ratio $z_n=e_n/\ell_n$ is the detector's characteristic function~\cite{allen1978}: a trigger turns on when $z_n$ exceeds the threshold $k$ and off when it falls below a trigger-off level, and each trigger is one list entry. Recursive STA/LTA uses $a_n/\ell_n$, with a short average $a_n$ of $e_n$ (time constant $T_a$). $T_b$, $T_a$, $T_\ell$, $k$ and the FIR taps are in $\theta$. All arithmetic is fixed point with 16 fractional bits, so node and host compute the same bits.
 
 \emph{What is left to design.} A query reads a bounded window of pages, so page $j$'s answer is a function of pages $c(j),\dots,j$ for some start $c(j)\le j$ and the state at page $c(j)$; with R, $c(j)$ may not depend on the query. It may depend on the stored record (a start at a quiet page, say), but for a given record it is still a function of $j$, so the results below hold record by record. Since the state depends on $\theta$, it cannot be stored for every $\theta$. It can be initialized from a $\theta$-independent sketch of page $c(j)-1$ stored at write time (17 values), which costs no extra read but energy on every written page and fixes the statistics at write time, or computed from page $c(j)$ itself. Alternatively, each page could store checkpoints for a grid of configurations (12 words for nine running-mean structures, three baselines shared by nine scales; 1.2\,\% of a page), so that a query reads only $q+1$ pages. Computing them costs at least one datapath pass per written page, or 0.15\,\% of the daily budget, so for configurations on the grid checkpoints are cheaper than the schedule only above about 102--325 lookups a day (registered model), far more than a float issues. The schedule serves configurations off the grid (another band, detector or time constant); the design variables are $c(j)$ and how the state is initialized there.
 
-\emph{Page-local start.} $c(j)=j$, with $b$ and $\sigma$ initialized from page $j$'s mean and mean absolute deviation (two passes over a buffered page, no extra read).
-\begin{lemma}[page-local start-scale inflation]
+\emph{Page-local start.} $c(j)=j$, with $b$ and $\ell$ initialized from page $j$'s mean and mean absolute deviation (two passes over a buffered page, no extra read).
+\begin{lemma}[page-local start inflation]
 \label{prop:p}
-Let $d_n=|y_n-\bar y|$ on a page of $P$ samples with mean $\bar y$, let the background have mean deviation $\sigma_B$, and let $\rho_E=\sum_{n\in E}(d_n-\sigma_B)/\sum_n d_n$ be the event samples' share of excess deviation. Then the page-local start scale is
+Let $d_n=|y_n-\bar y|$ on a page of $P$ samples with mean $\bar y$, let the background have mean deviation $\ell_B$, and let $\rho_E=\sum_{n\in E}(d_n-\ell_B)/\sum_n d_n$ be the event samples' share of excess deviation. Then the page-local start of $\ell$ is
 \begin{equation}
-\sigma_0=\frac{1}{P}\sum_n d_n=\frac{\sigma_B}{1-\rho_E},
+\ell_0=\frac{1}{P}\sum_n d_n=\frac{\ell_B}{1-\rho_E},
 \label{eq:infl}
 \end{equation}
-and an event sample $t$ samples into the page is reported only if its streaming margin $|y-b|/(k\,\sigma_B)$ exceeds about $1+\frac{\rho_E}{1-\rho_E}(1-1/T_s)^{t}$ (the baseline's start error neglected).
+and an event sample $t$ samples into the page is reported only if its streaming margin $e/(k\,\ell_B)$ exceeds about $1+\frac{\rho_E}{1-\rho_E}(1-1/T_\ell)^{t}$ (the baseline's start error neglected).
 \end{lemma}
-The proof (an accounting identity plus the linear decay of the scale error) is in the supplement.
+The proof (an accounting identity plus the linear decay of the error in $\ell$) is in the supplement.
 The identity is the masking effect of CFAR detectors~\cite{rohling,gandhi} for a page. It gives the threshold inflation, but the recall lost also depends on how many events lie just above the threshold and how far into the page they fall. Proxies for $\rho_E$ did not predict the loss size (supplement); $\rho_E$ itself is tested in Section~\ref{sec:eval:rho}.
 
 \emph{Warm-up.} $c(j)=j-W$: the recursion is initialized from page $j-W$'s statistics and run to page $j$.
 \begin{proposition}[warm-up]
 \label{prop:a}
-To first order (neglecting the baseline error's effect on $|y-b|$), the relative start error of the scale is multiplied by at most $(1-1/T_s)^{WP}\approx e^{-WP/T_s}$ over $W$ pages of $P$ samples, so a warm-up of at least the settling length $L^\ast=\lceil (T_s/P)\ln(1/\varepsilon)\rceil$ pages leaves at most a fraction $\varepsilon$ of it, the settling tolerance. The location error decays with $T_b$ in the same way, so for both states, and for a recursive STA/LTA with its long-term time constant in place of $T_s$, $L^\ast$ uses the larger time constant. In fixed point the decay stops at the quantization dead band, so an error below one least significant bit can persist; Section~\ref{sec:eval:cons} measures its effect.
+To first order (neglecting the baseline error's effect on $e$), the relative start error of $\ell$ is multiplied by at most $(1-1/T_\ell)^{WP}\approx\exp(-WP/T_\ell)$ over $W$ pages of $P$ samples. Errors in $b$ and $a$ decay with $T_b$ and $T_a$ alike, so with the slowest constant $T_{\max}$, a warm-up of at least $L^\ast=\lceil (T_{\max}/P)\ln(1/\varepsilon)\rceil$ pages (the settling length) leaves at most a fraction $\varepsilon$ (the settling tolerance) of each. In fixed point the decay stops at the quantization dead band, so an error below one least significant bit can persist; Section~\ref{sec:eval:cons} measures its effect.
 \end{proposition}
 A small state error does not mean identical decisions: an event's decision flips with probability about $f_m(0)\,k\,\varepsilon$, where $f_m$ is the density of the margin $z-k$ near zero, and event boundaries move whenever the error is not zero. An approximate warm-up therefore approximates the streaming answer but does not reproduce it (Section~\ref{sec:eval:cons}). Byte tests registered before the default was set used $\varepsilon=0.05$. The default is $\varepsilon=0.005$ (1.77 times the warm-up), which removed the misses of one ocean-bottom sample and was then confirmed on three ocean-bottom windows not used to choose it (Section~\ref{sec:eval:eq}).
 
@@ -212,7 +212,7 @@ Finite window within $L$ pages & $q+L$ & window & yes & short memory: bytes vary
 Checkpoints of a $\theta$ grid & $q+1$ & on every written page & yes, on the grid & exact on the grid; no other band, detector or time constant\\
 Write-time candidate log & the log & on every written page & yes & its detector only; tied with lookups for picks (Section~\ref{sec:eval:requery})\\
 \bottomrule
-\multicolumn{5}{@{}p{0.97\columnwidth}@{}}{\scriptsize State: state slots (two 32-bit registers for the running mean; three for recursive STA/LTA). Reads include the page holding the 15 FIR history samples where needed. $P$: samples per page. $L^\ast=\lceil (T_s/P)\ln(1/\varepsilon)\rceil$: 1, 3 and 12 pages for $T_s=512$, 2,048 and 8,192 samples at $\varepsilon=0.05$, $P=2{,}048$.}
+\multicolumn{5}{@{}p{0.97\columnwidth}@{}}{\scriptsize State: state slots (two 32-bit registers for the running mean; three for recursive STA/LTA). Reads include the page holding the 15 FIR history samples where needed. $P$: samples per page. $L^\ast=\lceil (T_{\max}/P)\ln(1/\varepsilon)\rceil$: 1, 3 and 12 pages for $T_{\max}=512$, 2,048 and 8,192 samples at $\varepsilon=0.05$, $P=2{,}048$.}
 \end{tabular}
 \end{table}
 
@@ -344,7 +344,7 @@ We registered a board test on signals of the float's sensor type: lookups of vis
 \subsection{Can the page-local loss be predicted?}
 \label{sec:eval:rho}
 % X119_rho_e.md, X119c_rho_excess.md (same units), X75 predictors
-Lemma~\ref{prop:p} gives the start-scale inflation exactly (its margin is approximate), so we registered whether the measured event share $\rho_E$ ranks the page-local loss across 18 units (ocean-bottom stations, hydrophone earthquake and call files; supplement). Neither the share of the scoring windows' deviation (Spearman 0.32) nor the excess share $\rho_E$ of the lemma, a re-test on the same units (0.02), did; the loss also depends on how many events lie just above the threshold and where in the page they fall. We therefore do not choose the start from a predicted loss: the warm-up is the default.
+Lemma~\ref{prop:p} gives the start inflation exactly (its margin is approximate), so we registered whether the measured event share $\rho_E$ ranks the page-local loss across 18 units (ocean-bottom stations, hydrophone earthquake and call files; supplement). Neither the share of the scoring windows' deviation (Spearman 0.32) nor the excess share $\rho_E$ of the lemma, a re-test on the same units (0.02), did; the loss also depends on how many events lie just above the threshold and where in the page they fall. We therefore do not choose the start from a predicted loss: the warm-up is the default.
 
 \subsection{Consistency: a request-relative warm-up depends on the query cut}
 \label{sec:eval:cons}
@@ -376,7 +376,7 @@ Without a catalog, the node can send a cheap list and the user request raw windo
 \subsection{Cost in the reference deployment}
 \label{sec:eval:cost}
 % ARGUMENT 22 table (Table I of main_sensj: flash 9.7--31 uJ/page, RV32IM 72.7 uJ/page measured cycles, datapath sky130 10.2--11.8 uJ/page), ARGUMENT 23
-A three-component seismometer at 100\,Hz writes 12,656 pages a day. Scanning one day once costs 0.17--0.53\,\% of a 74\,J daily budget (a 27\,kJ battery over a year) for the flash reads (9.7--31\,\textmu J per 4-KiB page, datasheet values) and 1.2\,\% in RV32IM firmware (board-measured cycles times the per-cycle energy of an nRF52840~\cite{nrf52840}); a 40\,Hz hydrophone writes 1,688 pages a day, 7.5 times fewer than the three components. The warm-up adds at most $L+s$ page reads per query: for a one-page time-range query at $T_s=8{,}192$ with the default $\varepsilon=0.005$ ($L^\ast=22$) on three slots ($s=11$, since $\lceil(L+s)/s\rceil\le m$) that is at most 34 reads instead of one, at most 1.1\,mJ of flash reads plus 2.5\,mJ in firmware, and for a day-long re-analysis query of one component at most 33 extra reads on 4,219 pages (our prototype's request has a 4-bit $L$ field, $L\le15$, an implementation limit, so this $L$ ran on the host model). Reads and energy therefore do not decide between the starts in the reference deployment; the link does.
+A three-component seismometer at 100\,Hz writes 12,656 pages a day. Scanning one day once costs 0.17--0.53\,\% of a 74\,J daily budget (a 27\,kJ battery over a year) for the flash reads (9.7--31\,\textmu J per 4-KiB page, datasheet values) and 1.2\,\% in RV32IM firmware (board-measured cycles times the per-cycle energy of an nRF52840~\cite{nrf52840}); a 40\,Hz hydrophone writes 1,688 pages a day, 7.5 times fewer than the three components. The warm-up adds at most $L+s$ page reads per query: for a one-page time-range query at $T_\ell=8{,}192$ with the default $\varepsilon=0.005$ ($L^\ast=22$) on three slots ($s=11$, since $\lceil(L+s)/s\rceil\le m$) that is at most 34 reads instead of one, at most 1.1\,mJ of flash reads plus 2.5\,mJ in firmware, and for a day-long re-analysis query of one component at most 33 extra reads on 4,219 pages (our prototype's request has a 4-bit $L$ field, $L\le15$, an implementation limit, so this $L$ ran on the host model). Reads and energy therefore do not decide between the starts in the reference deployment; the link does.
 
 % ---------------------------------------------------------------------------------------------------------- 7
 

@@ -253,7 +253,7 @@
 > **Only q comes from the query; s, L and m are fixed in the design.** **s pages share one run; L is the warm-up; m is the number of runs alive at once.** **Two kinds of sharing: s pages share one warm-up; slots share each page read among runs.** **Runs never share state**, so every query gets the same answer.
 
 ### B10 · "How were epsilon, L, s and m chosen?" / "What is the criterion?"
-> **Only epsilon and m are choices; L and s follow.** Each row is a need, a criterion, a value and the check. **Epsilon, point zero zero five**, was **set on one sample first**, and the new windows gave **J above point nine nine nine**. **L follows from the slowest time constant**, **s is the smallest step for m slots**, and the board **never read more than s plus L plus q**. **m equals three costs four hundred twenty-nine LUTs.** **Energy is no criterion**, and **m equals three helps only long adjacent queries**, which we did not measure.
+> **Only epsilon and m are choices; L and s follow.** Each row is a need, a criterion, a value and the check. Epsilon makes **events match streaming**: **point zero zero five**, **set on one sample first**, and the new windows gave **J above point nine nine nine**. **L follows from the slowest time constant**, **s is the smallest step for m slots**, and the board **never read more than s plus L plus q**. **m equals three costs four hundred twenty-nine LUTs.** **Energy is no criterion**, and **m equals three helps only long adjacent queries**, which we did not measure.
 
 ### B11 · "When does our design help?" / "Why three slots?" / "Are scans common?"
 > **Every query gets the same answers; slots cut reads only for adjacent pages.** **Scattered pages need a run each, so slots don't help**; **sixty-four adjacent pages** take **two hundred fifty-six** reads with one slot and **sixty-eight** with three. We took three because at L of twenty-two it halves the start step, twenty-two pages to eleven. (scan이 많냐고 물으면) **Known float requests are two hundred forty seconds, about five pages; scans are assumed, with no request logs.**
@@ -271,7 +271,7 @@
 > **The board's event list equals the PC model's, bit for bit, in every request.** **One extra event, or one sample off, fails.** It's possible because **all arithmetic is fixed point: equal inputs, equal bits.** It shows the board computes the model; agreement with streaming is **J**, on slide fifteen.
 
 ### B25 · "How general is it?"
-> **The guarantees hold for any signal; accuracy was checked on float-like signals.** One answer per page and the read bound come from **proofs that use no signal values**. **Not tested: a float's own record, drift and flow noise, NAND, Iridium.** **Other nodes keep the guarantees; accuracy needs their data.**
+> **The guarantees hold for any signal; accuracy was checked on float-like signals.** **Same answers, fewest reads** hold for **any signal: no signal values used** in the proofs. **Same events as streaming** was checked on **float signals: pressure, hydrophones**. **Not tested: a float's own record, drift and flow noise, NAND, Iridium.** **Other nodes keep the guarantees; accuracy needs their data.**
 
 ### B27 · "What did you measure, and what did you model?"
 > **Answers and reads are measured; energy and the link are modeled.** The table says which, row by row: the board gives **answers, pages read and cycles**; flash timing is **emulated**; energy comes from **datasheets** and the **post-layout chip**. How the energy is computed is in Backup twenty-nine.
