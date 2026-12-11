@@ -278,6 +278,33 @@ def b4_warm():
                        r"\end{tabular}", pt=20)
 
 
+def b4_eqs():
+    """B4 right. Intent: every term of every formula carries the colour of what it is in the example on the left
+    (S08): s rose (start step, rounded down), L navy (warm-up), q green (asked), filter history grey; the start error
+    (what the warm-up removes) amber, not in the example. Tinted boxes so each term reads at a glance."""
+    mac = (r"\newcommand{\bs}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6DDE1}{\textcolor[HTML]{B0475A}{#1}}}}"
+           r"\newcommand{\bL}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D9DEF2}{\textcolor[HTML]{1F3081}{#1}}}}"
+           r"\newcommand{\bq}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{D5EBDC}{\textcolor[HTML]{117733}{#1}}}}"
+           r"\newcommand{\bh}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{E6E6E6}{\textcolor[HTML]{595959}{#1}}}}"
+           r"\newcommand{\bE}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox[HTML]{F6E8C3}{\textcolor[HTML]{8A6400}{#1}}}}")
+    tex_png("b4_eqs", mac + r"\color[HTML]{262626}\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}l@{\quad}l@{}}"
+            r"$c(k)=\bs{$s$}\left\lfloor\dfrac{k-\bL{$L$}}{\bs{$s$}}\right\rfloor$ & \bL{back $L$}, then \bs{down to a start}\\[16pt]"
+            r"$\bL{$L$}=\left\lceil\dfrac{T_s}{P}\,\ln\dfrac{1}{\varepsilon}\right\rceil$ & \bL{warm up} until the \bE{start error} $<\varepsilon$\\[16pt]"
+            r"$\bs{$s$}=\left\lceil\dfrac{\bL{$L$}}{m-1}\right\rceil$ & the \bs{step} $m$ slots allow\\[22pt]"
+            r"pages read $\le\bs{$s$}+\bL{$L$}+\bq{$q$}$ & \bs{$s$} = \bh{1 history page} + \bs{rounded down}\\[12pt]"
+            r"$B_n=\bE{$(1-\alpha)^{n}B_0$}+\sum_{i=1}^{n}\alpha(1-\alpha)^{n-i}y_i$ & \bE{start error} + the signal itself\\[12pt]"
+            r"$\bE{$(1-\alpha)^{n}$}\le\varepsilon$ at $n=\bL{$L$}\,P$ & after \bL{$L$ warm-up pages}: gives \bL{$L$} above"
+            r"\end{tabular}", pt=18)
+
+
+def b4_defs():
+    tex_png("b4_defs", r"\color[HTML]{262626}\begin{tabular}{@{}l@{}}"
+                       r"$k$: page · $c(k)$: its start page · $\cq$: pages asked · $m$: slots · $P$: samples per page\\"
+                       r"$B_n$: baseline $n$ samples after the start · $B_0$: its start value · $y_i$: filtered sample $i$\\"
+                       r"$\alpha=1/T$: update weight · $T$: time constant ($T_s$: slowest) · $\varepsilon$: allowed state error"
+                       r"\end{tabular}", pt=16)
+
+
 def b23_flow():
     """B23. Intent: what a page is carried in, stage by stage, and in what order (numbers). One BRAM (RAMB36,
     1,024 x 32 bit) holds exactly one 4 KB page; flash is read once per page by DMA; the statistics passes and the
@@ -298,7 +325,7 @@ def b23_flow():
     x1s = [0.05 + i * (w1 + g1) for i in range(5)]
     for x, n, ti, ho, f in zip(x1s, "12345", ("Flash page", "DMA (AHB)", "Page buffer", "Passes 1, 2", "Firmware"),
                                ("4 KB, 2,048 samples", "32-bit words", "1 BRAM holds 1 page",
-                                "page sum, deviation", "start state of a run"),
+                                "start pages only", "start state of a run"),
                                ("white", "white", LIGHT, LIGHT, "white")):
         stage(x, y1, w1, n, ti, ho, f)
     for a, b in zip(x1s, x1s[1:]):
@@ -586,5 +613,5 @@ def s21_slots():
 
 
 if __name__ == "__main__":
-    s06(); s02(); s07(); s07_steps(); s08_example(); s07_eq(); s19_eq(); s19_top(); b23_defs(); b4_warm(); b23_flow(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
+    s06(); s02(); s07(); s07_steps(); s08_example(); s07_eq(); s19_eq(); s19_top(); b23_defs(); b4_warm(); b4_eqs(); b4_defs(); b23_flow(); s08(); s08_slots(); s19(); s20(); s11(); s21_slots()
     print(MEDIA)

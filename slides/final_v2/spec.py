@@ -320,9 +320,14 @@ NEXT = {"S03": "the two-stage system", "S05": "what a re-run must do", "S04": "p
         "S06": "our answer", "S02": "P, C and T", "S07": "C · fewest reads", "S08": "T · hardware",
         "S09": "slots", "S21": "Jeehwan · the board", "S10": "same as streaming",
         "S11": "one answer per page", "S12": "what it buys", "S13": "conclusion"}
-BACKUP_EQ = {"B4": ("s07_eq.png", 0.66, "b23_defs.png", "b4_warm.png")}
-BACKUP_FIG = {"B23": ("b23_flow.png", ["One BRAM (1,024 words of 32 bit) holds exactly one page; flash is read once per page.",
-                                       "Pass 3 replays it: each filtered sample updates every live slot (two 32-bit registers)."])}
+BACKUP_EQ = {}
+BACKUP_SPLIT = {"B4": dict(left="s08_example.png", left_w=5.0, right=["b4_eqs.png", "b4_defs.png"],
+                           right_x=5.5, right_w=7.6,
+                           notes=["Default ε = 0.005: L = 22", "Adjacent pages, worst case:", "m = 2: least state", "m = L+1: fewest reads"])}
+BACKUP_FIG = {"B23": ("b23_flow.png", ["One BRAM (1,024 words of 32 bit) holds one page; pages stream through it, so any q fits.",
+                                       "3 slots = 3 pairs of 32-bit state registers, not 3 buffers; they keep each run between pages.",
+                                       "The 15-sample filter window also carries over; events wait in a 64-entry FIFO.",
+                                       "Prototype limits, not the datapath's: 64 pages in the flash emulator, L ≤ 15 in a request."])}
 
 # Key numbers: (what, value, slide id); each slide number links to that slide
 KEYNUM = {
@@ -465,7 +470,8 @@ BACKUP_NOTE = {
             "Runs never share state: each starts cold at its page, so every query gets the same answer."],
     "B5": ["Each run uses L + s + 1 pages, but a query reads each page once for every live run.",
             "Pages 8 and 9 come from the run started at page 4: computed once, same in every query.",
-            "Each run lives L + s pages and one starts every s, so 3 are alive at once (S21)."],
+            "Each run lives L + s pages and one starts every s, so 3 are alive at once (S21).",
+            "Record start (k < L): runs start at page 0, warm-up shorter, the same in every query."],
     "B4": ["Default ε 0.005 with the slowest time constant: L = 22 pages.",
             "s is the smallest step m slots allow: no slot is reused while its run still answers.",
             "m = 2 keeps the least state (s = L); m = L + 1 reads the least (s = 1)."],
@@ -536,7 +542,7 @@ BACKUP_FOOT = {
     "B3": "48 B: 1.2 % of a 4 KB page · model: X143",
     "B23": "Numbers 1~11: order · LUT per slot: Backup 6",
     "B24": "Cycles: a page of a 32-page query, 50 MHz",
-    "B4": "ε: allowed error · T: slowest time constant",
+    "B4": "Left: S08 example · colors match the right · amber: start error",
     "B8": "8 stations per window · rules fixed before computing",
     "B11": "Byte test at SNR ≥ 5 · J: shared events / events of either",
     "B12": "Short-burst share: about nine 8-byte entries a day",

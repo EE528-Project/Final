@@ -718,7 +718,21 @@ def backup_index():
 def backup(g, bid, q, key, ev, src, loc):
     sl = new_slide(bid)
     frame(sl, f"Backup {bid[1:]}: {q}", key, bid)
-    if bid in getattr(spec, "BACKUP_EQ", {}):
+    if bid in getattr(spec, "BACKUP_SPLIT", {}):   # B4: S08's example (left) beside the formulas it explains (right)
+        d_ = spec.BACKUP_SPLIT[bid]
+        lw, rx, rw = d_["left_w"], d_["right_x"], d_["right_w"]
+        lp = sl.shapes.add_picture(str(HERE / "media" / d_["left"]), Inches(0.35), Inches(2.05), Inches(lw))
+        y = 2.0
+        for f in d_["right"]:
+            from PIL import Image
+            im = Image.open(HERE / "media" / f)
+            w_in = min(rw, im.width / 600)
+            sl.shapes.add_picture(str(HERE / "media" / f), Inches(rx), Inches(y), Inches(w_in))
+            y += w_in * im.height / im.width + 0.18
+        assert y <= 6.9, f"{bid}: formulas run into the footer ({y:.2f})"
+        ny = 2.05 + lw * lp.height / lp.width + 0.15
+        textbox(sl, 0.4, ny, lw, 0.45 * len(d_["notes"]), d_["notes"], size=MIN_PT)
+    elif bid in getattr(spec, "BACKUP_EQ", {}):
         f, hgt, defs, *extra = spec.BACKUP_EQ[bid]
         pic = sl.shapes.add_picture(str(HERE / "media" / f), 0, Inches(2.2), height=Inches(hgt))
         pic.left = int((prs.slide_width - pic.width) / 2)
