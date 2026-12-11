@@ -662,7 +662,7 @@ def s21_slots():
     for sp in ax.spines.values():
         sp.set_linewidth(1.2)
     fig.text(0.02, 0.985, "Each run lives L + s = 6 pages: 4 to warm up, 2 to answer;", color=INK, fontsize=PT, va="top")
-    fig.text(0.02, 0.905, "with m = 3 slots, a new one starts every s = 2 pages", color=INK, fontsize=PT, va="top",
+    fig.text(0.02, 0.905, "new run every s = 2 pages (pipeline) → 6 / 2 = 3 slots", color=INK, fontsize=PT, va="top",
              fontweight="bold")
     y2 = 0.79
     fig.text(0.02, y2, "■", color=TERM["L"], fontsize=PT, va="top")
