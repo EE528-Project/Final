@@ -139,10 +139,10 @@
 
 > ① So what is the role of a slot? **Each slot keeps one run**, and **overlapping runs share every page read**.
 > ② **Each run lives six pages**, and **a new one starts every two**, **like a pipeline**: six over two, **three slots**.
-> ③ **Adjacent pages are read once**, with **half the start step**. However, **scattered pages gain nothing.**
+> ③ With **three slots**, **adjacent pages are read once**, with **half the start step** of **two slots**. However, **scattered pages gain nothing.**
 > ④ Now, Jeehwan will show our board results. (천천히, 힘주어)
 
-**외울 말 (화면에 없음):** So what is the role of a slot? · six over two · However · Now, Jeehwan
+**외울 말 (화면에 없음):** So what is the role of a slot? · six over two · With … · However · Now, Jeehwan
 
 - 공유 2: page를 한 번 읽어 살아 있는 run 모두에 먹인다. run끼리 state는 나누지 않는다 (각 run은 자기 시작점에서 차갑게 시작)
 - 논리: 읽기를 최대한 같이 쓰려고 (pipeline) 2 page마다 새 run을 시작한다. run 하나가 L + s = 6 page 사니 동시에 6 / 2 = 3개가 겹치고, 그래서 m = 3 slot이 자연스럽다 (논문 Prop. 2: 살아 있는 run ≤ ⌈(L+s)/s⌉). m = 2와 비교하면 시작점 간격 (start step)이 절반이다 (기본 L = 22에서 22 → 11 page, +429 LUT)
@@ -162,7 +162,7 @@
 | S07 | stands for · First · here · So · Since |
 | S08 | stands for · For example · so |
 | S09 | go from … into, then through · The output is … for the · That takes |
-| S21 | So what is the role of a slot? · six over two · However · Now, Jeehwan |
+| S21 | So what is the role of a slot? · six over two · With … · However · Now, Jeehwan |
 
 ---
 
