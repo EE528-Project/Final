@@ -11,7 +11,14 @@
 - 꼭 할 말 (Must)과 넘김 문장은 `LJH_script_spec.md`를 따른다. 화면이 바뀐 곳은 화면에 맞췄다
   - S03: 'whale calls'가 아니라 **'ocean sound'** (float가 20 Hz 위를 거른다, Backup 13)
   - S14: 펀치라인은 화면 key 줄 (S02 key와 같은 문장)
-  - backup 번호는 12/10 정리를 따른다 (S03 'etc.' → **Backup 13**, 선행연구 표 → **Backup 30**)
+  - backup 번호는 12/11 재정리 (Method · Parts · Evidence · Cost · Prior work)를 따른다 (S03 'etc.' → **Backup 13**, 선행연구 표 → **Backup 30**)
+- **장 이름 (S03 등)과 화면 번호는 다르다.** 화면 왼쪽 아래에 `<2>`처럼 화면 번호가 나온다. 제목 줄의 '화면 n'이 그 번호다. 오른쪽 위 작은 숫자 (0:30 등)는 그 장의 시간이다
+
+| 장 | S01 | S03 | S05 | S04 | S18 | 정진 (S19 ~ S21) | S10 | S11 | S12 | S13 | S14 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 화면 | 1 | 2 | 3 | 4 | 5 | 6 ~ 13 | 14 | 15 | 16 | 17 | 18 |
+
+- **오른쪽 아래 회색 'Next: …' 줄이 다음 장 첫마디의 단서다.** 장을 넘기기 전에 눈으로 한 번 보고, 다음 장을 그 말로 연다 (예: S04의 'Next: prior work →' → S18 "Prior work already covers …")
 
 **연습 방법**
 1. PDF (`submit/final_16.pdf`)를 전체 화면으로 띄우고, 장마다 '이 장이 하는 일'을 먼저 한 번 소리 내어 말한다
@@ -44,7 +51,7 @@
 
 ## 앞 구간 (0:00 → 2:05)
 
-## S01 · Title [0:15]
+## S01 · 화면 1 · Title [0:15]
 
 **이 장이 하는 일:** 우리가 누구고, PACT가 무엇의 약자인지
 
@@ -56,7 +63,7 @@
 
 - 네 구는 표지 맨 아래 줄에 있다. 구마다 살짝 끊고, 마지막 'triggers in hardware' 앞에서 한 박자 쉰다
 
-## S03 · A Float Keeps What It Cannot Send [0:30]
+## S03 · 화면 2 · A Float Keeps What It Cannot Send [0:30]
 
 **이 장이 하는 일:** float는 기록한 것의 대부분을 보내지 못한다 (문제)
 
@@ -70,7 +77,7 @@
 - 'ten'에 힘을 준다. 213 다음에 짧게 쉬면 대비가 산다
 - 'etc.'를 누르면 Backup 13 (What else does a float hear?)로 간다. 발표 중에는 누르지 않는다
 
-## S05 · PACT: The System in Two Stages [0:30]
+## S05 · 화면 3 · PACT: The System in Two Stages [0:30]
 
 **이 장이 하는 일:** 시스템을 두 단계로 나누어 보여 주고, 부품 번호 ①~⑥을 한 번 짚는다
 
@@ -84,20 +91,20 @@
 - 부품을 말할 때 그림의 상자를 차례로 손으로 짚는다. 이후 장 오른쪽 아래 작은 그림이 이 번호를 쓴다
 - 'classifies, matches floats'는 footer에 있다
 
-## S04 · What a Re-run Must Do [0:25]
+## S04 · 화면 4 · What a Re-run Must Do [0:25]
 
 **이 장이 하는 일:** stage 1을 새 설정으로 다시 돌릴 때의 요구 다섯 가지
 
 > What if we **re-run** stage 1 on the stored data? / It **must do five things**.
 > `→ rows` **One**, **new settings**. **Two**, **fit the link**. **Three**, find the **same events as streaming**. / **Four**, **one answer per page**. **Five**, the **fewest reads**.
-> `→ bottom line` Energy is not the limit: / even a **full-day scan** costs **about two percent** of a **seventy-four joule** day.
+> `→ bottom line` Energy is not the limit: / even a **full-day scan** costs **at most about two percent** of a **seventy-four joule** day.
 
 **외울 연결 말:** What if we re-run stage 1 on the stored data? · Energy is not the limit
 
 - 번호를 또박또박 말하며 줄을 짚는다. 다음 장 (S18)과 정진 구간이 같은 번호를 쓴다
 - 오른쪽 service level 칸과 'Where:' 줄은 말하지 않는다. 물으면 화면 그대로
 
-## S18 · What Prior Work Covers [0:25]
+## S18 · 화면 5 · What Prior Work Covers [0:25]
 
 **이 장이 하는 일:** 다섯 중 셋은 이미 풀렸고, 넷째와 다섯째가 남았다 → 정진님에게 넘김
 
@@ -107,20 +114,22 @@
 
 **외울 연결 말:** already covers · But four and five are harder · so a page's answer depends on where you start · (넘김 문장 전체)
 
-- 넘김 문장은 정해진 문장이다. 그대로 말한다. 정진님은 "Now, let's start with how a recursive trigger works."로 받는다
+- 넘김 문장은 정해진 문장이다. 그대로 말한다. 정진님은 "First, how a recursive trigger works."로 받는다 (12/11 HJJ 대본). 같은 말이 두 번 이어지므로 내 문장 끝의 'how a recursive trigger works'는 정진님 쪽을 보며 넘겨주듯 말한다
 - 논문 이름은 말하지 않는다. 물으면 footer의 **Backup 30**
 
 ---
 
-## [정진 구간: S19 → S21, 2:05 → 5:35]
+## [정진 구간: S19 → S21, 화면 6 ~ 13, 2:05 → 5:35]
 
 정진님 끝 문장: "Now, Jeehwan will show our board results." 이 말을 듣고 S10을 시작한다.
+
+- 정진님 대본 (12/11)은 약 510단어라 3:30보다 길 수 있다 (분당 140단어로 약 3:39). **S10을 5:45쯤 시작할 수 있다.** 그래도 뒤 구간은 그대로 말하고, 아래 '시간이 밀릴 때' 규칙 (S13 7:05, S14 7:25)만 지킨다
 
 ---
 
 ## 뒤 구간 (5:35 → 7:45)
 
-## S10 · Board: Bit for Bit [0:25]
+## S10 · 화면 14 · Board: Bit for Bit [0:25]
 
 **이 장이 하는 일:** T (hardware)가 실제 board에서 PC model과 똑같은 답을 낸다
 
@@ -134,7 +143,7 @@
 - 'within the bound'는 정진님 S08의 식 (s + L + q)이다. 'read bound'라고 하지 않는다
 - 오른쪽 표 (23 lookups, 12 stations, 10 settings)는 말하지 않는다
 
-## S11 · Same Events as Streaming [0:25]
+## S11 · 화면 15 · Same Events as Streaming [0:25]
 
 **이 장이 하는 일:** board가 맞는 것과 별개로, 고정 시작이 streaming과 같은 event를 찾는가
 
@@ -149,7 +158,7 @@
 - 그래프 읽는 법 (점은 설정들의 중앙값, 막대는 가장 낮은 값까지)은 그래프 밑 작은 글씨에 있다. 물으면 그대로
 - 첫 21일 hydrophone은 P파가 9개뿐이라 pick 판정을 하지 않았다. 382 P, 62 P는 말하지 않는다
 
-## S12 · One Answer per Page [0:25]
+## S12 · 화면 16 · One Answer per Page [0:25]
 
 **이 장이 하는 일:** A (answers repeat): 잃은 message를 다시 물어 합쳐도 같은 답이 나오는 것은 고정 시작뿐
 
@@ -162,7 +171,7 @@
 - 'zero'는 천천히, 힘주어. 이 장의 결론이다
 - 33 of 420은 정진님이 S06에서 한 번 말했다. 여기서는 '고정 시작은 0'과 나란히 들려준다
 
-## S13 · What It Buys a Float [0:20]
+## S13 · 화면 17 · What It Buys a Float [0:20]
 
 **이 장이 하는 일:** 고정 시작이 float에 주는 것 세 가지
 
@@ -175,7 +184,7 @@
 - **S13을 7:05 넘어서 시작하면 첫 줄만 말하고 S14로 간다**
 - 셋째 줄은 S12와 이어진다. 'asked again'에서 S12를 떠올리게 한다
 
-## S14 · Conclusion + demo [0:35, 영상 14초 포함]
+## S14 · 화면 18 · Conclusion + demo [0:35, 영상 14초 포함]
 
 **이 장이 하는 일:** 펀치라인, PACT 네 글자를 한 번 더, 그리고 영상으로 끝
 
@@ -221,7 +230,7 @@
 | S01 | 0:15 | 0:15 | 36 (17 s) |
 | S03 | 0:30 | 0:45 | 63 (29 s) |
 | S05 | 0:30 | 1:15 | 63 (29 s) |
-| S04 | 0:25 | 1:40 | 56 (26 s) |
+| S04 | 0:25 | 1:40 | 58 (27 s) |
 | S18 | 0:25 | **2:05** | 52 (24 s) |
 | 정진 | 3:30 | **5:35** | |
 | S10 | 0:25 | 6:00 | 54 (25 s) |
@@ -230,7 +239,7 @@
 | S13 | 0:20 | 7:10 | 46 (21 s) |
 | S14 | 0:35 | **7:45** | 57, 영상 위 19 포함 (말 약 18 s + 영상 14 s = 32 s) |
 
-- 단어 수는 `>` 줄의 말만 센 것이다. 합계는 앞 구간 약 2:05, 뒤 구간 약 2:09다. S14는 영상 위 말과 "Thank you."를 포함하고, 영상 14초가 따로 든다
+- 단어 수는 `>` 줄의 말만 센 것이다. 합계는 앞 구간 약 2:06, 뒤 구간 약 2:09다. S14는 영상 위 말과 "Thank you."를 포함하고, 영상 14초가 따로 든다
 - **S04가 끝났을 때 1:50을 넘었으면** S18 둘째 줄의 'so a page's answer depends on where you start'를 뺀다
 - **S13을 7:05 넘어서 시작하면** S13은 첫 줄만 말한다
 - **S14를 7:25 넘어서 시작하면** 영상은 건너뛰고 결론과 "Thank you."로 끝낸다
@@ -292,7 +301,11 @@
 
 ## Q&A: backup 답변 (지환 담당)
 
-**쓰는 법:** 질문이 오면 B0 (backup 목록)에서 그 장을 누른다. 장을 띄운 뒤 아래 두세 문장을 말하고, 나머지는 화면을 가리킨다. 굵은 글씨는 그 장 화면에 있는 말이다. 다 말하면 왼쪽 아래 페이지 번호를 눌러 B0로 돌아간다. 정진님 담당 backup (B1~B11, B24, B25, B27, B31, B15, B17) 질문이면 "Jeongjin will take this one."
+**쓰는 법:** 질문이 오면 backup 목록 (화면 19 · 20, Backup 1/2 · 2/2)에서 그 장을 누르거나, 본편 footer의 Backup 링크를 누른다. 목록 1/2와 2/2는 'Other list'로 오간다. 장을 띄운 뒤 아래 두세 문장을 말하고, 나머지는 화면을 가리킨다. 굵은 글씨는 그 장 화면에 있는 말이다. 다 말하면 장 오른쪽 위 **← Backup list**로 목록에 돌아간다.
+
+- **지환 담당:** B12 ~ B14, B18 ~ B23, B26, B28, B30, B32
+- **정진 담당:** B1 ~ B11, B15 ~ B17, B24, B25, B27, B29, B31. 이 장들의 질문이면 "Jeongjin will take this one."
+- **숫자만 물으면:** 목록의 **B33 Key numbers** (B33 · B34). 숫자 옆 장 번호를 누르면 그 장이 열린다
 
 **답의 모양:** 첫 문장은 화면 key 줄로 바로 답하고 ("Short answer: …"), 둘째 문장에서 근거 숫자 하나, 셋째 문장에서 한계나 이유 하나.
 
@@ -342,14 +355,16 @@
 
 - footer의 Q15 = 16-bit fixed-point 형식 이름 ("Q fifteen")
 
-**막히면:** "That's in Backup N; let me open it." 하고 B0에서 연다.
+**막히면:** "That's in Backup N; let me open it." 하고 backup 목록에서 연다.
 
 ## Q&A에서 자주 나올 질문 (backup 연결)
 
-- "Is 0.99 good enough?" / "How did you pick ε?" → Backup 21
+- "Is 0.99 good enough?" / "How did you pick ε?" → Backup 21 (ε, L, s, m을 함께 물으면 Backup 10, 정진님)
 - "Why not use the MERMAID data itself?" → Backup 20, 12
 - "Does this improve detection?" → Backup 23
 - "Did you tune the tests to pass?" → Backup 26
 - "What does it cost in energy?" → Backup 28
-- "Doesn't prior work already do this?" → Backup 30 (S18 footer), 29
+- "Doesn't prior work already do this?" → Backup 30 (S18 footer), 32 (현장의 두 단계 시스템)
+- "How do you differ from split recursions?" → Backup 31 (정진님)
+- "Did you measure power?" / "What is measured, what modeled?" → Backup 29, 27 (정진님). 내 답은 B28 첫 줄까지만
 - "Can't the float just send raw data?" → Backup 18
